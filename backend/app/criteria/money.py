@@ -38,7 +38,7 @@ def with_rupees(text: str) -> str:
 
 
 def wrong_comparison(text: str) -> str | None:
-    """ "Rs 138613877, which is below the Rs 313.15 lakh minimum" is not true: the words of the
+    """ "Rs 144213877, which is below the Rs 313.15 lakh minimum" is not true: the words of the
     comparison, or None if every comparison of two amounts in the text is right."""
     amounts = [(m.start(), m.end(), amount(m)) for m in AMOUNT.finditer(text)]
     amounts = [a for a in amounts if a[2] >= SMALLEST]

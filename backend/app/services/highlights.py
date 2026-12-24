@@ -66,7 +66,7 @@ class Word:
 
 
 def _letters(text: str) -> str:
-    """Only its letters and digits; "४८१६३" is the number 48163."""
+    """Only its letters and digits; "४८०६३" is the number 48063."""
     kept = (ch for ch in text.casefold() if ch.isalnum())
     return "".join(str(unicodedata.decimal(ch, ch)) for ch in kept)
 

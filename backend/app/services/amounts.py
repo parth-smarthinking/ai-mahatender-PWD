@@ -1,9 +1,9 @@
 """Checks the amounts the AI read against the words it read them from.
 
-The AI copies "2,41,60,56,119" from the page correctly and then writes it as the number
-24160561119: one digit too many, ten times the amount. Code can see that. An amount is only
+The AI copies "2,37,30,46,119" from the page correctly and then writes it as the number
+23730461119: one digit too many, ten times the amount. Code can see that. An amount is only
 corrected if the words hold exactly one amount that differs in one digit, or that has the
-"/-" or ".00" after it read as two more zeros (Rs. 13,94,27,179/- as 13942717900); an amount
+"/-" or ".00" after it read as two more zeros (Rs. 14,61,38,179/- as 14613817900); an amount
 written another way ("1.2 crore") is left alone.
 """
 

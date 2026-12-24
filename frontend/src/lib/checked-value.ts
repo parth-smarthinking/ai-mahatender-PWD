@@ -4,7 +4,7 @@ import type { ExtractedValue } from "@/lib/tenders-api";
 
 export type CheckedValue = ExtractedValue | boolean | undefined;
 
-/** A value that a rule checked, as one line of text: "28 Nov 2029", "2024-25: ₹1,32,87,22,187". */
+/** A value that a rule checked, as one line of text: "28 Nov 2029", "2024-25: ₹1,45,54,22,187". */
 export function checkedText(field: string, value: CheckedValue, locale: Locale, answers: { yes: string; no: string }): string | null {
   const one = (name: string, v: string | number | boolean | null): string => {
     if (v === null) return "–";
