@@ -1,0 +1,8 @@
+# Where this template's blank files come from (see backend/scripts/make_blanks.py).
+# Mahatenders e-tender notice 52 of 2026-27, Amravati Electrical Division.
+dtp: 2026_PWDM_1358267_1/DTP1540.pdf     # Est. 1540/EE/BLD/2025-26
+boq: 2026_PWDM_1358267_1/BOQ_2316904.xls # the most room in its name cells
+remove: {}            # nothing: the template rewrites the old text where it stands
+estimate_pages: [87, 130]  # Schedule B (scanned) and the technical specifications
+boq_text: {"4,0": "Name of Work:", "12,1": "", "5,0": "Contract No:"}
+boq_zero: ["12,5"]

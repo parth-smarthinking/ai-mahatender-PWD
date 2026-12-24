@@ -1,0 +1,107 @@
+# Department documents: Public Works (Electrical) Division, Chandrapur, B-1 (percentage rate),
+# BOQ version 3.0.
+#
+# A template VERSION is fixed once officers use it: copy the folder to a new version instead.
+#
+# Made from the division's own tender (B-1 tender no. 44 of 2026-27, work no. 01) by
+# backend/scripts/make_blanks.py; source.yaml says where from.
+#   dtp.pdf  the DTP of Est. 389/CND/2026-27 without its estimate pages (Schedule B and the
+#            technical specifications). 91 pages. Its old details are still in it: every slot
+#            below "rewrites" one of them, by its words, on every page that has it; the checks
+#            prove none is left. This DTP gives no dates: it refers to the online schedule.
+#   boq.xls  the NIC "BoQ_Ver3.0 Percentage" workbook of Est. 389, macros included.
+# Schedule B and the specifications are drawn from the officer's items, after page 91.
+# The notice is DTP page 6 (the detailed e-tender notice).
+
+id: chandrapur_b1
+version: 1
+title: Chandrapur Electrical Division - B-1 percentage rate tender
+division: Public Works (Electrical) Division, Chandrapur
+work_category: pwd_electrical
+
+fields:
+  - {name: notice_no, label: B-1 tender (notice) number, type: text, pattern: '^[0-9]{1,4}$', example: "44"}
+  - {name: work_no, label: Work number in the notice, type: text, pattern: '^[0-9]{2}$', example: "01"}
+  - {name: financial_year, label: Financial year, type: text, pattern: '^20[0-9]{2}-[0-9]{2}$', example: "2026-27"}
+  - {name: estimate_no, label: Estimate number, type: text, max_length: 25, example: 123/CND/2026-27}
+  - {name: name_of_work, label: Name of work, type: text, max_length: 180, help: "The BOQ has room for 219 characters including the estimate number."}
+  - {name: completion_period, label: Time limit for completion, type: text, pattern: '^[0-9]{1,3} (Days?|Months?)$', example: 365 Days}
+  - {name: contractor_class, label: Class of contractor (PWD registration), type: text, pattern: '^[A-E](-[0-9])?$', default: B-1, example: B-1}
+  - name: items
+    label: Items of work (Schedule B)
+    type: items
+    help: One row per item of the estimate. Amounts, rates in words and the total are worked out for you.
+  - {name: estimated_cost, label: Amount put to tender (Rs.), type: amount, help: "Must equal the Schedule B total, rounded to the rupee."}
+  - {name: emd, label: Earnest money deposit (Rs.), type: amount}
+  - {name: security_deposit, label: "Security deposit, total (Rs.)", type: amount}
+  - {name: sd_initial, label: Security deposit at acceptance of tender (Rs.), type: amount}
+  - {name: sd_from_bills, label: Security deposit from running bills (Rs.), type: amount}
+  - {name: qualify_one, label: "Experience: one similar work of at least (80% of tender cost, Rs.)", type: amount}
+  - {name: qualify_two, label: "Experience: each of two similar works of at least (50%, Rs.)", type: amount}
+  - {name: qualify_three, label: "Experience: each of three similar works of at least (40%, Rs.)", type: amount}
+  - {name: tender_fee, label: Tender fee (Rs.), type: amount, example: "590"}
+
+steps:
+  - {key: identity, title: Tender identity, fields: [notice_no, work_no, financial_year, estimate_no]}
+  - key: work
+    title: Work details
+    help: Name of work in English, as it should be printed on all three documents.
+    fields: [name_of_work, completion_period, contractor_class]
+  - {key: items, title: Items of work (Schedule B), fields: [items]}
+  - key: money
+    title: Cost, deposits and fee
+    help: Amounts in rupees.
+    fields: [estimated_cost, emd, security_deposit, sd_initial, sd_from_bills, tender_fee]
+  - key: experience
+    title: Experience required
+    help: The amounts printed in the eligibility conditions (page 11).
+    fields: [qualify_one, qualify_two, qualify_three]
+
+documents:
+  dtp:
+    title: Draft Tender Paper (DTP)
+    file: dtp.pdf
+    format: pdf
+    estimate_pages: {after: 91}  # Schedule B text: the standard one (generate.py)
+    slots:
+      # cover (page 1): estimate and name are printed separately, the name in capitals
+      - {page: 1, kind: rewrite, field: estimate_no, find: "Estimate No. 389/CND/2026-27.", text: "Estimate No. {estimate_no}."}
+      - {page: 1, kind: rewrite, field: name_of_work, find: "PROVIDING ANNUAL MAINTAINANCE OF E.I. IN GOVT HOSPITAL, MEDICAL COLLEGE /HOSPITAL, DISTRICT JAIL BUILDING, & OTHER OFFICIAL BUILDINGS UNDER SECTION NO2 CHANDRAPUR DIST CHANDRAPUR. (RECALL)", text: "{name_of_work_upper}", extra_lines: 1}
+      - {page: 1, kind: rewrite, field: notice_no, find: "Tender No. 44/ 2026-27", text: "Tender No. {notice_no}/ {financial_year}"}
+      - {page: 1, kind: rewrite, field: work_no, find: "Work No.01", text: "Work No.{work_no}"}
+      # page 4 spells it with capitals; page 6's table cell adds "(Recall)" and shares lines
+      - {page: 4, kind: rewrite, field: name_of_work, x_range: [280, 560], find: "Estimate No. 389/CND/2026-27: Providing Annual Maintainance of E.I. In Govt Hospital , Medical College /Hospital,District Jail Building, & Other Official Buildings Under Section No2 Chandrapur Dist Chandrapur.", text: "Estimate No. {estimate_no}: {name_of_work}", extra_lines: 1}
+      - {page: 29, kind: rewrite, field: name_of_work, x_range: [275, 600], find: "Estimate No. 389/CND/2026-27: Providing Annual Maintainance of E.I. in Govt Hospital , Medical College /Hospital,District Jail Building, & other official Buildings Under Section No2 Chandrapur Dist Chandrapur.", text: "Estimate No. {estimate_no}: {name_of_work}", extra_lines: 1}
+      - {page: all, skip: [1, 4, 29], kind: rewrite, field: name_of_work, expect: 8, find: "Estimate No. 389/CND/2026-27: Providing Annual Maintainance of E.I. in Govt Hospital , Medical College /Hospital,District Jail Building, & other official Buildings Under Section No2 Chandrapur Dist Chandrapur.", text: "Estimate No. {estimate_no}: {name_of_work}", extra_lines: 1}
+      - {page: 6, kind: rewrite, field: name_of_work, x_range: [100, 215], find: "Estimate No. 389/CND/2026-27: Providing Annual Maintainance of E.I. in Govt Hospital , Medical College /Hospital,District Jail Building, & other official Buildings Under Section No2 Chandrapur Dist Chandrapur. (Recall)", text: "Estimate No. {estimate_no}: {name_of_work}", extra_lines: 2}
+      - {page: all, kind: rewrite, field: estimated_cost, expect: 6, find: "10,67,782", text: "{estimated_cost}"}
+      - {page: all, kind: rewrite, field: emd, expect: 4, find: "10,700", text: "{emd}"}
+      - {page: all, kind: rewrite, field: security_deposit, expect: 3, find: "22,000", text: "{security_deposit}"}
+      - {page: 6, kind: rewrite, field: sd_initial, find: "11,000", near: [356.9, 367.1], text: "{sd_initial}"}
+      - {page: 6, kind: rewrite, field: sd_from_bills, find: "11,000", near: [350.7, 355.6], text: "{sd_from_bills}"}
+      - {page: 16, kind: rewrite, field: sd_initial, find: "11,000", near: [166.3, 548.8], text: "{sd_initial}"}
+      - {page: 16, kind: rewrite, field: sd_from_bills, find: "11,000", near: [355.8, 412.0], text: "{sd_from_bills}"}
+      - {page: 29, kind: rewrite, field: sd_initial, find: "11,000", near: [475.3, 536.6], text: "{sd_initial}"}
+      - {page: 29, kind: rewrite, field: sd_from_bills, find: "11,000", near: [475.3, 509.6], text: "{sd_from_bills}"}
+      - {page: 11, kind: rewrite, field: qualify_one, find: "8,54,226", text: "{qualify_one}"}
+      - {page: 11, kind: rewrite, field: qualify_two, find: "5,33,891", text: "{qualify_two}"}
+      - {page: 11, kind: rewrite, field: qualify_three, find: "4,27,113", text: "{qualify_three}"}
+      - {page: 6, kind: rewrite, field: completion_period, x_range: [420, 485], find: "365 Days (Three Hundred Sixty five days)", text: "{completion_period} ({completion_words})", extra_lines: 2}
+      - {page: all, skip: [6], kind: rewrite, field: completion_period, expect: 1, find: "365 Days (Three Hundred Sixty five days)", text: "{completion_period} ({completion_words})"}
+      - {page: 5, kind: rewrite, field: tender_fee, find: "Rs. 590/-", text: "Rs. {tender_fee_plain}/-"}
+      - {page: 6, kind: rewrite, field: contractor_class, x_range: [485, 570], find: "Class-‘B-1’", text: "Class-‘{contractor_class}’"}
+      - {page: all, skip: [6], kind: rewrite, field: contractor_class, expect: 2, find: "Class-‘B-1’", text: "Class-‘{contractor_class}’"}
+    must_not_contain: ["389/CND", "Govt Hospital", "GOVT HOSPITAL", "10,67,782", "10,700", "11,000", "8,54,226", "RECALL", "Recall"]
+  notice:
+    title: Detailed e-tender notice
+    format: pdf
+    from: {document: dtp, pages: [6]}
+  boq:
+    title: BOQ (version 3.0, percentage)
+    file: boq.xls
+    format: xls
+    cells:
+      - {cell: [4, 0], field: name_of_work, text: "Name of Work: Estimate No. {estimate_no}: {name_of_work}"}
+      - {cell: [12, 1], field: name_of_work, text: "Estimate No. {estimate_no}: {name_of_work}"}
+      - {cell: [5, 0], field: notice_no, text: "Contract No: e-Tender Notice No.{notice_no}/CND/{financial_year}"}
+      - {cell: [12, 5], field: estimated_cost, number: "{estimated_cost_number}"}

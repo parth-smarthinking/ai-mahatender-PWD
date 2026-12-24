@@ -1,0 +1,26 @@
+# Where this template's blank files come from (see backend/scripts/make_blanks.py).
+# Mahatenders notice 21 of 2026-27, Nashik Electrical Division.
+dtp: 2026_PWDM_1353319_4/3123.pdf         # Est. 3123
+boq: 2026_PWDM_1353319_5/BOQ_2317284.xls  # Est. 3132: the most room in its BOQ cells
+remove:
+  1: [[80, 570, 376, 406], [80, 350, 320, 324], [180, 440, 473, 477]]
+  2: [[95, 535, 393, 424], [95, 310, 352, 355], [95, 410, 324, 327], [160, 415, 484, 487]]
+  4:
+    - [185, 412, 673, 678]   # E-TENDER NOTICE NO. ..
+    - [40, 216, 466, 501]    # name of work cell
+    - [225, 480, 482, 485]   # cost, EMD, SD, time, fee
+    - [485, 560, 465, 506]   # eligibility cell
+    - [280, 410, 374, 377]   # download start (+ AM)
+    - [425, 556, 375, 378]   # download end
+    - [282, 410, 344.5, 347] # submission start (+ AM)
+    - [428, 556, 343.5, 346] # submission end
+    - [270, 560, 320, 323]   # opening date + "Executive Engineer, Nashik"
+  13: [[200, 580, 657, 670], [55, 311, 429, 432]]  # name; EMD in words
+  15:
+    - [370, 570, 607, 610]   # name of work, first line (not its label)
+    - [280, 570, 586, 600]   # name of work, next lines
+    - [484, 545, 301, 305]   # "3 Month"
+  24: [[166, 532, 584, 621]]  # defect liability sentence, first four lines
+estimate_pages: [56, 77]
+boq_text: {"4,0": "", "12,1": ""}
+boq_zero: ["12,5"]

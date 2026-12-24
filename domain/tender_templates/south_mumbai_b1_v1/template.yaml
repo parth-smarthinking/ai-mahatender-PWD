@@ -1,0 +1,216 @@
+# Department-approved tender documents: South Mumbai Electrical Division, B-1 (percentage rate).
+#
+# A template VERSION is fixed once officers use it: change nothing here after release; copy the
+# folder to a new version (south_mumbai_b1_v2) instead. Drafts remember the version they used.
+#
+# The three files are the division's own documents with the tender's details removed:
+#   dtp.pdf     100-page Draft Tender Paper (pages 1-4 are scans, the rest has a text layer)
+#   notice.pdf  2-page e-tender notice (scans)
+#   boq.xls     NIC "BoQ_Ver4.0 Percentage" workbook, macros included
+# Standard clauses are never retyped: values are written into the blank spaces only, and on
+# pages that still carry an old tender's figures the old figure is removed and replaced.
+#
+# Coordinates are PDF points (1/72 inch) from the BOTTOM-LEFT corner of a 612 x 792 page,
+# measured on the source tender (Est. 7046, Notice 29 of 2026-27) the blanks were made from.
+
+id: south_mumbai_b1
+version: 1
+title: South Mumbai Electrical Division - B-1 percentage rate tender
+division: South Mumbai Electrical Division, P.W.D., Mumbai
+work_category: pwd_electrical
+# Characters the BOQ placeholder holds for "Est. No. <estimate_no> : <name_of_work>".
+title_room: 310
+
+# ---------------------------------------------------------------------------------------------
+# What the officer gives. "default" = the division's standard text from the approved template
+# (shown to the officer as "from template", never invented by the AI). No default = the officer
+# must provide it. The AI may suggest a value only if the officer said or typed it.
+fields:
+  - name: notice_no
+    label: E-tender notice number
+    type: text
+    pattern: '^[0-9]{1,4}$'
+    example: "29"
+  - name: financial_year
+    label: Financial year
+    type: text
+    pattern: '^20[0-9]{2}-[0-9]{2}$'
+    example: "2026-27"
+  - name: estimate_no
+    label: Estimate number
+    type: text
+    max_length: 60
+    example: OW/MH/RB/7046/2026-27
+  - name: name_of_work
+    label: Name of work
+    type: text
+    max_length: 260
+  - name: estimated_cost
+    label: Estimated cost put to tender (Rs.)
+    type: amount
+  - name: emd
+    label: Earnest money deposit (Rs.)
+    type: amount
+  - name: security_deposit
+    label: Security deposit (Rs.)
+    type: amount
+  - name: sd_initial
+    label: Initial security deposit by BG / FDR (Rs.)
+    type: amount
+    help: DTP clause 1.6 A (ii)
+  - name: sd_from_bills
+    label: Security deposit deducted from running bills (Rs.)
+    type: amount
+    help: DTP clause 1.6 A (iii)
+  - name: completion_period
+    label: Time limit for completion
+    type: text
+    pattern: '^[0-9]{1,3} (Days?|Months?|Years?)$'
+    example: 6 Months
+  - name: class_of_contractor
+    label: Class of contractor / eligibility (notice column 8)
+    type: text
+    max_length: 500
+  - name: bid_start
+    label: Online bid preparation and submission starts
+    type: datetime
+  - name: bid_end
+    label: Online bid submission ends
+    type: datetime
+  - name: prebid
+    label: Pre-bid meeting (date, time and place, or "Not Applicable")
+    type: text
+    max_length: 150
+  - name: opening_at
+    label: Tender opening (technical and financial), date and time
+    type: datetime
+  - name: opening_place
+    label: Place of tender opening
+    type: text
+    max_length: 150
+    default: office of the Executive Engineer, South Mumbai Elect. Division, P.W.D, Mumbai.
+  - name: tender_fee
+    label: Tender fee (notice column 7)
+    type: text
+    max_length: 40
+    default: 500/- + GST (Non Refundable)
+  - name: boq_unit
+    label: BOQ unit
+    type: text
+    pattern: '^[A-Za-z.]{1,3}$'
+    default: Nos
+  - name: boq_item_code
+    label: BOQ item code / make (optional)
+    type: text
+    max_length: 40
+    required: false
+
+# The order the officer fills the form in, a few fields at a time. This only arranges the
+# screen; it changes nothing in the documents. Every field above appears in exactly one step.
+steps:
+  - key: identity
+    title: Tender identity
+    help: The notice and estimate numbers exactly as in the division's register.
+    fields: [notice_no, financial_year, estimate_no]
+  - key: work
+    title: Work details
+    help: Name of work in English, as it should be printed on all three documents.
+    fields: [name_of_work, completion_period, class_of_contractor]
+  - key: money
+    title: Cost and deposits
+    help: Amounts in rupees.
+    fields: [estimated_cost, emd, security_deposit, sd_initial, sd_from_bills]
+  - key: dates
+    title: Dates and pre-bid meeting
+    fields: [bid_start, bid_end, prebid, opening_at]
+  - key: standard
+    title: Standard entries
+    help: Filled from the division's approved template. Change only if this tender differs.
+    fields: [opening_place, tender_fee, boq_unit, boq_item_code]
+
+# ---------------------------------------------------------------------------------------------
+# Text pieces used below. {work_title} = "Est. No. <estimate_no> : <name_of_work>", amounts are
+# written the Indian way (35,00,604) and *_words in words (Thirty Five Thousand One Hundred Only).
+documents:
+  dtp:
+    title: Draft Tender Paper (DTP)
+    file: dtp.pdf
+    format: pdf
+    slots:
+      # page 1: cover
+      - {page: 1, kind: label, at: [134, 495], text: "NAME OF WORK", font: bold, size: 11.3, clear: [132, 492, 262, 506]}
+      - {page: 1, kind: label, at: [253, 495], text: ":", size: 11.3}
+      - {page: 1, field: work_title, at: [267, 494], width: 240, size: 9.4, leading: 11.2, max_lines: 8}
+      - {page: 1, field: estimated_cost, at: [285, 356], text: "{estimated_cost}/-", size: 11.3, font: bold}
+      # page 2: B-1 tender papers
+      - {page: 2, kind: label, at: [116, 619], text: "NAME OF WORK", font: bold, size: 8.5, clear: [114, 616, 270, 628]}
+      - {page: 2, kind: label, at: [277, 616], text: ":", size: 11.3}
+      - {page: 2, field: work_title, at: [291, 614], width: 222, size: 9.4, leading: 11.5, max_lines: 8}
+      - {page: 2, field: estimated_cost, at: [309, 444], text: "{estimated_cost}/-", size: 11.3, font: bold}
+      - {page: 2, field: completion_period, at: [291, 328], size: 11.3, font: bold}
+      - {page: 2, kind: label, at: [116, 306], text: "EXTENSION GRANTED IF ANY", font: bold, size: 8.5, clear: [114, 303, 262, 315]}
+      - {page: 2, field: emd, at: [292, 201], text: "Rs. {emd}/-", size: 11.3, font: bold}
+      - {page: 2, field: security_deposit, at: [309, 171], text: "{security_deposit}/-", size: 11.3, font: bold}
+      - {page: 2, field: opening_place, at: [291, 123], width: 222, size: 9.4, leading: 12, max_lines: 2}
+      - {page: 2, field: opening_at, at: [291, 89], text: "Date {opening_date} @ {opening_time}", size: 9.4}
+      # page 3: index heading
+      - {page: 3, field: work_title, at: [98, 696], width: 442, size: 9.3, leading: 11.2, max_lines: 4}
+      # pages 4-5: the notice, same as notice.pdf
+      - {page: 4, use: notice_page_1}
+      # pages with an old tender's figures: remove the old figure, write the new one
+      - {page: 17, field: emd, kind: replace, find: ". 35,100/-", text: ". {emd}/-"}
+      - {page: 17, field: security_deposit, kind: replace, find: "Rs.71,000/-", text: "Rs.{security_deposit}/-"}
+      - {page: 17, field: sd_initial, kind: replace, find: "Rs.35,100/-", text: "Rs.{sd_initial}/-"}
+      - {page: 18, field: sd_from_bills, kind: replace, find: "Rs.35,100/-", text: "Rs.{sd_from_bills}/-"}
+      - {page: 28, field: emd, kind: replace, find: "Rs.35,100/-", text: "Rs.{emd}/-"}
+      - {page: 28, field: emd, kind: replace, find: "Rs. Thirty-Five ThousandOne HundredOnly", text: "Rs. {emd_words}"}
+    # After filling, these must no longer appear anywhere in the text layer.
+    must_not_contain: ["35,100", "71,000", "Thirty-Five Thousand"]
+
+  notice:
+    title: E-tender notice (2 pages)
+    file: notice.pdf
+    format: pdf
+    slots:
+      - {page: 1, use: notice_page_1}
+
+  boq:
+    title: BOQ (BoQ_Ver4.0, percentage)
+    file: boq.xls
+    format: xls
+    # Sheet BoQ1. Each cell holds a space-padded placeholder of fixed length; values are written
+    # into that same space, so the NIC workbook (macros, hidden columns, protection) stays
+    # byte-for-byte the same everywhere else.
+    cells:
+      - {cell: [4, 0], field: work_title, text: "{work_title}"}
+      - {cell: [12, 1], field: work_title, text: "{work_title}"}
+      - {cell: [5, 0], field: notice_no, text: "Tender Notice No. {notice_no} of {financial_year}"}
+      - {cell: [12, 2], field: boq_item_code, text: "{boq_item_code}"}
+      - {cell: [12, 3], field: estimated_cost, number: 1}
+      - {cell: [12, 4], field: boq_unit, text: "{boq_unit}"}
+      # NIC keeps a hidden copy of the unit in column 242 (true in every real South Mumbai BOQ)
+      - {cell: [12, 242], field: boq_unit, text: "{boq_unit}"}
+      - {cell: [13, 242], field: boq_unit, text: "{boq_unit}"}
+      - {cell: [12, 5], field: estimated_cost, number: "{estimated_cost_number}"}
+    # (12, 9) "Addition / Deduction Values" is a formula: Excel works it out, we never touch it.
+
+# Shared by the notice and DTP page 4 (the blank notice is the same page).
+blocks:
+  notice_page_1:
+    - {field: notice_no, at: [330, 670], text: "{notice_no} of {financial_year}", size: 9.3}
+    - {field: notice_no, at: [100, 483], text: "1", size: 9.3}
+    - {field: work_title, at: [119, 483], width: 77, size: 8.4, leading: 10.4, max_lines: 19}
+    - {field: estimated_cost, at: [197, 388], width: 55, align: center, text: "{estimated_cost}/-", size: 8.6}
+    - {field: emd, at: [252, 388], width: 45, align: center, text: "{emd}/-", size: 8.6}
+    - {field: security_deposit, at: [297, 388], width: 40, align: center, text: "{security_deposit}/-", size: 8.6}
+    - {field: completion_period, at: [338, 395], width: 37, align: center, size: 9.3, leading: 12, max_lines: 3}
+    - {field: tender_fee, at: [378, 418], width: 48, align: center, size: 9.3, leading: 11.5, max_lines: 6}
+    - {field: class_of_contractor, at: [432, 486], width: 122, size: 8.0, leading: 12.8, max_lines: 14}
+    - {field: bid_start, at: [250, 226], width: 92, align: center, text: "{bid_start_date} @", size: 11.0}
+    - {field: bid_start, at: [250, 213], width: 92, align: center, text: "{bid_start_time}", size: 11.0}
+    - {field: bid_end, at: [339, 226], width: 92, align: center, text: "{bid_end_date} @", size: 11.0}
+    - {field: bid_end, at: [339, 213], width: 92, align: center, text: "{bid_end_time}", size: 11.0}
+    # one line if it fits; a date, time and place goes on two smaller lines in the same row
+    - {field: prebid, at: [252, 195], width: 300, align: center, size: 9.3, max_lines: 1,
+       fallback: {at: [252, 199.5], size: 7.6, leading: 8.2, max_lines: 2}}
+    - {field: opening_at, at: [259, 178], width: 293, text: "{opening_date} @ {opening_time} {opening_place}", size: 9.3, leading: 13, max_lines: 2}

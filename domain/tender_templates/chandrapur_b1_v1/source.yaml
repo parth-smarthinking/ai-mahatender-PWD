@@ -1,0 +1,8 @@
+# Where this template's blank files come from (see backend/scripts/make_blanks.py).
+# Mahatenders B-1 tender no. 44 of 2026-27, Public Works (Electrical) Division, Chandrapur.
+dtp: 2026_PWDM_1356688_1/01_DTP_389.pdf   # Est. 389/CND/2026-27, work no. 01
+boq: 2026_PWDM_1356688_1/BOQ_2314720.xls  # the most room in its name cells
+remove: {}            # nothing: the template rewrites the old text where it stands
+estimate_pages: [92, 126]
+boq_text: {"4,0": "Name of Work:", "12,1": "", "5,0": "Contract No:"}
+boq_zero: ["12,5"]

@@ -1,0 +1,205 @@
+# Department documents: Dhule Electrical Division, B-1 (percentage rate), BOQ version 3.0.
+#
+# A template VERSION is fixed once officers use it: copy the folder to a new version instead.
+#
+# Made from the division's own tender (Mahatenders notice 26 of 2026-27) by
+# backend/scripts/make_dhule_blanks.py, which says exactly what was removed:
+#   dtp.pdf  the DTP of Est. 2185 (2026_PWDM_1356755_1) without its tender details and without
+#            its estimate pages (Schedule B and technical specifications). 59 pages.
+#   boq.xls  the NIC "BoQ_Ver3.0 Percentage" workbook of Est. 2296, macros included.
+# The estimate pages are drawn from the officer's items and put in after page 56.
+# The notice is DTP page 4 (the division prints the same notice there). The division also
+# publishes a combined notice in Marathi listing all works of one notice number; that is
+# not generated here.
+#
+# Coordinates are PDF points from the BOTTOM-LEFT of the A4 page (595 x 842).
+
+id: dhule_b1
+version: 1
+title: Dhule Electrical Division - B-1 percentage rate tender
+division: Dhule Electrical Division, P.W.D., Dhule
+work_category: pwd_electrical
+
+fields:
+  - name: notice_no
+    label: E-tender notice number
+    type: text
+    pattern: '^[0-9]{1,4}$'
+    example: "26"
+  - name: financial_year
+    label: Financial year
+    type: text
+    pattern: '^20[0-9]{2}-[0-9]{2}$'
+    example: "2026-27"
+  - name: estimate_no
+    label: Estimate number
+    type: text
+    max_length: 15
+    example: 1234/2026-27
+  - name: name_of_work
+    label: Name of work
+    type: text
+    max_length: 145
+    help: The BOQ has room for 145 characters.
+  - name: completion_months
+    label: Time limit for completion (months)
+    type: text
+    pattern: '^[0-9]{1,2}$'
+    example: "6"
+    help: Printed as days in the notice (6 months = 180 Days).
+  - name: class_of_contractor
+    label: Eligibility of contractor (notice column 7)
+    type: text
+    max_length: 110
+    example: '"A" Class The contractor should have experience of similar type of work'
+  - name: defect_work
+    label: Type of work, for the defect liability clause
+    type: text
+    max_length: 60
+    example: Decorative street Light
+  - name: items
+    label: Items of work (Schedule B)
+    type: items
+    help: One row per item of the estimate. Amounts, rates in words and the total are worked out for you.
+  - name: estimated_cost
+    label: Amount put to tender (Rs.)
+    type: amount
+    help: Must equal the Schedule B total, rounded to the rupee.
+  - name: emd
+    label: Earnest money deposit (Rs.)
+    type: amount
+  - name: security_deposit
+    label: Security deposit, total (Rs.)
+    type: amount
+  - name: sd_initial
+    label: Security deposit paid in cash (Rs.)
+    type: amount
+  - name: sd_from_bills
+    label: Security deposit deducted from bills (Rs.)
+    type: amount
+  - name: tender_fee
+    label: Tender fee (Rs.)
+    type: amount
+    example: "1180"
+  - name: bid_start
+    label: Tender download and submission starts
+    type: datetime
+  - name: bid_end
+    label: Tender download and submission ends
+    type: datetime
+  - name: opening_at
+    label: Tender opening (technical and financial), date and time
+    type: datetime
+  - name: defect_liability_months
+    label: Defect liability period after commissioning (months)
+    type: text
+    pattern: '^[0-9]{1,3}$'
+    default: "60"
+
+steps:
+  - key: identity
+    title: Tender identity
+    fields: [notice_no, financial_year, estimate_no]
+  - key: work
+    title: Work details
+    help: Name of work in English, as it should be printed on all three documents.
+    fields: [name_of_work, completion_months, class_of_contractor, defect_work]
+  - key: items
+    title: Items of work (Schedule B)
+    fields: [items]
+  - key: money
+    title: Cost, deposits and fee
+    help: Amounts in rupees.
+    fields: [estimated_cost, emd, security_deposit, sd_initial, sd_from_bills, tender_fee]
+  - key: dates
+    title: Dates
+    fields: [bid_start, bid_end, opening_at]
+  - key: standard
+    title: Standard entries
+    help: Filled from the division's approved template. Change only if this tender differs.
+    fields: [defect_liability_months]
+
+documents:
+  dtp:
+    title: Draft Tender Paper (DTP)
+    file: dtp.pdf
+    format: pdf
+    estimate_pages:
+      after: 56
+      memo: "Memorandum showing items of work to be carried out for Estimate No. :{estimate_no} - {name_of_work}"
+      closing:
+        - "Note :"
+        - "1. All the work shall be carried out as per Public Works Department (Electrical ) Specification for Electrical Work, Department Handbook and Other Specifications of Division or as directed."
+        - "2. Rate quoted including clearance of the site (prior to commencement of work and its close) in all respects and goods"
+        - "Declaration by Contractor :"
+        - "1. I/We have seen the PWD Specifications."
+        - "2. I/We had gone through the details specifications included in the tender and fully conversant with the specifications laid down for concerned items along with IS Code. IE Rules 1956 and NEC."
+        - "3. I/We agree to carry out the work as per detail specifications."
+        - "4. I/We agree tender for execution of work specified in schedule-B at ............ % ABOVE / BELOW / AT PAR of the estimated rates in schedule of rates on the work to be carried out as above. (Duly signed by the Contractor)"
+    slots:
+      # page 1: cover
+      - {page: 1, field: notice_no, at: [109.7, 458.9], width: 400, align: center, text: "E-Tender Notice No. {notice_no} of {financial_year_spaced}", size: 15.96, font: bold}
+      - {page: 1, kind: label, at: [84.5, 389], text: "Name of Work :-", size: 12, font: bold}
+      - {page: 1, field: name_of_work, at: [227.9, 389], width: 336, text: "Est. No. {estimate_no} {name_of_work}", size: 12, font: bold, leading: 13.8, max_lines: 5}
+      - {page: 1, kind: label, at: [84.5, 306.2], text: "Amount Put to Tender :-", size: 12, font: bold}
+      - {page: 1, field: estimated_cost, at: [277, 306.2], text: "Rs. {estimated_cost_plain}/-", size: 12, font: bold}
+      # page 2: B-1 tender papers
+      - {page: 2, field: notice_no, at: [68.8, 491.8], width: 400, align: center, text: "E-Tender Notice No. {notice_no} of {financial_year_long}", size: 15.96, font: bold}
+      - {page: 2, kind: label, at: [78, 458.8], text: "Name of Work :-", size: 12, font: bold}
+      - {page: 2, field: name_of_work, at: [186.9, 458.8], width: 336, text: "Est. No. {estimate_no} {name_of_work}", size: 12, font: bold, leading: 13.8, max_lines: 4}
+      - {page: 2, field: estimated_cost, at: [78, 390.4], text: "Amount Put to Tender :- {estimated_cost_plain}/-", size: 12, font: bold}
+      - {page: 2, field: items, at: [78.4, 349.7], text: "Certified That Draft Tender Paper Contains Pages 01 To {dtp_pages}", size: 12, font: bold}
+      # page 4: the notice
+      - {page: 4, field: notice_no, at: [98.9, 675.4], width: 400, align: center, text: "E-TENDER NOTICE No. {notice_no} of {financial_year_long}", size: 12, font: bold}
+      - {page: 4, field: name_of_work, at: [28.6, 536], width: 166, text: "Est. No. {estimate_no} {name_of_work}", size: 9, font: bold, leading: 10.4, max_lines: 8}
+      - {page: 4, field: estimated_cost, at: [198.3, 494.9], width: 64.2, align: center, text: "{estimated_cost_2dp}", size: 9.96, font: bold}
+      - {page: 4, field: emd, at: [262.5, 494.9], width: 66.7, align: center, text: "{emd_2dp}", size: 9.96, font: bold}
+      - {page: 4, field: security_deposit, at: [329.2, 494.9], width: 60, align: center, text: "{security_deposit_2dp}", size: 9.96, font: bold}
+      - {page: 4, field: completion_months, at: [389.2, 494.9], width: 66.6, align: center, text: "{completion_days} Days", size: 9.96, font: bold}
+      - {page: 4, field: tender_fee, at: [455.8, 494.9], width: 52.5, align: center, text: "{tender_fee_2dp}", size: 9.96, font: bold}
+      - {page: 4, field: class_of_contractor, at: [509, 536], width: 64, align: center, size: 9.96, font: bold, leading: 11.5, max_lines: 8}
+      - {page: 4, field: bid_start, at: [278, 386.4], text: "{bid_start_stamp}", size: 11.04, font: bold}
+      - {page: 4, field: bid_end, at: [438.1, 387.6], text: "{bid_end_stamp}", size: 11.04, font: bold}
+      - {page: 4, field: bid_start, at: [277.9, 357.1], text: "{bid_start_stamp}", size: 11.04, font: bold}
+      - {page: 4, field: bid_end, at: [438.2, 356.0], text: "{bid_end_stamp}", size: 11.04, font: bold}
+      - {page: 4, field: opening_at, at: [257, 333.1], text: "{opening_stamp}", size: 11.04, font: bold}
+      - {page: 4, kind: replace, field: tender_fee, find: "Rs.1180/-", text: "Rs.{tender_fee_plain}/-", font: bold}
+      # page 10: bid capacity
+      - {page: 10, kind: replace, field: completion_months, find: "next 06 months", text: "next {completion_months_2} months"}
+      - {page: 10, kind: replace, field: estimated_cost, find: "Rs.7190211/-", text: "Rs.{estimated_cost_plain}/-"}
+      # page 13: general rules
+      - {page: 13, field: name_of_work, at: [204.2, 644.6], width: 374, text: "Est. No. {estimate_no} {name_of_work}", size: 9, font: bold, leading: 10.3, max_lines: 2, fallback: {size: 7.5, leading: 8.2, max_lines: 3}}
+      - {page: 13, kind: replace, field: emd, find: "Rs.72000.00", text: "Rs.{emd_2dp}"}
+      - {page: 13, kind: replace, field: emd, find: "SeventyTwo Thousand Only", text: "{emd_words}"}
+      # page 15: tender for works / memorandum
+      - {page: 15, field: name_of_work, at: [282, 602.4], first_x: 372.3, width: 286, text: "Est. No. {estimate_no} {name_of_work}", size: 8.04, font: bold, leading: 9.5, max_lines: 3}
+      - {page: 15, kind: replace, field: estimated_cost, find: "7190211.00", text: "{estimated_cost_2dp}", font: sans-bold}
+      - {page: 15, kind: replace, field: emd, find: "Money Rs.72000", text: "Money Rs.{emd_2dp}", font: sans-bold}
+      - {page: 15, kind: replace, field: sd_initial, find: "Rs.72000", near: [478, 454.7], text: "Rs.{sd_initial_2dp}", font: sans-bold}
+      - {page: 15, kind: replace, field: sd_from_bills, find: "Rs.7 2 0 0 0", text: "Rs.{sd_from_bills_2dp}", font: sans-bold}
+      - {page: 15, kind: replace, field: security_deposit, find: "Rs.144000.00", text: "Rs.{security_deposit_2dp}", font: sans-bold}
+      - {page: 15, kind: replace, field: completion_months, find: "1 8 0 D a y s", text: "{completion_days} Days", font: sans-bold}
+      # page 16: earnest money receipt
+      - {page: 16, kind: replace, field: emd, find: "Rs.72000.00", near: [369.2, 569.2], text: "Rs.{emd_2dp}"}
+      - {page: 16, kind: replace, field: emd, find: "SeventyTwo Thousand Only", text: "{emd_words}"}
+      - {page: 16, kind: replace, field: emd, find: "Rs.72000.00", near: [283.5, 472.0], text: "Rs.{emd_2dp}"}
+      # page 17: time limit
+      - {page: 17, kind: replace, field: completion_months, find: "i.e. in 6", text: "i.e. in {completion_months}"}
+      # page 24: defect liability (clause 20)
+      - {page: 24, field: defect_work, at: [168.3, 629.3], width: 361, size: 8.52, font: sans-bold, leading: 11.2, max_lines: 4, text: "If during the period of {defect_total_months} Months for {defect_work} work from the date of completion as certified by the Engineer - in - charge pursuant to clause - 7 of the contract or {defect_liability_months} Month for {defect_work} work after commissioning the work, whichever is earlier in the opinion of the Executive"}
+      # page 28
+      - {page: 28, kind: replace, field: estimated_cost, find: "Rs.7190211/-", text: "Rs.{estimated_cost_plain}/-"}
+    must_not_contain: ["2185/2026", "Kedareshwar", "SeventyTwo", "Rs.7 2 0 0 0"]
+  notice:
+    title: E-tender notice
+    format: pdf
+    from: {document: dtp, pages: [4]}
+  boq:
+    title: BOQ (version 3.0, percentage)
+    file: boq.xls
+    format: xls
+    cells:
+      - {cell: [4, 0], field: name_of_work, text: "Name of Work:Est. No. {estimate_no} {name_of_work}"}
+      - {cell: [12, 1], field: name_of_work, text: "{name_of_work}"}
+      - {cell: [12, 5], field: estimated_cost, number: "{estimated_cost_number}"}
+    # Totals and amount in words (columns 52-54) are formulas Excel works out on opening.

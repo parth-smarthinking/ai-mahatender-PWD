@@ -1,0 +1,117 @@
+# Standard eligibility criteria for PWD Electrical works tenders.
+# When an NIT is uploaded, the AI extracts its actual criteria and fills these slots;
+# the officer then confirms or edits them. Values here are defaults, and every
+# tender's NIT overrides them.
+#
+# check: which piece of backend code evaluates the criterion (app/criteria/checks.py).
+#   Two NITs can use the same check with different params.
+#
+# method:
+#   rule = checked by plain Python code (numbers, dates)   -> exact, no AI guess
+#   llm  = needs judgement (e.g. "is this similar work?") -> AI gives a reason + evidence page
+#
+# Items marked verify: true must be confirmed with the PWD Electrical division before go-live.
+
+work_category: pwd_electrical
+version: 0.1
+
+defaults:
+  turnover_years: 3                 # last 3 completed financial years
+  similar_work_lookback_years: 5
+  abnormally_low_below_estimate_pct: 10   # flag quotes more than this % below estimate (verify)
+
+class_limits:                       # PWD registration class -> max tender value (INR). verify: true
+  verify: true
+  note: Placeholder values. Replace with the limits in the current PWD registration rules.
+  A: null                           # null = no upper limit
+  B: null
+  C: null
+  D: null
+
+criteria:
+  - code: C1
+    check: licence_valid
+    title: Valid Electrical Contractor Licence
+    type: licence
+    method: rule
+    evidence: [electrical_contractor_licence]
+    rule: licence.valid_upto >= tender.bid_end_date
+
+  - code: C2
+    check: pwd_registration
+    title: PWD registration in the Electrical category of the required class
+    type: registration
+    method: rule
+    evidence: [pwd_registration_certificate]
+    params: {required_class: A}
+    rule: category == Electrical and class meets required_class and valid_upto >= bid_end_date
+    verify: true
+
+  - code: C3
+    check: average_turnover
+    title: Average annual turnover of the last 3 financial years
+    type: financial
+    method: rule
+    evidence: [turnover_ca_certificate]
+    params: {percent_of_estimated_cost: 50}
+    rule: mean(turnover of last 3 FY) >= estimated_cost * percent / 100
+
+  - code: C4
+    check: similar_works
+    title: Similar electrical works completed in the last 5 years
+    type: experience
+    method: llm+rule        # LLM decides "similar", code checks value and date
+    evidence: [work_completion_certificate]
+    params:
+      similar_work_definition: internal and external electrification of buildings
+      one_work_percent: 40
+      two_works_percent: 30
+      three_works_percent: 20      # some NITs allow 3 works; keep slot
+    rule: >
+      at least one similar work >= 40% of estimated cost, OR two works each >= 30%,
+      OR three works each >= 20%; each completed within the look-back window
+
+  - code: C5
+    check: bid_capacity
+    title: Bid capacity
+    type: financial
+    method: rule
+    evidence: [bid_capacity_statement, turnover_ca_certificate]
+    params: {M: 2.5}
+    formula: "bid_capacity = M * A * N - B"
+    meaning:
+      A: maximum annual turnover in the look-back period (INR)
+      N: completion period in years
+      B: value of existing commitments (INR)
+    rule: bid_capacity >= estimated_cost
+    verify: true   # confirm multiplier and whether A is inflation-adjusted
+
+  - code: C6
+    check: gst_registration
+    title: GST registration
+    type: document
+    method: rule
+    evidence: [gst_registration_certificate, pan_details]
+    rule: GSTIN valid format and its PAN matches the bidder's PAN
+
+  - code: C7
+    check: pan
+    title: PAN
+    type: document
+    method: rule
+    evidence: [pan_details]
+    rule: PAN present, valid format, name matches the bidder
+
+  - code: C8
+    check: supervisor_certificate
+    title: Electrical Supervisor Certificate of Competency
+    type: document
+    method: rule
+    evidence: [supervisor_competency_certificate]
+    rule: valid_upto >= bid_end_date
+    verify: true
+
+# Result values every criterion check returns
+statuses: [MET, NOT_MET, UNCLEAR]
+# UNCLEAR = document missing a page, unreadable, or AI confidence below threshold.
+# The officer decides; UNCLEAR items get a draft clarification letter.

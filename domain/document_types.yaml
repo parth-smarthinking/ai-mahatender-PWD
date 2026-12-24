@@ -1,0 +1,156 @@
+# Document types a PWD Electrical bidder submits (Cover 1, technical).
+# The backend's classifier must label each uploaded file with one of these ids,
+# and the extractor must pull out the listed fields.
+#
+# work_category lets other departments add their own types later without code changes.
+# mark (optional): told to the AI, to keep papers apart that look alike.
+# hint (optional, per field): told to the AI, where the value stands or how it is written.
+# page_words (optional): how the papers word the facts. For a document longer than the pages
+# read per document (AI_MAX_PAGES), they and the field names pick which pages are read.
+# Items marked verify: true must be confirmed with the PWD Electrical division.
+
+work_category: pwd_electrical
+version: 0.1
+
+document_types:
+  - id: electrical_contractor_licence
+    name: Electrical Contractor Licence
+    mark: "only the licence of a firm of electrical contractors; not a fire, lift or trade licence, and not the permit of a supervisor or wireman"
+    issued_by: Electrical Inspectorate, Industries, Energy & Labour Dept., Govt. of Maharashtra
+    fields:
+      - {name: licence_number, type: string}
+      - {name: holder_name, type: string}
+      - {name: issue_date, type: date}
+      - name: valid_upto
+        type: date
+        hint: "the end of the latest period. Often a table of renewals (from - to), filled in by hand, also in Marathi digits (०१२३४५६७८९): the last row that is filled in counts"
+    checks:
+      - valid_upto must be on or after the tender's bid end date
+
+  - id: pwd_registration_certificate
+    name: PWD Contractor Registration Certificate (Electrical category)
+    issued_by: Public Works Department, Govt. of Maharashtra
+    fields:
+      - {name: registration_number, type: string}
+      - {name: contractor_name, type: string}
+      - {name: category, type: string}        # must be Electrical
+      - {name: class, type: string}           # e.g. A, B, C, D
+      - {name: valid_upto, type: date}
+    checks:
+      - category is Electrical
+      - class allows the tender's estimated cost (see criteria template, class_limits)
+      - valid_upto on or after bid end date
+    verify: true   # exact class names and rupee limits
+
+  - id: supervisor_competency_certificate
+    name: Electrical Supervisor Certificate of Competency
+    issued_by: Electrical Licensing Board, Govt. of Maharashtra
+    fields:
+      - {name: certificate_number, type: string}
+      - {name: supervisor_name, type: string}
+      - {name: employer_name, type: string}
+      - {name: valid_upto, type: date}
+    verify: true
+
+  - id: gst_registration_certificate
+    name: GST Registration Certificate (Form GST REG-06)
+    issued_by: Goods and Services Tax Network
+    fields:
+      - {name: gstin, type: string, pattern: "^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][0-9A-Z]Z[0-9A-Z]$"}
+      - {name: legal_name, type: string}
+      - {name: address, type: string}
+      - {name: registration_date, type: date}
+    checks:
+      - PAN inside the GSTIN (characters 3-12) matches the bidder's PAN
+
+  - id: pan_details
+    name: PAN Card / PAN allotment letter
+    mark: "not a professional tax, GST or income tax return paper that only mentions a PAN"
+    issued_by: Income Tax Department
+    fields:
+      - {name: pan, type: string, pattern: "^[A-Z]{5}[0-9]{4}[A-Z]$"}
+      - {name: name, type: string}
+
+  - id: turnover_ca_certificate
+    name: Annual Turnover Certificate from a Chartered Accountant
+    mark: "gives the turnover of each year; not a certificate that works out the bid capacity"
+    issued_by: Chartered Accountant (with UDIN)
+    fields:
+      - {name: firm_name, type: string}
+      - {name: turnover_by_fy, type: "map[fy -> amount_inr]"}   # e.g. {"2023-24": 10500000}
+      - {name: ca_name, type: string}
+      - {name: ca_membership_no, type: string}
+      - {name: udin, type: string}
+      - {name: certificate_date, type: date}
+    page_words: [turnover, financial year, receipts, gross, udin, chartered accountant]
+
+  - id: work_completion_certificate
+    name: Work Completion Certificate
+    mark: "says that a work is finished, with its completion date or final cost; not a work order, an agreement, or a list of works or machines"
+    issued_by: The client department (Executive Engineer or equivalent)
+    fields:
+      - {name: contractor_name, type: string}
+      - {name: name_of_work, type: string}
+      - {name: client, type: string}
+      - {name: work_order_number, type: string}
+      - {name: completed_value_inr, type: amount}
+      - {name: completion_date, type: date}
+      - {name: issued_by_officer, type: string}
+    page_words: [completed, completion, value of work, cost of work, agreement, work order]
+    checks:
+      - completion_date within the look-back window of the criterion
+      - name_of_work is "similar work" as defined in the NIT (judgement: LLM, with reason)
+
+  - id: bid_capacity_statement
+    name: Statement of existing commitments and bid capacity
+    mark: "works out the available bid capacity (A x N x M - B), also as a chartered accountant's certificate with its UDIN page, or as the certificate of the department's system"
+    issued_by: The bidder (signed), a chartered accountant, or the department's system
+    fields:
+      - {name: max_turnover_inr, type: amount}           # A
+      - {name: works_in_hand, type: "list[{name, balance_value_inr, completion_due}]"}
+      - {name: total_commitments_inr, type: amount}       # B
+    page_words: [works in hand, balance, commitments, bid capacity, turnover]
+
+  - id: tender_fee_receipt
+    name: Tender fee payment receipt
+    mark: "also the page of the tender portal that shows the tender fee and the EMD together"
+    issued_by: MahaTenders portal or the bidder's bank
+    fields: &payment_fields
+      - {name: payer_name, type: string}
+      - {name: tender_reference, type: string}   # tender ID printed on the receipt
+      - {name: transaction_reference, type: string}
+      - {name: payment_status, type: string}     # as printed, e.g. Successful
+      - name: paid_amount_inr
+        type: amount
+        hint: "the total that was paid"
+      - name: tender_fee_paid_inr
+        type: amount
+        hint: "the tender fee alone, only if the page gives it separately"
+      - name: emd_paid_inr
+        type: amount
+        hint: "the EMD (earnest money, bid security) alone, only if the page gives it separately"
+      - {name: paid_at, type: datetime}
+
+  - id: emd_receipt
+    name: Earnest Money Deposit (EMD) payment receipt
+    mark: "also a statement of the bidder's bank account that shows the payment for the tender"
+    issued_by: MahaTenders portal or the bidder's bank
+    fields: *payment_fields
+
+  - id: emd_exemption
+    name: EMD exemption evidence (for example Udyam / MSME registration)
+    issued_by: The authority that granted the exemption
+    fields:
+      - {name: holder_name, type: string}
+      - {name: certificate_number, type: string}
+      - {name: valid_upto, type: date}
+    checks:
+      - the officer decides whether the tender allows this exemption
+
+# Financial cover (Cover 2), used by price analysis in step 11
+financial_types:
+  - id: boq_quoted
+    name: Quoted BOQ (Excel)
+    fields:
+      - {name: items, type: "list[{item_no, description, unit, quantity, rate_inr, amount_inr}]"}
+      - {name: total_inr, type: amount}

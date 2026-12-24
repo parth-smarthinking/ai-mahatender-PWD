@@ -1,0 +1,107 @@
+# Department documents: Amravati Electrical Division, B-1 (percentage rate), BOQ version 4.0.
+#
+# A template VERSION is fixed once officers use it: copy the folder to a new version instead.
+#
+# Made from the division's own tender (e-tender notice 52 of 2026-27) by
+# backend/scripts/make_blanks.py; source.yaml says where from.
+#   dtp.pdf  the DTP of Est. 1540/EE/BLD/2025-26 without its estimate pages (a scanned
+#            Schedule B and the technical specifications). 88 pages. Its old details are still
+#            in it: every slot below "rewrites" one of them, by its words, on every page that
+#            has it; the checks prove none is left.
+#   boq.xls  the NIC "BoQ_Ver4.0 Percentage" workbook of Est. 1540, macros included.
+# Schedule B and the specifications are drawn from the officer's items, after page 86.
+# The notice is DTP page 6 (the detailed e-tender notice).
+
+id: amravati_b1
+version: 1
+title: Amravati Electrical Division - B-1 percentage rate tender
+division: Amravati Electrical Division, P.W.D., Amravati
+work_category: pwd_electrical
+
+fields:
+  - {name: notice_no, label: E-tender notice number, type: text, pattern: '^[0-9]{1,4}$', example: "52"}
+  - {name: financial_year, label: Financial year, type: text, pattern: '^20[0-9]{2}-[0-9]{2}$', example: "2026-27"}
+  - {name: estimate_no, label: Estimate number, type: text, max_length: 30, example: 1234/EE/BLD/2025-26}
+  - {name: name_of_work, label: Name of work, type: text, max_length: 260, help: "The BOQ has room for 263 characters."}
+  - {name: completion_days, label: Time limit for completion (days), type: text, pattern: '^[0-9]{1,4}$', example: "300"}
+  - {name: completion_months, label: "The same time limit in calendar months", type: text, pattern: '^[0-9]{1,2}$', example: "10"}
+  - name: items
+    label: Items of work (Schedule B)
+    type: items
+    help: One row per item of the estimate. Amounts, rates in words and the total are worked out for you.
+  - {name: estimated_cost, label: Amount put to tender (Rs.), type: amount, help: "Must equal the Schedule B total, rounded to the rupee."}
+  - {name: emd, label: Earnest money deposit (Rs.), type: amount}
+  - {name: security_deposit, label: "Security deposit, total (Rs.)", type: amount}
+  - {name: sd_initial, label: Security deposit by FDR / BG (Rs.), type: amount}
+  - {name: sd_from_bills, label: Security deposit from running bills (Rs.), type: amount}
+  - {name: tender_fee, label: Tender fee (Rs.), type: amount, example: "1180"}
+  - {name: bid_start, label: Bidding document download starts, type: datetime}
+  - {name: bid_end, label: Bidding document download ends, type: datetime}
+  - {name: opening_at, label: Technical bid opening, type: datetime}
+  - {name: financial_opening_at, label: Financial bid opening, type: datetime}
+
+steps:
+  - {key: identity, title: Tender identity, fields: [notice_no, financial_year, estimate_no]}
+  - key: work
+    title: Work details
+    help: Name of work in English, as it should be printed on all three documents.
+    fields: [name_of_work, completion_days, completion_months]
+  - {key: items, title: Items of work (Schedule B), fields: [items]}
+  - key: money
+    title: Cost, deposits and fee
+    help: Amounts in rupees.
+    fields: [estimated_cost, emd, security_deposit, sd_initial, sd_from_bills, tender_fee]
+  - {key: dates, title: Dates, fields: [bid_start, bid_end, opening_at, financial_opening_at]}
+
+documents:
+  dtp:
+    title: Draft Tender Paper (DTP)
+    file: dtp.pdf
+    format: pdf
+    estimate_pages: {after: 86}  # Schedule B text: the standard one (generate.py)
+    slots:
+      # the name of work, spelled three ways in the sample (and with spaces on the cover)
+      - {page: 1, kind: rewrite, field: name_of_work, find: "Estimate No. 1540 / EE / BLD / 2025-26, Name of Work : Providing Internal Electrical lnstallation, External Supply arrangement, Fire Fightning, Lan Wan P. A., System, D.G. Set, Water Pump Set, Street Lights, CCTV Camera System to Academic Building (G+1) of Model Degree College at Birsingpur, Tq. & Dist. Buldhana", text: "Estimate No. {estimate_no}, Name of Work : {name_of_work_bare}", extra_lines: 1}
+      - {page: all, skip: [1], kind: rewrite, field: name_of_work, expect: 1, find: "Estimate No. 1540/EE/BLD/2025-26: Providing Internal Electrical lnstallation, External Supply arrangement, Fire Fightning, Lan Wan P. A., System, D.G. Set, Water Pump Set, Street Lights, CCTV Camera System to Academic Building (G+1) of Model Degree College at Birsinghpur, Tq. & Dist. Buldhana", text: "Estimate No. {estimate_no}: {name_of_work_bare}", extra_lines: 1}
+      - {page: 4, kind: rewrite, field: name_of_work, x_range: [280, 560], find: "Estimate No. 1540/EE/BLD/2025-26: Providing Internal Electrical lnstallation, External Supply arrangement, Fire Fightning, Lan Wan P. A., System, D.G. Set, Water Pump Set, Street Lights, CCTV Camera System to Academic Building (G+1) of Model Degree College at Birsingpur, Tq. & Dist. Buldhana", text: "Estimate No. {estimate_no}: {name_of_work_bare}", extra_lines: 1}
+      - {page: 28, kind: rewrite, field: name_of_work, x_range: [285, 600], find: "Estimate No. 1540/EE/BLD/2025-26: Providing Internal Electrical lnstallation, External Supply arrangement, Fire Fightning, Lan Wan P. A., System, D.G. Set, Water Pump Set, Street Lights, CCTV Camera System to Academic Building (G+1) of Model Degree College at BIRSINGPUR, Tq. & Dist. Buldhana", text: "Estimate No. {estimate_no}: {name_of_work_bare}", extra_lines: 2}
+      - {page: 6, kind: rewrite, field: name_of_work, x_range: [100, 190], find: "Estimate No. 1540/EE/BLD/2025-26: Providing Internal Electrical lnstallation, External Supply arrangement, Fire Fightning, Lan Wan P. A., System, D.G. Set, Water Pump Set, Street Lights, CCTV Camera System to Academic Building (G+1) of Model Degree College at BIRSINGPUR, Tq. & Dist. Buldhana", text: "Estimate No. {estimate_no}: {name_of_work_bare}", extra_lines: 3}
+      - {page: all, skip: [1, 4], kind: rewrite, field: name_of_work, expect: 2, find: "Estimate No. 1540/EE/BLD/2025-26: Providing Internal Electrical lnstallation, External Supply arrangement, Fire Fightning, Lan Wan P. A., System, D.G. Set, Water Pump Set, Street Lights, CCTV Camera System to Academic Building (G+1) of Model Degree College at Birsingpur, Tq. & Dist. Buldhana", text: "Estimate No. {estimate_no}: {name_of_work_bare}", extra_lines: 1}
+      - {page: all, skip: [28], kind: rewrite, field: name_of_work, expect: 8, find: "Estimate No. 1540/EE/BLD/2025-26: Providing Internal Electrical lnstallation, External Supply arrangement, Fire Fightning, Lan Wan P. A., System, D.G. Set, Water Pump Set, Street Lights, CCTV Camera System to Academic Building (G+1) of Model Degree College at BIRSINGPUR, Tq. & Dist. Buldhana", text: "Estimate No. {estimate_no}: {name_of_work_bare}", extra_lines: 1}
+      - {page: 1, kind: rewrite, field: notice_no, find: "B-1 Tender No. / 2026-27", text: "B-1 Tender No. {notice_no}/ {financial_year}"}
+      - {page: all, kind: rewrite, field: estimated_cost, expect: 5, find: "1,37,88,596", text: "{estimated_cost}"}
+      - {page: all, kind: rewrite, field: estimated_cost, expect: 1, find: "13788596", text: "{estimated_cost_plain}"}
+      - {page: 2, kind: rewrite, field: estimated_cost, find: "One Crore Thirty Seven Lakh Eighty Eight Thousand Five Hundred Ninety Six", text: "{estimated_cost_words_bare}"}
+      - {page: all, kind: rewrite, field: emd, expect: 3, find: "1,37,900", text: "{emd}"}
+      - {page: all, kind: rewrite, field: emd, expect: 1, find: "137900", text: "{emd_plain}"}
+      - {page: all, kind: rewrite, field: security_deposit, expect: 3, find: "2,76,000", text: "{security_deposit}"}
+      - {page: all, kind: rewrite, field: security_deposit, expect: 1, find: "276000", text: "{security_deposit_plain}"}
+      - {page: 6, kind: rewrite, field: sd_initial, find: "138000", near: [294.8, 480.8], text: "{sd_initial_plain}"}
+      - {page: 6, kind: rewrite, field: sd_from_bills, find: "138000", near: [295.8, 451.6], text: "{sd_from_bills_plain}"}
+      - {page: 16, kind: rewrite, field: sd_initial, find: "1,38,000", near: [182.5, 492.8], text: "{sd_initial}"}
+      - {page: 16, kind: rewrite, field: sd_from_bills, find: "1,38,000", near: [356.2, 435.0], text: "{sd_from_bills}"}
+      - {page: 28, kind: rewrite, field: sd_initial, find: "1,38,000", near: [473.4, 546.8], text: "{sd_initial}"}
+      - {page: 28, kind: rewrite, field: sd_from_bills, find: "1,38,000", near: [473.4, 521.5], text: "{sd_from_bills}"}
+      - {page: all, kind: rewrite, field: tender_fee, expect: 2, find: "1180", text: "{tender_fee_plain}"}
+      - {page: 6, kind: rewrite, field: tender_fee, find: "One Thousand One Hundred Eighty", text: "{tender_fee_words_bare}"}
+      - {page: all, kind: rewrite, field: completion_days, expect: 3, find: "300 (Three Hundred Days)", text: "{completion_days} ({completion_days_words} Days)"}
+      - {page: 28, kind: rewrite, field: completion_months, find: "Ten Calendar Months", text: "{completion_months_words} Calendar Months"}
+      - {page: 14, kind: rewrite, field: completion_days, find: "300 Days (10 Months)", text: "{completion_days} Days ({completion_months} Months)"}
+      - {page: 6, kind: rewrite, field: completion_days, find: "300 Days", text: "{completion_days} Days"}
+      - {page: 5, kind: rewrite, field: bid_end, find: "From 23.11.2026 Time 12.00 Hours To 30.11.2026 Time 18.55 Hours", text: "From {bid_start_date} Time {bid_start_hhmm} Hours To {bid_end_date} Time {bid_end_hhmm} Hours"}
+      - {page: 5, kind: rewrite, field: opening_at, find: "Date 02.12.2026 Time 12.00 to 18.55 Hours", text: "Date {opening_date} Time {opening_hhmm} Hours"}
+      - {page: 5, kind: rewrite, field: financial_opening_at, find: "Date 04 12.2026 Time 12.00 to 18.55 Hours", text: "Date {financial_opening_date} Time {financial_opening_hhmm} Hours"}
+    must_not_contain: ["1540/EE", "Birsing", "BIRSING", "1,37,88,596", "13788596", "1,37,900", "1,38,000", "138000", "23.11.2026", "One Crore Thirty Seven", "One Thousand One Hundred Eighty"]
+  notice:
+    title: Detailed e-tender notice
+    format: pdf
+    from: {document: dtp, pages: [6]}
+  boq:
+    title: BOQ (version 4.0, percentage)
+    file: boq.xls
+    format: xls
+    cells:
+      - {cell: [4, 0], field: name_of_work, text: "Name of Work:Estimate No. {estimate_no}: {name_of_work}"}
+      - {cell: [12, 1], field: name_of_work, text: "{name_of_work}"}
+      - {cell: [5, 0], field: notice_no, text: "Contract No:  E Tender Notice No {notice_no}/EE/BLD//{financial_year}"}
+      - {cell: [12, 5], field: estimated_cost, number: "{estimated_cost_number}"}

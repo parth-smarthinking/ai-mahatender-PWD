@@ -1,0 +1,1237 @@
+{
+  "run": {
+    "name": "final-flex",
+    "when": "2026-12-10T11:02:38+00:00",
+    "commit": "c6dc179+changes",
+    "model": "gpt-5-mini",
+    "hard_model": null,
+    "reasoning_effort": "low",
+    "max_pages": 8,
+    "low_confidence": 0.6,
+    "bidders": [
+      "B1",
+      "B2",
+      "B3",
+      "B4",
+      "B5"
+    ],
+    "prices": "openai-list-2026-12",
+    "prices_usd_per_million": {
+      "gpt-5": [
+        1.25,
+        0.125,
+        10.0
+      ],
+      "gpt-5-mini": [
+        0.25,
+        0.025,
+        2.0
+      ],
+      "gpt-5-nano": [
+        0.05,
+        0.005,
+        0.4
+      ]
+    }
+  },
+  "bidders": {
+    "B1": {
+      "name": "Suryaprakash Electricals Pvt. Ltd.",
+      "designed_to_test": "Clean bid; licence is a scanned image",
+      "split": {
+        "pages": 8,
+        "pages_right": 8,
+        "documents": 8,
+        "documents_exact": 8,
+        "wrong_pages": [],
+        "missed": [],
+        "extra": []
+      },
+      "fields": [
+        {
+          "document": "01_electrical_contractor_licence.pdf",
+          "field": "valid_upto",
+          "want": "2028-03-31",
+          "got": "2028-03-31",
+          "ok": true
+        },
+        {
+          "document": "02_pwd_registration_certificate.pdf",
+          "field": "category",
+          "want": "Electrical",
+          "got": "Electrical",
+          "ok": true
+        },
+        {
+          "document": "02_pwd_registration_certificate.pdf",
+          "field": "class",
+          "want": "A",
+          "got": "A",
+          "ok": true
+        },
+        {
+          "document": "06_turnover_ca_certificate.pdf",
+          "field": "turnover_by_fy",
+          "want": {
+            "2023-24": 10500000,
+            "2024-25": 11800000,
+            "2025-26": 13200000
+          },
+          "got": {
+            "2023-24": 10500000,
+            "2024-25": 11800000,
+            "2025-26": 13200000
+          },
+          "ok": true
+        },
+        {
+          "document": "07_work_completion_certificate_1.pdf",
+          "field": "completed_value",
+          "want": 7200000,
+          "got": 7200000,
+          "ok": true
+        },
+        {
+          "document": "07_work_completion_certificate_1.pdf",
+          "field": "completion_date",
+          "want": "2025-03-28",
+          "got": "2025-03-28",
+          "ok": true
+        },
+        {
+          "document": "08_bid_capacity_statement.pdf",
+          "field": "A max turnover",
+          "want": 13200000,
+          "got": 13200000,
+          "ok": true
+        },
+        {
+          "document": "08_bid_capacity_statement.pdf",
+          "field": "B commitments",
+          "want": 11000000,
+          "got": 11000000,
+          "ok": true
+        }
+      ],
+      "verdicts": {
+        "C1": {
+          "want": "MET",
+          "got": "MET",
+          "kind": "right",
+          "rule_only": "MET",
+          "ai": "met",
+          "reason": "Electrical contractor licence valid up to 31-03-2028"
+        },
+        "C2": {
+          "want": "MET",
+          "got": "MET",
+          "kind": "right",
+          "rule_only": "MET",
+          "ai": "met",
+          "reason": "Electrical category, class A, valid"
+        },
+        "C3": {
+          "want": "MET",
+          "got": "MET",
+          "kind": "right",
+          "rule_only": "MET",
+          "ai": "met",
+          "reason": "Average Rs. 1,18,33,333 meets Rs. 67,27,250"
+        },
+        "C4": {
+          "want": "MET",
+          "got": "MET",
+          "kind": "right",
+          "rule_only": "MET",
+          "ai": "met",
+          "reason": "Similar works counted: Rs. 72,00,000"
+        },
+        "C5": {
+          "want": "MET",
+          "got": "MET",
+          "kind": "right",
+          "rule_only": "MET",
+          "ai": "met",
+          "reason": "Bid capacity 2.5 x Rs. 1,32,00,000 x 1 - Rs. 1,10,00,000 = Rs. 2,20,00,000"
+        },
+        "C6": {
+          "want": "MET",
+          "got": "MET",
+          "kind": "right",
+          "rule_only": "MET",
+          "ai": "met",
+          "reason": "GSTIN 27ZZZCS0001A1Z5 is valid and matches PAN ZZZCS0001A"
+        },
+        "C7": {
+          "want": "MET",
+          "got": "MET",
+          "kind": "right",
+          "rule_only": "MET",
+          "ai": "met",
+          "reason": "PAN ZZZCS0001A in the name of Suryaprakash Electricals Pvt. Ltd."
+        },
+        "C8": {
+          "want": "MET",
+          "got": "MET",
+          "kind": "right",
+          "rule_only": "MET",
+          "ai": "met",
+          "reason": "Supervisor competency certificate valid up to 31-12-2029"
+        }
+      },
+      "overall": {
+        "want": "QUALIFIED",
+        "got": "QUALIFIED"
+      },
+      "unread_pages": [],
+      "seconds": 38.3,
+      "usage": {
+        "extract": {
+          "calls": 8,
+          "input_tokens": 8117,
+          "cached_input_tokens": 2432,
+          "output_tokens": 4390,
+          "reasoning_tokens": 1792,
+          "models": {
+            "gpt-5-mini-2025-08-07 (flex)": {
+              "calls": 8,
+              "input_tokens": 8117,
+              "cached_input_tokens": 2432,
+              "output_tokens": 4390,
+              "reasoning_tokens": 1792
+            }
+          }
+        },
+        "find_parts": {
+          "calls": 1,
+          "input_tokens": 4686,
+          "cached_input_tokens": 4608,
+          "output_tokens": 619,
+          "reasoning_tokens": 192,
+          "models": {
+            "gpt-5-mini-2025-08-07 (flex)": {
+              "calls": 1,
+              "input_tokens": 4686,
+              "cached_input_tokens": 4608,
+              "output_tokens": 619,
+              "reasoning_tokens": 192
+            }
+          }
+        },
+        "match": {
+          "calls": 3,
+          "input_tokens": 6812,
+          "cached_input_tokens": 3712,
+          "output_tokens": 2729,
+          "reasoning_tokens": 960,
+          "models": {
+            "gpt-5-mini-2025-08-07 (flex)": {
+              "calls": 3,
+              "input_tokens": 6812,
+              "cached_input_tokens": 3712,
+              "output_tokens": 2729,
+              "reasoning_tokens": 960
+            }
+          }
+        },
+        "similar_work": {
+          "calls": 1,
+          "input_tokens": 182,
+          "cached_input_tokens": 0,
+          "output_tokens": 132,
+          "reasoning_tokens": 64,
+          "models": {
+            "gpt-5-mini-2025-08-07 (flex)": {
+              "calls": 1,
+              "input_tokens": 182,
+              "cached_input_tokens": 0,
+              "output_tokens": 132,
+              "reasoning_tokens": 64
+            }
+          }
+        }
+      }
+    },
+    "B2": {
+      "name": "Ganesh Power Works",
+      "designed_to_test": "Average turnover below 50% of estimated cost",
+      "split": {
+        "pages": 8,
+        "pages_right": 8,
+        "documents": 8,
+        "documents_exact": 8,
+        "wrong_pages": [],
+        "missed": [],
+        "extra": []
+      },
+      "fields": [
+        {
+          "document": "01_electrical_contractor_licence.pdf",
+          "field": "valid_upto",
+          "want": "2027-12-31",
+          "got": "2027-12-31",
+          "ok": true
+        },
+        {
+          "document": "02_pwd_registration_certificate.pdf",
+          "field": "category",
+          "want": "Electrical",
+          "got": "Electrical",
+          "ok": true
+        },
+        {
+          "document": "02_pwd_registration_certificate.pdf",
+          "field": "class",
+          "want": "A",
+          "got": "A",
+          "ok": true
+        },
+        {
+          "document": "06_turnover_ca_certificate.pdf",
+          "field": "turnover_by_fy",
+          "want": {
+            "2023-24": 5200000,
+            "2024-25": 5800000,
+            "2025-26": 6400000
+          },
+          "got": {
+            "2023-24": 5200000,
+            "2024-25": 5800000,
+            "2025-26": 6400000
+          },
+          "ok": true
+        },
+        {
+          "document": "07_work_completion_certificate_1.pdf",
+          "field": "completed_value",
+          "want": 5500000,
+          "got": 5500000,
+          "ok": true
+        },
+        {
+          "document": "07_work_completion_certificate_1.pdf",
+          "field": "completion_date",
+          "want": "2024-11-15",
+          "got": "2024-11-15",
+          "ok": true
+        },
+        {
+          "document": "08_bid_capacity_statement.pdf",
+          "field": "A max turnover",
+          "want": 6400000,
+          "got": 6400000,
+          "ok": true
+        },
+        {
+          "document": "08_bid_capacity_statement.pdf",
+          "field": "B commitments",
+          "want": 1000000,
+          "got": 1000000,
+          "ok": true
+        }
+      ],
+      "verdicts": {
+        "C1": {
+          "want": "MET",
+          "got": "MET",
+          "kind": "right",
+          "rule_only": "MET",
+          "ai": "met",
+          "reason": "Electrical contractor licence valid up to 31-12-2027"
+        },
+        "C2": {
+          "want": "MET",
+          "got": "MET",
+          "kind": "right",
+          "rule_only": "MET",
+          "ai": "met",
+          "reason": "Electrical category, class A, valid"
+        },
+        "C3": {
+          "want": "NOT_MET",
+          "got": "NOT_MET",
+          "kind": "right",
+          "rule_only": "NOT_MET",
+          "ai": "not_met",
+          "reason": "Average Rs. 58,00,000 is below the required Rs. 67,27,250"
+        },
+        "C4": {
+          "want": "MET",
+          "got": "MET",
+          "kind": "right",
+          "rule_only": "MET",
+          "ai": "met",
+          "reason": "Similar works counted: Rs. 55,00,000"
+        },
+        "C5": {
+          "want": "MET",
+          "got": "MET",
+          "kind": "right",
+          "rule_only": "MET",
+          "ai": "met",
+          "reason": "Bid capacity 2.5 x Rs. 64,00,000 x 1 - Rs. 10,00,000 = Rs. 1,50,00,000"
+        },
+        "C6": {
+          "want": "MET",
+          "got": "MET",
+          "kind": "right",
+          "rule_only": "MET",
+          "ai": "met",
+          "reason": "GSTIN 27ZZZFG0002B1Z5 is valid and matches PAN ZZZFG0002B"
+        },
+        "C7": {
+          "want": "MET",
+          "got": "MET",
+          "kind": "right",
+          "rule_only": "MET",
+          "ai": "met",
+          "reason": "PAN ZZZFG0002B in the name of Ganesh Power Works"
+        },
+        "C8": {
+          "want": "MET",
+          "got": "MET",
+          "kind": "right",
+          "rule_only": "MET",
+          "ai": "met",
+          "reason": "Supervisor competency certificate valid up to 31-12-2029"
+        }
+      },
+      "overall": {
+        "want": "DISQUALIFIED",
+        "got": "DISQUALIFIED"
+      },
+      "unread_pages": [],
+      "seconds": 33.4,
+      "usage": {
+        "extract": {
+          "calls": 8,
+          "input_tokens": 8060,
+          "cached_input_tokens": 2432,
+          "output_tokens": 3790,
+          "reasoning_tokens": 1408,
+          "models": {
+            "gpt-5-mini-2025-08-07 (flex)": {
+              "calls": 8,
+              "input_tokens": 8060,
+              "cached_input_tokens": 2432,
+              "output_tokens": 3790,
+              "reasoning_tokens": 1408
+            }
+          }
+        },
+        "find_parts": {
+          "calls": 1,
+          "input_tokens": 4629,
+          "cached_input_tokens": 0,
+          "output_tokens": 583,
+          "reasoning_tokens": 192,
+          "models": {
+            "gpt-5-mini-2025-08-07 (flex)": {
+              "calls": 1,
+              "input_tokens": 4629,
+              "cached_input_tokens": 0,
+              "output_tokens": 583,
+              "reasoning_tokens": 192
+            }
+          }
+        },
+        "match": {
+          "calls": 3,
+          "input_tokens": 6575,
+          "cached_input_tokens": 3584,
+          "output_tokens": 2655,
+          "reasoning_tokens": 1152,
+          "models": {
+            "gpt-5-mini-2025-08-07 (flex)": {
+              "calls": 3,
+              "input_tokens": 6575,
+              "cached_input_tokens": 3584,
+              "output_tokens": 2655,
+              "reasoning_tokens": 1152
+            }
+          }
+        },
+        "similar_work": {
+          "calls": 1,
+          "input_tokens": 183,
+          "cached_input_tokens": 0,
+          "output_tokens": 155,
+          "reasoning_tokens": 64,
+          "models": {
+            "gpt-5-mini-2025-08-07 (flex)": {
+              "calls": 1,
+              "input_tokens": 183,
+              "cached_input_tokens": 0,
+              "output_tokens": 155,
+              "reasoning_tokens": 64
+            }
+          }
+        }
+      }
+    },
+    "B3": {
+      "name": "Vidyut Engineering Services",
+      "designed_to_test": "Electrical contractor licence expired before bid end date",
+      "split": {
+        "pages": 8,
+        "pages_right": 8,
+        "documents": 8,
+        "documents_exact": 8,
+        "wrong_pages": [],
+        "missed": [],
+        "extra": []
+      },
+      "fields": [
+        {
+          "document": "01_electrical_contractor_licence.pdf",
+          "field": "valid_upto",
+          "want": "2026-09-30",
+          "got": "2026-09-30",
+          "ok": true
+        },
+        {
+          "document": "02_pwd_registration_certificate.pdf",
+          "field": "category",
+          "want": "Electrical",
+          "got": "Electrical",
+          "ok": true
+        },
+        {
+          "document": "02_pwd_registration_certificate.pdf",
+          "field": "class",
+          "want": "A",
+          "got": "A",
+          "ok": true
+        },
+        {
+          "document": "06_turnover_ca_certificate.pdf",
+          "field": "turnover_by_fy",
+          "want": {
+            "2023-24": 9000000,
+            "2024-25": 9500000,
+            "2025-26": 10000000
+          },
+          "got": {
+            "2023-24": 9000000,
+            "2024-25": 9500000,
+            "2025-26": 10000000
+          },
+          "ok": true
+        },
+        {
+          "document": "07_work_completion_certificate_1.pdf",
+          "field": "completed_value",
+          "want": 6000000,
+          "got": 6000000,
+          "ok": true
+        },
+        {
+          "document": "07_work_completion_certificate_1.pdf",
+          "field": "completion_date",
+          "want": "2023-06-30",
+          "got": "2023-06-30",
+          "ok": true
+        },
+        {
+          "document": "08_bid_capacity_statement.pdf",
+          "field": "A max turnover",
+          "want": 10000000,
+          "got": 10000000,
+          "ok": true
+        },
+        {
+          "document": "08_bid_capacity_statement.pdf",
+          "field": "B commitments",
+          "want": 5000000,
+          "got": 5000000,
+          "ok": true
+        }
+      ],
+      "verdicts": {
+        "C1": {
+          "want": "NOT_MET",
+          "got": "NOT_MET",
+          "kind": "right",
+          "rule_only": "NOT_MET",
+          "ai": "not_met",
+          "reason": "Electrical contractor licence expired on 30-09-2026, before the bid end date 15-12-2026"
+        },
+        "C2": {
+          "want": "MET",
+          "got": "MET",
+          "kind": "right",
+          "rule_only": "MET",
+          "ai": "met",
+          "reason": "Electrical category, class A, valid"
+        },
+        "C3": {
+          "want": "MET",
+          "got": "MET",
+          "kind": "right",
+          "rule_only": "MET",
+          "ai": "met",
+          "reason": "Average Rs. 95,00,000 meets Rs. 67,27,250"
+        },
+        "C4": {
+          "want": "MET",
+          "got": "MET",
+          "kind": "right",
+          "rule_only": "MET",
+          "ai": "met",
+          "reason": "Similar works counted: Rs. 60,00,000"
+        },
+        "C5": {
+          "want": "MET",
+          "got": "MET",
+          "kind": "right",
+          "rule_only": "MET",
+          "ai": "met",
+          "reason": "Bid capacity 2.5 x Rs. 1,00,00,000 x 1 - Rs. 50,00,000 = Rs. 2,00,00,000"
+        },
+        "C6": {
+          "want": "MET",
+          "got": "MET",
+          "kind": "right",
+          "rule_only": "MET",
+          "ai": "met",
+          "reason": "GSTIN 27ZZZFV0003C1Z5 is valid and matches PAN ZZZFV0003C"
+        },
+        "C7": {
+          "want": "MET",
+          "got": "MET",
+          "kind": "right",
+          "rule_only": "MET",
+          "ai": "met",
+          "reason": "PAN ZZZFV0003C in the name of Vidyut Engineering Services"
+        },
+        "C8": {
+          "want": "MET",
+          "got": "MET",
+          "kind": "right",
+          "rule_only": "MET",
+          "ai": "met",
+          "reason": "Supervisor competency certificate valid up to 31-12-2029"
+        }
+      },
+      "overall": {
+        "want": "DISQUALIFIED",
+        "got": "DISQUALIFIED"
+      },
+      "unread_pages": [],
+      "seconds": 31.4,
+      "usage": {
+        "extract": {
+          "calls": 8,
+          "input_tokens": 5764,
+          "cached_input_tokens": 0,
+          "output_tokens": 3953,
+          "reasoning_tokens": 1536,
+          "models": {
+            "gpt-5-mini-2025-08-07 (flex)": {
+              "calls": 8,
+              "input_tokens": 5764,
+              "cached_input_tokens": 0,
+              "output_tokens": 3953,
+              "reasoning_tokens": 1536
+            }
+          }
+        },
+        "find_parts": {
+          "calls": 1,
+          "input_tokens": 2328,
+          "cached_input_tokens": 0,
+          "output_tokens": 494,
+          "reasoning_tokens": 192,
+          "models": {
+            "gpt-5-mini-2025-08-07 (flex)": {
+              "calls": 1,
+              "input_tokens": 2328,
+              "cached_input_tokens": 0,
+              "output_tokens": 494,
+              "reasoning_tokens": 192
+            }
+          }
+        },
+        "match": {
+          "calls": 3,
+          "input_tokens": 6608,
+          "cached_input_tokens": 1792,
+          "output_tokens": 2561,
+          "reasoning_tokens": 1088,
+          "models": {
+            "gpt-5-mini-2025-08-07 (flex)": {
+              "calls": 3,
+              "input_tokens": 6608,
+              "cached_input_tokens": 1792,
+              "output_tokens": 2561,
+              "reasoning_tokens": 1088
+            }
+          }
+        },
+        "similar_work": {
+          "calls": 1,
+          "input_tokens": 180,
+          "cached_input_tokens": 0,
+          "output_tokens": 146,
+          "reasoning_tokens": 64,
+          "models": {
+            "gpt-5-mini-2025-08-07 (flex)": {
+              "calls": 1,
+              "input_tokens": 180,
+              "cached_input_tokens": 0,
+              "output_tokens": 146,
+              "reasoning_tokens": 64
+            }
+          }
+        }
+      }
+    },
+    "B4": {
+      "name": "Shree Sai Electric Contractors",
+      "designed_to_test": "Work completion certificate is an unreadable scan; quote 20% below estimate",
+      "split": {
+        "pages": 8,
+        "pages_right": 8,
+        "documents": 8,
+        "documents_exact": 8,
+        "wrong_pages": [],
+        "missed": [],
+        "extra": []
+      },
+      "fields": [
+        {
+          "document": "01_electrical_contractor_licence.pdf",
+          "field": "valid_upto",
+          "want": "2029-01-31",
+          "got": "2029-01-31",
+          "ok": true
+        },
+        {
+          "document": "02_pwd_registration_certificate.pdf",
+          "field": "category",
+          "want": "Electrical",
+          "got": "Electrical",
+          "ok": true
+        },
+        {
+          "document": "02_pwd_registration_certificate.pdf",
+          "field": "class",
+          "want": "A",
+          "got": "A",
+          "ok": true
+        },
+        {
+          "document": "06_turnover_ca_certificate.pdf",
+          "field": "turnover_by_fy",
+          "want": {
+            "2023-24": 8000000,
+            "2024-25": 8800000,
+            "2025-26": 9600000
+          },
+          "got": {
+            "2023-24": 8000000,
+            "2024-25": 8800000,
+            "2025-26": 9600000
+          },
+          "ok": true
+        },
+        {
+          "document": "08_bid_capacity_statement.pdf",
+          "field": "A max turnover",
+          "want": 9600000,
+          "got": 9600000,
+          "ok": true
+        },
+        {
+          "document": "08_bid_capacity_statement.pdf",
+          "field": "B commitments",
+          "want": 4000000,
+          "got": 4000000,
+          "ok": true
+        }
+      ],
+      "verdicts": {
+        "C1": {
+          "want": "MET",
+          "got": "MET",
+          "kind": "right",
+          "rule_only": "MET",
+          "ai": "met",
+          "reason": "Electrical contractor licence valid up to 31-01-2029"
+        },
+        "C2": {
+          "want": "MET",
+          "got": "MET",
+          "kind": "right",
+          "rule_only": "MET",
+          "ai": "met",
+          "reason": "Electrical category, class A, valid"
+        },
+        "C3": {
+          "want": "MET",
+          "got": "MET",
+          "kind": "right",
+          "rule_only": "MET",
+          "ai": "met",
+          "reason": "Average Rs. 88,00,000 meets Rs. 67,27,250"
+        },
+        "C4": {
+          "want": "UNCLEAR",
+          "got": "UNCLEAR",
+          "kind": "right",
+          "rule_only": "UNCLEAR",
+          "ai": "doubtful",
+          "reason": "Name of work in merged (p 7-7).pdf is not clearly readable"
+        },
+        "C5": {
+          "want": "MET",
+          "got": "MET",
+          "kind": "right",
+          "rule_only": "MET",
+          "ai": "met",
+          "reason": "Bid capacity 2.5 x Rs. 96,00,000 x 1 - Rs. 40,00,000 = Rs. 2,00,00,000"
+        },
+        "C6": {
+          "want": "MET",
+          "got": "MET",
+          "kind": "right",
+          "rule_only": "MET",
+          "ai": "met",
+          "reason": "GSTIN 27ZZZFS0004D1Z5 is valid and matches PAN ZZZFS0004D"
+        },
+        "C7": {
+          "want": "MET",
+          "got": "MET",
+          "kind": "right",
+          "rule_only": "MET",
+          "ai": "met",
+          "reason": "PAN ZZZFS0004D in the name of Shree Sai Electric Contractors"
+        },
+        "C8": {
+          "want": "MET",
+          "got": "MET",
+          "kind": "right",
+          "rule_only": "MET",
+          "ai": "met",
+          "reason": "Supervisor competency certificate valid up to 31-12-2029"
+        }
+      },
+      "overall": {
+        "want": "CLARIFICATION_NEEDED",
+        "got": "CLARIFICATION_NEEDED"
+      },
+      "unread_pages": [
+        7
+      ],
+      "seconds": 36.1,
+      "usage": {
+        "extract": {
+          "calls": 8,
+          "input_tokens": 8020,
+          "cached_input_tokens": 2688,
+          "output_tokens": 4019,
+          "reasoning_tokens": 1664,
+          "models": {
+            "gpt-5-mini-2025-08-07 (flex)": {
+              "calls": 8,
+              "input_tokens": 8020,
+              "cached_input_tokens": 2688,
+              "output_tokens": 4019,
+              "reasoning_tokens": 1664
+            }
+          }
+        },
+        "find_parts": {
+          "calls": 1,
+          "input_tokens": 4589,
+          "cached_input_tokens": 0,
+          "output_tokens": 923,
+          "reasoning_tokens": 448,
+          "models": {
+            "gpt-5-mini-2025-08-07 (flex)": {
+              "calls": 1,
+              "input_tokens": 4589,
+              "cached_input_tokens": 0,
+              "output_tokens": 923,
+              "reasoning_tokens": 448
+            }
+          }
+        },
+        "match": {
+          "calls": 3,
+          "input_tokens": 6624,
+          "cached_input_tokens": 3584,
+          "output_tokens": 2749,
+          "reasoning_tokens": 1344,
+          "models": {
+            "gpt-5-mini-2025-08-07 (flex)": {
+              "calls": 3,
+              "input_tokens": 6624,
+              "cached_input_tokens": 3584,
+              "output_tokens": 2749,
+              "reasoning_tokens": 1344
+            }
+          }
+        },
+        "similar_work": {
+          "calls": 1,
+          "input_tokens": 164,
+          "cached_input_tokens": 0,
+          "output_tokens": 211,
+          "reasoning_tokens": 128,
+          "models": {
+            "gpt-5-mini-2025-08-07 (flex)": {
+              "calls": 1,
+              "input_tokens": 164,
+              "cached_input_tokens": 0,
+              "output_tokens": 211,
+              "reasoning_tokens": 128
+            }
+          }
+        }
+      }
+    },
+    "B5": {
+      "name": "Om Electricals & Contractors",
+      "designed_to_test": "Bid capacity below estimated cost; similar work met through the two-works route",
+      "split": {
+        "pages": 9,
+        "pages_right": 9,
+        "documents": 9,
+        "documents_exact": 9,
+        "wrong_pages": [],
+        "missed": [],
+        "extra": []
+      },
+      "fields": [
+        {
+          "document": "01_electrical_contractor_licence.pdf",
+          "field": "valid_upto",
+          "want": "2028-06-30",
+          "got": "2028-06-30",
+          "ok": true
+        },
+        {
+          "document": "02_pwd_registration_certificate.pdf",
+          "field": "category",
+          "want": "Electrical",
+          "got": "Electrical",
+          "ok": true
+        },
+        {
+          "document": "02_pwd_registration_certificate.pdf",
+          "field": "class",
+          "want": "A",
+          "got": "A",
+          "ok": true
+        },
+        {
+          "document": "06_turnover_ca_certificate.pdf",
+          "field": "turnover_by_fy",
+          "want": {
+            "2023-24": 9000000,
+            "2024-25": 9800000,
+            "2025-26": 10500000
+          },
+          "got": {
+            "2023-24": 9000000,
+            "2024-25": 9800000,
+            "2025-26": 10500000
+          },
+          "ok": true
+        },
+        {
+          "document": "07_work_completion_certificate_1.pdf",
+          "field": "completed_value",
+          "want": 4200000,
+          "got": 4200000,
+          "ok": true
+        },
+        {
+          "document": "07_work_completion_certificate_1.pdf",
+          "field": "completion_date",
+          "want": "2023-01-20",
+          "got": "2023-01-20",
+          "ok": true
+        },
+        {
+          "document": "07_work_completion_certificate_2.pdf",
+          "field": "completed_value",
+          "want": 4500000,
+          "got": 4500000,
+          "ok": true
+        },
+        {
+          "document": "07_work_completion_certificate_2.pdf",
+          "field": "completion_date",
+          "want": "2025-05-30",
+          "got": "2025-05-30",
+          "ok": true
+        },
+        {
+          "document": "08_bid_capacity_statement.pdf",
+          "field": "A max turnover",
+          "want": 10500000,
+          "got": 10500000,
+          "ok": true
+        },
+        {
+          "document": "08_bid_capacity_statement.pdf",
+          "field": "B commitments",
+          "want": 16000000,
+          "got": 16000000,
+          "ok": true
+        }
+      ],
+      "verdicts": {
+        "C1": {
+          "want": "MET",
+          "got": "MET",
+          "kind": "right",
+          "rule_only": "MET",
+          "ai": "met",
+          "reason": "Electrical contractor licence valid up to 30-06-2028"
+        },
+        "C2": {
+          "want": "MET",
+          "got": "MET",
+          "kind": "right",
+          "rule_only": "MET",
+          "ai": "met",
+          "reason": "Electrical category, class A, valid"
+        },
+        "C3": {
+          "want": "MET",
+          "got": "MET",
+          "kind": "right",
+          "rule_only": "MET",
+          "ai": "met",
+          "reason": "Average Rs. 97,66,667 meets Rs. 67,27,250"
+        },
+        "C4": {
+          "want": "MET",
+          "got": "UNCLEAR",
+          "kind": "unclear",
+          "rule_only": "MET",
+          "ai": "not_met",
+          "reason": "Similar works counted: Rs. 45,00,000, Rs. 42,00,000. But check: Work completion certificates show Rs.42,00,000 and Rs.45,00,000, below the required single-work threshold Rs.53,81,800 and other thresholds."
+        },
+        "C5": {
+          "want": "NOT_MET",
+          "got": "NOT_MET",
+          "kind": "right",
+          "rule_only": "NOT_MET",
+          "ai": "not_met",
+          "reason": "Bid capacity 2.5 x Rs. 1,05,00,000 x 1 - Rs. 1,60,00,000 = Rs. 1,02,50,000, below the estimated cost Rs. 1,34,54,500"
+        },
+        "C6": {
+          "want": "MET",
+          "got": "MET",
+          "kind": "right",
+          "rule_only": "MET",
+          "ai": "met",
+          "reason": "GSTIN 27ZZZFO0005E1Z5 is valid and matches PAN ZZZFO0005E"
+        },
+        "C7": {
+          "want": "MET",
+          "got": "MET",
+          "kind": "right",
+          "rule_only": "MET",
+          "ai": "met",
+          "reason": "PAN ZZZFO0005E in the name of Om Electricals & Contractors"
+        },
+        "C8": {
+          "want": "MET",
+          "got": "MET",
+          "kind": "right",
+          "rule_only": "MET",
+          "ai": "met",
+          "reason": "Supervisor competency certificate valid up to 31-12-2029"
+        }
+      },
+      "overall": {
+        "want": "DISQUALIFIED",
+        "got": "DISQUALIFIED"
+      },
+      "unread_pages": [],
+      "seconds": 33.5,
+      "usage": {
+        "extract": {
+          "calls": 9,
+          "input_tokens": 6656,
+          "cached_input_tokens": 0,
+          "output_tokens": 4633,
+          "reasoning_tokens": 1728,
+          "models": {
+            "gpt-5-mini-2025-08-07 (flex)": {
+              "calls": 9,
+              "input_tokens": 6656,
+              "cached_input_tokens": 0,
+              "output_tokens": 4633,
+              "reasoning_tokens": 1728
+            }
+          }
+        },
+        "find_parts": {
+          "calls": 2,
+          "input_tokens": 3662,
+          "cached_input_tokens": 1024,
+          "output_tokens": 544,
+          "reasoning_tokens": 192,
+          "models": {
+            "gpt-5-mini-2025-08-07 (flex)": {
+              "calls": 2,
+              "input_tokens": 3662,
+              "cached_input_tokens": 1024,
+              "output_tokens": 544,
+              "reasoning_tokens": 192
+            }
+          }
+        },
+        "match": {
+          "calls": 3,
+          "input_tokens": 7112,
+          "cached_input_tokens": 1792,
+          "output_tokens": 2869,
+          "reasoning_tokens": 1408,
+          "models": {
+            "gpt-5-mini-2025-08-07 (flex)": {
+              "calls": 3,
+              "input_tokens": 7112,
+              "cached_input_tokens": 1792,
+              "output_tokens": 2869,
+              "reasoning_tokens": 1408
+            }
+          }
+        },
+        "similar_work": {
+          "calls": 2,
+          "input_tokens": 362,
+          "cached_input_tokens": 0,
+          "output_tokens": 270,
+          "reasoning_tokens": 128,
+          "models": {
+            "gpt-5-mini-2025-08-07 (flex)": {
+              "calls": 2,
+              "input_tokens": 362,
+              "cached_input_tokens": 0,
+              "output_tokens": 270,
+              "reasoning_tokens": 128
+            }
+          }
+        }
+      }
+    }
+  },
+  "totals": {
+    "verdicts": 40,
+    "right": 39,
+    "false_met": 0,
+    "false_not_met": 0,
+    "unclear": 1,
+    "unclear_total": 2,
+    "overall_right": 5,
+    "bidders": 5,
+    "pages": 41,
+    "pages_right": 41,
+    "documents": 41,
+    "documents_exact": 41,
+    "fields": 40,
+    "fields_right": 40,
+    "stages": {
+      "extract": {
+        "calls": 41,
+        "input_tokens": 36617,
+        "cached_input_tokens": 7552,
+        "output_tokens": 20785,
+        "reasoning_tokens": 8128,
+        "models": {
+          "gpt-5-mini-2025-08-07 (flex)": {
+            "calls": 41,
+            "input_tokens": 36617,
+            "cached_input_tokens": 7552,
+            "output_tokens": 20785,
+            "reasoning_tokens": 8128
+          }
+        },
+        "usd": 0.024512525
+      },
+      "find_parts": {
+        "calls": 6,
+        "input_tokens": 19894,
+        "cached_input_tokens": 5632,
+        "output_tokens": 3163,
+        "reasoning_tokens": 1216,
+        "models": {
+          "gpt-5-mini-2025-08-07 (flex)": {
+            "calls": 6,
+            "input_tokens": 19894,
+            "cached_input_tokens": 5632,
+            "output_tokens": 3163,
+            "reasoning_tokens": 1216
+          }
+        },
+        "usd": 0.00501615
+      },
+      "match": {
+        "calls": 15,
+        "input_tokens": 33731,
+        "cached_input_tokens": 14464,
+        "output_tokens": 13563,
+        "reasoning_tokens": 5952,
+        "models": {
+          "gpt-5-mini-2025-08-07 (flex)": {
+            "calls": 15,
+            "input_tokens": 33731,
+            "cached_input_tokens": 14464,
+            "output_tokens": 13563,
+            "reasoning_tokens": 5952
+          }
+        },
+        "usd": 0.016152174999999998
+      },
+      "similar_work": {
+        "calls": 6,
+        "input_tokens": 1071,
+        "cached_input_tokens": 0,
+        "output_tokens": 914,
+        "reasoning_tokens": 448,
+        "models": {
+          "gpt-5-mini-2025-08-07 (flex)": {
+            "calls": 6,
+            "input_tokens": 1071,
+            "cached_input_tokens": 0,
+            "output_tokens": 914,
+            "reasoning_tokens": 448
+          }
+        },
+        "usd": 0.001047875
+      }
+    },
+    "usage": {
+      "calls": 68,
+      "input_tokens": 91313,
+      "cached_input_tokens": 27648,
+      "output_tokens": 38425,
+      "reasoning_tokens": 15744,
+      "models": {
+        "gpt-5-mini-2025-08-07 (flex)": {
+          "calls": 68,
+          "input_tokens": 91313,
+          "cached_input_tokens": 27648,
+          "output_tokens": 38425,
+          "reasoning_tokens": 15744
+        }
+      }
+    },
+    "usd": 0.046728725,
+    "agreement": 0.975
+  },
+  "gate": {
+    "passed": false,
+    "problems": [
+      "UNCLEAR rose 1 -> 2",
+      "verdict agreement fell 100% -> 98%"
+    ]
+  }
+}

@@ -1,0 +1,153 @@
+# Local development stack: API + PostgreSQL (pgvector) + Redis + S3 object storage (SeaweedFS).
+#   docker compose up -d        start everything
+#   docker compose logs -f api  follow API logs
+#   docker compose down         stop (data stays in volumes; add -v to wipe it)
+
+name: mahatender
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "5433:5432"   # 5433 on your Mac: a local PostgreSQL may already use 5432
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # S3-compatible object storage (SeaweedFS, Apache-2.0). Any S3 server can replace it.
+  storage:
+    image: chrislusf/seaweedfs:4.55
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        mkdir -p /etc/seaweedfs
+        cat > /etc/seaweedfs/s3.json <<EOF
+        {"identities":[{"name":"app","credentials":[{"accessKey":"$${S3_ACCESS_KEY}","secretKey":"$${S3_SECRET_KEY}"}],
+          "actions":["Admin","Read","Write","List","Tagging"]}]}
+        EOF
+        # Small volumes for local dev: the 30 GB default leaves room for only a few on
+        # Docker's disk, and each bucket needs its own, so a second bucket ran out of space.
+        exec weed server -dir=/data -s3 -s3.port=8333 -s3.config=/etc/seaweedfs/s3.json \
+          -master.volumeSizeLimitMB=256 -volume.max=50
+    environment:
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY}
+      S3_SECRET_KEY: ${S3_SECRET_KEY}
+    ports:
+      - "8333:8333"   # S3 API
+      - "8888:8888"   # file browser: http://localhost:8888
+    volumes:
+      - storage_data:/data
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8333/healthz"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # One-off job: creates the documents bucket if it's missing, then exits.
+  # Safe on every start (idempotent): an existing bucket is left alone.
+  # Retries because "storage" turns healthy when its S3 port answers, which can be before
+  # its master is ready ("raft.Server: Not current leader"); a failed list then looked like
+  # a missing bucket, the create hit "already exists", and api/worker never started.
+  storage-init:
+    image: chrislusf/seaweedfs:4.55
+    depends_on:
+      storage:
+        condition: service_healthy
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        for attempt in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do
+          if echo "s3.bucket.list" | weed shell -master=storage:9333 2>&1 | grep -qw "$${S3_BUCKET}"; then
+            echo "bucket $${S3_BUCKET} already exists"
+            exit 0
+          fi
+          out=$$(echo "s3.bucket.create -name $${S3_BUCKET}" | weed shell -master=storage:9333 2>&1)
+          echo "$$out"
+          if echo "$$out" | grep -q "already exists"; then
+            echo "bucket $${S3_BUCKET} already exists"
+            exit 0
+          fi
+          if echo "$$out" | grep -qi "created bucket" && ! echo "$$out" | grep -qi "error"; then
+            exit 0
+          fi
+          echo "storage not ready yet (attempt $$attempt), retrying in 2s"
+          sleep 2
+        done
+        echo "could not create bucket $${S3_BUCKET}" >&2
+        exit 1
+    environment:
+      S3_BUCKET: ${S3_BUCKET}
+
+  api:
+    build: ./backend
+    env_file: .env
+    environment: &backend-env   # "&" names this block so the worker can reuse it ("*")
+      # inside Docker, services reach each other by name, not localhost
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"   # container-to-container port, not the 5433 mapped to your Mac
+      REDIS_URL: redis://redis:6379/0
+      S3_ENDPOINT_URL: http://storage:8333
+      # Email: Mailpit unless .env names a real mail server (then that one is used)
+      SMTP_HOST: ${SMTP_HOST:-mailpit}
+      SMTP_PORT: ${SMTP_PORT:-1025}
+      SMTP_TLS: ${SMTP_TLS:-false}
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend/app:/app/app   # live reload while developing
+      - ./domain:/domain:ro      # document types and criteria templates (read-only)
+    depends_on: &backend-deps
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      storage-init:
+        condition: service_completed_successfully
+
+  # Background jobs (Celery). Same image and settings as the API, different command.
+  # Celery doesn't auto-reload: after changing job code run `docker compose restart worker`.
+  # WORKER_CONCURRENCY jobs run at once (one process each): a bidder's documents are read
+  # side by side instead of 2 at a time. Each job keeps at most 4 AI calls in flight.
+  worker:
+    build: ./backend
+    env_file: .env
+    environment: *backend-env
+    command: celery -A app.worker.celery_app worker --loglevel=INFO --concurrency=${WORKER_CONCURRENCY:-8}
+    volumes:
+      - ./backend/app:/app/app
+      - ./domain:/domain:ro
+    depends_on: *backend-deps
+
+  # Catches every email locally: inbox at http://localhost:8025, nothing is delivered.
+  mailpit:
+    image: axllent/mailpit:v1.21
+    ports:
+      - "8025:8025"   # web inbox
+      - "1025:1025"   # SMTP
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  redis_data:
+  storage_data:

@@ -1,0 +1,29 @@
+# Where this template's blank files come from (see backend/scripts/make_blanks.py).
+# Mahatenders notice 26 of 2026-27, Dhule Electrical Division.
+dtp: 2026_PWDM_1356755_1/2185PDFDTP.pdf   # Est. 2185
+boq: 2026_PWDM_1356755_6/BOQ_2314858.xls  # Est. 2296: the most room in its BOQ cells
+# page: [[x0, x1, y0, y1], ...] boxes on each text object's start x and baseline y
+remove:
+  1: [[80, 570, 360, 392], [80, 350, 305, 308], [170, 445, 457, 461]]
+  2: [[76, 525, 430, 461], [76, 290, 389, 392], [76, 390, 348, 352], [140, 400, 490, 494]]
+  4:
+    - [185, 410, 673, 678]   # E-TENDER NOTICE No. ..
+    - [25, 200, 478, 513]    # name of work cell
+    - [205, 500, 493, 497]   # cost, EMD, SD, time, fee
+    - [510, 572, 465, 527]   # eligibility cell
+    - [275, 380, 385, 388]   # download period start
+    - [436, 545, 386, 389]   # download period end
+    - [275, 380, 356, 358.5] # submission start
+    - [436, 545, 355, 357]   # submission end
+    - [255, 365, 332, 334.5] # opening
+  13: [[200, 580, 633, 646]]
+  15:
+    - [370, 570, 601, 604]   # name of work, first line (not its label)
+    - [280, 570, 582, 594]   # name of work, next lines
+    - [538, 552, 534, 537]   # ".00" pieces after figures that are replaced
+    - [519, 532, 453, 456]
+    - [537, 550, 419, 422]
+  24: [[166, 531, 594, 631]]  # defect liability sentence, first four lines
+estimate_pages: [57, 63]
+boq_text: {"4,0": "Name of Work:", "12,1": ""}
+boq_zero: ["12,5"]

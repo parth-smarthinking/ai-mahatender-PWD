@@ -1,0 +1,76 @@
+# Regions of the Public Works Department, Maharashtra, and the districts in each.
+# Used to file tenders by region (Technical and Price Evaluation filters). The region of an
+# uploaded tender is guessed from the district names printed in its papers (no AI); the officer
+# can change it. Add a region or a district here: no code change is needed.
+# `names`: how a district may be written (English, old names, Marathi), matched as whole words.
+
+regions:
+  - code: mumbai
+    name: Mumbai
+    name_mr: मुंबई
+    districts:
+      - names: [Mumbai, Bombay, Mumbai City, Mumbai Suburban, मुंबई]
+
+  - code: konkan
+    name: Konkan
+    name_mr: कोकण
+    districts:
+      - names: [Thane, ठाणे]
+      - names: [Palghar, पालघर]
+      - names: [Raigad, Raigarh, रायगड]
+      - names: [Ratnagiri, रत्नागिरी]
+      - names: [Sindhudurg, सिंधुदुर्ग]
+
+  - code: pune
+    name: Pune
+    name_mr: पुणे
+    districts:
+      - names: [Pune, Poona, पुणे]
+      - names: [Satara, सातारा]
+      - names: [Sangli, सांगली]
+      - names: [Kolhapur, कोल्हापूर]
+      - names: [Solapur, Sholapur, सोलापूर]
+
+  - code: nashik
+    name: Nashik
+    name_mr: नाशिक
+    districts:
+      - names: [Nashik, Nasik, नाशिक]
+      - names: [Dhule, धुळे]
+      - names: [Nandurbar, नंदुरबार]
+      - names: [Jalgaon, जळगाव]
+      - names: [Ahmednagar, Ahilyanagar, Ahmadnagar, अहमदनगर, अहिल्यानगर]
+
+  - code: chhatrapati_sambhajinagar
+    name: Chhatrapati Sambhajinagar
+    name_mr: छत्रपती संभाजीनगर
+    districts:
+      - names: [Chhatrapati Sambhajinagar, Sambhajinagar, Aurangabad, छत्रपती संभाजीनगर, औरंगाबाद]
+      - names: [Jalna, जालना]
+      - names: [Beed, बीड]  # not "Bid": that word is in every tender paper
+      - names: [Parbhani, परभणी]
+      - names: [Hingoli, हिंगोली]
+      - names: [Nanded, नांदेड]
+      - names: [Latur, लातूर]
+      - names: [Dharashiv, Osmanabad, धाराशिव, उस्मानाबाद]
+
+  - code: amravati
+    name: Amravati
+    name_mr: अमरावती
+    districts:
+      - names: [Amravati, Amaravati, अमरावती]
+      - names: [Akola, अकोला]
+      - names: [Washim, वाशिम]
+      - names: [Buldhana, Buldana, बुलढाणा]
+      - names: [Yavatmal, यवतमाळ]
+
+  - code: nagpur
+    name: Nagpur
+    name_mr: नागपूर
+    districts:
+      - names: [Nagpur, नागपूर]
+      - names: [Wardha, वर्धा]
+      - names: [Bhandara, भंडारा]
+      - names: [Gondia, Gondiya, गोंदिया]
+      - names: [Chandrapur, चंद्रपूर]
+      - names: [Gadchiroli, गडचिरोली]
