@@ -1,6 +1,6 @@
 "use client";
 
-import { Loader2, MapPin } from "lucide-react";
+import { ChevronDown, Loader2, MapPin } from "lucide-react";
 import { useState, useTransition } from "react";
 
 import { REGIONS, type Region } from "@/lib/regions";
@@ -46,7 +46,7 @@ export function RegionPicker({
         {pending ? <Loader2 className="size-3.5 animate-spin" aria-hidden /> : <MapPin className="size-3.5" aria-hidden />}
         <span className="sr-only">{labels.region}</span>
         {name}
-        <span className="pointer-events-none absolute right-2 text-[10px]" aria-hidden>▾</span>
+        <ChevronDown className="pointer-events-none absolute right-2 size-3.5" aria-hidden />
         <select suppressHydrationWarning
           value={region ?? ""}
           disabled={pending}

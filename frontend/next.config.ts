@@ -21,6 +21,7 @@ const nextConfig: NextConfig = {
   allowedDevOrigins: [...lanAddresses, ...extraOrigins],
   cacheComponents: true,
   partialPrefetching: true,
+  devIndicators: false, // the round "N" button covered the user's name
   turbopack: {
     rules: {
       "*.css": {

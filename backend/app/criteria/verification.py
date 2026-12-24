@@ -534,6 +534,13 @@ NOTHING_TO_SHOW = re.compile(
     re.IGNORECASE,
 )
 
+# A "met" whose own reason says the opposite is no pass.
+SAYS_NOT_MET = re.compile(
+    r"\bnot (?:clearly |fully |strictly |entirely )?(?:met|satisfied|fulfilled)\b|"
+    r"\bdoes not (?:clearly |fully )?(?:meet|satisfy)\b",
+    re.IGNORECASE,
+)
+
 
 def _with_ai(
     criterion: Criterion, base: Outcome, answer: dict[str, Any], bid: BidFacts, low: float
@@ -578,6 +585,8 @@ def _with_ai(
         if status is ResultStatus.MET and stranger:
             status = ResultStatus.UNCLEAR
             reason = f"In the name of '{stranger}', not '{bid.company_name}'. {reason}"
+        if status is ResultStatus.MET and SAYS_NOT_MET.search(reason):
+            status = ResultStatus.UNCLEAR
         details["found_by_ai"] = status is ResultStatus.MET
         text = f"Not found in the bidder's files. {reason}" if found == "not_found" else reason
         if found == "not_found" and elsewhere:

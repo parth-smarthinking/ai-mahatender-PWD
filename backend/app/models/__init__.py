@@ -10,6 +10,8 @@ from app.models.enums import (
     EmailStatus,
     JobStatus,
     ResultStatus,
+    SignatureStatus,
+    SignerSide,
     TenderSource,
     TenderStatus,
     UserRole,
@@ -18,7 +20,9 @@ from app.models.evaluation import CriterionResult
 from app.models.organization import Company, Department, User
 from app.models.page_words import PageWords
 from app.models.precheck import Precheck
+from app.models.saved_reading import SavedReading
 from app.models.shortfall import BidShortfall
+from app.models.signature import BidSignature
 from app.models.system import AuditLog, Job
 from app.models.tender import Bid, Criterion, Document, Tender, TenderChecklist
 from app.models.tender_draft import TenderDraft, TenderDraftVersion
@@ -28,6 +32,7 @@ __all__ = [
     "Base",
     "Bid",
     "BidShortfall",
+    "BidSignature",
     "BidStatus",
     "Company",
     "Criterion",
@@ -43,6 +48,9 @@ __all__ = [
     "PageWords",
     "Precheck",
     "ResultStatus",
+    "SavedReading",
+    "SignatureStatus",
+    "SignerSide",
     "Tender",
     "TenderChecklist",
     "TenderDraft",

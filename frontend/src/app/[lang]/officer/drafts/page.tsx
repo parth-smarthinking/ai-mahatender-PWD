@@ -23,6 +23,7 @@ export async function generateMetadata() {
 export default async function DraftsPage() {
   const [dict, locale] = await Promise.all([getDictionary(), getLocale()]);
   const d = dict.drafts;
+  const names: Record<string, string> = d.templateNames; // a template not named there keeps its own title
   const [templates, drafts] = await Promise.all([listDraftTemplates(), listDrafts()]);
   const recent = [...drafts].sort((a, b) => b.updated_at.localeCompare(a.updated_at));
 
@@ -44,7 +45,8 @@ export default async function DraftsPage() {
               locale={locale}
               templates={templates.map((t) => ({
                 key: t.key,
-                title: t.title,
+                title: names[t.key] ?? t.title,
+                search: t.title, // the English name can be searched on the Marathi page too
                 division: t.division,
                 steps: t.steps.length,
                 fields: t.fields.length,
@@ -61,7 +63,7 @@ export default async function DraftsPage() {
             <span className="figures font-mono text-sm text-muted-foreground">{String(recent.length).padStart(2, "0")}</span>
           </h2>
           {recent.length === 0 ? (
-            <p className="ruled rounded-md border border-dashed p-8 text-center text-muted-foreground">{d.listEmpty}</p>
+            <p className="rounded-md border border-dashed p-8 text-center text-muted-foreground">{d.listEmpty}</p>
           ) : (
             /* A register: one ruled sheet, each row led by its notice number */
             <ul className="divide-y divide-rule overflow-hidden rounded-md border bg-card shadow-paper">

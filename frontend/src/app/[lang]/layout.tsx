@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { IBM_Plex_Mono, IBM_Plex_Sans_Devanagari, Plus_Jakarta_Sans } from "next/font/google";
 
 import { ConfirmProvider } from "@/components/confirm-dialog";
+import { ErrorTextProvider } from "@/components/error-text";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { locales } from "@/i18n/config";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
@@ -30,11 +31,15 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
   const [locale, dict] = await Promise.all([getLocale(), getDictionary()]);
+  const e = dict.errorPage;
+  const errorLabels = { title: e.title, hint: e.hint, retry: e.retry, home: e.home, homeHref: `/${locale}/officer` };
   return (
     <html lang={locale} className={`${jakarta.variable} ${sansDeva.variable} ${mono.variable}`}>
       <body className="min-h-svh">
         <TooltipProvider delayDuration={200}>
-          <ConfirmProvider cancel={dict.common.cancel}>{children}</ConfirmProvider>
+          <ConfirmProvider cancel={dict.common.cancel}>
+            <ErrorTextProvider labels={errorLabels}>{children}</ErrorTextProvider>
+          </ConfirmProvider>
         </TooltipProvider>
       </body>
     </html>

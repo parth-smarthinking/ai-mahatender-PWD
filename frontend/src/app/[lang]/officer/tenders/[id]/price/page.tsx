@@ -1,5 +1,5 @@
 import { AlertTriangle, Info, Trophy } from "lucide-react";
-import { notFound } from "next/navigation";
+import { redirect } from "next/navigation";
 
 import { IdTag, PageHeader } from "@/components/page-header";
 import { Pill, StatusBadge } from "@/components/status-badge";
@@ -16,7 +16,7 @@ export async function generateMetadata() {
 export default async function PricePage({ params }: PageProps<"/[lang]/officer/tenders/[id]/price">) {
   const { id } = await params;
   const [dict, locale, detail] = await Promise.all([getDictionary(), getLocale(), getTenderDetail(id)]);
-  if (!detail) notFound();
+  if (!detail) redirect(`/${locale}/officer/evaluations/${id}`); // a real tender: the live price page
   const { tender, boq } = detail;
   const p = dict.price;
 

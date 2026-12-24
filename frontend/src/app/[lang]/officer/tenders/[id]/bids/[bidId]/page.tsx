@@ -9,11 +9,14 @@ import { getCurrentUser } from "@/lib/auth";
 import { getTender } from "@/lib/data";
 import { CRITERIA_EDITABLE, OPEN_BID, getBidEvaluation, getBidProgress, getChecklist } from "@/lib/evaluation-api";
 import { getShortfall } from "@/lib/shortfall-api";
+import { toReview } from "@/lib/signatures";
+import { getSignatures } from "@/lib/signatures-api";
 import { documentIsPending, listDocuments } from "@/lib/tenders-api";
 
 import { ChecklistStep } from "./checklist-step";
 import { LegacyBid } from "./legacy-bid";
 import { ResultsStep } from "./results-step";
+import { SignaturesStep } from "./signatures-step";
 import { UploadStep } from "./upload-step";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/officer/tenders/[id]/bids/[bidId]">) {
@@ -21,7 +24,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/officer/te
   return { title: (await getBidEvaluation(id, bidId))?.company ?? "Bid" };
 }
 
-/** One bidder in three steps: upload the files, confirm the checklist, see the results. */
+/** One bidder in four steps: upload the files, confirm the checklist, check the signatures, see the results. */
 export default async function BidPage({
   params,
   searchParams,
@@ -38,7 +41,9 @@ export default async function BidPage({
   const checklist = await getChecklist(id);
   if (!checklist && !CRITERIA_EDITABLE.includes(tender.status)) return <LegacyBid id={id} bidId={bidId} />;
 
-  const [documents, shortfall, progress] = await Promise.all([listDocuments(id, bidId), getShortfall(id, bidId), getBidProgress(id, bidId)]);
+  const [documents, shortfall, progress, signatures] = await Promise.all([
+    listDocuments(id, bidId), getShortfall(id, bidId), getBidProgress(id, bidId), getSignatures(id, bidId),
+  ]);
   const f = dict.flow;
   const base = `/${locale}/officer/tenders/${id}`;
   const here = (step: Step) => `${base}/bids/${bidId}?step=${step}`;
@@ -57,6 +62,7 @@ export default async function BidPage({
   const step: Step =
     asked === "upload" ? "upload"
     : asked === "checklist" && canContinue ? "checklist"
+    : asked === "signatures" && signatures && documents.length > 0 ? "signatures"
     : asked === "results" && verified ? "results"
     : verified && asked === undefined ? "results" : "upload";
 
@@ -83,6 +89,8 @@ export default async function BidPage({
         steps={[
           { id: "upload", label: f.steps.upload, href: here("upload"), done: canContinue },
           { id: "checklist", label: f.steps.checklist, href: canContinue ? here("checklist") : undefined, done: bid.results.length > 0 },
+          { id: "signatures", label: f.steps.signatures, href: signatures && documents.length > 0 ? here("signatures") : undefined,
+            done: signatures?.state === "done" && signatures.signatures.length > 0 && toReview(signatures) === 0 },
           { id: "results", label: f.steps.results, href: verified ? here("results") : undefined, done: isFinal && !stale },
         ]}
       />
@@ -96,9 +104,14 @@ export default async function BidPage({
         <ChecklistStep locale={locale} fields={fields} tender={tender} checklist={checklist}
           canEdit={canVerify && CRITERIA_EDITABLE.includes(tender.status)} />
       )}
+      {step === "signatures" && signatures && (
+        <SignaturesStep dict={dict} fields={fields} list={signatures} documents={documents}
+          canDecide={canVerify && OPEN_BID.includes(bid.bid_status)} />
+      )}
       {step === "results" && (
         <ResultsStep dict={dict} locale={locale} fields={fields} bid={bid} progress={progress} canVerify={canVerify}
           checklistCurrent={checklist?.sources_current === true} filesReady={canContinue} checklistHref={here("checklist")} documents={documents}
+          signaturesLeft={toReview(signatures)} signaturesHref={here("signatures")}
           canRaiseShortfall={canVerify && !shortfall && ["submitted", "under_evaluation", "clarification_requested"].includes(bid.bid_status)} />
       )}
     </>

@@ -73,7 +73,7 @@ export function OutcomeBars({
   );
 }
 
-/** Horizontal bars: which requirements kept bidders from qualifying. One hue (navy). */
+/** Horizontal bars: which requirements are not met or unclear. One hue (navy). */
 export function ReasonBars({
   rows,
   countLabel,
@@ -90,8 +90,8 @@ export function ReasonBars({
         const name = tr(row.title, locale);
         const text = fill(countLabel, { n: row.count });
         return (
-          <li key={row.code} className="grid grid-cols-[minmax(0,9.5rem)_1fr] items-center gap-3 text-sm sm:grid-cols-[minmax(0,12rem)_1fr]">
-            <span className="truncate text-muted-foreground" title={name}>
+          <li key={row.title.en} className="grid grid-cols-[minmax(0,9.5rem)_1fr] items-center gap-3 text-sm sm:grid-cols-[minmax(0,12rem)_1fr]">
+            <span className="line-clamp-2 text-muted-foreground" title={name}>
               {name}
             </span>
             <span className="flex items-center gap-2" title={`${name}: ${text}`}>

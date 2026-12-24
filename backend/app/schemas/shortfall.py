@@ -38,6 +38,7 @@ class SuggestedItem(BaseModel):
     name: str
     reason: str
     status: str
+    ticked: bool = True  # false: the system finds it in order now, only an older answer is open
 
 
 class MissingRead(MissingItem):

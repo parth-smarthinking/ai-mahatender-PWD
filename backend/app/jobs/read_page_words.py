@@ -21,6 +21,7 @@ from typing import Any
 from sqlalchemy import or_, select
 
 from app.jobs.context import JobContext
+from app.jobs.find_signatures import find_signatures_after
 from app.jobs.inspect_document import read_stored
 from app.models import Document, Job, JobStatus
 from app.services import page_reader
@@ -114,9 +115,11 @@ async def read_page_words(ctx: JobContext) -> dict[str, Any]:
     saved = await saved_words(ctx.session, file.sha256)
     reading = _Reading(ctx, file, await read_stored(ctx, file), saved, set(saved))
     try:
-        return await _read_all(reading)
+        result = await _read_all(reading)
     except _Deleted:
         return {"skipped": "the file was deleted"}
+    await find_signatures_after(ctx, file)  # it needs the words
+    return result
 
 
 async def _read_all(reading: _Reading) -> dict[str, Any]:

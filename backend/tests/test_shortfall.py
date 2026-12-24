@@ -78,6 +78,13 @@ def test_marathi_goes_into_the_word_file(monkeypatch: pytest.MonkeyPatch) -> Non
         ),
         ("earnest_money", "Check that the payment in a.pdf is by this bidder", None, NO_PROOF),
         ("earnest_money", "Check it", "Receipt is not readable", "Receipt is not readable"),
+        (
+            None,
+            "The pact, signed by a Director (F1-P50, F1-P56), has no date on F1-P57. "
+            "(the words that prove it could not be found)",
+            None,
+            "The pact, signed by a Director, has no date on page 57.",
+        ),
     ],
 )
 def test_the_reason_is_written_for_the_bidder(
@@ -91,6 +98,39 @@ def test_the_reason_is_written_for_the_bidder(
     if said == NOT_VERIFIED and check is None:
         result.system_status = ResultStatus.NOT_MET
         assert reason_for_bidder(result) == NOT_FOUND
+
+
+def test_a_payment_names_the_part_that_is_not_in_order() -> None:
+    def said(amount_ok: bool, in_time: bool | None, payment_ok: bool | None = True) -> str:
+        result = CriterionResult(
+            system_status=ResultStatus.UNCLEAR,
+            system_reason="correct it on the checklist",
+            details={
+                "conditions": [
+                    {"key": "payment", "ok": payment_ok},
+                    {"key": "amount", "ok": amount_ok, "found": "Rs. 500", "needed": "Rs. 1,180"},
+                    {
+                        "key": "paid_by",
+                        "ok": in_time,
+                        "found": "09-12-2026 13:04",
+                        "needed": "04-12-2026 17:30",
+                    },
+                ]
+            },
+        )
+        result.criterion = Criterion(title="Tender fee", check="tender_fee")
+        return reason_for_bidder(result)
+
+    late = "The payment was made on 09-12-2026 13:04, after the closing time 04-12-2026 17:30."
+    little = "Rs. 500 was paid, but Rs. 1,180 is required."
+    extended = (
+        "The payment was made on 09-12-2026 13:04, but the closing time in our record is "
+        "04-12-2026 17:30. Please send the notice if the closing date was extended."
+    )
+    assert said(True, None) == extended  # paid on the portal: not called late
+    assert said(False, True) == little
+    assert said(False, False) == f"{little} {late}"
+    assert said(True, None, payment_ok=None) == NO_PROOF
 
 
 async def checked(flow: Flow) -> None:
@@ -115,6 +155,20 @@ async def test_a_letter_shared_by_hand(
     items = await flow.ok("GET", f"{path}/items")
     fee = next(i for i in items if i["name"] == "Tender fee")
     assert fee["reason"] == NO_PROOF and fee["status"] in ("Missing or not met", "Not verified")
+    assert all(i["ticked"] for i in items)
+    # The system finds it in order now, and only the officer's older answer keeps it open
+    row = await db_session.scalar(
+        select(CriterionResult).where(CriterionResult.criterion_id == fee["criterion_id"])
+    )
+    assert row is not None
+    before = row.system_status
+    row.system_status, row.system_reason = ResultStatus.MET, "Paid Rs. 500"
+    row.officer_status, row.system_changed_since_decision = ResultStatus.UNCLEAR, True
+    await db_session.commit()
+    older = {i["name"]: i for i in await flow.ok("GET", f"{path}/items")}["Tender fee"]
+    assert older["ticked"] is False and older["reason"] == NOT_VERIFIED
+    row.system_status, row.system_changed_since_decision = before, False
+    await db_session.commit()
 
     # Downloading changes nothing about the bid
     chosen = [{**fee, "reason": "Send the receipt of Rs. 500"}, {"name": "Site photos"}]

@@ -21,6 +21,20 @@ def str_enum(enum_cls: type[StrEnum], name: str) -> SAEnum:
     )
 
 
+class SignatureStatus(StrEnum):
+    REVIEW = "review"  # an officer has to look
+    APPROVED = "approved"  # by an officer
+    MATCHED = "matched"  # almost the same picture as an approved one
+    REJECTED = "rejected"  # an officer says it is wrong
+    NOT_SIGNATURE = "not_signature"  # a stamp or printed words found by mistake
+
+
+class SignerSide(StrEnum):
+    BIDDER = "bidder"
+    DEPARTMENT = "department"  # an officer of the PWD or of another government office
+    OTHER = "other"  # chartered accountant, notary, witness, bank
+
+
 class UserRole(StrEnum):
     ADMIN = "admin"
     TENDER_OFFICER = "tender_officer"  # creates tenders, decides

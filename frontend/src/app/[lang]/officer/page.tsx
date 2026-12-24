@@ -203,7 +203,7 @@ function Fact({ Icon, label, value }: { Icon: typeof IndianRupee; label: string;
   return (
     <div>
       <dt className="flex items-center gap-1.5 text-xs text-muted-foreground">
-        <Icon className="size-3.5" aria-hidden />
+        <Icon className="size-3.5 shrink-0" aria-hidden />
         {label}
       </dt>
       <dd className="figures mt-1 text-lg font-semibold">{value}</dd>

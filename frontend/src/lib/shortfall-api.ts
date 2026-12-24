@@ -24,7 +24,8 @@ export interface ShortfallItem {
   criterion_id: string;
   name: string;
   reason: string;
-  status: string;
+  status: "Missing or not met" | "Not verified"; // the letter's own words, always English
+  ticked: boolean; // false: the system finds it in order now, only an older answer is open
 }
 
 export async function getShortfallItems(tenderId: string, bidId: string): Promise<ShortfallItem[]> {

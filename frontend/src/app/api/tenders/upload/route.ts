@@ -1,17 +1,16 @@
 /*
-  POST /api/tenders/upload   "Upload tender": a tender from its papers alone
+  POST /api/tenders/upload   "Upload tender": a tender from its papers
 
-  The browser sends the files (dtp, notice, boq). We forward them to FastAPI with the login
-  token (an httpOnly cookie only the server can read); FastAPI reads the tender's details from
-  them and creates the tender. Its answer goes straight back to the browser.
-  The officer may also type any of the details; typed values are used instead of the files'.
+  The browser sends the files, what each one contains ("kinds", in the same order), and the
+  details the officer has checked. We forward them to FastAPI with the login token (an httpOnly
+  cookie only the server can read); its answer goes straight back to the browser.
 */
 
 import { ApiError, apiRaw } from "@/lib/api";
 import { getToken } from "@/lib/auth";
 
-const FILES = ["dtp", "notice", "boq"] as const;
 const FIELDS = [
+  "reviewed",
   "reference_no",
   "title",
   "estimated_cost",
@@ -28,10 +27,10 @@ export async function POST(request: Request) {
 
   const form = await request.formData();
   const outgoing = new FormData();
-  for (const name of FILES) {
-    const file = form.get(name);
-    if (file instanceof File && file.size > 0) outgoing.append(name, file, file.name);
+  for (const file of form.getAll("files")) {
+    if (file instanceof File) outgoing.append("files", file, file.name);
   }
+  for (const kinds of form.getAll("kinds")) outgoing.append("kinds", String(kinds));
   for (const name of FIELDS) {
     const value = String(form.get(name) ?? "").trim();
     if (value) outgoing.append(name, value);

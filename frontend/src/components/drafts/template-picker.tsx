@@ -28,7 +28,7 @@ export function TemplatePicker({
   errors,
 }: {
   locale: Locale;
-  templates: { key: string; title: string; division: string; steps: number; fields: number }[];
+  templates: { key: string; title: string; search: string; division: string; steps: number; fields: number }[];
   labels: {
     choose: string;
     open: string;
@@ -48,7 +48,7 @@ export function TemplatePicker({
   const [query, setQuery] = useState("");
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   const shown = templates.filter((t) => {
-    const text = `${t.title} ${t.division}`.toLowerCase();
+    const text = `${t.title} ${t.search} ${t.division}`.toLowerCase();
     return words.every((w) => text.includes(w));
   });
   const picked = templates.find((t) => t.key === chosen);

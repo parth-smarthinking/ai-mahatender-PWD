@@ -1,4 +1,4 @@
-import { CheckCheck, Flag, RefreshCw, Sparkles, TriangleAlert } from "lucide-react";
+import { CheckCheck, Flag, PenLine, RefreshCw, Sparkles, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 
 import { ActionButton } from "@/components/action-button";
@@ -11,8 +11,9 @@ import { ResultsBoard, type BoardItem, type Place } from "@/components/verificat
 import type { Locale } from "@/i18n/config";
 import type { getDictionary } from "@/i18n/dictionaries";
 import { acceptAllClear, finalizeBid, verifyAgain } from "@/lib/evaluation-actions";
+import { checkTitle } from "@/lib/check-title";
 import { checkedText, wordsOf } from "@/lib/checked-value";
-import { OPEN_BID, questionsOf, type BidEvaluation, type BidProgress, type ResultStatus } from "@/lib/evaluation-api";
+import { OPEN_BID, questionsOf, type BidEvaluation, type BidProgress, type CriterionResult, type ResultStatus } from "@/lib/evaluation-api";
 import { fill } from "@/lib/format";
 import { pageLink } from "@/lib/page-link";
 import { pageList } from "@/lib/page-list";
@@ -36,6 +37,8 @@ export async function ResultsStep({
   checklistHref,
   documents,
   canRaiseShortfall,
+  signaturesLeft,
+  signaturesHref,
 }: {
   dict: Awaited<ReturnType<typeof getDictionary>>;
   locale: Locale;
@@ -48,6 +51,8 @@ export async function ResultsStep({
   checklistHref: string;
   documents: ApiDocument[];
   canRaiseShortfall: boolean;
+  signaturesLeft: number; // signatures no officer has looked at yet
+  signaturesHref: string;
 }) {
   const f = dict.flow;
   const v = dict.verification;
@@ -63,8 +68,13 @@ export async function ResultsStep({
     UNCLEAR: v.needsReview,
     NOT_APPLICABLE: v.notApplicable,
   };
-  const results = [...bid.results].sort((a, b) => ORDER.indexOf(a.final_status) - ORDER.indexOf(b.final_status));
-  const count = (status: ResultStatus) => results.filter((r) => r.final_status === status).length;
+  // An answer given before the system's changed is an old one: count the system's until it is looked
+  // at again. It never turns an officer's "no" into a pass by itself (the board has the same rule).
+  const fine = (s: ResultStatus) => s === "MET" || s === "NOT_APPLICABLE";
+  const now = (r: CriterionResult): ResultStatus =>
+    !r.system_changed_since_decision ? r.final_status : fine(r.system_status) && !fine(r.final_status) ? "UNCLEAR" : r.system_status;
+  const results = [...bid.results].sort((a, b) => ORDER.indexOf(now(a)) - ORDER.indexOf(now(b)));
+  const count = (status: ResultStatus) => results.filter((r) => now(r) === status).length;
   const clearUndecided = results.filter((r) => r.officer_status === null && r.system_status !== "UNCLEAR" && r.system_status !== "NOT_MET").length;
   // A document inside a merged PDF is shown as the PDF it is in: one page is listed once.
   const uploadOf = (id: string) => {
@@ -139,7 +149,7 @@ export async function ResultsStep({
       id: r.criterion_id,
       area: r.area,
       mandatory: r.mandatory,
-      title: r.title,
+      title: checkTitle(r, f.checkNames, locale),
       reason: r.system_reason,
       system: r.system_status,
       final: r.final_status,
@@ -156,14 +166,15 @@ export async function ResultsStep({
     };
   });
   const mustConfirm = !checklistCurrent || bid.results.length === 0;
-  // Not met or unclear: the likely missing documents, ticked in the shortfall popup
+  // Not met or unclear: the likely missing documents, for the shortfall popup
   const suggestions = canRaiseShortfall && results.length > 0 ? await getShortfallItems(fields.tender_id, fields.bid_id) : [];
 
   return (
     <div className="space-y-6">
       {canRaiseShortfall && results.length > 0 && (
         <div className="flex justify-end">
-          <ShortfallDialog key={suggestions.map((s) => s.criterion_id).join()} fields={fields} suggestions={suggestions}
+          <ShortfallDialog key={suggestions.map((s) => `${s.criterion_id} ${s.ticked}`).join()} fields={fields} suggestions={suggestions}
+            names={Object.fromEntries(items.map((i) => [i.id, i.title]))}
             labels={{ ...dict.shortfall, cancel: dict.common.cancel }} errors={dict.actionErrors} />
         </div>
       )}
@@ -180,6 +191,15 @@ export async function ResultsStep({
             <ActionButton action={verifyAgain} fields={fields} label={f.verifyAgain} size="default"
               icon={<RefreshCw className="size-5" aria-hidden />} errors={dict.actionErrors} />
           )}
+        </div>
+      )}
+
+      {isOpen && signaturesLeft > 0 && results.length > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-warning-soft p-4">
+          <p className="flex items-start gap-2 text-[15px] text-warning">
+            <PenLine className="mt-0.5 size-5 shrink-0" aria-hidden />{fill(f.signatures.left, { n: signaturesLeft })}
+          </p>
+          <Button asChild variant="outline"><Link href={signaturesHref}>{f.signatures.review}</Link></Button>
         </div>
       )}
 
@@ -214,7 +234,7 @@ export async function ResultsStep({
                 )}
                 {bid.undecided.length === 0 ? (
                   <ActionButton action={finalizeBid} fields={fields} label={d.finalize} icon={<Flag className="size-5" aria-hidden />}
-                    confirm={fill(d.finalizeConfirm, { result: dict.overall[bid.suggested] })} errors={dict.actionErrors} />
+                    confirm={[signaturesLeft > 0 && fill(f.signatures.finalWarning, { n: signaturesLeft }), fill(d.finalizeConfirm, { result: dict.overall[bid.suggested] })].filter(Boolean).join(" ")} errors={dict.actionErrors} />
                 ) : (
                   <p className="self-center text-sm text-muted-foreground">{fill(f.leftToDecide, { n: bid.undecided.length })}</p>
                 )}

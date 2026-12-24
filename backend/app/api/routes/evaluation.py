@@ -130,6 +130,7 @@ def _result(r: CriterionResult) -> ResultRead:
         mandatory=r.criterion.mandatory,
         code=r.criterion.code,
         title=r.criterion.title,
+        check=r.criterion.check,
         clause=r.criterion.clause,
         clause_quote=_clause_quote(r.criterion),
         final_status=r.final_status,

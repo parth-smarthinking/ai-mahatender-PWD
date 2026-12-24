@@ -55,13 +55,14 @@ export function Pill({
   );
 }
 
-const bidStyle: Record<BidStatus, [Tone, LucideIcon]> = {
+const bidStyle: Record<BidStatus | "pending", [Tone, LucideIcon]> = {
   qualified: ["success", CircleCheck],
   disqualified: ["danger", CircleX],
   clarification: ["warning", CircleAlert],
+  pending: ["neutral", CircleDashed], // not checked yet
 };
 
-export function StatusBadge({ status, label }: { status: BidStatus; label: string }) {
+export function StatusBadge({ status, label }: { status: BidStatus | "pending"; label: string }) {
   const [tone, Icon] = bidStyle[status];
   return <Pill tone={tone} Icon={Icon} label={label} />;
 }

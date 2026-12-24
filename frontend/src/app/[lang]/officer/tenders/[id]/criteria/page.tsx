@@ -49,6 +49,7 @@ import {
   type NitReadResult,
 } from "@/lib/evaluation-api";
 import { isUuid, listDocuments } from "@/lib/tenders-api";
+import { checkTitle } from "@/lib/check-title";
 import { pageLink } from "@/lib/page-link";
 import { fill } from "@/lib/format";
 
@@ -102,11 +103,15 @@ export default async function CriteriaPage({
     t in dict.docTypes ? dict.docTypes[t as keyof typeof dict.docTypes] : t;
   const methodLabel = (m: string) => c.method[m as keyof typeof c.method] ?? m;
   const sourceLabel = (s: string) => c.source[s as keyof typeof c.source] ?? s;
+  const names = dict.flow.checkNames;
   const sourceFields = {
     labels: dict.verification,
     sources: documents.filter((d) => !d.bid_id && ["nit", "dtp", "corrigendum"].includes(d.doc_type ?? ""))
       .map((d) => ({ id: d.id, name: d.original_filename })),
   };
+
+  // "Upload the NIT first" only while there is nothing yet to read the criteria from
+  const showNit = hasNit || (!checklist && sourceFields.sources.length === 0);
 
   return (
     <>
@@ -175,7 +180,7 @@ export default async function CriteriaPage({
           />
         )}
 
-        {canEdit && (
+        {canEdit && (template || showNit) && (
           <details className="rounded-xl border bg-card p-4">
             <summary className="cursor-pointer text-sm font-medium">{v.checklistTools}</summary>
             <div className="space-y-4 pt-3">
@@ -187,7 +192,7 @@ export default async function CriteriaPage({
                   variant="outline" confirm={criteria.length ? c.replaceConfirm : undefined} danger
                   errors={dict.actionErrors} />
               )}
-              <Card className="gap-4 border-info/30">
+              {showNit && <Card className="gap-4 border-info/30">
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2 text-lg">
                     <Sparkles className="size-5 text-info" aria-hidden />
@@ -215,7 +220,7 @@ export default async function CriteriaPage({
                     </Button>
                   )}
                 </CardContent>
-              </Card>
+              </Card>}
             </div>
           </details>
         )}
@@ -225,7 +230,7 @@ export default async function CriteriaPage({
             {criteria.map((cr) => (
               <li key={cr.id} id={cr.code} className="scroll-mt-24">
                 <div className="space-y-2 p-4 sm:px-5">
-                  <h3 className="font-semibold">{cr.title}</h3>
+                  <h3 className="font-semibold">{checkTitle(cr, names, locale)}</h3>
                   {cr.rule_text && <p className="text-sm text-muted-foreground">{cr.rule_text}</p>}
                   {cr.clause && (
                     <a className="inline-block text-sm font-medium text-primary underline" target="_blank" rel="noopener"

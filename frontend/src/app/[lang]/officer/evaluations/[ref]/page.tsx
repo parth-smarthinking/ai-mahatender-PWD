@@ -38,7 +38,7 @@ export default async function TenderResultsPage({ params }: PageProps<"/[lang]/o
   const { tender: t, stage } = result;
   const { ranked, sealed, others } = rankBidders(result);
   const base = `/${locale}/officer/evaluations/${result.key}`;
-  const stageDate = stage === "awarded" ? result.award!.date : result.financialOpening;
+  const assessed = ranked.some((b) => b.assessment); // else the AI rows would only show dashes
   const metCount = (codes: { status: string }[]) => codes.filter((c) => c.status === "met").length;
 
   return (
@@ -188,7 +188,7 @@ export default async function TenderResultsPage({ params }: PageProps<"/[lang]/o
                     <Row label={r.row.checks}>
                       {ranked.map((b) => <td key={b.code} className="p-3">{fill(r.checksCount, { met: metCount(b.checks), total: b.checks.length })}</td>)}
                     </Row>
-                    {(["similarWork", "capacity", "price"] as const).map((k) => (
+                    {assessed && (["similarWork", "capacity", "price"] as const).map((k) => (
                       <Row key={k} label={r.row[k]}>
                         {ranked.map((b) => {
                           const n = b.assessment?.[k];
@@ -196,11 +196,13 @@ export default async function TenderResultsPage({ params }: PageProps<"/[lang]/o
                         })}
                       </Row>
                     ))}
-                    <Row label={r.row.ai}>
-                      {ranked.map((b) => (
-                        <td key={b.code} className="p-3">{b.assessment ? <AiLabelPill label={b.assessment.label} text={r.ai[b.assessment.label]} /> : "—"}</td>
-                      ))}
-                    </Row>
+                    {assessed && (
+                      <Row label={r.row.ai}>
+                        {ranked.map((b) => (
+                          <td key={b.code} className="p-3">{b.assessment ? <AiLabelPill label={b.assessment.label} text={r.ai[b.assessment.label]} /> : "—"}</td>
+                        ))}
+                      </Row>
+                    )}
                   </tbody>
                 </table>
               </div>
@@ -215,16 +217,19 @@ export default async function TenderResultsPage({ params }: PageProps<"/[lang]/o
                 <p className="text-sm text-muted-foreground">{r.notRankedHint}</p>
               </div>
               <ul className="space-y-2">
-                {others.map((b) => (
+                {others.map((b) => {
+                  const why = [!b.isFinal && r.notFinal, b.mainReason && tr(b.mainReason, locale)].filter(Boolean).join(" ");
+                  return (
                   <li key={b.code}>
                     <Link href={`${base}/${b.code}`} className="flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-2xl border border-dashed bg-card/60 p-3.5 hover:border-foreground/25">
                       <StatusBadge status={b.technical} label={dict.status[b.technical]} />
                       <span className="font-semibold">{b.name}</span>
-                      {b.mainReason && <span className="basis-full text-sm text-muted-foreground sm:basis-auto sm:flex-1">{tr(b.mainReason, locale)}</span>}
+                      {why && <span className="basis-full text-sm text-muted-foreground sm:basis-auto sm:flex-1">{why}</span>}
                       <ChevronRight className="ml-auto size-4 text-muted-foreground" aria-hidden />
                     </Link>
                   </li>
-                ))}
+                  );
+                })}
               </ul>
             </section>
           )}
@@ -238,7 +243,7 @@ export default async function TenderResultsPage({ params }: PageProps<"/[lang]/o
                 <Gavel className="size-[18px] text-primary" aria-hidden />
                 {r.decision}
               </h2>
-              <p className="text-sm font-medium">{fill(r.stageHint[stage], { date: formatDate(stageDate, locale) })}</p>
+              <p className="text-sm font-medium">{fill(r.stageHint[stage], { date: result.award ? formatDate(result.award.date, locale) : "" })}</p>
               <p className="text-sm leading-relaxed text-muted-foreground">
                 {stage === "awarded" ? tr(result.award!.note, locale) : stage === "financial" ? r.decisionPending : r.decisionSealed}
               </p>

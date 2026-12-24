@@ -1,7 +1,7 @@
 "use client";
 
 import { Bot, BookOpen, SendHorizontal, User } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -13,7 +13,8 @@ export interface HelpEntry {
   keywords: string[];
   question: string;
   answer: string;
-  source: string;
+  source?: string;
+  forBidders?: boolean; // listed apart on the officer's page
 }
 
 interface Message {
@@ -22,8 +23,14 @@ interface Message {
   source?: string;
 }
 
+/** English keywords match as whole words ("rate" is not in "generate"), also in the plural. */
+function has(question: string, keyword: string): boolean {
+  if (/^[\w ]+$/.test(keyword)) return new RegExp(`\\b${keyword}(s|es)?\\b`, "i").test(question);
+  return question.includes(keyword);
+}
+
 /**
- * Help desk chat. For now answers are picked by keyword match from dummy data; the
+ * Help desk chat. For now ready answers are picked by keyword match (no AI); the
  * backend help desk (step 12) will search the real manuals and cite the section.
  */
 export function HelpChat({
@@ -31,7 +38,7 @@ export function HelpChat({
   labels,
 }: {
   entries: HelpEntry[];
-  labels: { greeting: string; placeholder: string; send: string; suggestions: string; fallback: string; source: string };
+  labels: { greeting: string; placeholder: string; send: string; suggestions: string; bidderQuestions: string; fallback: string; source: string };
 }) {
   const [messages, setMessages] = useState<Message[]>([{ from: "bot", text: labels.greeting }]);
   const [input, setInput] = useState("");
@@ -43,10 +50,9 @@ export function HelpChat({
   }, [messages, thinking]);
 
   function findAnswer(text: string): HelpEntry | undefined {
-    const q = text.toLowerCase();
     let best: { entry: HelpEntry; score: number } | undefined;
     for (const entry of entries) {
-      const score = entry.keywords.filter((k) => q.includes(k.toLowerCase())).length + (entry.question === text ? 10 : 0);
+      const score = entry.keywords.filter((k) => has(text, k)).length + (entry.question === text ? 10 : 0);
       if (score > 0 && (!best || score > best.score)) best = { entry, score };
     }
     return best?.entry;
@@ -134,17 +140,24 @@ export function HelpChat({
       </div>
 
       <aside className="space-y-3">
-        <h2 className="font-semibold">{labels.suggestions}</h2>
-        {entries.map((e) => (
-          <button suppressHydrationWarning
-            key={e.id}
-            type="button"
-            onClick={() => ask(e.question)}
-            className="block w-full rounded-xl border bg-card px-4 py-3 text-left text-[15px] transition-colors hover:border-primary/40 hover:bg-secondary/50"
-          >
-            {e.question}
-          </button>
-        ))}
+        {[false, true].map((forBidders) => {
+          const list = entries.filter((e) => !!e.forBidders === forBidders);
+          return list.length > 0 && (
+            <Fragment key={String(forBidders)}>
+              <h2 className={cn("font-semibold", forBidders && "pt-3")}>{forBidders ? labels.bidderQuestions : labels.suggestions}</h2>
+              {list.map((e) => (
+                <button suppressHydrationWarning
+                  key={e.id}
+                  type="button"
+                  onClick={() => ask(e.question)}
+                  className="block w-full rounded-xl border bg-card px-4 py-3 text-left text-[15px] transition-colors hover:border-primary/40 hover:bg-secondary/50"
+                >
+                  {e.question}
+                </button>
+              ))}
+            </Fragment>
+          );
+        })}
       </aside>
     </div>
   );

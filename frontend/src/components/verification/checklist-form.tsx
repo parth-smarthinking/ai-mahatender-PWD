@@ -53,12 +53,16 @@ function Problem({ state, errors }: { state: ActionState; errors: Errors }) {
   );
 }
 
+// Marathi in an old font is copied out of a PDF with foreign signs inside the words ("कोण¾याही"):
+// such words are not shown, only the link to their page.
+const BROKEN = /[\u0900-\u0963\u0970-\u097F][\u00A1-\u02FF]|[\u00A1-\u02FF][\u0900-\u0963\u0970-\u097F]/;
+
 /** "Page 4 “… its words …”", opening that page with the words marked. */
 function Place({ place }: { place: PlaceLink }) {
   return (
     <>
       <a href={place.href} target="_blank" rel="noopener" className="text-primary underline">{place.label}</a>
-      {place.quote && ` “${place.quote}”`}
+      {place.quote && !BROKEN.test(place.quote) && ` “${place.quote}”`}
     </>
   );
 }
@@ -233,7 +237,7 @@ export function ChecklistForm({
                 ? <AlertTriangle className="mt-1 size-5 shrink-0 text-warning" aria-hidden />
                 : <CircleCheck className="mt-1 size-5 shrink-0 text-success" aria-hidden />}
               <div className="min-w-0 flex-1 space-y-1">
-                <div className="text-base leading-10">
+                <div className={cn("text-base", /\{\w+\}/.test(row.sentence) && "leading-10")}>
                   {row.sentence.split(/(\{\w+\})/).map((part, i) => {
                     const name = /^\{(\w+)\}$/.exec(part)?.[1];
                     return <span key={i}>{name ? input(row, name) : part}</span>;

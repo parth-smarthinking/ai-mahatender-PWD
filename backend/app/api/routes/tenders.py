@@ -1,8 +1,10 @@
 """Tenders, the bids on them, and their uploaded documents.
 
 POST /api/v1/tenders                                    create (officer, admin)
-POST /api/v1/tenders/upload                             a tender from its papers alone (DTP,
-                                                        notice, BOQ): details read from them
+POST /api/v1/tenders/read-papers                        the details found in a new tender's
+                                                        papers, to check first (saves nothing)
+POST /api/v1/tenders/upload                             a tender from its papers (notice, DTP,
+                                                        BOQ: separate files or one PDF)
 GET  /api/v1/tenders                                    list, filter by work_category/status
 GET  /api/v1/tenders/{id}                               one tender
 PUT  /api/v1/tenders/{id}/region                        set or change its PWD region
@@ -36,14 +38,12 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from app.ai.boq import excel_text
 from app.ai.doc_types import load_document_types
 from app.ai.llm import LLMClient, get_bidder_llm, get_llm
-from app.ai.pages import read_pages
+from app.ai.paper_facts import PaperFacts, locate
 from app.ai.tender_details import fill_missing
-from app.ai.tender_facts import DTP_PAGES, NOTICE_PAGES, TenderFacts, read_tender_facts
+from app.ai.tender_facts import TenderFacts
 from app.api.deps import require_roles
-from app.core.config import get_settings
 from app.core.db import SessionDep
 from app.models import (
     Bid,
@@ -64,6 +64,9 @@ from app.schemas.tender import (
     DocumentParts,
     DocumentRead,
     DocumentUploaded,
+    FoundValue,
+    PaperRead,
+    PapersRead,
     TenderCreate,
     TenderRead,
     TenderRegion,
@@ -86,8 +89,16 @@ from app.services.document_upload import is_pending, store_upload
 from app.services.jobs import JobQueue, get_job_queue, new_job
 from app.services.regions import guess_region, region_codes
 from app.services.requirements import is_running
+from app.services.reuse import keep_readings
 from app.services.storage import Storage, get_storage, is_draft_file
-from app.services.uploads import PDF, XLS, XLSX, CheckedUpload, UploadRejected, check_upload
+from app.services.tender_papers import (
+    Paper,
+    check_papers,
+    document_types,
+    read_papers,
+    set_kinds,
+)
+from app.services.uploads import PDF, XLS, XLSX
 from app.tender_docs.values import IST
 
 log = logging.getLogger(__name__)
@@ -99,9 +110,6 @@ Staff = Annotated[
 Officer = Annotated[User, Depends(require_roles(UserRole.ADMIN, UserRole.TENDER_OFFICER))]
 StorageDep = Annotated[Storage, Depends(get_storage)]
 QueueDep = Annotated[JobQueue, Depends(get_job_queue)]
-TenderFile = Annotated[UploadFile | None, File()]
-# Upload tender: form field -> document type in the Tenders section
-PAPERS = {"dtp": "dtp", "notice": "nit", "boq": "boq"}
 
 
 # --- tenders -----------------------------------------------------------------------------
@@ -160,35 +168,6 @@ def _check_region(region: str | None) -> None:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, f"Unknown region '{region}'")
 
 
-def _papers(files: dict[str, UploadFile | None]) -> dict[str, tuple[UploadFile, CheckedUpload]]:
-    """Upload tender's files, checked: the DTP and notice are PDFs, the BOQ a PDF or Excel."""
-    max_bytes = get_settings().max_upload_mb * 1024 * 1024
-    checked: dict[str, tuple[UploadFile, CheckedUpload]] = {}
-    for name, file in files.items():
-        if file is None or not file.filename:
-            continue
-        try:
-            result = check_upload(
-                file.file, file.filename, max_bytes, allow_legacy_boq=name == "boq"
-            )
-        except UploadRejected as exc:
-            raise HTTPException(
-                status.HTTP_422_UNPROCESSABLE_CONTENT, f"{name.upper()}: {exc}"
-            ) from None
-        allowed = (PDF, XLS, XLSX) if name == "boq" else (PDF,)
-        if result.kind not in allowed:
-            kinds = "a PDF or Excel file" if name == "boq" else "a PDF"
-            raise HTTPException(
-                status.HTTP_422_UNPROCESSABLE_CONTENT, f"{name.upper()}: send {kinds}"
-            )
-        checked[name] = (file, result)
-    if not checked:
-        raise HTTPException(
-            status.HTTP_422_UNPROCESSABLE_CONTENT, "Add at least one file: DTP, notice or BOQ"
-        )
-    return checked
-
-
 def _check_typed(officer: dict[str, Any]) -> None:
     """What the officer typed, checked with a plain message for each kind of mistake."""
     names = {"estimated_cost": "Estimated cost", "emd": "Earnest money"}
@@ -207,35 +186,106 @@ def _check_typed(officer: dict[str, Any]) -> None:
             ) from None
 
 
-def _read_papers(
-    papers: dict[str, tuple[UploadFile, CheckedUpload]],
-) -> tuple[TenderFacts, list[str]]:
-    """The tender's details from the text of its papers (notice, DTP, BOQ), found by their
-    printed labels, and the text itself (for the region). No AI: a scanned page gives nothing.
-    Empty if nothing can be read."""
-    texts: list[str] = []
-    boq_text = None
-    try:
-        for name, limit in (("notice", NOTICE_PAGES), ("dtp", DTP_PAGES)):
-            if name in papers:
-                stream = papers[name][0].file
-                stream.seek(0)
-                pages = read_pages(stream.read(), PDF.content_type, limit)
-                texts += [p.text for p in pages if p.text]
-        if "boq" in papers:
-            boq, result = papers["boq"]
-            boq.file.seek(0)
-            data = boq.file.read()
-            if result.kind == PDF:
-                boq_text = " ".join(p.text or "" for p in read_pages(data, PDF.content_type, 3))
-            else:
-                boq_text = excel_text(data)
-    except Exception:  # a locked or broken file: the tender is made with stand-ins
-        log.exception("could not read the tender papers")
-    finally:
-        for upload, _ in papers.values():
-            upload.file.seek(0)  # stored next, from the start
-    return read_tender_facts(texts, boq_text), texts
+@router.post("/read-papers", response_model=PapersRead)
+async def read_tender_papers(
+    session: SessionDep,
+    user: Officer,
+    llm: Annotated[LLMClient | None, Depends(get_llm)],
+    files: Annotated[list[UploadFile], File()],
+) -> PapersRead:
+    """Upload tender, first step: what each file contains and the tender's details found in
+    them, each with the file, page and words it came from. Nothing is saved: the officer
+    checks and corrects the details, then sends them with the files to /tenders/upload."""
+    papers = await asyncio.to_thread(check_papers, files)
+    read = await asyncio.to_thread(read_papers, papers)
+    facts = read.facts
+    for name in await fill_missing(llm, facts, read.first_pages):
+        locate(facts, name, read.pages)
+    _drop_misread(facts)
+    values = {}
+    for name, value in facts.values.items():
+        file, page = facts.places.get(name, (None, None))
+        values[name] = FoundValue(value=str(value), quote=facts.quotes[name], file=file, page=page)
+    reference = facts.values.get("reference_no")
+    existing = None
+    if reference:
+        existing = await session.scalar(select(Tender).where(same_reference(reference)))
+    same_files = None if existing else await _tender_with(session, user, papers)
+    return PapersRead(
+        files=[
+            PaperRead(
+                name=p.name,
+                position=p.position,
+                kinds=p.kinds,
+                kinds_found=p.kinds_found,
+                pages=p.page_count,
+                scanned_pages=p.scanned_pages,
+                readable=p.readable,
+            )
+            for p in papers
+        ],
+        values=values,
+        region=guess_region(facts.values.get("title"), read.words),
+        several_works=facts.several_works,
+        duplicate=_known(existing, user) if existing else None,
+        same_files=_known(same_files, user) if same_files else None,
+    )
+
+
+def _known(existing: Tender, user: User) -> dict[str, str | None]:
+    """A tender that is already there; its id only if this user may open it."""
+    mine = can_access_department(user, existing.department_id)
+    return {
+        "reference_no": existing.reference_no,
+        "tender_id": str(existing.id) if mine else None,
+    }
+
+
+async def _tender_with(session: AsyncSession, user: User, papers: list[Paper]) -> Tender | None:
+    """The newest tender this user may open that was made from one of these files already
+    (perhaps under another reference)."""
+    query = (
+        select(Tender)
+        .join(Document, Document.tender_id == Tender.id)
+        .where(
+            Document.bid_id.is_(None),
+            Document.sha256.in_([p.checked.sha256 for p in papers]),
+        )
+        .order_by(Tender.created_at.desc())
+    )
+    tenders = await session.scalars(query)
+    return next((t for t in tenders if can_access_department(user, t.department_id)), None)
+
+
+def _drop_misread(facts: PaperFacts) -> None:
+    """A misread value must not stop the upload: the officer sees it empty and fills it in."""
+    cost, emd = facts.values.get("estimated_cost"), facts.values.get("emd")
+    wrong = set()
+    if cost and emd and Decimal(str(emd)) > Decimal(str(cost)):
+        wrong.add("emd")
+    end = facts.values.get("bid_end")
+    if end and not 1990 <= int(str(end)[:4]) <= datetime.now(IST).year + 20:
+        wrong.add("bid_end")
+    for name in wrong:
+        for found in (facts.values, facts.quotes, facts.places):
+            found.pop(name, None)
+
+
+def _changed(name: str, sent: Any, found: Any) -> bool:
+    """Is what the officer sent another value than the one read from the papers?"""
+    if found is None or sent is None:
+        return bool(found != sent)
+    if name in ("estimated_cost", "emd"):
+        return Decimal(str(sent)) != Decimal(str(found))
+    if name == "bid_end":
+        return _closing(str(sent)) != _closing(str(found))
+    return " ".join(str(sent).split()) != " ".join(str(found).split())
+
+
+def _closing(end: str) -> datetime:
+    """A date alone closes at 5 pm, the usual Mahatenders practice."""
+    closing = datetime.fromisoformat(end + ("T17:00" if len(end) == 10 else ""))
+    return closing if closing.tzinfo else closing.replace(tzinfo=IST)
 
 
 @router.post("/upload", response_model=TenderRead, status_code=status.HTTP_201_CREATED)
@@ -245,10 +295,13 @@ async def upload_tender(
     queue: QueueDep,
     user: Officer,
     llm: Annotated[LLMClient | None, Depends(get_llm)],
-    dtp: TenderFile = None,
-    notice: TenderFile = None,
-    boq: TenderFile = None,
-    # The officer's own details (all optional): what they type wins over what the files say
+    files: Annotated[list[UploadFile], File()],
+    # What each file contains, in the same order: "notice", "notice,dtp"... None: found here
+    kinds: Annotated[list[str] | None, Form()] = None,
+    # True: the officer has seen the details read from the files (POST /tenders/read-papers),
+    # so what is sent is final and an empty one stays empty. False: read from the files, and
+    # what is sent is used instead.
+    reviewed: Annotated[bool, Form()] = False,
     reference_no: Annotated[str | None, Form()] = None,
     title: Annotated[str | None, Form()] = None,
     estimated_cost: Annotated[str | None, Form()] = None,
@@ -256,22 +309,26 @@ async def upload_tender(
     bid_submission_end: Annotated[str | None, Form()] = None,  # ISO date-time, India time
     completion_months: Annotated[str | None, Form()] = None,
     department_id: Annotated[uuid.UUID | None, Form()] = None,
-    region: Annotated[str | None, Form()] = None,  # empty: guessed from the papers
+    region: Annotated[str | None, Form()] = None,
 ) -> Tender:
-    """Upload tender: the officer gives only the papers (any of DTP, notice, BOQ). The details
-    (reference, name of work, estimated cost, EMD, bid closing, completion) are read from their
-    text by code (app/ai/tender_facts.py); if some are not found, the AI is asked and its answer
-    checked against the text (app/ai/tender_details.py),
-    the tender is created, and the papers become its documents (read like any tender file).
+    """Upload tender: a tender from its papers (notice, DTP, BOQ: separate files or one PDF),
+    which become its documents. A PDF that holds several of them is stored once.
 
-    Without a printed reference the tender gets UPLOAD-<date-time>-<4 letters>; without a name
-    of work, the file's name. Only the estimated cost has no stand-in: 422 {code: "no_cost"}
-    asks for it.
-    Any detail the officer typed is used instead of what the files say."""
+    The details are the ones the officer checked on the screen. If they were not checked
+    (reviewed is false), they are read from the files' text by code (app/ai/paper_facts.py),
+    and what is still missing by the AI, whose answer is checked against the text
+    (app/ai/tender_details.py).
+
+    Without a reference the tender gets UPLOAD-<date-time>-<4 letters>; without a name of work,
+    the file's name. Only the estimated cost has no stand-in: 422 {code: "no_cost"} asks for
+    it."""
     # Every file is checked before anything is saved: a bad file leaves no half-made tender.
-    papers = await asyncio.to_thread(_papers, {"dtp": dtp, "notice": notice, "boq": boq})
-    facts, texts = await asyncio.to_thread(_read_papers, papers)
-    paper_text = "\n".join(texts)
+    papers = await asyncio.to_thread(check_papers, files)
+    papers_read = await asyncio.to_thread(read_papers, papers)
+    facts = papers_read.facts
+    if kinds is not None:
+        set_kinds(papers, files, kinds)
+    doc_types = document_types(papers)
     typed = {
         "reference_no": reference_no,
         "title": title,
@@ -280,27 +337,35 @@ async def upload_tender(
         "bid_end": bid_submission_end,
         "completion_months": completion_months,
     }
-    officer = {k: " ".join(v.split()) for k, v in typed.items() if v and v.strip()}
-    if "completion_months" in officer:
-        if not re.fullmatch(r"[0-9]{1,3}", officer["completion_months"]):
+    sent: dict[str, Any] = {k: " ".join(v.split()) for k, v in typed.items() if v and v.strip()}
+    if "completion_months" in sent:
+        if not re.fullmatch(r"[0-9]{1,3}", sent["completion_months"]):
             raise HTTPException(
                 status.HTTP_422_UNPROCESSABLE_CONTENT, "Completion period: give whole months"
             )
-        officer["completion_months"] = int(officer["completion_months"])  # type: ignore[assignment]
-    # What the officer typed need not be asked of the AI
-    known = TenderFacts(values={**facts.values, **officer})
-    by_ai = await fill_missing(llm, known, texts)
-    facts.values |= {k: known.values[k] for k in by_ai}
-    facts.quotes |= known.quotes
-    read = {**facts.values, **officer}  # the officer's own values win
+        sent["completion_months"] = int(sent["completion_months"])
+    by_ai: list[str] = []
+    model = None
+    if not reviewed:
+        # What was sent need not be asked of the AI
+        known = TenderFacts(values={**facts.values, **sent})
+        by_ai = await fill_missing(llm, known, papers_read.first_pages)
+        model = known.model
+        facts.values |= {k: known.values[k] for k in by_ai}
+        facts.quotes |= known.quotes
+        for name in by_ai:
+            locate(facts, name, papers_read.pages)
+    _check_typed(sent)
+    _drop_misread(facts)
+    read = sent if reviewed else {**facts.values, **sent}
 
     cost = read.get("estimated_cost")
     if cost in (None, ""):
         raise HTTPException(
             status.HTTP_422_UNPROCESSABLE_CONTENT,
             {"code": "no_cost",
-             "message": "The estimated cost is not printed in these files. Add the notice or "
-                        "DTP that gives it, or type it."},
+             "message": "The estimated cost is missing. Type it, or add the notice or DTP "
+                        "that gives it."},
         )  # fmt: skip
     reference = read.get("reference_no") or (
         # The last part keeps two uploads of the same second apart
@@ -308,39 +373,24 @@ async def upload_tender(
     )
     existing = await session.scalar(select(Tender).where(same_reference(reference)))
     if existing is not None:
-        mine = can_access_department(user, existing.department_id)
         raise HTTPException(
             status.HTTP_409_CONFLICT,
-            {"code": "duplicate", "reference_no": existing.reference_no,
-             "tender_id": str(existing.id) if mine else None,
+            {"code": "duplicate", **_known(existing, user),
              "message": f"A tender with the reference {existing.reference_no} is already in "
                         "Tenders."},
         )  # fmt: skip
-    _check_typed(officer)
-    # A misread EMD must not stop the upload: the officer sees it empty and fills it in.
-    if "emd" not in officer and read.get("emd") and Decimal(str(read["emd"])) > Decimal(str(cost)):
-        for found in (read, facts.values, facts.quotes):
-            found.pop("emd", None)
-    first = next(iter(papers.values()))[0]
-    title = read.get("title") or Path(first.filename or "Tender").stem
-    closing = None
+    title = read.get("title") or Path(papers[0].name or "Tender").stem
+    region = (region or "").strip() or None
     try:
-        if read.get("bid_end"):
-            # A date alone closes at 5 pm, the usual Mahatenders practice
-            end = str(read["bid_end"])
-            closing = datetime.fromisoformat(end + ("T17:00" if len(end) == 10 else ""))
-            closing = closing if closing.tzinfo else closing.replace(tzinfo=IST)
-            if "bid_end" not in officer and not 1990 <= closing.year <= datetime.now(IST).year + 20:
-                closing = None  # misread
         body = TenderCreate(
             reference_no=reference[:100],
             title=title[:500] if len(title) >= 3 else f"Tender {title}",
             estimated_cost=Decimal(str(cost)),
             emd_amount=Decimal(str(read["emd"])) if read.get("emd") is not None else None,
-            bid_submission_end=closing,
+            bid_submission_end=_closing(str(read["bid_end"])) if read.get("bid_end") else None,
             completion_months=read.get("completion_months"),
             # The officer's choice, else the region whose districts the papers name
-            region=(region or "").strip() or guess_region(title, paper_text),
+            region=region if region or reviewed else guess_region(title, papers_read.words),
             department_id=department_id,
         )
     except ValidationError as exc:
@@ -349,31 +399,38 @@ async def upload_tender(
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, said) from None
 
     tender = await _new_tender(session, body, user)
-    # Where each value came from, for anyone who wants to check it later.
+    # Where each value came from, for anyone who wants to check it later. A value the officer
+    # changed (or cleared: "") is theirs: the program never corrects it (paper_values.py).
+    contents = {p.name: p.kinds for p in papers}
+    by_officer = {k: v for k, v in sent.items() if _changed(k, v, facts.values.get(k))}
+    if reviewed:
+        by_officer |= {k: "" for k in facts.values if k not in sent}
     tender.details = {
         **(tender.details or {}),
         "read_from_files": {
             "values": facts.values,
             "quotes": facts.quotes,
+            "places": {k: {"file": f, "page": p} for k, (f, p) in facts.places.items()},
             "by": "text patterns",
             "by_ai": by_ai,
-            "model": known.model,
+            "model": model,
         },
-        "typed_by_officer": officer,
+        "typed_by_officer": by_officer,
+        "papers": contents,
     }
     record_audit(
         session, action="tender.files_read", entity_type="tender", entity_id=tender.id,
         actor=user,
-        after={"files": {k: f.filename for k, (f, _) in papers.items()},
-               "read": facts.values, "quotes": facts.quotes, "typed": officer},
+        after={"files": contents, "read": facts.values, "quotes": facts.quotes,
+               "typed": by_officer, "reviewed": reviewed},
     )  # fmt: skip
     await session.commit()
     await session.refresh(tender)
-    for name, (file, _) in papers.items():
+    for paper, doc_type in zip(papers, doc_types, strict=True):
         await lock_tender(session, tender)
         await store_upload(
             session=session, storage=storage, queue=queue, user=user, tender=tender, bid=None,
-            file=file, doc_type=PAPERS[name],
+            file=paper.upload, doc_type=doc_type,
         )  # fmt: skip
     await session.refresh(tender)
     return tender
@@ -899,7 +956,8 @@ async def delete_bid_document(
     user: Officer,
 ) -> None:
     """Remove a file uploaded by mistake, with the documents inside it. Not once the bidder's
-    result is final. The audit log keeps its name and fingerprint."""
+    result is final. The audit log keeps its name and fingerprint, and what the AI read in it
+    is kept for when the same file is uploaded again."""
     bid = await get_bid_for(session, user, tender_id, bid_id)
     await session.refresh(bid, with_for_update=True)
     if bid.status not in DELETABLE:
@@ -925,6 +983,7 @@ async def delete_bid_document(
             "parts": [part_key(p.doc_type, p.page_from, p.page_to) for p in inside],
         },
     )
+    await keep_readings(session, [document, *inside])  # the same file may be uploaded again
     await session.delete(document)  # the database deletes the parts with it
     bid.verification_dirty = True
     await session.commit()

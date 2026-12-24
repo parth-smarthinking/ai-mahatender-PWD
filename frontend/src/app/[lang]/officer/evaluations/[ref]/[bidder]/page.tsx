@@ -21,7 +21,7 @@ export default async function BidderResultPage({ params }: PageProps<"/[lang]/of
   const { ref, bidder: code } = await params;
   const result = await getResultTender(ref);
   const bidder = result?.bidders.find((b) => b.code === code);
-  if (!result || !bidder) notFound(); // deleted, or no longer qualified
+  if (!result || !bidder) notFound(); // deleted, or withdrawn
   const [dict, locale] = await Promise.all([getDictionary(), getLocale()]);
   const r = dict.results;
   const words = { below: dict.common.below, above: dict.common.above };
@@ -43,7 +43,7 @@ export default async function BidderResultPage({ params }: PageProps<"/[lang]/of
           </>
         }
         title={bidder.name}
-        description={`${bidder.city} · ${result.tender.nameOfWork}`}
+        description={[bidder.city, result.tender.nameOfWork].filter(Boolean).join(" · ")}
       />
 
       <div className="grid items-start gap-6 xl:grid-cols-2">
@@ -67,14 +67,14 @@ export default async function BidderResultPage({ params }: PageProps<"/[lang]/of
                     <p className="text-sm text-muted-foreground">{r.decisionPending}</p>
                   )}
                 </>
-              ) : bidder.technical === "qualified" ? (
+              ) : bidder.isFinal && bidder.technical === "qualified" ? (
                 <p className="flex items-start gap-2 text-[15px]">
                   <Lock className="mt-1 size-4 shrink-0" aria-hidden />
                   {r.positionSealed}
                 </p>
               ) : (
                 <p className="text-[15px]">
-                  <span className="font-semibold">{r.notRanked}:</span> {bidder.mainReason && tr(bidder.mainReason, locale)}
+                  <span className="font-semibold">{r.notRanked}.</span> {!bidder.isFinal && r.notFinal} {bidder.mainReason && tr(bidder.mainReason, locale)}
                 </p>
               )}
             </CardContent>

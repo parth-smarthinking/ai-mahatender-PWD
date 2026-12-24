@@ -21,7 +21,7 @@ import {
   type TenderDetail,
 } from "@/dummy-data";
 
-import { getTenderEvaluation, type BidEvaluation, type TenderEvaluation } from "./evaluation-api";
+import { getTenderEvaluation, type TenderEvaluation } from "./evaluation-api";
 import { getResultTenders, reportsOverview, type ReportsOverview } from "./price-evaluation";
 import { getTenderById, listBids, listTenders, type TenderView } from "./tenders-api";
 
@@ -87,12 +87,14 @@ export async function getReportTenders(): Promise<ReportTender[]> {
 }
 
 // ------------------------------------------------------------------ officer: Price Evaluation (LIVE)
-// A filtered view of Technical Evaluation: see lib/price-evaluation.ts.
+// A view of Technical Evaluation: see lib/price-evaluation.ts.
 
 export {
+  bidOutcome,
   getResultTender,
   getResultTenders,
   rankBidders,
+  type Outcome,
   type RankedBidder,
   type ReportsOverview,
   type ResultBidder,
@@ -123,16 +125,6 @@ export async function getLiveEvaluations(tenders: TenderView[]): Promise<LiveEva
       .map(async (tender) => ({ tender, evaluation: await getTenderEvaluation(tender.id) })),
   );
   return loaded.flatMap((r) => (r.status === "fulfilled" && r.value.evaluation.bids.length > 0 ? [r.value] : []));
-}
-
-export type Outcome = "qualified" | "disqualified" | "clarification" | "pending";
-
-/** The bid's final result once finalized; before that, what the answers so far suggest. */
-export function bidOutcome(bid: BidEvaluation): Outcome {
-  if (bid.bid_status === "qualified" || bid.bid_status === "disqualified") return bid.bid_status;
-  if (bid.bid_status === "clarification_requested") return "clarification";
-  const map = { QUALIFIED: "qualified", DISQUALIFIED: "disqualified", CLARIFICATION_NEEDED: "clarification" } as const;
-  return bid.suggested === "NOT_EVALUATED" ? "pending" : map[bid.suggested];
 }
 
 export type AttentionItem =

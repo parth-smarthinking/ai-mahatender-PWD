@@ -168,7 +168,7 @@ export function TenderFilters({
 
         <Popover label={<><MapPin className="size-4 text-muted-foreground" aria-hidden /><span className="text-muted-foreground">{labels.region}:</span><b className="font-semibold">{regionText}</b></>}>
           {(close) => (
-            <div className="max-h-80 overflow-y-auto">
+            <div className="max-h-96 overflow-y-auto">
               {[null, ...REGIONS, "none" as const].map((r) => (
                 <Option key={r ?? "all"} chosen={filter.region === r} onClick={() => { go({ region: r }); close(); }}>
                   {r === null ? labels.allRegions : r === "none" ? labels.notSet : regionNames[r]}

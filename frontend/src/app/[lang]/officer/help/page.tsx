@@ -6,5 +6,5 @@ export async function generateMetadata() {
 }
 
 export default function OfficerHelp() {
-  return <HelpPage />;
+  return <HelpPage officer />;
 }

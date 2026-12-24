@@ -18,6 +18,7 @@ class ResultRead(BaseModel):
     mandatory: bool = True
     code: str
     title: str
+    check: str | None = None  # the standard check, if it is one: the screen has a name for it
     clause: ClauseReference | None = None
     clause_quote: str | None = None  # the tender's own words on that page
     final_status: ResultStatus

@@ -167,3 +167,32 @@ class JobRead(BaseModel):
     created_at: datetime
     started_at: datetime | None
     finished_at: datetime | None
+
+
+class FoundValue(BaseModel):
+    """A detail read from a tender paper, and where it is printed."""
+
+    value: str
+    quote: str
+    file: str | None  # None: found, but not on which page
+    page: int | None  # None: an Excel file
+
+
+class PaperRead(BaseModel):
+    name: str
+    position: int  # among the files as they were sent (from 0): names may repeat
+    kinds: list[str]  # notice, dtp, boq
+    kinds_found: bool  # False: nothing in the file says it; the usual contents are given
+    pages: int | None
+    scanned_pages: int  # pages without text, which cannot be read
+    readable: bool  # False: locked or broken
+
+
+class PapersRead(BaseModel):
+    files: list[PaperRead]  # a file sent twice is listed once
+    # reference_no, title, estimated_cost, emd, bid_end, completion_months: those found
+    values: dict[str, FoundValue]
+    region: str | None
+    several_works: bool  # the papers list more than one work: the values are the first one's
+    duplicate: dict[str, str | None] | None  # a tender with this reference exists
+    same_files: dict[str, str | None] | None  # ... or one made from the same file

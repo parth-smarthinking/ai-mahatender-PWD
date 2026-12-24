@@ -8,13 +8,13 @@ export interface HelpAnswer {
   keywords: string[]; // English and Marathi words that point to this answer
   question: Localized;
   answer: Localized;
-  source: string;
+  source?: string; // none for the answers about this app (lib/officer-help.ts)
 }
 
 export const helpAnswers: HelpAnswer[] = [
   {
     id: "dsc",
-    keywords: ["dsc", "signature", "token", "signer", "डीएससी", "स्वाक्षरी", "टोकन"],
+    keywords: ["dsc", "digital signature", "token", "signer", "डीएससी", "डिजिटल स्वाक्षरी", "टोकन"],
     question: { en: "My DSC is not detected while signing", mr: "स्वाक्षरी करताना माझे DSC ओळखले जात नाही" },
     answer: {
       en: "1. Remove and re-insert the USB token.\n2. Check the token driver is installed (it comes with your token).\n3. Restart the DSC signer utility and refresh the page.\n4. Make sure your certificate has not expired.\nIf it still fails, try another USB port or computer.",
@@ -44,7 +44,7 @@ export const helpAnswers: HelpAnswer[] = [
   },
   {
     id: "boq",
-    keywords: ["boq", "excel", "rate", "macro", "price", "दर", "एक्सेल"],
+    keywords: ["boq", "excel", "rate", "macro", "price", "दर भर", "एक्सेल"],
     question: { en: "How should I fill the BOQ?", mr: "BOQ कसे भरावे?" },
     answer: {
       en: "Download the BOQ Excel from the tender, open it in desktop Excel with macros enabled, and fill only the rate cells. Do not rename the file or save it in another format. Upload it in Cover 2 (financial).",
@@ -64,7 +64,7 @@ export const helpAnswers: HelpAnswer[] = [
   },
   {
     id: "deadline",
-    keywords: ["deadline", "last date", "time", "late", "अंतिम", "तारीख", "वेळ", "उशीर"],
+    keywords: ["deadline", "last date", "closing time", "late", "अंतिम", "तारीख", "वेळ", "उशीर"],
     question: { en: "Can I submit after the deadline?", mr: "अंतिम वेळेनंतर बोली सादर करता येते का?" },
     answer: {
       en: "No. The portal locks the tender at the closing time shown on the server clock. Submit at least a day early, because the portal is slow near deadlines.",

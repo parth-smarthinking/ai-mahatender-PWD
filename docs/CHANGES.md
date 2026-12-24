@@ -4,6 +4,54 @@ Every change made to the project, newest first: what changed, in which file, and
 
 ---
 
+## 2026-12-24: Upload tender with any files, and scans that are not lost
+
+**Upload tender.** The three boxes (DTP, notice, BOQ) are gone. The officer adds one PDF or
+several files, unsorted; each shows what it contains, one click corrects it. The details are
+filled in with the page and the printed words, can be edited, and "Create tender" saves what is
+on the screen. This screen was made on 23 Dec in another folder, never committed and lost in a
+branch switch; it was restored from that chat's log and joined with the newer code here.
+
+- `ai/paper_facts.py` finds the details (table by position, then labels, then
+  `ai/tender_facts.py`); `ai/page_rows.py` reads a page row by row; `services/tender_papers.py`
+  checks and reads the files; `POST /tenders/read-papers` saves nothing. No AI unless a detail is
+  missing. A scanned page has no text and gives nothing.
+- `POST /tenders/upload` now takes `files` (and `kinds`), not `dtp`, `notice` and `boq`.
+- Warns if the reference, or the same file, is already in Tenders.
+
+**Scan of a bid.** What the AI read is kept when a file is deleted (new table `saved_readings`:
+run `alembic upgrade head`, `7a4d2c9b1e63`), so the same file is scanned again without the AI. A
+big PDF whose scan failed no longer asks "Choose document type".
+
+---
+
+## 2026-12-24: Signatures step, and screen fixes for the demo
+
+**Signatures.** A bid now has four steps: Upload, Checklist, Signatures, Results. The system
+collects the signatures in the bidder's files. Every one starts as "to review". When an officer
+approves one, those at least 88% alike pass with it; those from 66% are only shown beside it, to
+tick by hand. All others stay to review. An officer's own decision is never changed by the
+system. Results shows how many are left, and so does the question before the final result (a
+warning, not a block). It compares looks only: it cannot prove who signed, and can miss one.
+
+- New table `bid_signatures`: run `alembic upgrade head` (`5f1c9e2d7a40`).
+- `services/signatures.py` finds and compares, `services/signature_review.py` has the limits and
+  the rules, `jobs/find_signatures.py` runs after the page words, `api/routes/signatures.py`.
+- Website: `signatures-step.tsx`, `signature-board.tsx`, `lib/signature*.ts`.
+
+**Checks.** A "met" whose own reason says that it is not met becomes "Needs review" (for new
+checks; stored results are not changed). When the system's answer changes after an officer's
+decision, the screen shows the new one, but a "no" never becomes a pass by itself.
+
+**Letter to the bidder.** No internal page labels. A payment names what is wrong; one taken by the
+portal after our closing date asks for the extension notice and is not called late.
+
+**Screens.** Reports and Price Evaluation count every bidder. Help has answers for officers. Own
+pages for "not found" and errors. Marathi names for the standard checks. The page beside a
+requirement no longer moves the whole window.
+
+---
+
 ## 2026-12-24: Break-it testing: wrong input, huge files, Marathi PDFs, clearer screens
 
 Found by trying to break a copy of the app (thousands of wrong requests, damaged and oversized

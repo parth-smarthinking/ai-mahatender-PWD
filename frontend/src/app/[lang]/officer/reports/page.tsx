@@ -1,4 +1,4 @@
-import { ArrowRight, BadgeIndianRupee, ClipboardList, FolderOpen, Scale, ShieldCheck, Users } from "lucide-react";
+import { ArrowRight, BadgeIndianRupee, ClipboardList, FileText, FolderOpen, Scale, ShieldCheck, Users } from "lucide-react";
 import Link from "next/link";
 
 import { IdTag, PageHeader } from "@/components/page-header";
@@ -18,7 +18,7 @@ export async function generateMetadata() {
 
 /**
  * Reports: how evaluations are going across tenders (numbers and charts), then the official
- * reports to sign for each tender. Live: the same tenders and qualified bidders as Price Evaluation.
+ * reports to sign for each tender. Live: the same tenders and results as Home and Price Evaluation.
  */
 export default async function ReportsPage() {
   const [dict, locale, reportTenders, results] = await Promise.all([getDictionary(), getLocale(), getReportTenders(), getResultTenders()]);
@@ -125,7 +125,13 @@ export default async function ReportsPage() {
                           </Button>
                         </>
                       ) : (
-                        <p className="text-sm text-muted-foreground">{r.docs.none}</p>
+                        // A real tender's report is made on its own page ("Generate report")
+                        <Button asChild variant="outline" className="w-full justify-start">
+                          <Link href={`/${locale}/officer/tenders/${key}`}>
+                            <FileText className="size-4" aria-hidden />
+                            {r.docs.openTender}
+                          </Link>
+                        </Button>
                       )}
                       <Link
                         href={`/${locale}/officer/evaluations/${key}`}

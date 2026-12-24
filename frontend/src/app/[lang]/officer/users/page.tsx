@@ -68,7 +68,8 @@ export default async function UsersPage() {
           <CardContent>
             <CreateUserForm
               locale={locale}
-              roles={(["tender_officer", "evaluator", "bidder", "admin"] as const).map((value) => ({
+              // No "bidder": bidder sign-in is switched off (lib/auth-actions.ts)
+              roles={(["tender_officer", "evaluator", "admin"] as const).map((value) => ({
                 value,
                 label: dict.roles[value],
               }))}

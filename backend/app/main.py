@@ -19,6 +19,7 @@ from app.api.routes import (
     price,
     reports,
     shortfall,
+    signatures,
     tender_drafts,
     tenders,
     users,
@@ -71,6 +72,7 @@ def create_app() -> FastAPI:
     api_v1.include_router(criteria.router)
     api_v1.include_router(evaluation.router)
     api_v1.include_router(shortfall.router)
+    api_v1.include_router(signatures.router)
     api_v1.include_router(reports.router)
     api_v1.include_router(price.router)
     api_v1.include_router(bidder.router)

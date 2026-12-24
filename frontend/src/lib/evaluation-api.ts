@@ -274,6 +274,7 @@ export interface CriterionResult {
   mandatory: boolean;
   code: string;
   title: string;
+  check: string | null; // the standard check, if it is one
   clause: ClauseReference | null;
   clause_quote: string | null; // the tender's own words on that page
   final_status: ResultStatus; // the officer's answer if given, else the system's

@@ -31,6 +31,8 @@ from app.jobs.context import JobContext
 from app.jobs.criteria_from_nit import criteria_from_nit
 from app.jobs.extract_document import extract_document_job
 from app.jobs.find_parts import find_parts_job
+from app.jobs.find_signatures import KIND as SIGNATURES
+from app.jobs.find_signatures import find_signatures_job
 from app.jobs.inspect_document import StoredFileError, inspect_document
 from app.jobs.read_checklist_values import read_checklist_values
 from app.jobs.read_page_words import KIND as PAGE_WORDS
@@ -58,6 +60,7 @@ HANDLERS: dict[str, Handler] = {
     "document.extract": extract_document_job,
     "document.find_parts": find_parts_job,
     PAGE_WORDS: read_page_words,
+    SIGNATURES: find_signatures_job,
     "bid.check": check_bid_job,
     "tender.criteria_from_nit": criteria_from_nit,
     "tender.checklist_values": read_checklist_values,
@@ -65,6 +68,7 @@ HANDLERS: dict[str, Handler] = {
     "shortfall.email": send_shortfall_email,
 }
 
+EXTRAS = {PAGE_WORDS, SIGNATURES}
 MAX_RESTARTS = 2  # a file that stops the worker every time must not do so for ever
 RESTARTS = "restarts"  # in the job's payload
 ONCE = {"shortfall.email"}  # cut off, it may have done its work: a person decides
@@ -173,8 +177,8 @@ async def _mark_failed(
         if shortfall is not None and shortfall.email_status is EmailStatus.QUEUED:
             shortfall.email_status = EmailStatus.FAILED
             shortfall.email_error = error[:1000]
-    # Without the words of its pages a file is as good as before: only the marks take longer
-    if (document_id := job.payload.get("document_id")) and job.kind != PAGE_WORDS:
+    # Without its words or signatures a file is as good as before: these can be read later
+    if (document_id := job.payload.get("document_id")) and job.kind not in EXTRAS:
         document = await session.get(Document, uuid.UUID(document_id))
         if document is not None and job.kind == "document.find_parts":
             document.quality = {**document.quality, "parts_status": "failed"}

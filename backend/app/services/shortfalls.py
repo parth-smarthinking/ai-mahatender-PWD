@@ -30,6 +30,36 @@ NOT_VERIFIED = "This could not be verified from the submitted documents."
 NO_PROOF = "The payment could not be verified. Please send the payment receipt."
 # Written for the officer, not for the bidder: what the AI saw, or doubts about it
 _INTERNAL = re.compile(r"\bAI\b|\bnotes\b|\bcould be met\b|\bdoubtful\b|^check\b", re.IGNORECASE)
+# The checker's own page labels, "(F1-P50, F1-P56)", and its remarks behind a reason
+_LABEL = r"F\d+-P(\d+)(?:\.\.P?\d+)?"
+_LABELS = re.compile(rf"\s*\(\s*{_LABEL}(?:\s*(?:,|;|and)\s*{_LABEL})*\s*\)")
+_ONE_LABEL = re.compile(rf"(?:\bpages?\s+)?\b{_LABEL}", re.IGNORECASE)
+_REMARK = re.compile(
+    r"\s*\((?:the words that prove it could not be found|Check the figures: .*? is not right)\)"
+)
+
+
+def _payment_reason(result: CriterionResult) -> str:
+    """Which part of a payment is not in order. No payment found, or not surely a good one:
+    the receipt is asked for."""
+    parts = {c["key"]: c for c in (result.details or {}).get("conditions") or []}
+    if (parts.get("payment") or {}).get("ok") is not True:
+        return NO_PROOF
+    said = []
+    amount, paid_by = parts.get("amount"), parts.get("paid_by")
+    if amount and amount["ok"] is False:
+        said.append(f"{amount['found']} was paid, but {amount['needed']} is required.")
+    if paid_by and paid_by["ok"] is False:
+        said.append(
+            f"The payment was made on {paid_by['found']}, after the closing time "
+            f"{paid_by['needed']}."
+        )
+    elif paid_by and paid_by["ok"] is None:  # the portal took it: the date was probably extended
+        said.append(
+            f"The payment was made on {paid_by['found']}, but the closing time in our record is "
+            f"{paid_by['needed']}. Please send the notice if the closing date was extended."
+        )
+    return " ".join(said) or NO_PROOF
 
 
 def reason_for_bidder(result: CriterionResult) -> str:
@@ -37,17 +67,19 @@ def reason_for_bidder(result: CriterionResult) -> str:
     the system's reason without what is meant for the officer. The officer can still edit it."""
     if note := (result.officer_note or "").strip():
         return note
+    unknown = NOT_FOUND if result.final_status is ResultStatus.NOT_MET else NOT_VERIFIED
+    if result.system_status not in STATUS:
+        return unknown  # the system's reason says that all is fine
     if result.criterion.check in ("tender_fee", "earnest_money"):
-        return NO_PROOF
-    sentences = re.split(r"(?<=[.!?])\s+", result.system_reason.strip())
+        return _payment_reason(result)
+    reason = _ONE_LABEL.sub(r"page \1", _LABELS.sub("", _REMARK.sub("", result.system_reason)))
+    sentences = re.split(r"(?<=[.!?])\s+", reason.strip())
     # "No file found for: bid capacity statement. The AI saw something like it": something was
     # sent, so the bidder is not told that there is nothing
     if len(sentences) > 1 and any("AI saw" in sentence for sentence in sentences):
         return NOT_VERIFIED
     kept = " ".join(s for s in sentences if s and not _INTERNAL.search(s)).strip()
-    if kept:
-        return kept[:600]
-    return NOT_FOUND if result.final_status is ResultStatus.NOT_MET else NOT_VERIFIED
+    return kept[:600] or unknown
 
 
 async def suggested_items(session: AsyncSession, bid: Bid) -> list[SuggestedItem]:
@@ -63,6 +95,7 @@ async def suggested_items(session: AsyncSession, bid: Bid) -> list[SuggestedItem
             name=r.criterion.title[:300],
             reason=reason_for_bidder(r),
             status=STATUS[r.final_status],
+            ticked=r.system_status in STATUS or not r.system_changed_since_decision,
         )
         for r in results
     ]

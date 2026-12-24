@@ -14,9 +14,7 @@ export default async function OfficerLayout({ children }: LayoutProps<"/[lang]/o
     { href: `${base}/evaluations`, label: dict.nav.evaluations, icon: "evaluations" },
     { href: `${base}/reports`, label: dict.nav.reports, icon: "reports" },
     { href: `${base}/drafts`, label: dict.nav.drafts, icon: "drafts" },
-    // Replaced by "Create tender with AI" (feature D, live). The old sample-data page still
-    // exists at /officer/nit; uncomment to show it in the menu again.
-    // { href: `${base}/nit`, label: dict.nav.nit, icon: "nit" },
+    // The old sample-data page /officer/nit was replaced by this one and now leads here.
     { href: `${base}/help`, label: dict.nav.help, icon: "help" },
   ];
 

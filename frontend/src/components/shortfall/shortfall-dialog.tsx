@@ -47,13 +47,16 @@ export type ShortfallLabels = {
   emailHint: string;
   shared: string;
   sharedHint: string;
+  notMet: string;
+  notVerified: string;
 };
 
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
 /**
  * "Add to shortfall": the officer ticks the missing documents (the requirements that are not
- * met or unclear come ticked, with a reason to edit) and adds any others by name. Then either
+ * met or unclear come ticked, with a reason to edit; one that the system finds in order by now
+ * comes unticked) and adds any others by name. Then either
  * downloads the letter and shares it by hand, or types the bidder's email and sends it. Both
  * are a fixed English text made by the backend; the preview shows the email.
  */
@@ -65,16 +68,18 @@ function indianDay(ahead: number): string {
 export function ShortfallDialog({
   fields,
   suggestions,
+  names,
   labels,
   errors,
 }: {
   fields: { locale: string; tender_id: string; bid_id: string };
   suggestions: ShortfallItem[];
+  names: Record<string, string>; // by criterion, in the officer's language; the letter keeps the English one
   labels: ShortfallLabels;
   errors: Record<NonNullable<ActionState["error"]>, string>;
 }) {
   const [open, setOpen] = useState(false);
-  const [chosen, setChosen] = useState<Set<string>>(() => new Set(suggestions.map((s) => s.criterion_id)));
+  const [chosen, setChosen] = useState<Set<string>>(() => new Set(suggestions.filter((s) => s.ticked).map((s) => s.criterion_id)));
   const [reasons, setReasons] = useState<Record<string, string>>({}); // only the edited ones
   const [others, setOthers] = useState<string[]>([]);
   const [email, setEmail] = useState("");
@@ -165,10 +170,10 @@ export function ShortfallDialog({
                       setChosen(next);
                     }}
                   />
-                  <span>{s.name} <span className="text-sm whitespace-nowrap text-muted-foreground">({s.status})</span></span>
+                  <span>{names[s.criterion_id] ?? s.name} <span className="text-sm whitespace-nowrap text-muted-foreground">({s.status === "Not verified" ? labels.notVerified : labels.notMet})</span></span>
                 </label>
                 {chosen.has(s.criterion_id) && (
-                  <Textarea aria-label={`${labels.reason}: ${s.name}`} placeholder={labels.reason} maxLength={600}
+                  <Textarea aria-label={`${labels.reason}: ${names[s.criterion_id] ?? s.name}`} placeholder={labels.reason} maxLength={600}
                     value={reasons[s.criterion_id] ?? s.reason}
                     onChange={(e) => setReasons((old) => ({ ...old, [s.criterion_id]: e.target.value }))}
                     className="min-h-14 text-sm" />

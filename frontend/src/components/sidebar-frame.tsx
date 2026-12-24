@@ -41,7 +41,7 @@ function subscribe(onChange: () => void) {
  * Large screens: a floating frosted panel that can be closed to a narrow strip of icons
  * and opened again (the choice is remembered in this browser). Inside it, children style
  * themselves for the narrow strip with `group-data-[collapsed=true]/sb:` classes.
- * Phones: a round menu button in the top left opens the same panel as a drawer.
+ * Phones: a round menu button at the top left of the page opens the same panel as a drawer.
  */
 export function SidebarFrame({
   brand,
@@ -108,7 +108,7 @@ export function SidebarFrame({
           <button suppressHydrationWarning
             type="button"
             aria-label={labels.menu}
-            className="glass fixed top-3 left-3 z-40 grid size-11 place-items-center rounded-xl text-foreground lg:hidden print:hidden"
+            className="glass absolute top-3 left-3 z-40 grid size-11 place-items-center rounded-xl text-foreground lg:hidden print:hidden"
           >
             <Menu className="size-[22px]" aria-hidden />
           </button>

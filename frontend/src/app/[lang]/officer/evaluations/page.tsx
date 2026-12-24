@@ -8,7 +8,7 @@ import { TenderFilters } from "@/components/tender-filters";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
-import { getResultTenders, rankBidders } from "@/lib/data";
+import { getResultTenders, rankBidders, type Outcome } from "@/lib/data";
 import { fill, formatDate, formatINR, formatShortINR } from "@/lib/format";
 import { matchesFilter, parseFilter } from "@/lib/tender-filters";
 
@@ -18,14 +18,14 @@ export async function generateMetadata() {
 
 /**
  * Price Evaluation: one card per tender, the same tenders as Technical Evaluation (live).
- * Only bidders finalised as Qualified there are listed; they are ranked by price (L1 first)
- * once prices are recorded, sealed until then.
+ * It counts every bidder's result; only bidders finalised as Qualified are ranked by price
+ * (L1 first) once prices are recorded, sealed until then.
  */
 export default async function EvaluationResultsPage({ searchParams }: PageProps<"/[lang]/officer/evaluations">) {
   const [dict, locale, all, query] = await Promise.all([getDictionary(), getLocale(), getResultTenders(), searchParams]);
   // Region and date filters, from the page address (same as Technical Evaluation)
   const filter = parseFilter(query);
-  // Search looks in the reference, the name of work and the qualified bidders' names
+  // Search looks in the reference, the name of work and the bidders' names
   const results = all.filter((t) =>
     matchesFilter({ ...t, text: [t.tender.id, t.tender.nameOfWork, ...t.bidders.map((b) => b.name)].join(" ") }, filter),
   );
@@ -49,9 +49,8 @@ export default async function EvaluationResultsPage({ searchParams }: PageProps<
           const { tender: t, stage } = result;
           const { ranked } = rankBidders(result);
           const l1 = ranked[0];
-          const count = (s: "qualified" | "clarification" | "disqualified") =>
+          const count = (s: Outcome) =>
             result.bidders.filter((b) => b.technical === s).length;
-          const stageDate = stage === "awarded" ? result.award!.date : result.financialOpening;
           const href = `/${locale}/officer/evaluations/${result.key}`;
 
           return (
@@ -73,9 +72,10 @@ export default async function EvaluationResultsPage({ searchParams }: PageProps<
                     {(["qualified", "clarification", "disqualified"] as const).map((s) => (
                       <StatusBadge key={s} status={s} label={`${count(s)} ${dict.status[s]}`} />
                     ))}
+                    {count("pending") > 0 && <StatusBadge status="pending" label={`${count("pending")} ${dict.status.pending}`} />}
                   </div>
                   <p className="text-[13.5px] text-muted-foreground">
-                    {fill(r.stageHint[stage], { date: formatDate(stageDate, locale) })}
+                    {fill(r.stageHint[stage], { date: result.award ? formatDate(result.award.date, locale) : "" })}
                   </p>
                 </div>
 

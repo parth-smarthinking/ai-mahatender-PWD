@@ -64,17 +64,20 @@ export interface BoardItem {
 type Labels = Record<
   | "conditions" | "found" | "needed" | "todo" | "todoHint" | "todoDone" | "passed" | "passedHint" | "decided" | "all" | "byAi" | "larger" | "smaller" | "pageFailed" | "tenderPage" | "bidderPage"
   | "previous" | "next" | "newTab" | "pickOne" | "noPages" | "pass" | "fail" | "ask" | "notApplicable" | "reasonLabel" | "reasonHint" | "save"
-  | "cancel" | "checkedPage" | "changeAnswer" | "possible" | "bidderPages" | "checked" | "doubtful" | "notRead" | "changed" | "note" | "yourAnswer" | "asked" | "optional" | "ok" | "failed" | "review" | "tooShort",
+  | "cancel" | "checkedPage" | "changeAnswer" | "possible" | "bidderPages" | "checked" | "doubtful" | "notRead" | "changed" | "note" | "yourAnswer" | "earlierAnswer" | "asked" | "optional" | "ok" | "failed" | "review" | "tooShort",
   string
 >;
 
 const fine = (s: Status) => s === "MET" || s === "NOT_APPLICABLE";
+// An answer given before the system's changed is an old one: the system's counts until the officer
+// looks again. It never turns an officer's "no" into a pass by itself.
+const now = (i: BoardItem): Status => (!i.changed ? i.final : fine(i.system) && !fine(i.final) ? "UNCLEAR" : i.system);
 
 function areaStatus(items: BoardItem[]): Status {
   const needed = items.filter((i) => i.mandatory);
-  if (needed.some((i) => i.final === "NOT_MET")) return "NOT_MET";
-  if (needed.some((i) => i.final === "UNCLEAR")) return "UNCLEAR";
-  return needed.length > 0 && needed.every((i) => i.final === "NOT_APPLICABLE") ? "NOT_APPLICABLE" : "MET";
+  if (needed.some((i) => now(i) === "NOT_MET")) return "NOT_MET";
+  if (needed.some((i) => now(i) === "UNCLEAR")) return "UNCLEAR";
+  return needed.length > 0 && needed.every((i) => now(i) === "NOT_APPLICABLE") ? "NOT_APPLICABLE" : "MET";
 }
 
 /**
@@ -144,7 +147,7 @@ export function ResultsBoard({
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4" role="group" aria-label={labels.all}>
         {AREAS.map((a) => {
           const own = items.filter((i) => i.area === a);
-          const n = (s: Status) => own.filter((i) => i.final === s).length;
+          const n = (s: Status) => own.filter((i) => now(i) === s).length;
           const status = areaStatus(own);
           const asked = own.filter((i) => i.decided && i.final === "UNCLEAR").length; // answered: "Ask bidder"
           const review = n("UNCLEAR") - asked;
@@ -259,7 +262,8 @@ function Row({
   onPlace: (n: number) => void;
   onDecided: () => void;
 }) {
-  const Icon = ICON[item.final];
+  const status = now(item);
+  const Icon = ICON[status];
   const checked = item.places.some((p) => p.name); // else only pages to look at
   // A decided row shows the officer's answer in the words of the buttons: "Needs review" after
   // "Ask the bidder" read like a rejection.
@@ -269,7 +273,7 @@ function Row({
   return (
     <li className={cn("rounded-xl border bg-card", open && "border-primary ring-1 ring-primary", item.changed && "border-warning")}>
       <button suppressHydrationWarning type="button" aria-expanded={open} onClick={onOpen} className="flex w-full items-start gap-3 p-3 text-left">
-        <DecidedIcon className={cn("mt-0.5 size-5 shrink-0", COLOUR[item.final])} aria-label={answer ? undefined : statusLabels[item.final]} aria-hidden={answer ? true : undefined} />
+        <DecidedIcon className={cn("mt-0.5 size-5 shrink-0", COLOUR[status])} aria-label={answer ? undefined : statusLabels[status]} aria-hidden={answer ? true : undefined} />
         <span className="min-w-0 flex-1">
           <span className={cn("font-medium", open ? "block" : "line-clamp-2")}>{item.title}</span>
           {answer && <span className={cn("mt-0.5 block text-sm font-medium", COLOUR[item.final])}>{answer}</span>}
@@ -279,11 +283,11 @@ function Row({
       {open && (
         <div className="space-y-3 border-t p-3">
           <div className="flex flex-wrap gap-2">
-            {!answer && <ResultBadge status={item.final} label={statusLabels[item.final]} />}
+            {!answer && <ResultBadge status={status} label={statusLabels[status]} />}
             {item.byAi && <Pill tone="info" Icon={Sparkles} label={labels.byAi} />}
           </div>
           <p className="break-words">{item.reason}</p>
-          {item.changed && <p className="text-sm text-warning">{labels.changed}</p>}
+          {item.changed && <p className="text-sm text-warning">{labels.changed} {fill(labels.earlierAnswer, { answer: answers[item.final] })}</p>}
           {item.note && <p className="text-sm whitespace-pre-line text-muted-foreground">{labels.note}: {item.note}</p>}
           {item.conditions.length > 0 && <Conditions items={item.conditions} labels={labels} statusLabels={statusLabels} />}
           {item.possible && <p className="text-sm text-muted-foreground">{labels.possible}</p>}

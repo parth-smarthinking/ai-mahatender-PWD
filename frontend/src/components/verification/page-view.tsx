@@ -61,7 +61,7 @@ export function PageView({
           <ZoomIn className="size-4" aria-hidden />
         </Button>
       </div>
-      <div className="relative h-[75vh] min-h-96 overflow-auto bg-muted/40">
+      <div data-page-box className="relative h-[75vh] min-h-96 overflow-auto bg-muted/40">
         {state === "loading" && <Loader2 className="absolute top-6 left-1/2 size-6 -translate-x-1/2 animate-spin text-muted-foreground" aria-hidden />}
         {state === "failed" ? (
           <p role="alert" className="p-6 text-center text-muted-foreground">{labels.failed}</p>
@@ -81,16 +81,21 @@ export function PageView({
 
 const ROOM = 0.004; // a little space around the words
 
-/** One value's words. The chosen one is stronger, and is scrolled into view. */
+/** One value's words. The chosen one is stronger, and is scrolled into view: only inside the
+ *  page's own box, so that the window stays where it is. */
 function Mark({ mark }: { mark: PageMark }) {
   const first = useRef<HTMLSpanElement>(null);
   const { active } = mark;
   useEffect(() => {
-    if (active) first.current?.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" });
+    const box = first.current?.closest("[data-page-box]");
+    if (!active || !first.current || !box) return;
+    const at = first.current.getBoundingClientRect();
+    const from = box.getBoundingClientRect();
+    box.scrollTo({ top: box.scrollTop + at.top - from.top - 96, left: box.scrollLeft + at.left - from.left - 96, behavior: "smooth" });
   }, [active]);
   return mark.boxes.map(([left, top, right, bottom], i) => (
     <span key={i} ref={i === 0 ? first : undefined} aria-hidden data-mark={mark.id}
-      className={cn("pointer-events-none absolute scroll-m-24 rounded-[2px] mix-blend-multiply", active ? "bg-yellow-300 ring-2 ring-yellow-500" : "bg-yellow-200")}
+      className={cn("pointer-events-none absolute rounded-[2px] mix-blend-multiply", active ? "bg-yellow-300 ring-2 ring-yellow-500" : "bg-yellow-200")}
       style={{
         left: `${100 * (left - ROOM)}%`, top: `${100 * (top - ROOM)}%`,
         width: `${100 * (right - left + 2 * ROOM)}%`, height: `${100 * (bottom - top + 2 * ROOM)}%`,

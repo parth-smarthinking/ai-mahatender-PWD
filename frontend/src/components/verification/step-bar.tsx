@@ -3,9 +3,9 @@ import Link from "next/link";
 
 import { cn } from "@/lib/utils";
 
-export type Step = "upload" | "checklist" | "results";
+export type Step = "upload" | "checklist" | "signatures" | "results";
 
-/** "1 Upload - 2 Checklist - 3 Results". A step that can't be opened yet is plain text. */
+/** "1 Upload - 2 Checklist - 3 Signatures - 4 Results". A step that can't be opened yet is plain text. */
 export function StepBar({
   label,
   steps,
@@ -17,7 +17,7 @@ export function StepBar({
 }) {
   return (
     <nav aria-label={label} className="mb-6">
-      <ol className="grid grid-cols-3 gap-2 [&>li]:min-w-0">
+      <ol className="grid grid-cols-2 sm:grid-cols-4 gap-2 [&>li]:min-w-0">
         {steps.map((step, i) => {
           const active = step.id === current;
           const content = (

@@ -4,6 +4,9 @@
 2. The AI compares the notes with the checklist (app/ai/match.py).
 3. What it did not find, or doubts, gets a second look (app/ai/second_look.py).
 4. The rules run again with those answers. The officer still decides.
+
+If exactly this comparison was made before (the same files, bidder and checklist), its answers
+are used again and steps 2 and 3 are skipped (app/services/reuse.py).
 """
 
 import asyncio
@@ -12,6 +15,7 @@ from typing import Any
 
 from app.ai.doc_types import load_document_types
 from app.ai.find_parts import read_empty, type_list
+from app.ai.llm import Content, LLMClient, LLMResult, Transcript
 from app.ai.match import NotedPage, Requirement, documents_of, match_requirements
 from app.ai.pages import page_picture
 from app.ai.second_look import second_look
@@ -23,7 +27,7 @@ from app.schemas.verification import TECHNICAL_TYPES
 from app.services.bid_check import INFORMATION, fingerprint, requirements_for, uploads
 from app.services.checklists import lock_tender
 from app.services.evaluation import bid_facts, checklist_tender_facts, criteria_of, evaluate_bid
-from app.services.reuse import notes_key, reused_notes
+from app.services.reuse import check_key, keep_check, notes_key, reused_check, reused_notes
 
 OPEN = (
     BidStatus.SUBMITTED,
@@ -32,6 +36,37 @@ OPEN = (
     BidStatus.SHORTFALL,
 )
 INFO_PREFIX = "info:"
+
+
+class _Watched:
+    """The AI, remembering if any question went without an answer: the comparison then goes on
+    with what it has, but it is not kept for another time."""
+
+    def __init__(self, inner: LLMClient) -> None:
+        self.inner = inner
+        self.failed = False
+
+    async def complete_json(
+        self,
+        *,
+        system: str,
+        content: list[Content],
+        schema_name: str,
+        schema: dict[str, Any],
+        model: str | None = None,
+    ) -> LLMResult:
+        try:
+            return await self.inner.complete_json(
+                system=system, content=content, schema_name=schema_name, schema=schema, model=model
+            )
+        except Exception:
+            self.failed = True
+            raise
+
+    async def transcribe(
+        self, *, audio: bytes, filename: str, prompt: str | None = None
+    ) -> Transcript:
+        return await self.inner.transcribe(audio=audio, filename=filename, prompt=prompt)
 
 
 async def _notes(ctx: JobContext, document: Document) -> dict[str, Any]:
@@ -140,8 +175,9 @@ async def check_bid_job(ctx: JobContext) -> dict[str, Any]:
             f"\nFormer name of the bidder, shown by its certificate of change of name: "
             f"{'; '.join(read.former_names)}. Papers in that name are the bidder's own"
         )
-    llm = ctx.llm_for(files[0])
-    assert llm is not None
+    allowed = ctx.llm_for(files[0])
+    assert allowed is not None
+    llm = _Watched(allowed)
     states: dict[str, str] = {}  # requirement -> "checking", "done" or "failed"
 
     async def progress(keys: list[str], state: str) -> None:
@@ -149,9 +185,15 @@ async def check_bid_job(ctx: JobContext) -> dict[str, Any]:
         finished = sum(s != "checking" for s in states.values())
         await ctx.show(50 + 40 * finished // max(len(criteria), 1), {"requirements": dict(states)})
 
-    matching = await match_requirements(llm, facts, requirements, pages, progress)
+    key = check_key(facts, requirements, pages, files)
+    reused = await reused_check(session, key, requirements, files)
+    if reused is not None:
+        matching = reused
+        await progress([r.key for r in requirements], "done")
+    else:
+        matching = await match_requirements(llm, facts, requirements, pages, progress)
     settings = get_settings()
-    if settings.ai_second_look:
+    if settings.ai_second_look and reused is None:
         await ctx.show(90, {"requirements": dict(states)})
         # A requirement with a rule of its own is decided by the rule, not by this answer
         ruled = {str(c.id) for c in criteria if c.check not in (None, "required_documents")}
@@ -174,6 +216,8 @@ async def check_bid_job(ctx: JobContext) -> dict[str, Any]:
             )
 
         await second_look(llm, settings.ai_model_hard, facts, open_ones, pages, matching, picture)
+    if reused is None and not llm.failed and not matching.failed:
+        await keep_check(session, key, matching, requirements, files)  # paid for: committed below
     ctx.job.progress = 95
     await session.commit()
 
@@ -212,6 +256,7 @@ async def check_bid_job(ctx: JobContext) -> dict[str, Any]:
         "requirements": len(requirements),
         "pages": len(pages),
         "not_answered": len(matching.failed),
+        "reused": reused is not None,
         "input_tokens": matching.input_tokens,
         "output_tokens": matching.output_tokens,
     }

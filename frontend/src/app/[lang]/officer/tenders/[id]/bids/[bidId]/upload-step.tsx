@@ -13,6 +13,7 @@ import type { getDictionary } from "@/i18n/dictionaries";
 import { deleteBidDocument, identifyBid, openChecklist } from "@/lib/evaluation-actions";
 import { MERGED_FILE, TECHNICAL_DOC_TYPES, type BidProgress } from "@/lib/evaluation-api";
 import { fill } from "@/lib/format";
+import { pageList } from "@/lib/page-list";
 import { documentIsPending, findingParts, hasExtraction, type DocumentWithAi } from "@/lib/tenders-api";
 
 const UNSURE = 0.6; // below this the AI's guess of the document type is worth a look
@@ -55,7 +56,12 @@ export function UploadStep({
       ? `/${fields.locale}/officer/tenders/${fields.tender_id}/bids/${fields.bid_id}/documents/${doc.id}`
       : `/api/documents/${doc.id}/download?view=1`;
   const options = TECHNICAL_DOC_TYPES.map((type) => ({ value: type as string, label: dict.docTypes[type] }));
-  const why = documents.length === 0 ? f.uploadFirst : pending ? f.waitForFiles : finding ? f.merged.identifying : f.chooseTypes;
+  // The AI finds the documents in a PDF by itself. If it could not, nobody can say one type for
+  // a whole bid: the box below the file looks again, or takes the pages by hand.
+  const notFound = (doc: DocumentWithAi) =>
+    !doc.doc_type && doc.quality.parts_status === "failed" && doc.content_type === "application/pdf" && (doc.quality.pages ?? 1) > 1;
+  const why = documents.length === 0 ? f.uploadFirst : pending ? f.waitForFiles : finding ? f.merged.identifying
+    : uploads.some(notFound) ? f.merged.findFailed : f.chooseTypes;
 
   return (
     <div className="space-y-6">
@@ -81,6 +87,10 @@ export function UploadStep({
                 const merged = doc.doc_type === MERGED_FILE;
                 const parts = partsOf(doc.id);
                 const pages = doc.content_type === "application/pdf" ? (doc.quality.pages ?? 1) : 1;
+                const titleOf = (part: DocumentWithAi) =>
+                  doc.quality.found_parts?.find((p) => p.page_from === part.page_from && p.page_to === part.page_to)?.title ?? "";
+                const leftOut = Array.from({ length: pages }, (_, i) => i + 1)
+                  .filter((n) => !parts.some((part) => (part.page_from ?? 1) <= n && n <= (part.page_to ?? 1)));
                 const unsure = hasExtraction(doc) && doc.extracted.doc_type === doc.doc_type
                   && doc.extracted.classification.confidence < UNSURE;
                 return (
@@ -97,12 +107,14 @@ export function UploadStep({
                         label={doc.quality.problem === "password_protected" ? dict.docCheck.password : f.state.problem} />
                     ) : findingParts(doc) && !doc.doc_type ? (
                       <Pill tone="info" Icon={Loader2} label={f.merged.identifyingShort} className="[&_svg]:animate-spin" />
+                    ) : notFound(doc) ? (
+                      <Pill tone="danger" Icon={CircleAlert} label={f.state.problem} />
                     ) : !doc.doc_type || unsure ? (
                       <Pill tone="warning" Icon={CircleAlert} label={unsure ? f.state.checkType : f.state.chooseType} />
                     ) : (
                       <Pill tone="success" Icon={CircleCheck} label={f.state.ready} />
                     )}
-                    {canEdit && !busy && !merged && doc.status === "processed" ? (
+                    {canEdit && !busy && !merged && !findingParts(doc) && !notFound(doc) && doc.status === "processed" ? (
                       <DocTypeSelect fields={{ ...fields, document_id: doc.id }} value={doc.doc_type} options={options}
                         labels={{ docType: dict.upload.docType, choose: f.state.chooseType }} errors={dict.actionErrors} />
                     ) : (
@@ -137,7 +149,7 @@ export function UploadStep({
                           <li key={part.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[15px]">
                             <a href={viewer(part)} target="_blank" rel="noopener"
                               className="font-medium text-primary hover:underline">
-                              {typeName(part.doc_type)}
+                              {(part.doc_type === "technical_other" && titleOf(part)) || typeName(part.doc_type)}
                             </a>
                             <span className="text-muted-foreground">{pagesOf(part)}</span>
                             {documentIsPending(part) && <Pill tone="info" Icon={Loader2} label={f.state.checking} className="[&_svg]:animate-spin" />}
@@ -145,6 +157,9 @@ export function UploadStep({
                             {part.status === "failed" && <Pill tone="danger" Icon={CircleAlert} label={f.state.problem} />}
                           </li>
                         ))}
+                        {leftOut.length > 0 && (
+                          <li className="text-sm text-muted-foreground">{fill(f.merged.leftOut, { list: pageList(leftOut) })}</li>
+                        )}
                       </ul>
                     )}
                     {canEdit && !busy && doc.status === "processed" && pages > 1 && (
@@ -153,8 +168,7 @@ export function UploadStep({
                         key={[doc.quality.found_job, ...parts.map((part) => part.id)].join()}
                         fields={{ ...fields, document_id: doc.id }}
                         pages={pages}
-                        saved={parts.map((part) => ({ type: part.doc_type ?? "", from: part.page_from ?? 1, to: part.page_to ?? 1,
-                          title: doc.quality.found_parts?.find((p) => p.page_from === part.page_from && p.page_to === part.page_to)?.title ?? "" }))}
+                        saved={parts.map((part) => ({ type: part.doc_type ?? "", from: part.page_from ?? 1, to: part.page_to ?? 1, title: titleOf(part) }))}
                         found={(doc.quality.found_parts ?? []).map((p) => ({ type: p.doc_type, from: p.page_from, to: p.page_to, title: p.title }))}
                         unread={doc.quality.unread_pages ?? []}
                         finding={findingParts(doc)}
