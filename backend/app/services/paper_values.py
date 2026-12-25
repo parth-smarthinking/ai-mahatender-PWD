@@ -384,10 +384,14 @@ def _correct_tender(tender: Tender, found: dict[str, Any]) -> dict[str, Any]:
 
 
 async def fill_from_papers(
-    session: AsyncSession, storage: Storage, tender: Tender, draft: list[Criterion], user: User
+    session: AsyncSession,
+    storage: Storage,
+    tender: Tender,
+    draft: list[Criterion],
+    user: User | None,
 ) -> None:
     """Fill the draft checklist's empty and standard values from the tender papers. The caller
-    holds the tender lock and commits."""
+    holds the tender lock and commits. `user` is None if the worker does it."""
     if not draft or await active_checklist(session, tender.id) is not None:
         return
     found = await read_papers(session, storage, tender)

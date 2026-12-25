@@ -10,6 +10,7 @@ GET  /api/v1/tenders/{id}                               one tender
 PUT  /api/v1/tenders/{id}/region                        set or change its PWD region
 POST /api/v1/tenders/{id}/bids                          record a bidder (officer, admin)
 GET  /api/v1/tenders/{id}/bids                          bids on the tender
+DELETE /api/v1/tenders/{id}/bids/{bid_id}               remove a bidder and all its files
 POST /api/v1/tenders/{id}/documents                     upload a tender file (NIT, BOQ)
 POST /api/v1/tenders/{id}/bids/{bid_id}/documents       upload a bidder's file
 DELETE /api/v1/tenders/{id}/bids/{bid_id}/documents/{doc_id}          uploaded by mistake
@@ -629,6 +630,60 @@ DELETABLE = {
     BidStatus.SHORTFALL,
 }
 
+
+@router.delete("/{tender_id}/bids/{bid_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_bid(
+    tender_id: uuid.UUID,
+    bid_id: uuid.UUID,
+    session: SessionDep,
+    storage: StorageDep,
+    user: Officer,
+) -> None:
+    """Remove a bidder from the tender with all its files, answers, results, signatures and
+    shortfall. Not once its result is final. The audit log keeps the bidder's name and its files'
+    names and fingerprints; what the AI read is kept for when the same files are uploaded again."""
+    tender = await get_tender_for(session, user, tender_id)
+    await lock_tender(session, tender)
+    bid = await get_bid_for(session, user, tender_id, bid_id)
+    await session.refresh(bid, with_for_update=True)
+    if bid.status not in DELETABLE:
+        raise HTTPException(status.HTTP_409_CONFLICT, f"This bid is already {bid.status.value}")
+    query = select(Document).where(Document.bid_id == bid.id).order_by(Document.created_at)
+    documents = list(await session.scalars(query.with_for_update()))
+    files = [d for d in documents if d.part_of is None]
+    keys = [d.storage_key for d in files]
+    company = await session.get(Company, bid.company_id)
+    record_audit(
+        session,
+        action="bid.deleted",
+        entity_type="bid",
+        entity_id=bid.id,
+        actor=user,
+        before={
+            "tender_id": str(tender.id),
+            "company": company.name if company else None,
+            "official_bid_id": bid.official_bid_id,
+            "status": bid.status.value,
+            "files": [{"filename": d.original_filename, "sha256": d.sha256} for d in files],
+        },
+    )
+    await keep_readings(session, documents)
+    await session.delete(bid)  # the database deletes everything that belongs to it
+    await session.commit()
+    await _delete_stored(storage, keys)
+
+
+async def _delete_stored(storage: Storage, keys: list[str]) -> None:
+    """The bytes of files whose rows are already deleted."""
+    for key in keys:
+        if is_draft_file(key):
+            continue  # the file belongs to a tender draft (Create tender): it stays for the draft
+        try:
+            await asyncio.to_thread(storage.delete, key)
+        except Exception:  # already gone for everyone; only its bytes are left over
+            log.exception("could not delete stored file %s", key)
+
+
 # --- documents ---------------------------------------------------------------------------
 
 # A bidder's file may also be one of these: the priced BOQ, or a file nobody could name
@@ -701,10 +756,15 @@ async def upload_bid_document(
         file=file,
         doc_type=doc_type,
     )
-    # The checklist comes next: read the tender notice for it while the files are processed.
-    if tender_llm is not None and (job := await checklist_ahead.start(session, tender)):
+    # The checklist comes next: read the tender papers for it while the files are processed.
+    if tender_llm is not None:
+        await lock_tender(session, tender)  # store_upload committed: two uploads, one reading
+        values = await checklist_ahead.start(session, tender)
+        full = await checklist_ahead.start_full(session, tender)
         await session.commit()
-        queue.enqueue(job.id)
+        for job in (values, full):
+            if job is not None:
+                queue.enqueue(job.id)
     return stored
 
 
@@ -987,12 +1047,7 @@ async def delete_bid_document(
     await session.delete(document)  # the database deletes the parts with it
     bid.verification_dirty = True
     await session.commit()
-    if is_draft_file(key):
-        return  # the file belongs to a tender draft (Create tender): it stays for the draft
-    try:
-        await asyncio.to_thread(storage.delete, key)
-    except Exception:  # the file is already gone for everyone; only its bytes are left over
-        log.exception("could not delete stored file %s", key)
+    await _delete_stored(storage, [key])
 
 
 @router.get("/{tender_id}/documents", response_model=list[DocumentRead])

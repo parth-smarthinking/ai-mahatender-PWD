@@ -454,9 +454,18 @@ def bid_capacity(params: dict[str, Any], t: TenderFacts, bid: BidFacts, r: Reade
 
 
 def _bidder_pan(bid: BidFacts, r: Reader) -> str:
+    """The bidder's own PAN. A partner's card in the same file says nothing about the bidder."""
     if bid.company_pan:
         return bid.company_pan
-    return str(r.value(r.one(bid, "pan_details", "PAN document"), "pan", "PAN")).upper()
+    doc = r.one(bid, "pan_details", "PAN document")
+    pan = str(r.value(doc, "pan", "PAN")).replace(" ", "").upper()
+    if r.has(doc, "name") and (
+        owner := other_name(str(doc.fields["name"]["value"]), bid, r.low_confidence)
+    ):
+        raise Unclear(
+            f"The bidder's own PAN card was not found: the one in {doc.filename} is of '{owner}'"
+        )
+    return pan
 
 
 def gst_registration(params: dict[str, Any], t: TenderFacts, bid: BidFacts, r: Reader) -> Outcome:
@@ -468,6 +477,11 @@ def gst_registration(params: dict[str, Any], t: TenderFacts, bid: BidFacts, r: R
         )
     pan = _bidder_pan(bid, r)
     details = {"gstin": gstin, "pan_in_gstin": gstin[2:12], "bidder_pan": pan}
+    if gstin[2:12] != pan and (owner := other_firm(doc, bid, r.low_confidence)):
+        raise Unclear(
+            f"The bidder's own GST registration was not found: the one in {doc.filename} is of "
+            f"'{owner}'"
+        )
     if gstin[2:12] != pan:
         return Outcome(
             ResultStatus.NOT_MET,
@@ -498,7 +512,8 @@ def _former(bid: BidFacts) -> set[str]:
 
 def same_firm(name: str, bid: BidFacts, low: float) -> bool:
     """Is this the bidder? A short form the officer typed ("SampleFirm") counts as the full name
-    only if the bidder's own PAN and GST pages agree on that full name and on the PAN."""
+    only if the bidder's own PAN and GST pages agree on that full name and on the PAN. Pages of
+    a firm whose name begins differently (a partner, a sub-contractor) are not the bidder's own."""
     one, entered = _name_key(name), _name_key(bid.company_name)
     if one == entered or one in _former(bid):
         return True
@@ -506,8 +521,15 @@ def same_firm(name: str, bid: BidFacts, low: float) -> bool:
     if len(short) < 5 or not one.replace(" ", "").startswith(short):
         return False
 
+    def partners(doc: DocFacts) -> bool:
+        owner = doc.fields.get(NAME_FIELDS[doc.doc_type or ""]) or {}
+        key = _name_key(str(owner.get("value") or "")).replace(" ", "")
+        sure = float(owner.get("confidence") or 0) >= low
+        return sure and bool(key) and not key.startswith(short)
+
     def read(kind: str, field_name: str) -> set[str]:
-        facts = [d.fields.get(field_name) or {} for d in bid.of_type(kind) if d.read]
+        own = [d for d in bid.of_type(kind) if d.read and not partners(d)]
+        facts = [d.fields.get(field_name) or {} for d in own]
         return {
             str(f["value"])
             for f in facts

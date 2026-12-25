@@ -16,7 +16,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.ai.match import Requirement
 from app.criteria.checks import CHECKS, TenderFacts
 from app.criteria.money import with_rupees
-from app.criteria.rules import BidFacts, rupees
+from app.criteria.rules import BidFacts, DocFacts, rupees
 from app.criteria.verification import verify
 from app.models import (
     Bid,
@@ -70,6 +70,44 @@ def former_names(files: list[Document]) -> tuple[tuple[str, str], ...]:
             if "registrar of companies" in notes.lower():
                 found |= {(m[1], m[2]): None for m in FORMER_NAME.finditer(notes)}
     return tuple(found)
+
+
+PAN_CARD = re.compile(
+    r"^\s*(?:\[[^\]]*\]\s*)?(?:Permanent Account Number(?: \(PAN\))?|PAN) card\b", re.IGNORECASE
+)
+PAN_NUMBER = re.compile(r"\b[A-Z]{5}[0-9]{4}[A-Z]\b")
+PAN_NAME = re.compile(r"\bName(?: on (?:the )?card)?: *(.{3,90}?)(?=\. |[;\n]|\.?$)")
+NOTED = 0.9  # a page the AI read without difficulty, and copied one PAN from
+
+
+def pan_cards(files: list[Document], parts: list[Document]) -> list[DocFacts]:
+    """PAN cards that were sorted as another kind of paper ("PAN and Aadhaar link"): their page
+    was read too, so the number and the name are in its notes."""
+    cards = []
+    for file in files:
+        inside = [p for p in parts if p.part_of == file.id]
+        for page in (file.page_notes or {}).get("pages") or []:
+            notes, number = str(page.get("notes") or ""), page["page"]
+            pans, name = set(PAN_NUMBER.findall(notes)), PAN_NAME.search(notes)
+            if not PAN_CARD.match(notes) or "income tax" not in notes.lower():
+                continue
+            if len(pans) != 1 or name is None or not page.get("readable", True):
+                continue
+            holder = next(
+                (p for p in inside if (p.page_from or 0) <= number <= (p.page_to or 0)), file
+            )
+            if holder.doc_type == "pan_details":
+                continue  # read as a PAN card already
+            found = {"pan": pans.pop(), "name": name[1].strip()}
+            fields: dict[str, dict[str, Any]] = {
+                key: {"value": value, "quote": value, "page": number, "confidence": NOTED}
+                for key, value in found.items()
+            }
+            fields["reviewed_document"] = {"value": True, "page": number, "confidence": 1.0}
+            cards.append(
+                DocFacts(str(holder.id), holder.original_filename, "pan_details", fields, True)
+            )
+    return cards
 
 
 def limits(criterion: Criterion, tender: TenderFacts) -> str:

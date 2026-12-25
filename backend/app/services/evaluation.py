@@ -30,7 +30,7 @@ from app.models import (
     Tender,
     TenderChecklist,
 )
-from app.services.bid_check import all_pages_seen, answers_for, former_names, uploads
+from app.services.bid_check import all_pages_seen, answers_for, former_names, pan_cards, uploads
 from app.services.criteria import tender_facts
 from app.services.document_parts import MERGED
 
@@ -74,12 +74,13 @@ def _checked_facts(d: Document) -> DocFacts:
 
 
 async def bid_facts(session: AsyncSession, bid: Bid, *, reviewed: bool = False) -> BidFacts:
-    documents = await session.scalars(
+    query = (
         select(Document)
         # a merged file is only the holder of the documents in it
         .where(Document.bid_id == bid.id, Document.doc_type.is_distinct_from(MERGED))
         .order_by(Document.created_at, Document.page_from)
     )
+    documents = list(await session.scalars(query))
     facts = []
     for d in documents:
         if reviewed:
@@ -97,10 +98,11 @@ async def bid_facts(session: AsyncSession, bid: Bid, *, reviewed: bool = False) 
                 similar_work=extracted.get("similar_work"),
             )
         )
-    found = BidFacts(company_name=bid.company.name, company_pan=bid.company.pan, documents=facts)
     files = await uploads(session, bid.id)
     for file in files:
         await session.refresh(file, ["page_notes"])
+    facts += pan_cards(files, documents)
+    found = BidFacts(company_name=bid.company.name, company_pan=bid.company.pan, documents=facts)
     low = get_settings().ai_low_confidence
     found.former_names = tuple(
         old for old, new in former_names(files) if same_firm(new, found, low)

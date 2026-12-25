@@ -29,9 +29,10 @@ export function MarkedPage({
 }) {
   const [found, setFound] = useState<PageMark[] | "failed" | null>(null); // null: still looking
   const query = new URLSearchParams({ page: String(page) });
-  for (const text of words.slice(0, 10)) query.append("words", text.slice(0, 1000));
-  for (const text of values.slice(0, 10)) query.append("value", text.slice(0, 1000));
-  const url = words.length + values.length > 0 ? `/api/documents/${documentId}/find?${query}` : null;
+  // An empty text is no text to look for: the server refuses the whole question because of one.
+  for (const text of words.filter((t) => t.trim()).slice(0, 10)) query.append("words", text.slice(0, 1000));
+  for (const text of values.filter((t) => t.trim()).slice(0, 10)) query.append("value", text.slice(0, 1000));
+  const url = query.has("words") || query.has("value") ? `/api/documents/${documentId}/find?${query}` : null;
 
   useEffect(() => {
     if (!url) return;

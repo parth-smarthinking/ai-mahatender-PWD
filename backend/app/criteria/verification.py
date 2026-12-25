@@ -7,7 +7,7 @@ result's details).
 """
 
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
 from typing import Any
@@ -513,6 +513,31 @@ def _whose(outcome: Outcome, bid: BidFacts, low: float) -> Outcome:
     )
 
 
+def _own_works(
+    outcome: Outcome,
+    criterion: Criterion,
+    tender: TenderFacts,
+    bid: BidFacts,
+    complete: bool,
+    low: float,
+) -> Outcome:
+    """If the works in the bidder's own name are enough by themselves, a certificate of another
+    company among the papers changes nothing: it is left out, and the reason says so."""
+    others = [(d, name) for d in bid.documents if (name := other_firm(d, bid, low))]
+    left = {d.document_id for d, _ in others}
+    own = [d for d in bid.documents if d.document_id not in left]
+    again = _verify(criterion, tender, replace(bid, documents=own), complete, low)
+    if again.status is not ResultStatus.MET:
+        return outcome
+    counted = set(outcome.details.get("qualifying_documents", []))
+    left_out = "; ".join(
+        f"{d.filename} ('{name}')" for d, name in others if d.document_id in counted
+    )
+    if left_out:
+        again.reason += f". Not counted, in the name of another company: {left_out}"
+    return again
+
+
 # Papers that a partner, a maker or a dealer gives: another company's name on them is right.
 PARTNER_PAPER = re.compile(
     r"\bmou\b|memorandum of understanding|consent|\boem\b|\bmaf\b|manufacturer|dealer|distributor|"
@@ -633,6 +658,8 @@ def verify(
     """The rule's answer, with the AI's comparison (if there is one) added to it.
     `unanswered`: the AI was asked but did not answer (the connection was lost)."""
     outcome = _verify(criterion, tender, bid, complete, low_confidence)
+    if outcome.status is ResultStatus.MET and criterion.check in EXPERIENCE:
+        outcome = _own_works(outcome, criterion, tender, bid, complete, low_confidence)
     if outcome.status is ResultStatus.MET and criterion.check in OWNED:
         outcome = _whose(outcome, bid, low_confidence)
     if answer is None:

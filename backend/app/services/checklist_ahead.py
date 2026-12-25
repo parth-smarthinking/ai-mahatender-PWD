@@ -7,20 +7,27 @@ being processed (job "tender.checklist_values"), and the button only has to use 
 The values wait in the job's result. They are used only if the tender papers are still the
 same, so a corrigendum added in between is never missed, and no checklist is made before the
 officer opens it.
+
+Those values fill only the five standard checks. Everything else the tender asks for comes from
+the full reading of its papers (job "tender.requirements"). It starts by itself too
+(`start_full`), and the first checklist cannot be confirmed before it is done (`require_full`):
+otherwise bidders would be checked against the five standard checks only.
 """
 
 import asyncio
 import uuid
 from dataclasses import asdict, dataclass
 
+from fastapi import HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import DocumentStatus, Job, JobStatus, Tender, TenderStatus
 from app.services import requirements
 from app.services.checklist_starter import Notice
-from app.services.checklists import draft_criteria, source_documents
-from app.services.jobs import new_job
+from app.services.checklists import active_checklist, draft_criteria, source_documents
+from app.services.document_upload import is_pending
+from app.services.jobs import JobQueue, new_job
 
 KIND = "tender.checklist_values"
 CHECKLIST_OPEN = (TenderStatus.DRAFT, TenderStatus.PUBLISHED, TenderStatus.BID_CLOSED)
@@ -83,3 +90,50 @@ async def result(session: AsyncSession, tender: Tender) -> Ahead | None:
         return None
     notice = job.result.get("notice")
     return Ahead(job.result.get("clauses") or {}, Notice(**notice) if notice else None)
+
+
+async def start_full(session: AsyncSession, tender: Tender) -> Job | None:
+    """The job that reads all the tender papers for the checklist, or None if it is not needed
+    (a checklist was confirmed, or these papers were read or are being read) or not possible yet
+    (no papers, or they are still being checked). A reading that failed is tried again. The
+    caller holds the tender lock and commits, then enqueues it."""
+    if tender.status not in CHECKLIST_OPEN or await active_checklist(session, tender.id):
+        return None
+    documents = await source_documents(session, tender.id)
+    if any(is_pending(d) for d in documents):
+        return None
+    if not any(d.status is DocumentStatus.PROCESSED for d in documents):
+        return None
+    job = await requirements.latest_job(session, tender)
+    done = requirements.is_running(job) or (job and job.status is JobStatus.SUCCEEDED)
+    if job is not None and done and await requirements.is_current(session, tender, job):
+        return None
+    files = requirements.fingerprint(documents)
+    return new_job(session, requirements.KIND, {"tender_id": str(tender.id), "files": files})
+
+
+async def require_full(session: AsyncSession, tender: Tender, queue: JobQueue) -> None:
+    """Refuse the first confirmation of a checklist until the tender papers were read in full.
+    If that reading failed, the officer sees so on the screen and may go on without it. The
+    caller holds the tender lock."""
+    if await active_checklist(session, tender.id):
+        return
+    if any(is_pending(d) for d in await source_documents(session, tender.id)):
+        raise HTTPException(status.HTTP_409_CONFLICT, "Wait until the tender files are checked")
+    job = await requirements.latest_job(session, tender)
+    if job is not None and await requirements.is_current(session, tender, job):
+        if requirements.is_running(job):
+            raise HTTPException(
+                status.HTTP_409_CONFLICT,
+                "AI is still reading the tender papers, so the checklist is not complete yet. "
+                "Wait until it has finished.",
+            )
+        return
+    if job := await start_full(session, tender):
+        await session.commit()
+        queue.enqueue(job.id)
+        raise HTTPException(
+            status.HTTP_409_CONFLICT,
+            "The tender papers were not read in full yet. AI is reading them now: open the "
+            "checklist again in a few minutes.",
+        )

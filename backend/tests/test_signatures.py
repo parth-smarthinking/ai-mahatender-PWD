@@ -89,6 +89,21 @@ def test_finds_the_signature_and_not_the_stamp() -> None:
     assert abs(found[0].x - 700) < 40 and abs(found[0].y - 1200) < 40
 
 
+def test_a_big_signature_over_a_notarys_words_stays_whole() -> None:
+    """Its loops and the words around them have ink all the way round, like a stamp."""
+    page = paper()
+    for (x, y), size, tilt in (((690, 1250), (190, 62), 8), ((700, 1235), (62, 48), 20),
+                               ((760, 1205), (50, 36), 0), ((815, 1205), (24, 34), 0)):  # fmt: skip
+        cv2.ellipse(page, (x, y), size, tilt, 0, 360, BLUE, 3, cv2.LINE_AA)
+    cv2.line(page, (480, 1200), (740, 1235), BLUE, 3, cv2.LINE_AA)
+    lines = ("BEFORE ME", "K. S. SINGH", "NOTARY", "Government of India", "Greater Mumbai Dist")
+    for text, y in zip(lines, (1160, 1240, 1275, 1325, 1360), strict=True):
+        cv2.putText(page, text, (570, y), cv2.FONT_HERSHEY_SIMPLEX, 0.95, (90, 60, 170), 3)
+    found = find_signatures(page, [word("NOTARY", 600, 1250)])
+    whole = max(found, key=lambda f: f.w * f.h)
+    assert whole.x <= 510 and whole.x + whole.w >= 870
+
+
 def test_a_black_signature_needs_a_word_that_says_so() -> None:
     page = paper()
     sign(page, 1, colour=(20, 20, 20))

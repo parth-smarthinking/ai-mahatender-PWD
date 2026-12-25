@@ -17,7 +17,7 @@ from app.core.config import get_settings
 from app.criteria.rules import rupees
 from app.jobs.context import JobContext
 from app.models import Document, DocumentStatus, Tender
-from app.services import requirements
+from app.services import paper_values, requirements
 from app.services.checklist_ahead import CHECKLIST_OPEN
 from app.services.checklists import (
     active_checklist,
@@ -89,7 +89,13 @@ async def read_requirements_job(ctx: JobContext) -> dict[str, Any]:
         and await active_checklist(ctx.session, tender.id) is None
         and await requirements.is_current(ctx.session, tender, ctx.job)
     ):
+        # The same steps as when the checklist is opened after the reading (criteria/prepare),
+        # so the checklist does not depend on which of the two was first.
+        await requirements._drop_not_asked(ctx.session, tender, draft, result)
         result["auto_added"] = requirements.add_clear(ctx.session, tender, draft, ctx.job, result)
+        await ctx.session.flush()
+        draft = await draft_criteria(ctx.session, tender)
+        await paper_values.fill_from_papers(ctx.session, ctx.storage, tender, draft, None)
     return result
 
 

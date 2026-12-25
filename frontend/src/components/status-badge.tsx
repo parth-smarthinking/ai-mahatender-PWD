@@ -3,6 +3,7 @@ import {
   CircleCheck,
   CircleDashed,
   CircleDot,
+  CircleMinus,
   CircleX,
   FileCheck2,
   FileWarning,
@@ -114,7 +115,7 @@ const resultStyle: Record<ResultStatus, [Tone, LucideIcon]> = {
   MET: ["success", CircleCheck],
   NOT_MET: ["danger", CircleX],
   UNCLEAR: ["warning", CircleAlert],
-  NOT_APPLICABLE: ["neutral", CircleAlert],
+  NOT_APPLICABLE: ["info", CircleMinus],
 };
 export const resultTone = (status: ResultStatus) => resultStyle[status];
 

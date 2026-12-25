@@ -24,6 +24,10 @@ import type { ApiDocument } from "@/lib/tenders-api";
 // What needs the officer comes first
 const ORDER: ResultStatus[] = ["NOT_MET", "UNCLEAR", "MET", "NOT_APPLICABLE"];
 
+const COUNT_COLOUR: Record<ResultStatus, string> = {
+  NOT_MET: "text-danger", UNCLEAR: "text-warning", MET: "text-success", NOT_APPLICABLE: "text-info",
+};
+
 /** Step 3: the answers, the few open questions, and the officer's decision. */
 export async function ResultsStep({
   dict,
@@ -222,8 +226,9 @@ export async function ResultsStep({
             <div className="flex flex-wrap items-center gap-3">
               {isOpen && <span className="text-sm text-muted-foreground">{dict.liveEval.suggested}:</span>}
               <OverallBadge status={bid.suggested} label={dict.overall[bid.suggested]} />
-              {ORDER.filter((s) => count(s) > 0).map((s) => (
-                <span key={s} className="text-base font-semibold">{count(s)} {statusLabel[s]}</span>
+              {/* "0 Fail" is shown too: nothing there would leave the officer guessing */}
+              {ORDER.filter((s) => count(s) > 0 || s === "NOT_MET").map((s) => (
+                <span key={s} className={`text-base font-semibold ${count(s) > 0 ? COUNT_COLOUR[s] : "text-muted-foreground"}`}>{count(s)} {statusLabel[s]}</span>
               ))}
             </div>
             {canDecide && (

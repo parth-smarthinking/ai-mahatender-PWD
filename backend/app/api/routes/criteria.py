@@ -164,6 +164,7 @@ async def prepare_checklist(
     user: Officer,
     storage: Annotated[Storage, Depends(get_storage)],
     llm: LLMDep,
+    queue: Annotated[JobQueue, Depends(get_job_queue)],
 ) -> list[CriterionRead]:
     """The draft checklist. Made on first use from the tender notice (if the AI is on), the
     tender record and the department's template. The clear requirements the AI found are
@@ -197,7 +198,11 @@ async def prepare_checklist(
         draft = await draft_criteria(session, tender)
     await lock_tender(session, tender)
     await paper_values.fill_from_papers(session, storage, tender, draft, user)
+    # Usually started with the bidder's files; it adds what it finds to this draft.
+    job = await checklist_ahead.start_full(session, tender) if llm is not None else None
     await session.commit()  # also lets go of the tender lock
+    if job is not None:
+        queue.enqueue(job.id)
     return [to_read(c, tender) for c in draft]
 
 
@@ -206,11 +211,15 @@ async def confirm_checklist(
     tender_id: uuid.UUID,
     session: SessionDep,
     user: Officer,
+    llm: LLMDep,
+    queue: Annotated[JobQueue, Depends(get_job_queue)],
     body: ConfirmChecklist | None = None,
 ) -> ChecklistRead:
     tender = await get_tender_for(session, user, tender_id)
     await lock_tender(session, tender)
     _ensure_editable(tender)
+    if llm is not None:
+        await checklist_ahead.require_full(session, tender, queue)
     closing = body.bid_submission_end if body else None
     checklist = await confirm_version(session, tender, user, closing)
     await session.commit()

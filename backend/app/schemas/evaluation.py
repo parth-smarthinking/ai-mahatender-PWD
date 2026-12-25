@@ -79,6 +79,14 @@ class AcceptAll(BaseModel):
     note: str | None = Field(default=None, max_length=4000)
 
 
+class PassTogether(BaseModel):
+    """The items of one major check that the officer passes at once, exactly as they saw them."""
+
+    criteria: list[uuid.UUID] = Field(min_length=1, max_length=500)
+    # Required when one of them was not a pass already (checked in the route).
+    note: str | None = Field(default=None, max_length=4000)
+
+
 class VerificationRun(BaseModel):
     documents_complete: bool = False
 

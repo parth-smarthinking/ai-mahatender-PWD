@@ -1,12 +1,14 @@
 "use client";
 
-import { ChevronRight, Search, X } from "lucide-react";
+import { ChevronRight, Search, Trash2, X } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useState, type ComponentProps } from "react";
 
+import { deleteBid } from "@/lib/evaluation-actions";
 import { fill } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
+import { ActionButton } from "./action-button";
 import { Pill, type Tone } from "./status-badge";
 import { Input } from "./ui/input";
 
@@ -18,6 +20,7 @@ export interface BidderRow {
   state: string;
   stateLabel: string;
   tone: Tone;
+  removeConfirm: string | null; // the question before removing this bidder; null: can't be removed
 }
 
 /**
@@ -28,10 +31,14 @@ export function BidderList({
   rows,
   order,
   labels,
+  fields,
+  errors,
 }: {
   rows: BidderRow[];
   order: string[]; // status chips in this order
-  labels: { searchPlaceholder: string; all: string; status: string; showing: string; noResults: string; clear: string; states: Record<string, string> };
+  labels: { searchPlaceholder: string; all: string; status: string; showing: string; noResults: string; clear: string; remove: string; states: Record<string, string> };
+  fields: { locale: string; tender_id: string };
+  errors: ComponentProps<typeof ActionButton>["errors"];
 }) {
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("all");
@@ -93,8 +100,8 @@ export function BidderList({
       ) : (
         <ul className="divide-y rounded-2xl border bg-card">
           {shown.map((r) => (
-            <li key={r.id}>
-              <Link href={r.href} className="flex flex-wrap items-center gap-3 p-4 hover:bg-accent">
+            <li key={r.id} className="flex flex-wrap items-center hover:bg-accent sm:flex-nowrap">
+              <Link href={r.href} className="flex min-w-0 flex-[1_1_100%] flex-wrap items-center gap-3 p-4 sm:flex-1">
                 <span className="min-w-0 flex-1">
                   <span className="block text-lg font-semibold">{r.company}</span>
                   <span className="block font-mono text-sm text-muted-foreground">{r.officialBidId}</span>
@@ -102,6 +109,20 @@ export function BidderList({
                 <Pill tone={r.tone} label={r.stateLabel} />
                 <ChevronRight className="size-5 text-muted-foreground" aria-hidden />
               </Link>
+              {r.removeConfirm && (
+                <ActionButton
+                  action={deleteBid}
+                  fields={{ ...fields, bid_id: r.id }}
+                  label={labels.remove}
+                  icon={<Trash2 className="size-4" aria-hidden />}
+                  confirm={r.removeConfirm}
+                  danger
+                  variant="ghost"
+                  size="sm"
+                  className="ml-auto shrink-0 pr-4 pb-3 text-danger sm:pb-0"
+                  errors={errors}
+                />
+              )}
             </li>
           ))}
         </ul>

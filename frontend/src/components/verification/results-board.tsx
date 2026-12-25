@@ -1,7 +1,7 @@
 "use client";
 
 import {
-  AlertCircle, Check, ChevronDown, ChevronLeft, ChevronRight, CircleAlert, CircleCheck, CircleX, ExternalLink, FileText,
+  AlertCircle, Check, ChevronDown, ChevronLeft, ChevronRight, CircleAlert, CircleCheck, CircleMinus, CircleX, ExternalLink, FileText,
   Loader2, MessageCircleQuestion, Minus, Sparkles, X,
 } from "lucide-react";
 import { useActionState, useState } from "react";
@@ -10,6 +10,7 @@ import { Pill, ResultBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { MarkedPage, type MarkLabels } from "@/components/verification/marked-page";
+import { PassAll } from "@/components/verification/pass-all";
 import { QuestionForm } from "@/components/verification/question-form";
 import { decideCriterion, type ActionState } from "@/lib/evaluation-actions";
 import type { Question } from "@/lib/evaluation-api";
@@ -63,8 +64,8 @@ export interface BoardItem {
 
 type Labels = Record<
   | "conditions" | "found" | "needed" | "todo" | "todoHint" | "todoDone" | "passed" | "passedHint" | "decided" | "all" | "byAi" | "larger" | "smaller" | "pageFailed" | "tenderPage" | "bidderPage"
-  | "previous" | "next" | "newTab" | "pickOne" | "noPages" | "pass" | "fail" | "ask" | "notApplicable" | "reasonLabel" | "reasonHint" | "save"
-  | "cancel" | "checkedPage" | "changeAnswer" | "possible" | "bidderPages" | "checked" | "doubtful" | "notRead" | "changed" | "note" | "yourAnswer" | "earlierAnswer" | "asked" | "optional" | "ok" | "failed" | "review" | "tooShort",
+  | "previous" | "next" | "newTab" | "pickOne" | "noPages" | "pass" | "fail" | "ask" | "notApplicable" | "reasonLabel" | "reasonHint" | "save" | "passAll" | "passAllTitle" | "passAllReview" | "passAllClear" | "passAllFailed"
+  | "cancel" | "checkedPage" | "changeAnswer" | "possible" | "bidderPages" | "checked" | "doubtful" | "notRead" | "changed" | "note" | "yourAnswer" | "earlierAnswer" | "asked" | "optional" | "ok" | "failed" | "notNeeded" | "notNeededTitle" | "notNeededHint" | "review" | "tooShort",
   string
 >;
 
@@ -78,6 +79,24 @@ function areaStatus(items: BoardItem[]): Status {
   if (needed.some((i) => now(i) === "NOT_MET")) return "NOT_MET";
   if (needed.some((i) => now(i) === "UNCLEAR")) return "UNCLEAR";
   return needed.length > 0 && needed.every((i) => now(i) === "NOT_APPLICABLE") ? "NOT_APPLICABLE" : "MET";
+}
+
+/** How many of these fail, need a look, pass or do not apply: every item is in exactly one. */
+function Counts({ items, labels }: { items: BoardItem[]; labels: Labels }) {
+  const n = (s: Status) => items.filter((i) => now(i) === s).length;
+  const asked = items.filter((i) => i.decided && i.final === "UNCLEAR").length; // answered: "Ask bidder"
+  const parts = [
+    { n: n("NOT_MET"), text: labels.failed, colour: "font-semibold text-danger" },
+    { n: n("UNCLEAR") - asked, text: labels.review, colour: "text-warning" },
+    { n: asked, text: labels.asked, colour: "text-warning" },
+    { n: n("MET"), text: labels.ok, colour: "text-success" },
+    { n: n("NOT_APPLICABLE"), text: labels.notNeeded, colour: "text-info" },
+  ];
+  return (
+    <span className="flex flex-wrap gap-x-3 text-sm font-normal">
+      {parts.filter((p) => p.n > 0).map((p) => <span key={p.text} className={p.colour}>{fill(p.text, { n: p.n })}</span>)}
+    </span>
+  );
 }
 
 /**
@@ -117,8 +136,10 @@ export function ResultsBoard({
 
   const shown = items.filter((i) => i.area === area);
   const todo = shown.filter(open);
-  const passed = shown.filter((i) => !i.decided && fine(i.system) && !i.changed);
-  const decided = shown.filter((i) => i.decided);
+  const passed = shown.filter((i) => !open(i) && !i.decided && i.system !== "NOT_APPLICABLE");
+  const decided = shown.filter((i) => i.decided && i.final !== "NOT_APPLICABLE");
+  // Always in sight, decided or not: hidden among the others it could not be found.
+  const notNeeded = shown.filter((i) => !open(i) && now(i) === "NOT_APPLICABLE");
   // After a decision the item leaves the list and the next one opens by itself.
   const current = shown.find((i) => i.id === picked) ?? todo[0] ?? null;
   const index = place && place.item === current?.id ? place.index : 0;
@@ -147,26 +168,33 @@ export function ResultsBoard({
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4" role="group" aria-label={labels.all}>
         {AREAS.map((a) => {
           const own = items.filter((i) => i.area === a);
-          const n = (s: Status) => own.filter((i) => now(i) === s).length;
           const status = areaStatus(own);
-          const asked = own.filter((i) => i.decided && i.final === "UNCLEAR").length; // answered: "Ask bidder"
-          const review = n("UNCLEAR") - asked;
+          const review = own.filter((i) => now(i) === "UNCLEAR" && !i.decided).length;
+          // "Pass all": what is not decided yet, but never a fail
+          const undecided = own.filter((i) => !i.decided);
+          const doubtful = undecided.filter((i) => i.system !== "NOT_MET" && open(i));
+          const clear = undecided.filter((i) => !open(i));
           return (
-            <button suppressHydrationWarning key={a} type="button" aria-pressed={area === a} disabled={own.length === 0}
-              onClick={() => { setArea(a); setPicked(null); }}
+            <div key={a}
               className={cn(
-                "space-y-2 rounded-2xl border-2 bg-card p-4 text-left transition-colors hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none disabled:opacity-50",
-                area === a ? "border-primary" : status === "NOT_MET" ? "border-danger/50" : status === "UNCLEAR" ? "border-warning/50" : "border-success/50",
+                "flex flex-col rounded-2xl border-2",
+                status === "NOT_MET" ? "border-danger bg-danger-soft" : status === "UNCLEAR" ? "border-warning/50 bg-card" : "border-success/50 bg-card",
+                area === a && "ring-2 ring-foreground ring-offset-2", // open: black, so it is not taken for a red "fail"
               )}>
-              <span className="block text-base font-semibold">{areaLabels[a]}</span>
-              {own.length > 0 && <ResultBadge status={status} label={status === "UNCLEAR" && review === 0 ? labels.ask : statusLabels[status]} />}
-              <span className="flex flex-wrap gap-x-3 text-sm text-muted-foreground">
-                {n("MET") > 0 && <span className="text-success">{fill(labels.ok, { n: n("MET") })}</span>}
-                {n("NOT_MET") > 0 && <span className="text-danger">{fill(labels.failed, { n: n("NOT_MET") })}</span>}
-                {review > 0 && <span className="text-warning">{fill(labels.review, { n: review })}</span>}
-                {asked > 0 && <span className="text-warning">{fill(labels.asked, { n: asked })}</span>}
-              </span>
-            </button>
+              <button suppressHydrationWarning type="button" aria-pressed={area === a} disabled={own.length === 0}
+                onClick={() => { setArea(a); setPicked(null); }}
+                className="flex flex-1 flex-col items-start gap-2 rounded-2xl p-4 text-left transition-colors hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none disabled:opacity-50">
+                <span className="block text-base font-semibold">{areaLabels[a]}</span>
+                {own.length > 0 && <ResultBadge status={status} label={status === "UNCLEAR" && review === 0 ? labels.ask : statusLabels[status]} />}
+                <Counts items={own} labels={labels} />
+              </button>
+              {canDecide && doubtful.length + clear.length > 0 && (
+                <div className="px-4 pb-4">
+                  <PassAll area={areaLabels[a]} review={doubtful} clear={clear.map((i) => i.id)}
+                    failed={undecided.filter((i) => i.system === "NOT_MET").length} fields={fields} labels={labels} errors={errors} />
+                </div>
+              )}
+            </div>
           );
         })}
       </div>
@@ -190,13 +218,22 @@ export function ResultsBoard({
               </>
             )}
           </section>
+          {notNeeded.length > 0 && (
+            <section className="space-y-2">
+              <h3 className="flex items-center gap-2 text-lg font-semibold text-info">
+                <CircleMinus className="size-5" aria-hidden />{fill(labels.notNeededTitle, { n: notNeeded.length })}
+              </h3>
+              <p className="text-sm text-muted-foreground">{labels.notNeededHint}</p>
+              <ol className="space-y-2">{notNeeded.map(row)}</ol>
+            </section>
+          )}
           {passed.length > 0 && (
-            <Group title={fill(labels.passed, { n: passed.length })} hint={labels.passedHint} open={passed.some((i) => i.id === current?.id)}>
+            <Group title={fill(labels.passed, { n: passed.length })} counts={<Counts items={passed} labels={labels} />} hint={labels.passedHint} open={passed.some((i) => i.id === current?.id)}>
               {passed.map(row)}
             </Group>
           )}
           {decided.length > 0 && (
-            <Group title={fill(labels.decided, { n: decided.length })} open={decided.some((i) => i.id === current?.id)}>
+            <Group title={fill(labels.decided, { n: decided.length })} counts={<Counts items={decided} labels={labels} />} open={decided.some((i) => i.id === current?.id)}>
               {decided.map(row)}
             </Group>
           )}
@@ -229,13 +266,13 @@ export function ResultsBoard({
   );
 }
 
-function Group({ title, hint, open, children }: { title: string; hint?: string; open: boolean; children: React.ReactNode }) {
+function Group({ title, counts, hint, open, children }: { title: string; counts: React.ReactNode; hint?: string; open: boolean; children: React.ReactNode }) {
   const [shown, setShown] = useState(false);
   const visible = shown || open;
   return (
     <section className="space-y-2">
-      <button suppressHydrationWarning type="button" aria-expanded={visible} onClick={() => setShown(!visible)} className="flex items-center gap-2 text-lg font-semibold">
-        <ChevronDown className={cn("size-5 transition-transform", !visible && "-rotate-90")} aria-hidden />{title}
+      <button suppressHydrationWarning type="button" aria-expanded={visible} onClick={() => setShown(!visible)} className="flex flex-wrap items-center gap-2 text-left text-lg font-semibold">
+        <ChevronDown className={cn("size-5 transition-transform", !visible && "-rotate-90")} aria-hidden />{title}{counts}
       </button>
       {hint && <p className="text-sm text-muted-foreground">{hint}</p>}
       {visible && <ol className="space-y-2">{children}</ol>}
@@ -243,8 +280,15 @@ function Group({ title, hint, open, children }: { title: string; hint?: string; 
   );
 }
 
-const ICON = { MET: CircleCheck, NOT_MET: CircleX, UNCLEAR: CircleAlert, NOT_APPLICABLE: Minus } as const;
-const COLOUR = { MET: "text-success", NOT_MET: "text-danger", UNCLEAR: "text-warning", NOT_APPLICABLE: "text-muted-foreground" } as const;
+const ICON = { MET: CircleCheck, NOT_MET: CircleX, UNCLEAR: CircleAlert, NOT_APPLICABLE: CircleMinus } as const;
+// The whole row in the colour of its answer: red fails, yellow needs the officer, green passes, blue does not apply.
+const ROW = {
+  MET: "border-success/30 border-l-success bg-success-soft",
+  NOT_MET: "border-danger/30 border-l-danger bg-danger-soft",
+  UNCLEAR: "border-warning/30 border-l-warning bg-warning-soft",
+  NOT_APPLICABLE: "border-info/30 border-l-info bg-info-soft",
+} as const;
+const COLOUR = { MET: "text-success", NOT_MET: "text-danger", UNCLEAR: "text-warning", NOT_APPLICABLE: "text-info" } as const;
 
 function Row({
   item, open, index, fields, canDecide, labels, statusLabels, questionLabels, errors, onOpen, onPlace, onDecided,
@@ -271,21 +315,21 @@ function Row({
   const answer = item.decided ? fill(labels.yourAnswer, { answer: answers[item.final] }) : null;
   const DecidedIcon = answer && item.final === "UNCLEAR" ? MessageCircleQuestion : Icon;
   return (
-    <li className={cn("rounded-xl border bg-card", open && "border-primary ring-1 ring-primary", item.changed && "border-warning")}>
+    <li className={cn("overflow-hidden rounded-xl border border-l-[6px]", ROW[status], item.changed && "ring-1 ring-warning", open && "ring-2 ring-foreground")}>
       <button suppressHydrationWarning type="button" aria-expanded={open} onClick={onOpen} className="flex w-full items-start gap-3 p-3 text-left">
         <DecidedIcon className={cn("mt-0.5 size-5 shrink-0", COLOUR[status])} aria-label={answer ? undefined : statusLabels[status]} aria-hidden={answer ? true : undefined} />
         <span className="min-w-0 flex-1">
           <span className={cn("font-medium", open ? "block" : "line-clamp-2")}>{item.title}</span>
           {answer && <span className={cn("mt-0.5 block text-sm font-medium", COLOUR[item.final])}>{answer}</span>}
         </span>
-        {!item.mandatory && <Pill tone="neutral" label={labels.optional} />}
+        <span className="flex shrink-0 flex-col items-end gap-1">
+          {(!answer || status === "NOT_APPLICABLE") && <ResultBadge status={status} label={statusLabels[status]} />}
+          {!item.mandatory && <Pill tone="neutral" label={labels.optional} />}
+        </span>
       </button>
       {open && (
-        <div className="space-y-3 border-t p-3">
-          <div className="flex flex-wrap gap-2">
-            {!answer && <ResultBadge status={status} label={statusLabels[status]} />}
-            {item.byAi && <Pill tone="info" Icon={Sparkles} label={labels.byAi} />}
-          </div>
+        <div className="space-y-3 border-t bg-card p-3">
+          {item.byAi && <Pill tone="info" Icon={Sparkles} label={labels.byAi} />}
           <p className="break-words">{item.reason}</p>
           {item.changed && <p className="text-sm text-warning">{labels.changed} {fill(labels.earlierAnswer, { answer: answers[item.final] })}</p>}
           {item.note && <p className="text-sm whitespace-pre-line text-muted-foreground">{labels.note}: {item.note}</p>}

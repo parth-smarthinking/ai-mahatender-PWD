@@ -141,8 +141,10 @@ async def test_the_notice_is_read_while_the_bidders_files_are_processed(
     llm = FakeLLM(answers={"read_checklist_values": NOTICE_ANSWER})
     ai.client = llm
     await upload(flow, 1)
-    job = await db_session.get(Job, queue.job_ids[-1])
+    job = await db_session.get(Job, queue.job_ids[-2])
     assert job is not None and job.kind == "tender.checklist_values"
+    full = await db_session.get(Job, queue.job_ids[-1])  # everything else the papers ask for
+    assert full is not None and full.kind == "tender.requirements"
     started = len(queue.job_ids)
     await upload(flow, 2)
     assert (
@@ -168,7 +170,7 @@ async def test_values_read_from_older_papers_are_not_used(
     await upload_nit(flow)
     ai.client = llm = FakeLLM(answers={"read_checklist_values": NOTICE_ANSWER})
     await upload(flow, 1)
-    assert await flow.run(str(queue.job_ids[-1]), llm) is JobStatus.SUCCEEDED
+    assert await flow.run(str(queue.job_ids[-2]), llm) is JobStatus.SUCCEEDED
     await upload_second(flow)  # a corrigendum came after that
     _, asked = await prepare(flow, ai)
     assert [c["schema_name"] for c in asked.calls] == ["read_checklist_values"]

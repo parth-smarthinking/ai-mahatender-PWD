@@ -20,11 +20,11 @@ from app.ai.tender_facts import read_tender_facts
 from app.ai.tender_requirements import Source, read_requirements
 from app.criteria.checks import TenderFacts
 from app.criteria.money import with_rupees, wrong_comparison
-from app.criteria.rules import BidFacts, DocFacts, Outcome, other_name
+from app.criteria.rules import BidFacts, DocFacts, Outcome, other_name, same_firm
 from app.criteria.verification import IST, verify
 from app.models import Criterion, Document, ResultStatus, Tender
 from app.services.amounts import corrected
-from app.services.bid_check import former_names
+from app.services.bid_check import former_names, pan_cards
 from app.services.checklist_starter import not_asked, starter_criteria
 from app.services.paper_values import _Page, find_values
 
@@ -285,6 +285,90 @@ def test_another_paper_does_not_hide_the_pan_card() -> None:
     for papers in ([tax, card, partner], [partner, tax, card]):
         outcome = judge("pan", *papers)
         assert outcome.status is ResultStatus.MET and "ABCCS1234F" in outcome.reason
+
+
+FULL = "RAMDEV PROJECTS PRIVATE LIMITED"
+GST = doc("gst_registration_certificate", 1, gstin="27ABCCS1234F1Z5", legal_name=FULL)
+CARD = doc("pan_details", 1, pan="ABCCS1234F", name=FULL)
+PARTNER_CARD = doc("pan_details", 2, pan="AAACS9876K", name="Shree Civil Pvt Ltd")
+PARTNER_GST = doc(
+    "gst_registration_certificate", 2, gstin="27AAACS9876K1Z9", legal_name="Shree Civil Pvt Ltd"
+)
+
+
+def test_a_partners_pan_does_not_fail_the_bidders_gst() -> None:
+    outcome = judge("gst_registration", GST, PARTNER_CARD, PARTNER_GST)
+    assert outcome.status is ResultStatus.UNCLEAR and "Shree Civil" in outcome.reason
+    both = judge("gst_registration", PARTNER_CARD, PARTNER_GST, GST, CARD)
+    assert both.status is ResultStatus.MET
+    only = judge("gst_registration", PARTNER_GST, CARD)
+    assert only.status is ResultStatus.UNCLEAR and "own GST" in only.reason
+    wrong = doc("pan_details", 3, pan="ZZZCS1234F", name=FULL)  # its own card, another number
+    assert judge("gst_registration", GST, wrong).status is ResultStatus.NOT_MET
+
+
+def test_a_partners_papers_do_not_hide_a_short_name() -> None:
+    papers = [GST, CARD, PARTNER_CARD, PARTNER_GST]
+    assert same_firm(FULL, BidFacts("Ramdev", None, papers), 0.6)
+    assert not same_firm("Shree Civil Pvt Ltd", BidFacts("Ramdev", None, papers), 0.6)
+    # Without the bidder's own card the partner's proves nothing
+    assert not same_firm(FULL, BidFacts("Ramdev", None, [GST, PARTNER_CARD]), 0.6)
+    twin = doc("pan_details", 3, pan="ZZZCS1234F", name="Ramdev Traders Pvt Ltd")
+    assert not same_firm(FULL, BidFacts("Ramdev", None, [*papers, twin]), 0.6)
+
+
+def test_a_pan_card_sorted_as_another_paper_is_still_a_pan_card() -> None:
+    notes = (
+        "Permanent Account Number (PAN) card issued by Income Tax Department, Govt. of India. "
+        f"PAN ABCCS1234F. Name: {FULL}. Date of Incorporation / Formation 07/05/2013."
+    )
+    file = Document(id=uuid.uuid4(), original_filename="bid.pdf", doc_type="merged_file")
+
+    def cards(text: str, kind: str = "pan_aadhaar_link", readable: bool = True) -> list[DocFacts]:
+        file.page_notes = {"pages": [{"page": 96, "notes": text, "readable": readable}]}
+        part = Document(
+            id=uuid.uuid4(),
+            original_filename="bid (p 96).pdf",
+            part_of=file.id,
+            page_from=96,
+            page_to=96,
+            doc_type=kind,
+        )
+        return pan_cards([file], [part])
+
+    [card] = cards(notes)
+    assert card.doc_type == "pan_details" and card.filename == "bid (p 96).pdf"
+    assert card.fields["pan"]["value"] == "ABCCS1234F" and card.fields["pan"]["page"] == 96
+    assert card.fields["name"]["value"] == FULL
+    assert judge("pan", card).status is ResultStatus.MET
+    assert cards(notes, kind="pan_details") == []  # that page was read as a PAN card already
+    assert cards(notes, readable=False) == []
+    assert cards(notes + " PAN ZZZCS1234F.") == []  # two numbers: which one is not known
+    assert cards("Income tax return of the Income Tax Department. PAN ABCCS1234F. Name: X Y") == []
+
+
+def test_another_companys_work_is_left_out_if_the_own_works_are_enough() -> None:
+    params = {"one_work_percent": 80, "two_works_percent": 50, "similar_work_definition": "wiring"}
+
+    def work(number: int, firm: str, value: int) -> DocFacts:
+        paper = doc(
+            "work_completion_certificate",
+            number,
+            name_of_work=f"Wiring {number}",
+            work_reference=str(number),
+            completed_value_inr=value,
+            completion_date="2025-07-30",
+            contractor_name=firm,
+        )
+        paper.similar_work = {"definition": "wiring", "similar": True, "confidence": 0.9}
+        return paper
+
+    other = work(2, "Blue Sky Limited", 90000000)
+    outcome = judge("verified_experience", work(1, NAME, 80000000), other, params=params)
+    assert outcome.status is ResultStatus.MET and "Blue Sky Limited" in outcome.reason
+    assert "9,00,00,000" not in outcome.reason
+    short = judge("verified_experience", work(1, NAME, 1000000), other, params=params)
+    assert short.status is ResultStatus.UNCLEAR  # it passes only with the other company's work
 
 
 def test_a_former_name_is_the_same_firm() -> None:

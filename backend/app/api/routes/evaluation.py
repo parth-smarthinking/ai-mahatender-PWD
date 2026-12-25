@@ -22,7 +22,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from app.ai.llm import LLMClient, get_bidder_llm
+from app.ai.llm import LLMClient, get_bidder_llm, get_llm
 from app.ai.similar_work import judge_similar_works
 from app.api.deps import require_roles
 from app.core.db import SessionDep
@@ -50,12 +50,13 @@ from app.schemas.evaluation import (
     BidEvaluation,
     ConfirmAndVerify,
     Decision,
+    PassTogether,
     ResultRead,
     TenderEvaluation,
     VerificationRun,
 )
 from app.schemas.progress import BidProgress
-from app.services import bid_check
+from app.services import bid_check, checklist_ahead
 from app.services.access import get_bid_for, get_tender_for
 from app.services.audit import record_audit
 from app.services.checklists import (
@@ -462,6 +463,7 @@ async def confirm_and_verify(
     session: SessionDep,
     user: Officer,
     llm: LLMDep,
+    tender_llm: Annotated[LLMClient | None, Depends(get_llm)],
     queue: QueueDep,
 ) -> BidEvaluation:
     """The officer confirms the checklist they see; this bid is then verified against it."""
@@ -470,6 +472,8 @@ async def confirm_and_verify(
         raise HTTPException(
             status.HTTP_409_CONFLICT, f"The checklist can't change: {tender.status.value}"
         )
+    if tender_llm is not None:
+        await checklist_ahead.require_full(session, tender, queue)
     draft = {criterion.id: criterion for criterion in await draft_criteria(session, tender)}
     shown = {item.id: item for item in body.items}
     if shown.keys() != draft.keys():
@@ -606,6 +610,71 @@ async def accept_all(
             entity_id=bid.id,
             actor=user,
             after={"criteria": accepted, "note": body.note},
+        )
+    await session.commit()
+    return _bid_view(bid, results, checklist)
+
+
+@router.post(
+    "/tenders/{tender_id}/bids/{bid_id}/evaluation/pass-together", response_model=BidEvaluation
+)
+async def pass_together(
+    tender_id: uuid.UUID, bid_id: uuid.UUID, body: PassTogether, session: SessionDep, user: Staff
+) -> BidEvaluation:
+    """Pass several open items at once, with one reason for those the system did not pass. All
+    or none. A fail is never among them: it is overruled one by one. Each item gets the same
+    audit entry as a decision made by itself."""
+    _, bid, checklist = await _bid_under_evaluation(session, user, tender_id, bid_id)
+    results = await results_of(session, bid, checklist.id if checklist else None)
+    wanted = set(body.criteria)
+    rows = [r for r in results if r.criterion_id in wanted]
+    if len(rows) != len(wanted) or any(
+        r.officer_status is not None and not r.system_changed_since_decision for r in rows
+    ):
+        raise HTTPException(status.HTTP_409_CONFLICT, "The results have changed. Look again.")
+    if failing := [r.criterion.code for r in rows if r.system_status is ResultStatus.NOT_MET]:
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_CONTENT,
+            f"Failed items are decided one by one: {', '.join(failing)}",
+        )
+    note = (body.note or "").strip() or None
+    # An item the system passes needs no reason, unless the officer once said something else.
+    overruled = {
+        r.id
+        for r in rows
+        if r.system_status is ResultStatus.UNCLEAR or r.officer_status is not None
+    }
+    if overruled and (note is None or len(note) < 10):
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_CONTENT, "A reason of at least 10 characters is required"
+        )
+    now = datetime.now(UTC)
+    for row in rows:
+        before = {
+            "officer_status": row.officer_status.value if row.officer_status else None,
+            "officer_note": row.officer_note,
+        }
+        passed = row.system_status is not ResultStatus.NOT_APPLICABLE
+        row.officer_status = ResultStatus.MET if passed else ResultStatus.NOT_APPLICABLE
+        row.officer_note = note if row.id in overruled else None
+        row.decided_by_id = user.id
+        row.decided_at = now
+        row.system_changed_since_decision = False
+        record_audit(
+            session,
+            action="evaluation.decided",
+            entity_type="criterion_result",
+            entity_id=row.id,
+            actor=user,
+            before=before,
+            after={
+                "bid_id": str(bid.id),
+                "criterion": row.criterion.code,
+                "system_status": row.system_status.value,
+                "officer_status": row.officer_status.value,
+                "officer_note": row.officer_note,
+                "together_with": len(rows) - 1,
+            },
         )
     await session.commit()
     return _bid_view(bid, results, checklist)

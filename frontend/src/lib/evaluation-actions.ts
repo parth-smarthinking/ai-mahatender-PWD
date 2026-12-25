@@ -293,6 +293,18 @@ export async function setDocumentType(_prev: ActionState, formData: FormData): P
   return { ok: true };
 }
 
+/** Remove a bidder from the tender, with all its files and answers. */
+export async function deleteBid(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const { token, tenderId } = await caller(formData, OFFICERS);
+  try {
+    await apiFetch(`/tenders/${tenderId}/bids/${text(formData, "bid_id")}`, { method: "DELETE", token });
+  } catch (err) {
+    return failed(err);
+  }
+  refresh();
+  return { ok: true };
+}
+
 /** Remove a bidder's file that was uploaded by mistake. */
 export async function deleteBidDocument(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const { token, tenderId } = await caller(formData, OFFICERS);
@@ -436,6 +448,21 @@ export async function acceptAllClear(_prev: ActionState, formData: FormData): Pr
     });
   } catch (err) {
     return failed(err);
+  }
+  refresh();
+  return { ok: true };
+}
+
+/** Pass the open items of one box together. The backend refuses it if a failed one is among them. */
+export async function passTogether(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const { token, tenderId } = await caller(formData, STAFF);
+  const note = text(formData, "note");
+  try {
+    await apiFetch(`/tenders/${tenderId}/bids/${text(formData, "bid_id")}/evaluation/pass-together`, {
+      method: "POST", token, json: { criteria: formData.getAll("criterion_id").map(String), note: note || null },
+    });
+  } catch (err) {
+    return failed(err, { note });
   }
   refresh();
   return { ok: true };

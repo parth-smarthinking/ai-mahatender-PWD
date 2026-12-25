@@ -10,7 +10,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
-import { getTenderEvaluation, type BidEvaluation } from "@/lib/evaluation-api";
+import { OPEN_BID, getTenderEvaluation, type BidEvaluation } from "@/lib/evaluation-api";
+import { fill } from "@/lib/format";
 import { documentIsPending, listBids, listDocuments, type DocumentWithAi, type TenderView } from "@/lib/tenders-api";
 
 type BidState = "upload" | "checking" | "checklist" | "again" | "results" | "qualified" | "disqualified" | "clarification_requested" | "shortfall" | "withdrawn";
@@ -102,7 +103,9 @@ export async function Bidders({
         ) : (
           <BidderList
             order={Object.keys(toneOf)}
-            labels={{ ...dict.bidderFilters, states: f.bidState }}
+            labels={{ ...dict.bidderFilters, states: f.bidState, remove: f.removeBidder }}
+            fields={{ locale, tender_id: tender.id }}
+            errors={dict.actionErrors}
             rows={bids.map((bid) => {
               const state = stateOf(bid.status, evaluations.get(bid.id), documents.filter((doc) => doc.bid_id === bid.id));
               return {
@@ -113,6 +116,8 @@ export async function Bidders({
                 state,
                 stateLabel: f.bidState[state],
                 tone: toneOf[state],
+                // Not once the result is final (the backend refuses it too)
+                removeConfirm: canAdd && (OPEN_BID as string[]).includes(bid.status) ? fill(f.removeBidderConfirm, { company: bid.company }) : null,
               };
             })}
           />

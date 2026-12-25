@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { fill } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
+const TRIES = 3; // a connection that dropped for a moment must not hide the page
 const ZOOMS = [100, 150, 200, 300];
 
 /** Words to mark in yellow: [left, top, right, bottom] of each line, as shares (0-1) of the page. */
@@ -35,11 +36,15 @@ export function PageView({
   const [shown, setShown] = useState(page);
   const [zoom, setZoom] = useState(0);
   const [state, setState] = useState<"loading" | "ready" | "failed">("loading");
-  const go = (n: number) => { setShown(n); setState("loading"); };
+  const [tried, setTried] = useState(1);
+  const go = (n: number) => { setShown(n); setState("loading"); setTried(1); };
+  const failed = useCallback(() => (tried < TRIES ? setTried(tried + 1) : setState("failed")), [tried]);
   // The page's HTML asks for the picture before React listens for onLoad: it may be here already.
   const arrived = useCallback((picture: HTMLImageElement | null) => {
-    if (picture?.complete) setState(picture.naturalWidth > 0 ? "ready" : "failed");
-  }, []);
+    if (!picture?.complete) return;
+    if (picture.naturalWidth > 0) setState("ready");
+    else failed();
+  }, [failed]);
   return (
     <div className="overflow-hidden rounded-xl border bg-card">
       <div className="flex flex-wrap items-center gap-1 border-b p-1.5">
@@ -69,8 +74,8 @@ export function PageView({
           // A private, per-user picture: next/image would cache it on the server.
           <div className="relative" style={{ width: `${ZOOMS[zoom]}%` }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img key={shown} ref={arrived} src={`/api/documents/${documentId}/pages/${shown}`} alt={fill(labels.page, { n: shown })} className="block w-full max-w-none"
-              onLoad={() => setState("ready")} onError={() => setState("failed")} />
+            <img key={`${shown} ${tried}`} ref={arrived} src={`/api/documents/${documentId}/pages/${shown}${tried > 1 ? `?try=${tried}` : ""}`} alt={fill(labels.page, { n: shown })} className="block w-full max-w-none"
+              onLoad={() => setState("ready")} onError={failed} />
             {state === "ready" && marks.filter((m) => m.page === shown).map((m) => <Mark key={m.id} mark={m} />)}
           </div>
         )}

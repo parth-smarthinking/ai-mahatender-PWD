@@ -122,9 +122,35 @@ def _stamps(pen: Picture) -> list[Circle]:
         away = np.hypot(xs - x, ys - y)
         on = (away > r * 0.93) & (away < r * 1.07)
         turn = (np.arctan2(ys[on] - y, xs[on] - x) + np.pi) / (2 * np.pi) * 48
-        if len(np.unique(turn.astype(int))) >= 30:  # ink almost all the way round
+        # Ink almost all the way round is not enough: the loops of a big signature with printed
+        # words around it have that too, and the signature would be cut to pieces.
+        if len(np.unique(turn.astype(int))) >= 30 and _has_ring(xs, ys, x, y, r):
             found.append((float(x), float(y), float(r) * 1.1))
     return found
+
+
+def _has_ring(xs: Picture, ys: Picture, x: float, y: float, r: float) -> bool:
+    """Is there a thin round line near this circle, as a stamp has? Its ink goes nearly all the
+    way round, or much more of the ink lies on it than beside it. Measured on a bid of 304
+    pages: stamps 0.89 or more round or 1.6 times the ink, words and signatures at most 0.86
+    round with 1.5 times."""
+    close = (np.abs(xs - x) < r * 1.3) & (np.abs(ys - y) < r * 1.3)
+    xs, ys = xs[close], ys[close]
+    for right in range(-8, 9, 4):
+        for down in range(-8, 9, 4):
+            away = np.hypot(xs - x - right, ys - y - down)
+            band = (away > r * 0.8) & (away < r * 1.2)
+            turn = np.arctan2(ys[band] - y - down, xs[band] - x - right)
+            sector = ((turn + np.pi) / (2 * np.pi) * 72).astype(int) % 72
+            beside = band.sum() / (np.pi * r * r * (1.2**2 - 0.8**2))
+            for radius in np.arange(r * 0.88, r * 1.12, 2):
+                on = np.abs(away[band] - radius) < 3
+                around = len(np.unique(sector[on])) / 72
+                if around >= 0.88:
+                    return True
+                if around >= 0.55 and on.sum() / (2 * np.pi * radius * 6) >= 1.55 * beside:
+                    return True
+    return False
 
 
 def _outside(ink: Picture, x: int, y: int, stamps: Sequence[Circle]) -> Picture:
