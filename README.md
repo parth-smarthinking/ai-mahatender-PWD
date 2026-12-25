@@ -29,19 +29,55 @@ domain/             document types, criteria template, open questions (step 0),
   tender_templates/ approved blank DTP, notice and BOQ per division + template.yaml
 samples/            synthetic tender + golden answers; real public NITs go in samples/real
 tools/              sample generator
-docker-compose.yml  API + worker + PostgreSQL (pgvector) + Redis + S3 storage (SeaweedFS)
+backend.cmd         Windows commands for local development
+docker-compose.yml  PostgreSQL (pgvector), Redis, S3 storage (SeaweedFS) and Mailpit
 ```
 
 ## Getting started
 
-Needs Python 3.12 and Docker Desktop.
+FastAPI and the Celery worker run directly on your machine with Python 3.12.
+Docker Desktop runs the supporting services. The API listens at http://127.0.0.1:8000.
+Start the Next.js frontend separately as described in [frontend/README.md](frontend/README.md).
+
+### Windows (PowerShell)
+
+From the repository root, use `uv` to set up the Python environment the first time.
+The setup command preserves an existing `.env` and virtual environment.
+
+```powershell
+.\backend.cmd setup
+.\backend.cmd infra
+.\backend.cmd migrate
+.\backend.cmd seed
+```
+
+For daily use, start Docker Desktop and run `.\backend.cmd infra`. Then run
+`.\backend.cmd api` and `.\backend.cmd worker` in **separate terminals**.
+The API reloads automatically. Restart the worker after changing job code.
+Each terminal shows its own logs. Press Ctrl+C in each to stop the backend.
+Use `docker compose stop` to stop the supporting services and keep the volumes.
+
+### macOS and Linux
 
 ```bash
-make setup     # backend/.venv, dependencies, .env from .env.example
-make up        # start PostgreSQL, Redis, S3 storage and the API in Docker
-make migrate   # create / update the database tables
-make seed      # add the PWD Electrical department and an admin user
+make setup
+make up
+make migrate
+make seed
 ```
+
+Run `make run` and `make worker` in separate terminals.
+
+### Local settings
+
+The backend reads `.env`, then optional `.env.local` in the repository root.
+Environment variables take precedence. Use the commands above to load the same files
+for Compose. Both files are ignored by Git. Keep credentials consistent with existing
+volumes. Use `127.0.0.1` for the host endpoints in `.env.example`.
+Mailpit catches local email at http://127.0.0.1:8025 unless a different SMTP host is configured.
+
+On an existing installation, stop the old API and worker containers before starting
+the native processes. Keep the database and storage volumes.
 
 ### Logging in
 
@@ -62,8 +98,7 @@ Voice input (speech to text) always uses OpenAI: with Claude it works only if
 external AI service; outside local/dev the app refuses to start with `anthropic` or `openai`
 unless `AI_EXTERNAL_PROVIDER_APPROVED=true`.
 
-PostgreSQL from Docker is on **localhost:5433** (not 5432), so it doesn't clash with a
-PostgreSQL installed directly on your machine.
+PostgreSQL is available on **127.0.0.1:5433**.
 
 Then open:
 
@@ -72,10 +107,23 @@ Then open:
 - Readiness (checks PostgreSQL, Redis, storage): http://localhost:8000/health/ready
 - Storage file browser: http://localhost:8888 (S3 API on port 8333)
 
-To run the API on your machine instead of in Docker, keep the stack up and run `make run`
-(stop the Docker `api` service first, or both will want port 8000). The yellow marks on scanned
-pages need Tesseract (English and Marathi); it is in the Docker image, and without it only pages
-with their own text are marked.
+### Local OCR and Marathi reports
+
+For full scan highlighting install Tesseract with `eng` and `mar` language data.
+Set `TESSERACT_CMD` if the executable is outside PATH. Set `OCR_MARATHI_MODEL` to
+the Devanagari RapidOCR model listed in `backend/Dockerfile` and `DEVANAGARI_FONT` to
+`Lohit-Devanagari.ttf` for Marathi PDF output. Use absolute paths.
+
+The backend also detects the following optional files in `backend/.venv/share/mahatender/`.
+
+```text
+tesseract/tesseract.exe     # Windows, with DLLs and tessdata/ alongside it
+devanagari_PP-OCRv5_rec_mobile.onnx
+Lohit-Devanagari.ttf
+```
+
+These assets are local to the machine. Preserve them before recreating the virtual
+environment. Python dependency installation alone does not install these files.
 
 ### Create tender with AI
 
@@ -104,8 +152,8 @@ to one, is a new template folder, never an edit of a released one.
 | `make lint` / `make format` | Check / fix code style (ruff) |
 | `make typecheck` | Type-check with mypy |
 | `make check` | All three |
-| `make logs` | Follow the API and worker logs |
-| `make worker` | Run the background worker on your machine instead of in Docker. `WORKER_CONCURRENCY` jobs run at once (default 8). |
+| `make logs` | Follow the infrastructure logs |
+| `make worker` | Run Celery locally. `WORKER_CONCURRENCY` jobs run at once (default 8). |
 | `make down` | Stop the stack (data is kept) |
 | `make samples` | Regenerate the synthetic test tender |
 

@@ -338,11 +338,11 @@ def test_a_place_on_a_turned_page_is_turned_back(turn: int) -> None:
     assert back == pytest.approx((0.1, 0.1, 0.3, 0.2))
 
 
-def test_the_marathi_model_is_in_the_image() -> None:
+def test_the_marathi_model_reads_a_scan() -> None:
     pytest.importorskip("rapidocr")
     model = get_settings().ocr_marathi_model
-    if not Path("/.dockerenv").exists() or not str(model).startswith("/opt"):
-        pytest.skip("not in the Docker image")
+    if not model.is_file() and not Path("/.dockerenv").exists():
+        pytest.skip("optional Marathi model is not installed")
     assert model.is_file()
     page = page_picture(pdf("Licence number 48163 of 2019"), "application/pdf", 1)
     assert page and read_lines(page, marathi=True)

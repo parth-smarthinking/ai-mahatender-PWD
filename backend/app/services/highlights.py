@@ -28,6 +28,7 @@ from typing import Any, Literal
 import pypdfium2 as pdfium
 
 from app.ai.pages import page_picture
+from app.core.config import get_settings
 from app.core.pdfium import PDFIUM_LOCK
 from app.services.page_reader import read_lines
 
@@ -121,7 +122,7 @@ def ocr_words(picture: bytes, languages: str) -> list[Word] | None:
     """The words Tesseract reads on a page picture; None if it is not installed or fails."""
     try:
         done = subprocess.run(
-            ["tesseract", "stdin", "stdout", "-l", languages, "tsv"],
+            [get_settings().tesseract_cmd, "stdin", "stdout", "-l", languages, "tsv"],
             input=picture,
             capture_output=True,
             timeout=OCR_SECONDS,

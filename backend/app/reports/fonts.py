@@ -1,7 +1,7 @@
 """Text for the PDFs: English in the built-in Helvetica, Marathi in a Devanagari font.
 
-Helvetica has no Marathi letters and would print black boxes. The Marathi font is installed in
-the image (backend/Dockerfile) and its letters are joined by HarfBuzz. If either is missing, or
+Helvetica has no Marathi letters and would print black boxes. The Marathi font is loaded from
+the configured font file and its letters are joined by HarfBuzz. If either is missing, or
 a letter is in neither font, `paragraph` raises NotPrintable: a wrong-looking official paper is
 worse than none.
 """
@@ -9,7 +9,6 @@ worse than none.
 import importlib.util
 import re
 from functools import cache
-from pathlib import Path
 from xml.sax.saxutils import escape
 
 from reportlab.lib.styles import ParagraphStyle
@@ -17,8 +16,10 @@ from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFError, TTFont
 from reportlab.platypus import Paragraph
 
+from app.core.config import get_settings
+
 DEVANAGARI = "Devanagari"
-DEVANAGARI_FILE = Path("/usr/share/fonts/truetype/lohit-devanagari/Lohit-Devanagari.ttf")
+DEVANAGARI_FILE = get_settings().devanagari_font
 
 _MARATHI = re.compile(r"[\u0900-\u097f]")
 

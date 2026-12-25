@@ -1,26 +1,27 @@
 PY := backend/.venv/bin
+COMPOSE := docker compose --env-file .env $(if $(wildcard .env.local),--env-file .env.local)
 
 .PHONY: setup run worker up down logs migrate migration seed db-shell ai-eval ai-eval-pipeline ai-usage ai-timing speed-test test lint format typecheck check samples
 
 setup:            ## create backend venv and install everything
 	python3.12 -m venv backend/.venv
-	$(PY)/pip install -q -e "backend[dev]"
+	$(PY)/pip install -q -r backend/requirements.txt -e "backend[dev]"
 	test -f .env || cp .env.example .env
 
 run:              ## run the API on your machine (needs `make up` for the databases)
 	cd backend && .venv/bin/uvicorn app.main:app --reload --port 8000
 
 worker:           ## run the background worker on your machine (needs `make up` for Redis)
-	cd backend && .venv/bin/celery -A app.worker.celery_app worker --loglevel=INFO --concurrency=$(or $(WORKER_CONCURRENCY),8)
+	cd backend && .venv/bin/celery -A app.worker.celery_app worker --loglevel=INFO
 
-up:               ## start the full stack in Docker
-	docker compose up -d --build
+up:               ## start only PostgreSQL, Redis, storage and Mailpit
+	$(COMPOSE) up -d
 
 down:
-	docker compose down
+	$(COMPOSE) down
 
 logs:
-	docker compose logs -f api worker
+	$(COMPOSE) logs -f
 
 migrate:          ## apply all pending database migrations
 	cd backend && .venv/bin/alembic upgrade head
@@ -32,7 +33,7 @@ seed:             ## add starter data (pilot department, admin user); safe to re
 	cd backend && .venv/bin/python -m app.seed
 
 db-shell:         ## open psql inside the database container
-	docker compose exec postgres psql -U mahatender -d mahatender
+	$(COMPOSE) exec postgres psql -U mahatender -d mahatender
 
 ai-eval:          ## run the real AI on the synthetic bidders vs golden answers: make ai-eval B="B2 B4"
 	cd backend && .venv/bin/python -m app.ai.evaluate_samples $(B)

@@ -3,7 +3,7 @@
 Tesseract is quick and reads clean pages well. This one is slower, but also reads what
 Tesseract can't: a PAN card on a dark photo, small figures in a table, handwritten numbers on
 a Marathi licence. It is only asked when Tesseract did not find something
-(app/services/highlights.py). The models are files in the image: no page leaves the server.
+(app/services/highlights.py). The models are local files. No page leaves the server.
 """
 
 import gc

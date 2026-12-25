@@ -21,8 +21,8 @@ pnpm dev                     # http://localhost:3000
 
 Other commands: `pnpm build` (production build, also type-checks), `pnpm lint`.
 
-The top bar shows "System online" when the backend's `/health/ready` answers (`make up` from
-the repo root). Without the backend every page still works on dummy data.
+The top bar checks the local FastAPI server at `/health/ready`. Start the infrastructure,
+API and Celery worker using the [root setup guide](../README.md#getting-started).
 
 ## Connected to the backend (live)
 

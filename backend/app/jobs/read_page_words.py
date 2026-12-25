@@ -7,7 +7,6 @@ never wait for it, and if it fails the pages are read when they are opened.
 """
 
 import asyncio
-import fcntl
 import time
 import uuid
 from collections.abc import AsyncGenerator, Iterable
@@ -18,6 +17,7 @@ from pathlib import Path
 from tempfile import gettempdir
 from typing import Any
 
+from filelock import AsyncFileLock
 from sqlalchemy import or_, select
 
 from app.jobs.context import JobContext
@@ -50,13 +50,8 @@ async def read_words_after(ctx: JobContext, document: Document) -> None:
 @asynccontextmanager
 async def _slow_reader() -> AsyncGenerator[None]:
     """RapidOCR needs much memory and processor: one file at a time in all worker processes."""
-    with (Path(gettempdir()) / "mahatender-rapidocr.lock").open("w") as lock:
-        while True:
-            try:
-                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-                break
-            except BlockingIOError:
-                await asyncio.sleep(LOOK_EVERY)
+    path = Path(gettempdir()) / "mahatender-rapidocr.lock"
+    async with AsyncFileLock(path, poll_interval=LOOK_EVERY):
         try:
             yield
         finally:

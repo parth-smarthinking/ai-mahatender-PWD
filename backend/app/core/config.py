@@ -1,5 +1,6 @@
 """Application settings, read from environment variables and the repo-root .env file."""
 
+import sys
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
@@ -8,6 +9,8 @@ from pydantic import SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
+LOCAL_ASSETS = Path(sys.prefix) / "share" / "mahatender"
+MARATHI_MODEL = "devanagari_PP-OCRv5_rec_mobile.onnx"
 
 # Providers that send what they read to an outside service.
 EXTERNAL_PROVIDERS = ("openai", "anthropic")
@@ -20,7 +23,7 @@ DEFAULT_MODELS = {
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
-        env_file=REPO_ROOT / ".env",
+        env_file=(REPO_ROOT / ".env", REPO_ROOT / ".env.local"),
         env_file_encoding="utf-8",
         extra="ignore",
     )
@@ -42,6 +45,7 @@ class Settings(BaseSettings):
 
     # Redis (job queue, cache)
     redis_url: str = "redis://localhost:6379/0"
+    worker_concurrency: int = 8
 
     # Object storage (any S3-compatible server: SeaweedFS locally, govt cloud in production)
     s3_endpoint_url: str = "http://localhost:8333"
@@ -57,7 +61,7 @@ class Settings(BaseSettings):
     # Email (shortfall letters to bidders). Locally SMTP_HOST is Mailpit (docker-compose):
     # every email is caught at http://localhost:8025 and none leaves. Point these at a real
     # mail server and the same emails go to the addresses the officers type.
-    smtp_host: str = ""  # empty: email is off, sending fails with "mail server not configured"
+    smtp_host: str = ""  # local defaults to Mailpit, other environments leave email off
     smtp_port: int = 587
     smtp_user: str = ""
     smtp_password: SecretStr = SecretStr("")
@@ -120,8 +124,31 @@ class Settings(BaseSettings):
 
     # Domain configuration (document types, criteria templates)
     domain_dir: Path = REPO_ROOT / "domain"
-    # RapidOCR's Marathi model, put there by the Dockerfile (app/services/page_reader.py)
-    ocr_marathi_model: Path = Path("/opt/devanagari_PP-OCRv5_rec_mobile.onnx")
+    # Allow the native Python environment to carry its own OCR and PDF assets.
+    ocr_marathi_model: Path = (
+        LOCAL_ASSETS / MARATHI_MODEL
+        if (LOCAL_ASSETS / MARATHI_MODEL).is_file()
+        else Path("/opt") / MARATHI_MODEL
+    )
+    devanagari_font: Path = (
+        LOCAL_ASSETS / "Lohit-Devanagari.ttf"
+        if (LOCAL_ASSETS / "Lohit-Devanagari.ttf").is_file()
+        else Path("/usr/share/fonts/truetype/lohit-devanagari/Lohit-Devanagari.ttf")
+    )
+    tesseract_cmd: str = (
+        str(LOCAL_ASSETS / "tesseract/tesseract.exe")
+        if (LOCAL_ASSETS / "tesseract/tesseract.exe").is_file()
+        else "tesseract"
+    )
+
+    @model_validator(mode="after")
+    def _local_mailpit(self) -> "Settings":
+        # Match the former Compose defaults for local .env files without an SMTP host.
+        if self.environment == "local" and not self.smtp_host and not self.smtp_user:
+            self.smtp_host = "127.0.0.1"
+            self.smtp_port = 1025
+            self.smtp_tls = self.smtp_ssl = False
+        return self
 
     @model_validator(mode="after")
     def _provider_models(self) -> "Settings":
