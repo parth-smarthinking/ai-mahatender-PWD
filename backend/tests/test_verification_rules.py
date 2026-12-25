@@ -7,7 +7,7 @@ from typing import Any
 import pytest
 
 from app.criteria.checks import TenderFacts
-from app.criteria.rules import BidFacts, DocFacts, Outcome
+from app.criteria.rules import BidFacts, DocFacts, Outcome, under_papers_name
 from app.criteria.verification import IST, verify
 from app.models import Criterion, ResultStatus
 
@@ -208,3 +208,111 @@ def test_similar_work(
 
 def test_a_custom_requirement_is_left_to_the_officer() -> None:
     assert check(Criterion(check=None)).status is ResultStatus.UNCLEAR
+
+
+# --- The officer mistyped the bidder's name: one question, not a doubt on every paper ---
+
+FIRM = "RAMDEV PROJECTS PRIVATE LIMITED"
+PAN_CARD = doc("pan_details", pan="AAGCR4415F", name=FIRM)
+GST = doc("gst_registration_certificate", gstin="27AAGCR4415F1ZI", legal_name=FIRM)
+PWD = doc(
+    "pwd_registration_certificate",
+    **{"category": "Electrical", "class": "A", "valid_upto": "2028-11-29"},
+    contractor_name="Ramdev Projects Pvt Ltd",
+)
+
+
+def named(name: str, *documents: DocFacts, **more: Any) -> BidFacts:
+    return under_papers_name(BidFacts(name, None, list(documents)), LOW, **more)
+
+
+def test_a_mistyped_name_is_asked_about_once() -> None:
+    bid = named("tfhtsdfs", PAN_CARD, GST, PWD)
+    assert (bid.company_name, bid.entered_name) == (FIRM, "tfhtsdfs")
+
+    def run(name: str, kind: str) -> Outcome:
+        criterion = Criterion(check=name, params={}, evidence_doc_types=[kind])
+        return verify(criterion, TENDER, bid, True, LOW)
+
+    assert run("gst_registration", "gst_registration_certificate").status is ResultStatus.MET
+    asked_here = run("pan", "pan_details")
+    assert asked_here.status is ResultStatus.UNCLEAR
+    assert "entered as 'tfhtsdfs'" in asked_here.reason and FIRM in asked_here.reason
+    # An AI answer never settles it: only the officer can say it is the same firm
+    ai = {"answer": "met", "reason": "PAN is there", "words": FIRM, "pages": []}
+    pan = Criterion(check="pan", params={}, evidence_doc_types=["pan_details"])
+    assert verify(pan, TENDER, bid, True, LOW, ai).status is ResultStatus.UNCLEAR
+
+
+@pytest.mark.parametrize(
+    ("entered", "documents"),
+    [
+        ("Ramdev Projects", [PAN_CARD, GST]),  # the right name
+        ("ramdev", [PAN_CARD, GST]),  # a short form: the usual rule knows it
+        ("tfhtsdfs", [PAN_CARD]),  # one paper alone proves nothing
+        ("tfhtsdfs", [GST]),
+        ("tfhtsdfs", [doc("pan_details", pan="ZZZCR4415F", name=FIRM), GST]),  # another PAN
+        ("tfhtsdfs", [doc("pan_details", pan="AAGCR4415F", name="Ramesh"), GST]),  # a director
+        ("tfhtsdfs", [doc("pan_details", confidence=0.3, pan="AAGCR4415F", name=FIRM), GST]),
+        (  # a partner's papers too: whose bid is it?
+            "tfhtsdfs",
+            [
+                PAN_CARD,
+                GST,
+                doc(
+                    "gst_registration_certificate",
+                    gstin="27BBBCR4415F1ZI",
+                    legal_name="Other Works",
+                ),
+            ],
+        ),
+        (  # somebody else's licence
+            "tfhtsdfs",
+            [PAN_CARD, GST, doc("electrical_contractor_licence", holder_name="Other Works")],
+        ),
+        (  # the entered firm is real: its licence is here, the PAN and GST are a partner's
+            "Alpha Electric",
+            [PAN_CARD, GST, doc("work_completion_certificate", contractor_name="Alpha Electric")],
+        ),
+    ],
+)
+def test_the_entered_name_stays_when_the_papers_are_not_sure(
+    entered: str, documents: list[DocFacts]
+) -> None:
+    bid = named(entered, *documents)
+    assert (bid.company_name, bid.entered_name) == (entered, None)
+
+
+def test_the_electrical_licence_tells_the_bidder_from_its_civil_partner() -> None:
+    partner = "OTHER WORKS PRIVATE LIMITED"
+    partners = [
+        doc("pan_details", pan="BBBCR4415F", name=partner),
+        doc("gst_registration_certificate", gstin="27BBBCR4415F1ZI", legal_name=partner),
+        doc("pwd_registration_certificate", contractor_name=partner),
+    ]
+    licence = doc("electrical_contractor_licence", holder_name="M/s Ramdev Projects Pvt Ltd, Pune")
+    assert named("tfhtsdfs", *partners, PAN_CARD, GST).entered_name is None
+    bid = named("tfhtsdfs", *partners, PAN_CARD, GST, licence)
+    assert (bid.company_name, bid.entered_name) == (FIRM, "tfhtsdfs")
+    # The partner's own papers are still another firm's, not the bidder's
+    registration = Criterion(
+        check="pwd_registration", params={}, evidence_doc_types=["pwd_registration_certificate"]
+    )
+    assert verify(registration, TENDER, bid, True, LOW).status is not ResultStatus.MET
+    # Two firms with a licence: nobody can say whose bid it is
+    second = doc("electrical_contractor_licence", holder_name=partner)
+    assert named("tfhtsdfs", *partners, PAN_CARD, GST, licence, second).entered_name is None
+
+
+def test_a_registered_pan_that_differs_keeps_the_entered_name() -> None:
+    bid = BidFacts("tfhtsdfs", "ZZZCR4415F", [PAN_CARD, GST])
+    assert under_papers_name(bid, LOW) is bid
+
+
+def test_papers_in_the_former_name_count_under_the_name_on_the_papers() -> None:
+    licence = doc("electrical_contractor_licence", holder_name="Ramdev Infotech Pvt Ltd")
+    changes = (("Ramdev Infotech Private Limited", FIRM),)
+    assert named("tfhtsdfs", PAN_CARD, GST, licence).entered_name is None
+    bid = named("tfhtsdfs", PAN_CARD, GST, licence, changes=changes)
+    assert bid.entered_name == "tfhtsdfs"
+    assert bid.former_names == ("Ramdev Infotech Private Limited",)

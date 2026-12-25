@@ -18,7 +18,7 @@ from sqlalchemy.orm import selectinload
 
 from app.core.config import get_settings
 from app.criteria.checks import TenderFacts
-from app.criteria.rules import BidFacts, DocFacts, evaluate, same_firm
+from app.criteria.rules import BidFacts, DocFacts, evaluate, same_firm, under_papers_name
 from app.criteria.verification import verify
 from app.models import (
     Bid,
@@ -110,6 +110,20 @@ async def bid_facts(session: AsyncSession, bid: Bid, *, reviewed: bool = False) 
     return found
 
 
+async def named_facts(
+    session: AsyncSession, bid: Bid, facts: BidFacts, criteria: list[Criterion]
+) -> BidFacts:
+    """The facts under the name on the bidder's papers, where the entered name is on none of them.
+    Only with a mandatory PAN check, which then asks the officer if it is the same firm: without
+    it nobody would be asked, and another company's papers could pass."""
+    if not any(c.check == "pan" and c.mandatory for c in criteria):
+        return facts
+    files = await uploads(session, bid.id)
+    for file in files:
+        await session.refresh(file, ["page_notes"])
+    return under_papers_name(facts, get_settings().ai_low_confidence, former_names(files))
+
+
 async def criteria_of(
     session: AsyncSession,
     tender: Tender,
@@ -172,6 +186,8 @@ async def evaluate_bid(
     """`waiting`: the AI's comparison has just been started and will run this again. Until then
     a decision about a requirement that only the AI can judge is left alone."""
     facts = await bid_facts(session, bid, reviewed=checklist is not None)
+    if checklist is not None:
+        facts = await named_facts(session, bid, facts, criteria)
     checklist_id = checklist.id if checklist else None
     tender_values = tender_facts(tender) if checklist is None else checklist_tender_facts(checklist)
     low = get_settings().ai_low_confidence

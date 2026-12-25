@@ -14,7 +14,7 @@ certificate against this tender's definition, with its reason kept as evidence. 
 
 import re
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import date
 from decimal import Decimal, InvalidOperation
 from typing import Any
@@ -53,6 +53,9 @@ class BidFacts:
     documents: list[DocFacts]
     # Names the bidder had before, from a certificate of change of name among its papers
     former_names: tuple[str, ...] = ()
+    # The name the officer entered, when `company_name` is the one on the bidder's papers instead
+    # (see `under_papers_name`). Only the PAN check asks the officer if they are the same firm.
+    entered_name: str | None = None
 
     def of_type(self, doc_type: str) -> list[DocFacts]:
         return [d for d in self.documents if d.doc_type == doc_type]
@@ -583,6 +586,71 @@ def other_name(name: str, bid: BidFacts, low: float) -> str | None:
     return name if full and key not in full else None
 
 
+def name_on_papers(
+    bid: BidFacts, low: float, changes: tuple[tuple[str, str], ...] = ()
+) -> str | None:
+    """The firm whose bid this is by its identity papers, if the name the officer entered is on
+    none of them (a typing mistake, a very short form); else None.
+
+    It takes a PAN card and a GST registration with the same name and the same PAN. A bid often
+    holds a civil partner's papers too: then the firm with the electrical contractor licence is
+    the bidder, and without a clear licence nobody can say. `changes`: (old name, new name) on
+    the certificates of change of name."""
+
+    def sure(doc: DocFacts, name: str) -> str:
+        fact = doc.fields.get(name) or {}
+        good = doc.read and fact.get("value") and float(fact.get("confidence") or 0) >= low
+        return str(fact["value"]) if good else ""
+
+    def owners(*kinds: str) -> set[str]:
+        names = [sure(d, NAME_FIELDS[kind]) for kind in kinds for d in bid.of_type(kind)]
+        return {_name_key(n.split(",")[0]) for n in names if n.isascii()} - {""}
+
+    entered = _name_key(bid.company_name)
+    short = entered.replace(" ", "")
+    if any(
+        name == entered or (len(short) >= 5 and name.replace(" ", "").startswith(short))
+        for name in owners(*NAME_FIELDS)
+    ):
+        return None  # the entered name is on a paper: the usual checks tell the firms apart
+
+    cards = {
+        (_name_key(sure(d, "name")), sure(d, "pan").replace(" ", "").upper())
+        for d in bid.of_type("pan_details")
+    }
+    firms: dict[str, tuple[str, str]] = {}  # name key -> the name as printed, its PAN
+    for doc in bid.of_type("gst_registration_certificate"):
+        name, gstin = sure(doc, "legal_name"), sure(doc, "gstin").replace(" ", "").upper()
+        if name.isascii() and GSTIN.match(gstin) and (_name_key(name), gstin[2:12]) in cards:
+            firms[_name_key(name)] = (name, gstin[2:12])
+
+    def own(key: str) -> set[str]:
+        return {key} | {_name_key(old) for old, new in changes if _name_key(new) == key}
+
+    holders = owners("electrical_contractor_licence")
+    everyone = holders or owners(
+        "gst_registration_certificate", "pan_details", "pwd_registration_certificate"
+    )
+    found = [firm for key, firm in firms.items() if everyone <= own(key)]
+    if len(found) != 1:
+        return None
+    name, number = found[0]
+    return None if bid.company_pan and bid.company_pan != number else name
+
+
+def under_papers_name(
+    bid: BidFacts, low: float, changes: tuple[tuple[str, str], ...] = ()
+) -> BidFacts:
+    """The same facts under the name on the bidder's own papers, if `name_on_papers` is sure of
+    it. One wrong letter in the entered name otherwise puts a doubt on every single paper."""
+    name = name_on_papers(bid, low, changes)
+    if name is None:
+        return bid
+    found = replace(bid, company_name=name, entered_name=bid.company_name)
+    found.former_names = tuple(old for old, new in changes if same_firm(new, found, low))
+    return found
+
+
 def pan(params: dict[str, Any], t: TenderFacts, bid: BidFacts, r: Reader) -> Outcome:
     doc = r.one(bid, "pan_details", "PAN document")
     number = str(r.value(doc, "pan", "PAN")).replace(" ", "").upper()
@@ -601,6 +669,14 @@ def pan(params: dict[str, Any], t: TenderFacts, bid: BidFacts, r: Reader) -> Out
             ResultStatus.UNCLEAR,
             f"Name on PAN '{name}' differs from the bidder '{bid.company_name}'",
             details,
+        )
+    if bid.entered_name:
+        return Outcome(
+            ResultStatus.UNCLEAR,
+            f"The bidder was entered as '{bid.entered_name}', but the PAN and GST papers are both "
+            f"of '{bid.company_name}' (PAN {number}). Pass this only if they are the same firm: "
+            "the other requirements were checked under the name on the papers",
+            {**details, "bidder": bid.entered_name},
         )
     return Outcome(ResultStatus.MET, f"PAN {number} in the name of {name}", details)
 

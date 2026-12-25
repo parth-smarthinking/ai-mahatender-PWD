@@ -26,7 +26,13 @@ from app.models import Bid, BidStatus, Company, Document, DocumentStatus, Tender
 from app.schemas.verification import TECHNICAL_TYPES
 from app.services.bid_check import INFORMATION, fingerprint, requirements_for, uploads
 from app.services.checklists import lock_tender
-from app.services.evaluation import bid_facts, checklist_tender_facts, criteria_of, evaluate_bid
+from app.services.evaluation import (
+    bid_facts,
+    checklist_tender_facts,
+    criteria_of,
+    evaluate_bid,
+    named_facts,
+)
 from app.services.reuse import check_key, keep_check, notes_key, reused_check, reused_notes
 
 OPEN = (
@@ -160,6 +166,7 @@ async def check_bid_job(ctx: JobContext) -> dict[str, Any]:
     tender_values = checklist_tender_facts(checklist)
     await session.refresh(bid, ["company"])
     read = await bid_facts(session, bid, reviewed=True)  # as evaluate_bid reads them
+    read = await named_facts(session, bid, read, criteria)
     low = get_settings().ai_low_confidence
     requirements = requirements_for(criteria, tender_values, read, low)
     requirements += [Requirement(f"{INFO_PREFIX}{k}", v) for k, v in INFORMATION.items()]
@@ -170,6 +177,12 @@ async def check_bid_job(ctx: JobContext) -> dict[str, Any]:
         f"Tender: {tender.reference_no}, {tender.title}\n"
         f"Estimated cost: Rs. {values['estimated_cost']}; closing date: {values['bid_end']}"
     )
+    if read.entered_name:
+        facts += (
+            f"\nThe bidder's own PAN and GST papers give its name as {read.company_name}: papers "
+            "in that name are the bidder's own. The officer is asked about the entered name "
+            "separately, so it is no reason for a doubt here"
+        )
     if read.former_names:
         facts += (
             f"\nFormer name of the bidder, shown by its certificate of change of name: "

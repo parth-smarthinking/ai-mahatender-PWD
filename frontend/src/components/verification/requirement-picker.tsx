@@ -33,7 +33,7 @@ export function RequirementPicker({
   fields: Record<string, string>;
   jobId: string;
   rows: PickRow[];
-  general: PickRow[]; // only in the general conditions: never ticked by "tick all"
+  general: PickRow[]; // only in the general conditions: "tick all" covers them only when no other rows are left
   canEdit: boolean;
   labels: { tickAll: string; add: string; compare: string; unclear: string; general: string };
   errors: Record<NonNullable<ActionState["error"]>, string>;
@@ -45,7 +45,8 @@ export function RequirementPicker({
     return result;
   }, {});
   const chosen = [...rows, ...general].filter((row) => ticked.includes(row.key));
-  const all = rows.length > 0 && rows.every((row) => ticked.includes(row.key));
+  const tickable = rows.length > 0 ? rows : general;
+  const all = tickable.length > 0 && tickable.every((row) => ticked.includes(row.key));
 
   const list = (rows: PickRow[]) => (
       <ul className="divide-y rounded-2xl border bg-card">
@@ -83,7 +84,7 @@ export function RequirementPicker({
         <label className="flex w-fit cursor-pointer items-center gap-3 px-4 font-medium">
           <input suppressHydrationWarning type="checkbox" className="size-5 accent-primary" checked={all}
             onChange={() => {
-              const keys = rows.map((row) => row.key);
+              const keys = tickable.map((row) => row.key);
               setTicked((old) => (all ? old.filter((key) => !keys.includes(key)) : [...new Set([...old, ...keys])]));
             }} />
           {labels.tickAll}
