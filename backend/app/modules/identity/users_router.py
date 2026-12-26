@@ -1,8 +1,9 @@
 """User management (admins only).
 
-GET   /api/v1/users          list users
-POST  /api/v1/users          create a user
-PATCH /api/v1/users/{id}     change name, role or active flag
+GET   /api/v1/users               list users
+GET   /api/v1/users/departments   the offices a user can belong to
+POST  /api/v1/users               create a user
+PATCH /api/v1/users/{id}          change name, role or active flag
 
 Every change is written to the audit log with what it looked like before and after.
 """
@@ -14,10 +15,10 @@ from fastapi import APIRouter, Depends, status
 from sqlalchemy import select
 
 from app.core.db import SessionDep
-from app.models import User, UserRole
+from app.models import Department, User, UserRole
 from app.modules.identity import accounts
 from app.modules.identity.dependencies import require_roles
-from app.modules.identity.schemas import UserCreate, UserRead, UserUpdate
+from app.modules.identity.schemas import DepartmentRead, UserCreate, UserRead, UserUpdate
 
 router = APIRouter(prefix="/users", tags=["users"])
 
@@ -27,6 +28,11 @@ AdminUser = Annotated[User, Depends(require_roles(UserRole.ADMIN))]
 @router.get("", response_model=list[UserRead])
 async def list_users(session: SessionDep, _admin: AdminUser) -> list[User]:
     return list(await session.scalars(select(User).order_by(User.created_at)))
+
+
+@router.get("/departments", response_model=list[DepartmentRead])
+async def list_departments(session: SessionDep, _admin: AdminUser) -> list[Department]:
+    return list(await session.scalars(select(Department).order_by(Department.name)))
 
 
 @router.post("", response_model=UserRead, status_code=status.HTTP_201_CREATED)

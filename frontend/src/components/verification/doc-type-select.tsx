@@ -12,12 +12,14 @@ export function DocTypeSelect({
   options,
   labels,
   errors,
+  className,
 }: {
   fields: Record<string, string>;
   value: string | null;
   options: { value: string; label: string }[];
   labels: { docType: string; choose: string };
   errors: Record<NonNullable<ActionState["error"]>, string>;
+  className?: string; // another look than on the upload step
 }) {
   const [state, action, pending] = useActionState(setDocumentType, {});
 
@@ -35,7 +37,7 @@ export function DocTypeSelect({
         value={value ?? ""}
         disabled={pending}
         onChange={(e) => pick(e.target.value)}
-        className={cn("h-10 w-full rounded-md border bg-card px-2 text-sm", !value && "border-2 border-warning")}
+        className={className ?? cn("h-10 w-full rounded-md border bg-card px-2 text-sm", !value && "border-2 border-warning")}
       >
         {!value && <option value="">{labels.choose}</option>}
         {value && !options.some((o) => o.value === value) && <option value={value}>{value}</option>}

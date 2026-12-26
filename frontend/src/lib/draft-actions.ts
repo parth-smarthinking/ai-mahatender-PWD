@@ -6,10 +6,11 @@ import { redirect } from "next/navigation";
 import { isLocale, type Locale } from "@/i18n/config";
 
 import { ApiError, apiFetch } from "./api";
-import { getToken, requireUser, type Role } from "./auth";
+import { getToken, requireUser, type Role, type SessionUser } from "./auth";
 import type { ItemRow } from "./draft-items";
 import type { Draft } from "./drafts-api";
 import type { ActionState } from "./evaluation-actions";
+import { listDepartments } from "./users";
 
 /*
   Buttons and forms of "Create tender with AI" (feature D). Each runs on the Next.js server
@@ -23,13 +24,14 @@ const AI_WAIT_MS = 60_000; // the AI takes 10-20 s to read the text; leave room 
 export type DraftState = ActionState & {
   aiOff?: boolean; // 409 on create/read: the AI is switched off, the officer can still use the form
   field?: string; // the field a generate error is about ("doesn't fit its space: shorten it")
+  noOffice?: boolean; // an administrator without a division: a draft belongs to a division
 };
 
-async function officer(formData: FormData): Promise<{ token?: string; locale: Locale }> {
+async function officer(formData: FormData): Promise<{ user: SessionUser; token?: string; locale: Locale }> {
   const lang = String(formData.get("locale") ?? "en");
   const locale = isLocale(lang) ? lang : "en";
-  await requireUser(OFFICERS, locale);
-  return { token: await getToken(), locale };
+  const user = await requireUser(OFFICERS, locale);
+  return { user, token: await getToken(), locale };
 }
 
 function failed(err: unknown, values?: Record<string, string>): DraftState {
@@ -48,15 +50,22 @@ const text = (formData: FormData, key: string) => String(formData.get(key) ?? ""
  * form by hand. 409 = the AI is off: we keep the text and offer "start without AI".
  */
 export async function createDraft(_prev: DraftState, formData: FormData): Promise<DraftState> {
-  const { token, locale } = await officer(formData);
+  const { user, token, locale } = await officer(formData);
   const values = { text: text(formData, "text"), template_key: text(formData, "template_key") };
   const withAi = formData.get("mode") !== "manual" && values.text !== "";
   let draft: Draft;
   try {
+    // An administrator may have no division of their own: the draft goes to the only one there is
+    let office: string | undefined;
+    if (user.role === "admin" && !user.departmentId) {
+      const offices = await listDepartments();
+      if (offices.length !== 1) return { noOffice: true, values };
+      office = offices[0].id;
+    }
     draft = await apiFetch<Draft>("/tender-drafts", {
       method: "POST",
       token,
-      json: { template_key: values.template_key, ...(withAi ? { text: values.text } : {}) },
+      json: { template_key: values.template_key, department_id: office, ...(withAi ? { text: values.text } : {}) },
       timeoutMs: AI_WAIT_MS,
     });
   } catch (err) {
@@ -65,25 +74,6 @@ export async function createDraft(_prev: DraftState, formData: FormData): Promis
   }
   // Both ways continue in the form in steps: from the text, the AI has already filled some boxes
   redirect(`/${locale}/officer/drafts/${draft.id}/form?step=1`);
-}
-
-/** Let the AI read more (or corrected) text. It fills empty fields and never overwrites the officer's. */
-export async function readDraftText(_prev: DraftState, formData: FormData): Promise<DraftState> {
-  const { token } = await officer(formData);
-  const values = { text: text(formData, "text") };
-  try {
-    await apiFetch(`/tender-drafts/${text(formData, "draft_id")}/read`, {
-      method: "POST",
-      token,
-      json: { text: values.text },
-      timeoutMs: AI_WAIT_MS,
-    });
-  } catch (err) {
-    if (err instanceof ApiError && err.status === 409) return { aiOff: true, values };
-    return failed(err, values);
-  }
-  refresh();
-  return { ok: true };
 }
 
 /**

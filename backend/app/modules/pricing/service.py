@@ -6,11 +6,12 @@ from datetime import UTC, datetime
 from decimal import Decimal
 from typing import IO, Any
 
-from sqlalchemy import select
+from sqlalchemy import ColumnElement, Numeric, String, cast, func, or_, select
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
-from app.models import Bid, BidStatus, Company, Tender, User
+from app.models import AuditLog, Bid, BidStatus, Company, Tender, User
 from app.modules.documents.validation import XLS, XLSX, UploadRejected, check_upload
 from app.modules.evaluation.validity import (
     FINAL_BID_STATUSES,
@@ -21,8 +22,17 @@ from app.modules.evaluation.validity import (
 )
 from app.modules.pricing.boq_sheet import BoqRow, read_priced_boq
 from app.modules.pricing.comparative_xlsx import SheetBidder, SheetData, build
-from app.modules.pricing.schemas import PriceBidder, PriceItem, PriceRank, PriceRanking, PriceState
+from app.modules.pricing.limits import low_percent, percent_of, unusually_low
+from app.modules.pricing.schemas import (
+    Blocker,
+    PriceBidder,
+    PriceItem,
+    PriceRank,
+    PriceRanking,
+    PriceState,
+)
 from app.modules.pricing.sheet import (
+    KEY,
     amount,
     items_of,
     rank,
@@ -37,6 +47,8 @@ from app.modules.tenders.locking import lock_tender
 from app.services.access import get_tender_for
 from app.services.audit import record_audit
 
+COMPARATIVE = "price.comparative_downloaded"  # the audit entry
+
 
 class PricingConflict(Exception):
     """The current pricing or technical state prevents this operation."""
@@ -44,6 +56,32 @@ class PricingConflict(Exception):
 
 class PricedBidNotFound(Exception):
     """The requested bid or its priced BOQ is absent."""
+
+
+def bids_ranked() -> ColumnElement[bool]:
+    """In a query on tenders: are the tender's bids ranked?"""
+    return func.coalesce(func.jsonb_typeof(Tender.details[(KEY, "ranked")]) == "object", False)
+
+
+def boq_uploaded() -> ColumnElement[bool]:
+    """In a query on tenders and their bids: is this bid's priced BOQ uploaded?"""
+    return func.coalesce(Tender.details[(KEY, "bids")].has_key(cast(Bid.id, String)), False)
+
+
+def prices_opened() -> ColumnElement[bool]:
+    """In a query on tenders: is a priced BOQ uploaded, or are the bids ranked already?"""
+    empty = cast({}, JSONB)
+    return or_(bids_ranked(), func.coalesce(Tender.details[(KEY, "bids")], empty) != empty)
+
+
+def ranked_bidders() -> ColumnElement[int]:
+    """In a query on tenders whose bids are ranked: how many bids are in the order?"""
+    return func.jsonb_array_length(Tender.details[(KEY, "ranked", "order")])
+
+
+def lowest_total() -> ColumnElement[Decimal]:
+    """In a query on tenders whose bids are ranked: L1's total (the order begins with it)."""
+    return cast(Tender.details[(KEY, "ranked", "order", "0", "total")].astext, Numeric)
 
 
 async def _bids(session: AsyncSession, tender: Tender) -> list[tuple[Bid, Company]]:
@@ -59,19 +97,23 @@ async def _bids(session: AsyncSession, tender: Tender) -> list[tuple[Bid, Compan
 
 def _blocker(
     price: dict[str, Any], bids: list[tuple[Bid, Company]], needs_review: bool
-) -> str | None:
+) -> tuple[Blocker, str] | None:
+    """Why the bids can't be ranked now: as a word, and as a sentence. None: they can."""
     if price.get("ranked"):
-        return "The bids are already ranked"
+        return "ranked", "The bids are already ranked"
     if needs_review:
-        return REVERIFICATION_REQUIRED
+        return "verify_again", REVERIFICATION_REQUIRED
     if any(bid.status not in FINAL_BID_STATUSES for bid, _ in bids):
-        return "Finish the technical evaluation of every bid first"
+        return "open_results", "Finish the technical evaluation of every bid first"
     qualified = [str(bid.id) for bid, _ in bids if bid.status == BidStatus.QUALIFIED]
     if not qualified:
-        return "No bid is qualified"
+        return "none_qualified", "No bid is qualified"
     missing = [b for b in qualified if b not in price["bids"]]
     if missing:
-        return f"Upload the priced BOQ of every qualified bidder ({len(missing)} missing)"
+        return (
+            "boq_missing",
+            f"Upload the priced BOQ of every qualified bidder ({len(missing)} missing)",
+        )
     return None
 
 
@@ -109,6 +151,8 @@ async def _ranking(
     if not ranked:
         return None
     names = {str(bid.id): company.name for bid, company in bids}
+    order = ranked_of(price)
+    estimate, limit = tender.estimated_cost, low_percent(tender.work_category)
     return PriceRanking(
         at=datetime.fromisoformat(ranked["at"]),
         by=ranked["by"],
@@ -121,8 +165,11 @@ async def _ranking(
                 tie=r.tie,
                 label=r.label,
                 total=r.total,
+                percent=percent_of(r.total, estimate),
+                over_lowest=r.total - order[0].total,
+                unusually_low=unusually_low(r.total, estimate, limit),
             )
-            for r in ranked_of(price)
+            for r in order
         ],
     )
 
@@ -163,6 +210,7 @@ async def _state(
                 file=entry["file"] if entry else None,
                 uploaded_by=entry["by"] if entry else None,
                 uploaded_at=datetime.fromisoformat(entry["at"]) if entry else None,
+                rates=rates_of(price, str(bid.id)),
             )
         )
     ranking = await _ranking(session, tender, price, bids, needs_review)
@@ -172,8 +220,26 @@ async def _state(
         estimated_total=sum(estimated, Decimal(0)) if estimated else None,
         bidders=bidders,
         can_rank=blocker is None,
-        rank_blocker=None if price.get("ranked") else blocker,
+        rank_blocker=blocker[1] if blocker and not ranking else None,
+        rank_blocker_kind=blocker[0] if blocker and not ranking else None,
         ranking=ranking,
+        estimated_cost=tender.estimated_cost,
+        low_percent=low_percent(tender.work_category),
+        comparative_at=await _comparative_at(session, tender, ranking),
+    )
+
+
+async def _comparative_at(
+    session: AsyncSession, tender: Tender, ranking: PriceRanking | None
+) -> datetime | None:
+    if ranking is None:
+        return None
+    return await session.scalar(
+        select(func.max(AuditLog.created_at)).where(
+            AuditLog.action == COMPARATIVE,
+            AuditLog.entity_id == tender.id,
+            AuditLog.created_at > ranking.at,
+        )
     )
 
 
@@ -280,7 +346,7 @@ async def rank_bids(tender_id: uuid.UUID, session: AsyncSession, user: User) -> 
     price = state(tender.details)
     needs_review = bool(await final_decisions_needing_review(session, tender, [b for b, _ in bids]))
     if blocker := _blocker(price, bids, needs_review):
-        raise PricingConflict(blocker)
+        raise PricingConflict(blocker[1])
     totals = {
         str(bid.id): Decimal(price["bids"][str(bid.id)]["total"])
         for bid, _ in bids
@@ -381,7 +447,7 @@ async def comparative_statement(
     content = await asyncio.to_thread(build, data)
     record_audit(
         session,
-        action="price.comparative_downloaded",
+        action=COMPARATIVE,
         entity_type="tender",
         entity_id=tender.id,
         actor=user,

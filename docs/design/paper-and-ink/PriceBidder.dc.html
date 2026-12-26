@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Price Evaluation — bidder detail</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;600&family=Noto+Sans+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2C6E68}a:hover{color:#1F4F4B}
+.card{background:#F7F6F3;border:1px solid #D9D7D1;border-radius:16px;box-shadow:0 1px 2px rgba(15,23,42,.04),0 16px 32px -18px rgba(15,23,42,.18)}
+.ch{display:flex;align-items:center;gap:10px;padding:13px 18px;border-bottom:1px solid #E4E2DD}
+.ch h2{margin:0;font-size:14px;font-weight:700;color:#1E1E1C;flex:1}
+.ic{width:34px;height:34px;flex:none;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;color:#fff}
+.ic svg{width:18px;height:18px}
+.i-teal{background:linear-gradient(140deg,#3A8A82,#1F4F4B)}
+.i-navy{background:linear-gradient(140deg,#4A6A96,#1F3A5F)}
+.i-gold{background:linear-gradient(140deg,#D2AE5E,#9A7425)}
+.i-violet{background:linear-gradient(140deg,#7A6BDA,#4A3BA8)}
+.i-green{background:linear-gradient(140deg,#2F9A5C,#155C33)}
+.i-amber{background:linear-gradient(140deg,#DDA238,#9A6510)}
+.chip{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 9px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.02em;white-space:nowrap}
+.c-teal{background:#E6EFEB;color:#1F4F4B;border:1px solid #CFE0D9}
+.c-navy{background:#E8EDF4;color:#1F3A5F;border:1px solid #C9D4E3}
+.c-gold{background:#F6EFDD;color:#7A5A16;border:1px solid #E5D3A6}
+.c-violet{background:#EEEBFA;color:#4A3BA8;border:1px solid #D3CCF2}
+.c-green{background:#E6F4EC;color:#155C33;border:1px solid #A8D5B9}
+.c-amber{background:#FFF3DC;color:#7A4D00;border:1px solid #EBCB8B}
+.c-red{background:#FBE9E8;color:#9A1F18;border:1px solid #EDB4B0}
+.c-grey{background:#EDECE9;color:#4A4844;border:1px solid #D3D0CA}
+.mono{font-family:'Noto Sans Mono',monospace}
+.idt{font-family:'Noto Sans Mono',monospace;font-size:11.5px;padding:2px 8px;border-radius:6px;background:#E8EDF4;color:#1F3A5F;border:1px solid #C9D4E3}
+.btn{height:40px;padding:0 18px;border:0;border-radius:999px;background:#2C6E68;color:#fff;font:600 13px 'Noto Sans',sans-serif;display:inline-flex;align-items:center;gap:8px;text-decoration:none;box-shadow:0 6px 14px -8px rgba(31,79,75,.7)}
+.btn:hover{background:#1F4F4B;color:#fff}
+.btn2{height:40px;padding:0 16px;border:1px solid #CFCCC5;border-radius:999px;background:#F7F6F3;color:#1E1E1C;font:600 13px 'Noto Sans',sans-serif;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+.btn2:hover{border-color:#2C6E68;color:#1F4F4B}
+.inp{height:40px;padding:0 12px;border:1px solid #CFCCC5;border-radius:10px;font:400 14px 'Noto Sans',sans-serif;box-sizing:border-box;width:100%;background:#FBFAF8;color:#1E1E1C}
+.lb{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:#1E1E1C}
+.hint{font-size:12px;font-weight:400;color:#64625D}
+.t{border-collapse:separate;border-spacing:0;width:100%}
+.t th{background:#E9F0ED;text-align:left;font-size:11px;font-weight:700;color:#1F4F4B;padding:10px 14px;border-bottom:1px solid #CFE0D9;text-transform:uppercase;letter-spacing:.04em}
+.t td{padding:12px 14px;border-bottom:1px solid #E4E2DD;font-size:13px;vertical-align:middle}
+.t tbody tr:last-child td{border-bottom:0}
+.t tbody tr:hover td{background:#F2F1EE}
+.eyebrow{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#2C6E68}
+.hdr{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end}
+.hdr h1{margin:0;font-size:28px;font-weight:800;letter-spacing:-.015em;color:#1E1E1C;line-height:1.2}
+.hdr p{margin:6px 0 0;font-size:14px;color:#64625D;max-width:760px;line-height:1.5}
+.bk{width:36px;height:36px;flex:none;border-radius:50%;background:#F7F6F3;box-shadow:0 0 0 1px #D9D7D1,0 2px 6px -3px rgba(15,23,42,.25);display:inline-flex;align-items:center;justify-content:center;color:#64625D;text-decoration:none}
+.vr{width:1px;height:20px;background:#D3D0CA}
+.tabs{display:inline-flex;gap:2px;padding:4px;border-radius:999px;background:#E2E0DA;box-shadow:inset 0 1px 2px rgba(15,23,42,.08)}
+.tabs a{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 14px;border-radius:999px;font-size:13px;font-weight:600;color:#64625D;text-decoration:none}
+.tabs a.on{background:#F7F6F3;color:#1F4F4B;box-shadow:0 1px 3px rgba(15,23,42,.15)}
+.ds{position:relative;height:250px;perspective:1000px;display:flex;align-items:center;justify-content:center}
+.ds-in{position:relative;width:150px;height:200px;transform:rotateX(44deg) rotateZ(-28deg);transform-style:preserve-3d}
+.sh{position:absolute;inset:0;background:#FDFCFA;border:1px solid #D3D0CA;border-radius:4px;box-shadow:0 12px 20px -12px rgba(15,23,42,.4);padding:10px;box-sizing:border-box;display:flex;flex-direction:column;gap:5px}
+.sh .hd{display:flex;align-items:center;gap:5px;font:700 7.5px 'Noto Sans Mono',monospace;text-transform:uppercase;color:#1F3A5F;letter-spacing:.06em;border-bottom:1px solid #E4E2DD;padding-bottom:4px}
+.sh .hd i{width:6px;height:6px;background:#C19A45;display:block;flex:none}
+.sh .ln{height:3px;border-radius:2px;background:#E7E5E0}
+.sh .tv{font:700 7.5px 'Noto Sans Mono',monospace;color:#1F4F4B}
+.ds-shadow{position:absolute;left:50%;top:62%;width:220px;height:60px;margin-left:-110px;border-radius:50%;background:rgba(44,110,104,.22);filter:blur(18px)}
+.stamp{position:absolute;right:8%;top:10%;width:78px;height:78px;border-radius:50%;border:3px double currentColor;display:flex;align-items:center;justify-content:center;text-align:center;font:800 10px 'Noto Sans',sans-serif;letter-spacing:.08em;text-transform:uppercase;transform:rotate(-16deg)}
+.note{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:12px;font-size:13px;line-height:1.5}
+.note svg{flex:none;margin-top:1px}
+.n-info{background:#E8EDF4;color:#1F3A5F;border:1px solid #C9D4E3}
+.n-warn{background:#FFF3DC;color:#6E4500;border:1px solid #EBCB8B}
+.n-red{background:#FBE9E8;color:#8A1C16;border:1px solid #EDB4B0}
+.n-ok{background:#E6F4EC;color:#155C33;border:1px solid #A8D5B9}
+.n-ai{background:#EEEBFA;color:#3E3192;border:1px solid #D3CCF2}
+.n-mute{background:#E9E8E4;color:#4A4844;border:1px solid #D9D7D1}
+.stg{display:flex;align-items:center;gap:10px;padding:12px 18px;flex-wrap:wrap}
+.stg .s{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:#8A877F;white-space:nowrap}
+.stg .d{width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;background:#E4E2DD;color:#8A877F}
+.stg .s.ok{color:#1E1E1C}.stg .s.ok .d{background:#1E7B45;color:#fff}
+.stg .s.now{color:#1F3A5F}.stg .s.now .d{background:#1F3A5F;color:#fff;box-shadow:0 0 0 4px #DCE4EF}
+.stg .ln{flex:1;min-width:24px;height:2px;background:#D9D7D1;border-radius:2px}
+.stg .ln.ok{background:#1E7B45}
+.lv{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600}
+.lv i{width:9px;height:9px;border-radius:50%;display:block}
+.fact{padding:14px 16px;border-radius:14px;display:flex;flex-direction:column;gap:4px}
+.fact dt{font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase}
+.fact dd{margin:0;font-size:18px;font-weight:800;font-family:'Noto Sans Mono',monospace}
+.nr{display:grid;grid-template-columns:130px 90px minmax(0,1fr);gap:12px;align-items:start;padding:12px 0;border-bottom:1px solid #E4E2DD;font-size:13.5px}
+.nr:last-child{border-bottom:0}
+.ck{padding:13px 0;border-bottom:1px solid #E4E2DD;display:flex;flex-direction:column;gap:5px}
+.ck:last-child{border-bottom:0}
+.ck .top{display:flex;align-items:center;gap:10px}
+.ck .top b{flex:1;font-size:13.5px;font-weight:600}
+.ck p{margin:0;font-size:13px;color:#64625D}
+.ck .src{display:flex;gap:6px;align-items:center;font-size:12px;color:#1F3A5F}
+</style>
+</helmet>
+<div style="min-height: 960px; display: flex; flex-direction: column; background: #EDECE9; color: #1E1E1C; font-family: 'Noto Sans', 'Noto Sans Devanagari', system-ui, sans-serif">
+<div style="flex: 1; display: flex; flex-wrap: wrap">
+<div style="flex: 0 0 280px; align-self: stretch; background: #EDECE9"><dc-import name="Sidebar" active="price" role="admin" user="officer" hint-size="280px,900px"></dc-import></div>
+<main id="main" style="flex: 999 1 560px; min-width: 0; padding: 24px 28px 40px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px">
+<div class="hdr">
+<div style="flex: 1; min-width: 460px">
+<div style="display: flex; align-items: center; gap: 12px"><a href="PriceRanked.dc.html" class="bk" title="PWDE-2025-014"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></a><span class="vr"></span><span class="idt">PWDE-2025-014</span><span class="chip c-green">QUALIFIED</span><span class="chip c-navy">L1</span></div>
+<h1 style="margin-top: 12px">Shivam Electricals</h1>
+<p>Kolhapur · Street-light retrofit, Kolhapur city roads</p>
+</div>
+</div>
+
+<div style="display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 20px; align-items: start">
+<div style="display: flex; flex-direction: column; gap: 20px">
+<section class="card" style="padding: 20px 22px; display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font-size: 17px; font-weight: 800; display: flex; gap: 10px; align-items: center"><span class="ic i-teal" style="width: 30px; height: 30px; border-radius: 9px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 7 2 2 4-4M3 17l2 2 4-4M13 6h8M13 12h8M13 18h8"/></svg></span>Why this position</h2>
+<p style="margin: 0; font-size: 14px">L1 of 3 qualified bidders, ranked by quoted price.</p>
+<dl style="margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
+<div class="fact" style="background: #E6F4EC; color: #155C33"><dt>Quoted amount</dt><dd>₹24,96,310</dd></div>
+<div class="fact" style="background: #FFF3DC; color: #7A4D00"><dt>vs estimate</dt><dd>12.1% below</dd></div>
+<div class="fact" style="background: #EDECE9; color: #4A4844"><dt>More than L1</dt><dd>—</dd></div>
+</dl>
+<p class="note n-info" style="margin: 0"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><span>L1 is recommended because it is the lowest qualified price. Choosing another bidder needs a written reason, kept for audit.</span></p>
+</section>
+
+<section class="card" style="padding: 20px 22px; display: flex; flex-direction: column; gap: 10px; background: linear-gradient(170deg, #F3F1FB 0%, #F7F6F3 40%); border-color: #DDD7F3">
+<div style="display: flex; gap: 10px; align-items: center"><h2 style="margin: 0; flex: 1; font-size: 17px; font-weight: 800; display: flex; gap: 10px; align-items: center"><span class="ic i-violet" style="width: 30px; height: 30px; border-radius: 9px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 3v4M17 5h4"/></svg></span>AI assessment</h2><span class="chip c-teal" style="height: 26px">STRONG</span></div>
+<p style="margin: 0; font-size: 13px; color: #64625D; line-height: 1.5">Compares this bidder's past work and capacity with this tender. It explains and warns; it doesn't change the price order.</p>
+<div>
+<div class="nr"><b>Similar work</b><span class="lv"><i style="background: #1E7B45"></i>Good</span><span>4 street-lighting works over ₹20 lakh in the last 5 years, the largest ₹38.6 lakh (Sangli Municipal Corporation, 2025).</span></div>
+<div class="nr"><b>Bid capacity</b><span class="lv"><i style="background: #1E7B45"></i>Good</span><span>Bid capacity ₹62.4 lakh, more than twice the estimate.</span></div>
+<div class="nr"><b>Price check</b><span class="lv"><i style="background: #B3261E"></i>Check</span><span>12.1% below the estimate. LED fitting rate (item 1) is 18% below the estimated rate.</span></div>
+</div>
+<div style="padding: 12px 14px; border-radius: 12px; background: #FFF8EA; border: 1px solid #EBCB8B">
+<b style="font-size: 13px; color: #6E4500">Concerns</b>
+<ul style="margin: 6px 0 0; padding-left: 18px; font-size: 13px; color: #6E4500; line-height: 1.6"><li>Rates for LED fittings are well below the estimate; confirm make and model match the specification.</li><li>Ask for additional performance security as per the government order.</li></ul>
+</div>
+</section>
+</div>
+
+<section class="card" style="padding: 20px 22px">
+<div style="display: flex; align-items: center; gap: 10px; margin-bottom: 4px"><h2 style="margin: 0; flex: 1; font-size: 17px; font-weight: 800">Document check (from Technical Evaluation)</h2><span class="chip c-green" style="height: 26px">8 of 8 met</span></div>
+<div class="ck"><div class="top"><b>C1 · Electrical Contractor Licence, Class A</b><span class="chip c-green">MET</span></div><p>Valid licence in the firm's name until 31-03-2028.</p><span class="src"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg> licence_shivam.pdf · Page 1</span></div>
+<div class="ck"><div class="top"><b>C2 · PWD registration, Class IV-A or above</b><span class="chip c-green">MET</span></div><p>Class III-A registration, valid.</p><span class="src"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg> pwd_registration.pdf · Page 2</span></div>
+<div class="ck"><div class="top"><b>C3 · Average annual turnover ≥ ₹8.52 lakh</b><span class="chip c-green">MET</span></div><p>Average of last 3 years ₹41.2 lakh, CA certificate with UDIN.</p><span class="src"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg> ca_turnover.pdf · Page 1</span></div>
+<div class="ck"><div class="top"><b>C4 · Similar works</b><span class="chip c-green">MET</span></div><p>4 completion certificates for street-lighting works.</p><span class="src"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg> completion_certs.pdf · Page 3</span></div>
+<div class="ck"><div class="top"><b>C5 · Bid capacity</b><span class="chip c-green">MET</span></div><p>₹62.4 lakh against the estimate of ₹28.4 lakh.</p><span class="src"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg> bid_capacity.pdf · Page 1</span></div>
+<div class="ck"><div class="top"><b>C6–C8 · GST, PAN, supervisor certificate</b><span class="chip c-green">MET</span></div><p>All three found and valid.</p><span class="src"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg> merged_bid_file.pdf · Pages 14–17</span></div>
+</section>
+</div>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":960}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

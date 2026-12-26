@@ -20,11 +20,11 @@ import { cn } from "@/lib/utils";
 export type Tone = "success" | "danger" | "warning" | "info" | "neutral";
 
 const toneClass: Record<Tone, string> = {
-  success: "border-success/25 bg-success-soft text-success",
-  danger: "border-danger/25 bg-danger-soft text-danger",
-  warning: "border-warning/25 bg-warning-soft text-warning",
-  info: "border-info/20 bg-info-soft text-info",
-  neutral: "border-muted-foreground/20 bg-muted text-muted-foreground",
+  success: "border-success-line bg-success-soft text-success",
+  danger: "border-danger-line bg-danger-soft text-danger",
+  warning: "border-warning-line bg-warning-soft text-warning",
+  info: "border-info-line bg-info-soft text-info",
+  neutral: "border-[#d3d0ca] bg-background text-[#4a4844]",
 };
 
 /**
@@ -44,12 +44,12 @@ export function Pill({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11.5px] leading-5 font-bold tracking-[0.05em] whitespace-nowrap uppercase shadow-[inset_0_1px_1px_rgb(255_255_255/70%)]",
+        "inline-flex items-center gap-1.5 rounded-full border px-2.5 text-[0.6875rem] leading-[1.25rem] font-bold tracking-[0.02em] whitespace-nowrap uppercase",
         toneClass[tone],
         className,
       )}
     >
-      {Icon && <Icon className="size-3.5" aria-hidden />}
+      {Icon && <Icon className="size-3" aria-hidden />}
       {label}
     </span>
   );

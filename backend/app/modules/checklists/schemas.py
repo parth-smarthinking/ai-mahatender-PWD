@@ -1,6 +1,7 @@
 """API shapes for tender criteria."""
 
 import uuid
+from datetime import datetime
 from typing import Annotated, Any
 
 from pydantic import AwareDatetime, BaseModel, Field
@@ -20,6 +21,14 @@ class ChecklistRead(BaseModel):
     version: int
     sources: list[dict[str, Any]]
     sources_current: bool = True
+
+
+class ChecklistVersion(BaseModel):
+    version: int
+    confirmed_at: datetime
+    confirmed_by: str | None  # None: the user was removed
+    sources: list[str]  # the tender papers it was made from
+    in_force: bool
 
 
 class ConfirmChecklist(BaseModel):

@@ -62,7 +62,9 @@ async def _jobs(session: AsyncSession, files: list[Document]) -> dict[str, Job]:
     return {job.payload["document_id"]: job for job in rows}
 
 
-def _read(one: BidSignature, all_: dict[uuid.UUID, BidSignature]) -> SignatureRead:
+def _read(
+    one: BidSignature, all_: dict[uuid.UUID, BidSignature], names: dict[uuid.UUID, str]
+) -> SignatureRead:
     source = all_.get(one.matched_id) if one.matched_id else like_decided(one, all_.values())
     waiting = one.status is SignatureStatus.REVIEW
     return SignatureRead(
@@ -75,6 +77,7 @@ def _read(one: BidSignature, all_: dict[uuid.UUID, BidSignature]) -> SignatureRe
         status=one.status,
         by_officer=one.decided_at is not None and not waiting,
         decided_at=one.decided_at,
+        decided_by=names.get(one.decided_by_id) if one.decided_by_id and not waiting else None,
         like=LooksLike(
             id=source.id,
             page=source.page,
@@ -98,12 +101,20 @@ def _read(one: BidSignature, all_: dict[uuid.UUID, BidSignature]) -> SignatureRe
     )
 
 
+async def _names(session: AsyncSession, rows: list[BidSignature]) -> dict[uuid.UUID, str]:
+    """The officers who decided them."""
+    ids = {row.decided_by_id for row in rows if row.decided_by_id}
+    found = await session.execute(select(User.id, User.full_name).where(User.id.in_(ids)))
+    return {one: name for one, name in found}
+
+
 async def _list(session: AsyncSession, bid: Bid) -> SignatureList:
     jobs = list((await _jobs(session, await _files(session, bid))).values())
     rows = await signatures_of(session, bid.id)
     pass_on(rows)  # the file of an approved one may be deleted since; not saved here
     going_on = [j for j in jobs if j.status in (JobStatus.QUEUED, JobStatus.RUNNING)]
     by_id = {row.id: row for row in rows}
+    names = await _names(session, rows)
     view = SignatureList(
         state="running"
         if going_on
@@ -113,7 +124,7 @@ async def _list(session: AsyncSession, bid: Bid) -> SignatureList:
         if jobs
         else "none",
         percent=min((j.progress for j in going_on), default=100),
-        signatures=[_read(row, by_id) for row in rows],
+        signatures=[_read(row, by_id, names) for row in rows],
     )
     await session.rollback()
     return view

@@ -1,6 +1,6 @@
 import "server-only";
 
-import { apiFetch } from "./api";
+import { ApiError, apiFetch } from "./api";
 import { getToken } from "./auth";
 import type { ApiDocument } from "./tenders-api";
 
@@ -26,6 +26,26 @@ export interface ShortfallItem {
   reason: string;
   status: "Missing or not met" | "Not verified"; // the letter's own words, always English
   ticked: boolean; // false: the system finds it in order now, only an older answer is open
+}
+
+/** What the letter says, part by part, as the Word and PDF files say it. Always English. */
+export interface LetterText {
+  office: string;
+  before: [string, string][]; // ["Date", "24-12-2026"], above the text
+  opening: string;
+  rows: string[][]; // number, document, status, reason, tender page
+  closing: string[];
+  sign: string[];
+}
+
+/** The letter of the shortfall that was raised; null if there is none. */
+export async function getLetterText(tenderId: string, bidId: string): Promise<LetterText | null> {
+  try {
+    return await apiFetch<LetterText>(`/tenders/${tenderId}/bids/${bidId}/shortfall/letter/text`, { token: await getToken() });
+  } catch (err) {
+    if (err instanceof ApiError && err.status === 404) return null;
+    throw err;
+  }
 }
 
 export async function getShortfallItems(tenderId: string, bidId: string): Promise<ShortfallItem[]> {

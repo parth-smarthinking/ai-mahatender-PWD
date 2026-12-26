@@ -1,6 +1,6 @@
 "use client";
 
-import { Menu, PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { Menu } from "lucide-react";
 import { useState, useSyncExternalStore, type MouseEvent, type ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
@@ -35,23 +35,20 @@ function subscribe(onChange: () => void) {
 }
 
 /**
- * The left panel that holds everything: the logo, the pages, and at the bottom the
- * sample-data note, system status, language and the signed-in user (there is no top bar).
+ * The left panel that holds everything: the emblem, the office, the pages, and at the bottom
+ * the language, the text size and the signed-in user (there is no top bar).
  *
- * Large screens: a floating frosted panel that can be closed to a narrow strip of icons
+ * Large screens: a floating panel that can be closed to a narrow strip of icons
  * and opened again (the choice is remembered in this browser). Inside it, children style
  * themselves for the narrow strip with `group-data-[collapsed=true]/sb:` classes.
  * Phones: a round menu button at the top left of the page opens the same panel as a drawer.
  */
 export function SidebarFrame({
   brand,
-  drawerBrand,
   children,
   labels,
 }: {
   brand: ReactNode;
-  /** The same logo for the phone drawer, with its own gradient ids (the desktop one is hidden there). */
-  drawerBrand: ReactNode;
   children: ReactNode;
   labels: { collapse: string; expand: string; menu: string; title: string };
 }) {
@@ -67,8 +64,6 @@ export function SidebarFrame({
     if ((e.target as Element).closest("a")) setDrawerOpen(false);
   }
 
-  const ToggleIcon = collapsed ? PanelLeftOpen : PanelLeftClose;
-
   return (
     <>
       {/* Large screens */}
@@ -79,13 +74,8 @@ export function SidebarFrame({
           collapsed ? "w-[5.5rem]" : "w-[17.5rem]",
         )}
       >
-        <div className="glass flex h-full flex-col rounded-3xl py-4 text-sidebar-foreground">
-          <div
-            className={cn(
-              "mb-5 flex items-center gap-2",
-              collapsed ? "flex-col px-2" : "justify-between pr-3 pl-5",
-            )}
-          >
+        <div className="flex h-full flex-col rounded-[1.25rem] border bg-sidebar pt-4 pb-3 shadow-[0_1px_2px_rgb(17_24_39/4%),0_10px_24px_-18px_rgb(17_24_39/25%)]">
+          <div className={cn("mb-[1.125rem] flex items-center gap-2.5", collapsed ? "flex-col px-2" : "pr-3 pl-4")}>
             {brand}
             <button suppressHydrationWarning
               type="button"
@@ -93,9 +83,12 @@ export function SidebarFrame({
               aria-label={collapsed ? labels.expand : labels.collapse}
               title={collapsed ? labels.expand : labels.collapse}
               aria-expanded={!collapsed}
-              className="grid size-9 shrink-0 place-items-center rounded-xl text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+              className="grid size-8 shrink-0 place-items-center rounded-[0.625rem] text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
             >
-              <ToggleIcon className="size-[19px]" aria-hidden />
+              <svg viewBox="0 0 24 24" className="size-[1.125rem]" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                <rect x="3" y="4" width="18" height="16" rx="3" />
+                <path d={collapsed ? "M9 4v16M13 10l2 2-2 2" : "M9 4v16M15 10l-2 2 2 2"} />
+              </svg>
             </button>
           </div>
           <div className="flex min-h-0 flex-1 flex-col">{children}</div>
@@ -115,12 +108,12 @@ export function SidebarFrame({
         </SheetTrigger>
         <SheetContent
           side="left"
-          className="w-[18rem] border-none bg-background/95 px-0 py-4 text-sidebar-foreground backdrop-blur-xl"
+          className="w-[18rem] border-none bg-sidebar px-0 pt-4 pb-3"
           onClick={closeOnLink}
         >
           <SheetTitle className="sr-only">{labels.title}</SheetTitle>
           <div data-collapsed="false" className="group/sb flex h-full flex-col">
-            <div className="mb-5 pl-5">{drawerBrand}</div>
+            <div className="mb-[1.125rem] flex items-center gap-2.5 pr-12 pl-4">{brand}</div>
             <div className="flex min-h-0 flex-1 flex-col">{children}</div>
           </div>
         </SheetContent>

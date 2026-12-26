@@ -125,7 +125,8 @@ export interface Version extends VersionSummary {
 
 export interface HistoryEntry {
   at: string;
-  by: string; // email
+  by: string | null; // email
+  by_name?: string | null;
   action: string; // tender_draft.created | ai_read | fields_changed | generated | approved | downloaded | transcribed
   before: Record<string, unknown> | null;
   after: Record<string, unknown> | null;
@@ -145,6 +146,12 @@ async function orUndefined<T>(call: Promise<T>): Promise<T | undefined> {
 
 export async function listDraftTemplates(): Promise<DraftTemplate[]> {
   return apiFetch<DraftTemplate[]>("/tender-drafts/templates", await auth());
+}
+
+/** Is the AI switched on? undefined: this backend does not say. */
+export async function getDraftAi(): Promise<boolean | undefined> {
+  const state = await orUndefined(apiFetch<{ ai_on: boolean }>("/tender-drafts/ai", await auth()));
+  return state?.ai_on;
 }
 
 export async function listDrafts(): Promise<Draft[]> {

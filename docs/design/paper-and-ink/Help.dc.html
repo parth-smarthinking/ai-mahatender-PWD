@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Help</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2C6E68}a:hover{color:#1E1E1C}
+details{border-bottom:1px solid #E4E2DD}
+summary{padding:13px 16px;font-size:14px;font-weight:600;cursor:pointer}
+</style>
+</helmet>
+<div style="min-height: 1200px; display: flex; flex-direction: column; background: #EDECE9; color: #1E1E1C; font-family: 'Noto Sans', 'Noto Sans Devanagari', system-ui, sans-serif">
+<div style="flex: 1; display: flex; flex-wrap: wrap">
+<div style="flex: 0 0 280px; align-self: stretch; background: #EDECE9"><dc-import name="Sidebar" active="help" role="admin" user="officer" hint-size="280px,900px"></dc-import></div>
+<main id="main" style="flex: 999 1 560px; min-width: 0; padding: 24px 28px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px">
+<div style="border-bottom: 1px solid #D9D7D1; padding-bottom: 12px"><h1 style="margin: 0; font-size: 28px; font-weight: 800; letter-spacing: -0.015em; color: #1E1E1C">Help</h1><p style="margin: 4px 0 0; font-size: 13px; color: #64625D">How to use MahaTender AI. Answers are from a fixed help library on this server.</p></div>
+
+<form role="search" style="display: flex; gap: 8px; max-width: 720px"><input aria-label="Search help" placeholder="Type a question, e.g. how do I raise a shortfall?" style="flex: 1; height: 44px; padding: 0 14px; border: 1px solid #BDBAB3; border-radius: 4px; font: 400 14px 'Noto Sans', sans-serif"><button type="button" style="height: 44px; padding: 0 18px; border: 0; border-radius: 999px; background: #2C6E68; color: #FFFFFF; font: 600 14px 'Noto Sans', sans-serif">Search</button></form>
+
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px">
+<a href="#" style="padding: 14px; background: #F7F6F3; border: 1px solid #D9D7D1; border-radius: 6px; text-decoration: none; color: #1E1E1C"><b style="font-size: 14px">Getting started</b><div style="font-size: 12px; color: #64625D; margin-top: 4px">Sign in, roles, your division</div></a>
+<a href="#" style="padding: 14px; background: #F7F6F3; border: 1px solid #D9D7D1; border-radius: 6px; text-decoration: none; color: #1E1E1C"><b style="font-size: 14px">Technical evaluation</b><div style="font-size: 12px; color: #64625D; margin-top: 4px">Files, checklist, decisions</div></a>
+<a href="#" style="padding: 14px; background: #F7F6F3; border: 1px solid #D9D7D1; border-radius: 6px; text-decoration: none; color: #1E1E1C"><b style="font-size: 14px">Price and reports</b><div style="font-size: 12px; color: #64625D; margin-top: 4px">BOQ ranking, statements</div></a>
+<a href="#" style="padding: 14px; background: #F7F6F3; border: 1px solid #D9D7D1; border-radius: 6px; text-decoration: none; color: #1E1E1C"><b style="font-size: 14px">Creating tenders</b><div style="font-size: 12px; color: #64625D; margin-top: 4px">Templates, versions, approval</div></a>
+</div>
+
+<section style="background: #F7F6F3; border: 1px solid #D9D7D1; border-radius: 6px; max-width: 960px">
+<h2 style="margin: 0; padding: 12px 16px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em; color: #1F4F4B; border-bottom: 1px solid #CFE0D9; background: #E6EFEB">Common questions</h2>
+<details open><summary>Does the AI decide whether a bid qualifies?</summary><p style="margin: 0; padding: 0 16px 14px; font-size: 13px; line-height: 1.6; color: #3A3935">No. AI reads documents and suggests a result with the page and quote it used. A tender officer decides every item and finalises the bid. Changing an AI answer needs a short note, which is recorded.</p></details>
+<details><summary>Why is “Continue to checklist” disabled?</summary></details>
+<details><summary>How do I raise a shortfall and send it by hand?</summary></details>
+<details><summary>Why does price evaluation say “not all bids final”?</summary></details>
+<details><summary>What does a dashed border mean?</summary></details>
+<details style="border-bottom: 0"><summary>Why is the report file named DRAFT-?</summary></details>
+</section>
+
+<section style="max-width: 960px; padding: 14px 16px; background: #F7F6F3; border: 1px solid #D9D7D1; border-radius: 6px; display: flex; flex-wrap: wrap; gap: 20px; font-size: 13px">
+<b style="flex: 1 1 100%; color: #1E1E1C">Still need help?</b>
+<span>Help desk: <b>[Help desk phone]</b></span><span>Email: <b>[Help desk email]</b></span><span>Office hours: Mon–Sat, 10:00–18:00 (except 2nd and 4th Saturday)</span>
+</section>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1200}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

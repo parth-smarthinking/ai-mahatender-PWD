@@ -178,21 +178,6 @@ export async function deleteCriterion(_prev: ActionState, formData: FormData): P
   return { ok: true };
 }
 
-/**
- * Let the AI read the tender's latest NIT and set the criteria from it (feature A). The
- * backend answers at once with a job id; the page follows the job, which takes 20-40 s.
- * It REPLACES the current criteria, so the button asks the officer to confirm first.
- */
-export async function startNitRead(_prev: ActionState, formData: FormData): Promise<ActionState> {
-  const { token, tenderId } = await caller(formData, OFFICERS);
-  try {
-    const started = await apiFetch<{ job_id: string }>(`/tenders/${tenderId}/criteria/from-nit`, { method: "POST", token });
-    return { ok: true, jobId: started.job_id };
-  } catch (err) {
-    return failed(err);
-  }
-}
-
 /** Draft -> published: bidders can now see the tender and check their documents against it. */
 export async function publishTender(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const { token, tenderId } = await caller(formData, OFFICERS);

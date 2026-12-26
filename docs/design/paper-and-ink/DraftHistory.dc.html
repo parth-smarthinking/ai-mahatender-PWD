@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Create tender with AI — history</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;600&family=Noto+Sans+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2C6E68}a:hover{color:#1F4F4B}
+.card{background:#F7F6F3;border:1px solid #D9D7D1;border-radius:16px;box-shadow:0 1px 2px rgba(15,23,42,.04),0 16px 32px -18px rgba(15,23,42,.18)}
+.ch{display:flex;align-items:center;gap:10px;padding:13px 18px;border-bottom:1px solid #E4E2DD}
+.ch h2{margin:0;font-size:14px;font-weight:700;color:#1E1E1C;flex:1}
+.ic{width:34px;height:34px;flex:none;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;color:#fff}
+.ic svg{width:18px;height:18px}
+.i-teal{background:linear-gradient(140deg,#3A8A82,#1F4F4B)}
+.i-navy{background:linear-gradient(140deg,#4A6A96,#1F3A5F)}
+.i-gold{background:linear-gradient(140deg,#D2AE5E,#9A7425)}
+.i-violet{background:linear-gradient(140deg,#7A6BDA,#4A3BA8)}
+.i-green{background:linear-gradient(140deg,#2F9A5C,#155C33)}
+.i-amber{background:linear-gradient(140deg,#DDA238,#9A6510)}
+.chip{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 9px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.02em;white-space:nowrap}
+.c-teal{background:#E6EFEB;color:#1F4F4B;border:1px solid #CFE0D9}
+.c-navy{background:#E8EDF4;color:#1F3A5F;border:1px solid #C9D4E3}
+.c-gold{background:#F6EFDD;color:#7A5A16;border:1px solid #E5D3A6}
+.c-violet{background:#EEEBFA;color:#4A3BA8;border:1px solid #D3CCF2}
+.c-green{background:#E6F4EC;color:#155C33;border:1px solid #A8D5B9}
+.c-amber{background:#FFF3DC;color:#7A4D00;border:1px solid #EBCB8B}
+.c-red{background:#FBE9E8;color:#9A1F18;border:1px solid #EDB4B0}
+.c-grey{background:#EDECE9;color:#4A4844;border:1px solid #D3D0CA}
+.mono{font-family:'Noto Sans Mono',monospace}
+.idt{font-family:'Noto Sans Mono',monospace;font-size:11.5px;padding:2px 8px;border-radius:6px;background:#E8EDF4;color:#1F3A5F;border:1px solid #C9D4E3}
+.btn{height:40px;padding:0 18px;border:0;border-radius:999px;background:#2C6E68;color:#fff;font:600 13px 'Noto Sans',sans-serif;display:inline-flex;align-items:center;gap:8px;text-decoration:none;box-shadow:0 6px 14px -8px rgba(31,79,75,.7)}
+.btn:hover{background:#1F4F4B;color:#fff}
+.btn2{height:40px;padding:0 16px;border:1px solid #CFCCC5;border-radius:999px;background:#F7F6F3;color:#1E1E1C;font:600 13px 'Noto Sans',sans-serif;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+.btn2:hover{border-color:#2C6E68;color:#1F4F4B}
+.inp{height:40px;padding:0 12px;border:1px solid #CFCCC5;border-radius:10px;font:400 14px 'Noto Sans',sans-serif;box-sizing:border-box;width:100%;background:#FBFAF8;color:#1E1E1C}
+.lb{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:#1E1E1C}
+.hint{font-size:12px;font-weight:400;color:#64625D}
+.t{border-collapse:separate;border-spacing:0;width:100%}
+.t th{background:#E9F0ED;text-align:left;font-size:11px;font-weight:700;color:#1F4F4B;padding:10px 14px;border-bottom:1px solid #CFE0D9;text-transform:uppercase;letter-spacing:.04em}
+.t td{padding:12px 14px;border-bottom:1px solid #E4E2DD;font-size:13px;vertical-align:middle}
+.t tbody tr:last-child td{border-bottom:0}
+.t tbody tr:hover td{background:#F2F1EE}
+.eyebrow{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#2C6E68}
+.hdr{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end}
+.hdr h1{margin:0;font-size:28px;font-weight:800;letter-spacing:-.015em;color:#1E1E1C;line-height:1.2}
+.hdr p{margin:6px 0 0;font-size:14px;color:#64625D;max-width:760px;line-height:1.5}
+.bk{width:36px;height:36px;flex:none;border-radius:50%;background:#F7F6F3;box-shadow:0 0 0 1px #D9D7D1,0 2px 6px -3px rgba(15,23,42,.25);display:inline-flex;align-items:center;justify-content:center;color:#64625D;text-decoration:none}
+.vr{width:1px;height:20px;background:#D3D0CA}
+.tabs{display:inline-flex;gap:2px;padding:4px;border-radius:999px;background:#E2E0DA;box-shadow:inset 0 1px 2px rgba(15,23,42,.08)}
+.tabs a{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 14px;border-radius:999px;font-size:13px;font-weight:600;color:#64625D;text-decoration:none}
+.tabs a.on{background:#F7F6F3;color:#1F4F4B;box-shadow:0 1px 3px rgba(15,23,42,.15)}
+.ds{position:relative;height:250px;perspective:1000px;display:flex;align-items:center;justify-content:center}
+.ds-in{position:relative;width:150px;height:200px;transform:rotateX(44deg) rotateZ(-28deg);transform-style:preserve-3d}
+.sh{position:absolute;inset:0;background:#FDFCFA;border:1px solid #D3D0CA;border-radius:4px;box-shadow:0 12px 20px -12px rgba(15,23,42,.4);padding:10px;box-sizing:border-box;display:flex;flex-direction:column;gap:5px}
+.sh .hd{display:flex;align-items:center;gap:5px;font:700 7.5px 'Noto Sans Mono',monospace;text-transform:uppercase;color:#1F3A5F;letter-spacing:.06em;border-bottom:1px solid #E4E2DD;padding-bottom:4px}
+.sh .hd i{width:6px;height:6px;background:#C19A45;display:block;flex:none}
+.sh .ln{height:3px;border-radius:2px;background:#E7E5E0}
+.sh .tv{font:700 7.5px 'Noto Sans Mono',monospace;color:#1F4F4B}
+.ds-shadow{position:absolute;left:50%;top:62%;width:220px;height:60px;margin-left:-110px;border-radius:50%;background:rgba(44,110,104,.22);filter:blur(18px)}
+.stamp{position:absolute;right:8%;top:10%;width:78px;height:78px;border-radius:50%;border:3px double currentColor;display:flex;align-items:center;justify-content:center;text-align:center;font:800 10px 'Noto Sans',sans-serif;letter-spacing:.08em;text-transform:uppercase;transform:rotate(-16deg)}
+.note{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:12px;font-size:13px;line-height:1.5}
+.note svg{flex:none;margin-top:1px}
+.n-info{background:#E8EDF4;color:#1F3A5F;border:1px solid #C9D4E3}
+.n-warn{background:#FFF3DC;color:#6E4500;border:1px solid #EBCB8B}
+.n-red{background:#FBE9E8;color:#8A1C16;border:1px solid #EDB4B0}
+.n-ok{background:#E6F4EC;color:#155C33;border:1px solid #A8D5B9}
+.n-ai{background:#EEEBFA;color:#3E3192;border:1px solid #D3CCF2}
+.n-mute{background:#E9E8E4;color:#4A4844;border:1px solid #D9D7D1}
+.tl{position:relative;display:flex;flex-direction:column;gap:14px;padding-left:34px}
+.tl:before{content:"";position:absolute;left:11px;top:8px;bottom:8px;width:2px;background:linear-gradient(180deg,#CFE0D9,#D9D7D1)}
+.ev{position:relative}
+.dot{position:absolute;left:-34px;top:14px;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;box-shadow:0 0 0 4px #EDECE9}
+.dot svg{width:12px;height:12px}
+.evc{padding:14px 18px;display:flex;flex-direction:column;gap:6px}
+.evc dl{margin:4px 0 0;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:13px}
+.evc dt{color:#64625D}
+.evc dd{margin:0;font-weight:600}
+</style>
+</helmet>
+<div style="min-height: 1240px; display: flex; flex-direction: column; background: #EDECE9; color: #1E1E1C; font-family: 'Noto Sans', 'Noto Sans Devanagari', system-ui, sans-serif">
+<div style="flex: 1; display: flex; flex-wrap: wrap">
+<div style="flex: 0 0 280px; align-self: stretch; background: #EDECE9"><dc-import name="Sidebar" active="drafts" role="admin" user="officer" hint-size="280px,900px"></dc-import></div>
+<main id="main" style="flex: 999 1 560px; min-width: 0; padding: 24px 28px 40px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px">
+<div class="hdr">
+<div style="flex: 1; min-width: 460px">
+<div style="display: flex; align-items: center; gap: 12px"><a href="Drafts.dc.html" class="bk" title="Create tender with AI"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></a><span class="vr"></span><span class="idt">Notice 12</span><span class="chip c-green"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> APPROVED</span></div>
+<h1 style="margin-top: 12px">Electrification of new SDO building</h1>
+<p>South Mumbai Electrical Division - B-1 percentage rate tender</p>
+</div>
+<nav class="tabs"><a href="DraftForm.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 7 2 2 4-4M3 17l2 2 4-4M13 6h8M13 12h8M13 18h8"/></svg> Fill in steps</a><a href="DraftVersion.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8l6 6v4"/><path d="M14 2v6h6M18.4 13.6a2 2 0 0 1 2.8 2.8L16 21.6l-3.6.9.9-3.6z"/></svg> Form and documents</a><a href="DraftHistory.dc.html" class="on"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l4 2"/></svg> History</a></nav>
+</div>
+
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 24px; align-items: start">
+<div style="display: flex; flex-direction: column; gap: 14px; max-width: 780px">
+<p style="margin: 0; font-size: 15px; color: #64625D">Every change to this draft, who made it and when.</p>
+<ol class="tl" style="margin: 0; list-style: none">
+<li class="ev"><span class="dot i-download" style="background: #1F3A5F"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg></span><div class="card evc"><b style="font-size: 14.5px">File downloaded</b><span style="font-size: 12.5px; color: #64625D">02-11-2026 17:05 · by A. Kulkarni</span><dl><dt>DTP</dt><dd>Version 3</dd><dt>BOQ</dt><dd>Version 3</dd></dl></div></li>
+<li class="ev"><span class="dot" style="background: #1E7B45"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></span><div class="card evc" style="border-color: #A8D5B9; background: linear-gradient(160deg, #EEF7F1, #F7F6F3 60%)"><b style="font-size: 14.5px; color: #155C33">Version approved</b><span style="font-size: 12.5px; color: #64625D">02-11-2026 16:42 · by A. Kulkarni</span><dl><dt>Version</dt><dd>3</dd><dt>Tender</dt><dd class="mono">PWDE-2026-001</dd></dl></div></li>
+<li class="ev"><span class="dot" style="background: #9A7425"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 15h6M13 12l3 3-3 3"/></svg></span><div class="card evc"><b style="font-size: 14.5px">Documents generated</b><span style="font-size: 12.5px; color: #64625D">02-11-2026 16:30 · by A. Kulkarni</span><dl><dt>Version 3</dt><dd style="color: #1E7B45">checks passed</dd></dl></div></li>
+<li class="ev"><span class="dot" style="background: #2C6E68"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/></svg></span><div class="card evc"><b style="font-size: 14.5px">Values changed</b><span style="font-size: 12.5px; color: #64625D">02-11-2026 16:21 · by A. Kulkarni</span><dl><dt>Time limit for completion (months)</dt><dd><s style="color: #9A1F18; font-weight: 500">4</s> → 6</dd><dt>Items of work (Schedule B)</dt><dd>3 items · ₹13,96,044 → 4 items · ₹14,82,300</dd></dl></div></li>
+<li class="ev"><span class="dot" style="background: #9A7425"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 15h6M13 12l3 3-3 3"/></svg></span><div class="card evc"><b style="font-size: 14.5px">Documents generated</b><span style="font-size: 12.5px; color: #64625D">01-11-2026 12:05 · by A. Kulkarni</span><dl><dt>Version 2</dt><dd style="color: #9A1F18">some checks failed</dd></dl></div></li>
+<li class="ev"><span class="dot" style="background: #5B4BC4"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 3v4M17 5h4"/></svg></span><div class="card evc" style="border-color: #DDD7F3"><b style="font-size: 14.5px">AI read the text</b><span style="font-size: 12.5px; color: #64625D">31-10-2026 17:22 · by A. Kulkarni</span><dl><dt>Filled</dt><dd>Name of work, Estimate number, Amount put to tender</dd><dt>Asked about</dt><dd>Tender opening, date and time</dd><dt>AI model</dt><dd class="mono" style="font-weight: 500">claude-sonnet-5-6</dd></dl></div></li>
+<li class="ev"><span class="dot" style="background: #64625D"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M12 18v-6M9 15h6"/></svg></span><div class="card evc"><b style="font-size: 14.5px">Draft created</b><span style="font-size: 12.5px; color: #64625D">31-10-2026 17:10 · by A. Kulkarni</span><dl><dt>Template</dt><dd>South Mumbai Electrical Division - B-1</dd><dt>Financial year</dt><dd>2026-27</dd><dt>Tender fee (Rs.)</dt><dd>₹590</dd></dl></div></li>
+</ol>
+</div>
+
+<aside style="display: flex; flex-direction: column; gap: 14px">
+<section class="card" style="padding: 18px; display: flex; flex-direction: column; gap: 12px">
+<b style="font-size: 14px">This draft so far</b>
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px">
+<div style="padding: 12px; border-radius: 12px; background: #E9F0ED"><div style="font-size: 24px; font-weight: 800; color: #1F4F4B">3</div><div style="font-size: 11px; font-weight: 700; color: #1F4F4B; letter-spacing: .06em">VERSIONS</div></div>
+<div style="padding: 12px; border-radius: 12px; background: #E8EDF4"><div style="font-size: 24px; font-weight: 800; color: #1F3A5F">14</div><div style="font-size: 11px; font-weight: 700; color: #1F3A5F; letter-spacing: .06em">CHANGES</div></div>
+<div style="padding: 12px; border-radius: 12px; background: #EEEBFA"><div style="font-size: 24px; font-weight: 800; color: #4A3BA8">3</div><div style="font-size: 11px; font-weight: 700; color: #4A3BA8; letter-spacing: .06em">AI VALUES</div></div>
+<div style="padding: 12px; border-radius: 12px; background: #F6EFDD"><div style="font-size: 24px; font-weight: 800; color: #7A5A16">2</div><div style="font-size: 11px; font-weight: 700; color: #7A5A16; letter-spacing: .06em">DOWNLOADS</div></div>
+</div>
+</section>
+<section class="card" style="padding: 16px 18px; display: flex; flex-direction: column; gap: 9px; font-size: 12.5px; color: #4A4844">
+<b style="font-size: 13px; color: #1E1E1C">Legend</b>
+<span style="display: flex; gap: 8px; align-items: center"><span style="width: 10px; height: 10px; border-radius: 50%; background: #2C6E68"></span>Values changed by you</span>
+<span style="display: flex; gap: 8px; align-items: center"><span style="width: 10px; height: 10px; border-radius: 50%; background: #5B4BC4"></span>Read by the AI</span>
+<span style="display: flex; gap: 8px; align-items: center"><span style="width: 10px; height: 10px; border-radius: 50%; background: #9A7425"></span>Documents generated</span>
+<span style="display: flex; gap: 8px; align-items: center"><span style="width: 10px; height: 10px; border-radius: 50%; background: #1E7B45"></span>Approved</span>
+<span style="display: flex; gap: 8px; align-items: center"><span style="width: 10px; height: 10px; border-radius: 50%; background: #1F3A5F"></span>Files downloaded</span>
+</section>
+<div class="note n-mute"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span>Entries cannot be edited or deleted.</span></div>
+</aside>
+</div>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1240}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

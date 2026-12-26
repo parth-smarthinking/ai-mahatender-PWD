@@ -1,52 +1,65 @@
-import { Info } from "lucide-react";
-import Link from "next/link";
+import type { ReactNode } from "react";
 
-import { ActionButton } from "@/components/action-button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { AddRequirement, ChecklistForm, type ChecklistRow, type PlaceLink } from "@/components/verification/checklist-form";
-import { TenderRequirements } from "@/components/verification/tender-requirements";
+import { BidAction } from "@/components/bid/bid-action";
+import { MoreRequirements, type FoundRow } from "@/components/bid/more-requirements";
+import { RefreshWhile } from "@/components/bid/refresh-while";
+import { rich } from "@/components/paper";
+import { ChecklistForm, type ChecklistRow, type PlaceLink } from "@/components/verification/checklist-form";
 import type { Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
-import { openChecklist } from "@/lib/evaluation-actions";
-import { TECHNICAL_DOC_TYPES, getRequirements, listCriteria, type Checklist, type Criterion, type PaperPlace } from "@/lib/evaluation-api";
-import { fill, formatDate, formatINR } from "@/lib/format";
+import { checkTitle } from "@/lib/check-title";
+import { openChecklist, readRequirements } from "@/lib/evaluation-actions";
+import { getRequirements, listCriteria, type Checklist, type Criterion, type RequirementSuggestion } from "@/lib/evaluation-api";
+import { fill, formatDay, formatINR } from "@/lib/format";
 import { pageLink } from "@/lib/page-link";
-import type { TenderView } from "@/lib/tenders-api";
+import { listDocuments, type TenderView } from "@/lib/tenders-api";
 
-/** Step 2: what will be checked, in plain sentences. Confirming it starts the verification. */
+const PERCENTS = [["one_work_percent", 1], ["two_works_percent", 2], ["three_works_percent", 3]] as const;
+const amount = (value: unknown) => formatINR(Number(value)).replace("₹", "");
+
+/** Step 2: what will be checked. Confirming it starts the verification. */
 export async function ChecklistStep({
   locale,
   fields,
   tender,
   checklist,
   canEdit,
+  aiCompares,
 }: {
   locale: Locale;
   fields: { locale: string; tender_id: string; bid_id: string };
   tender: TenderView;
   checklist: Checklist | null;
   canEdit: boolean;
+  aiCompares: boolean;
 }) {
-  const [dict, reading] = await Promise.all([getDictionary(), getRequirements(tender.id)]);
+  const [dict, reading, papersOfTender] = await Promise.all([getDictionary(), getRequirements(tender.id), listDocuments(tender.id)]);
   const criteria = await listCriteria(tender.id); // after the papers: their completion period sets some limits
   const f = dict.flow;
+  const c = dict.bidPage.checklist;
+  const l = c.limits;
   const docLabel = (t: string) => (t in dict.docTypes ? dict.docTypes[t as keyof typeof dict.docTypes] : t);
 
   // The tender gives two values for these: the row must not look finished
   const unclear = new Set(reading.suggestions.filter((s) => s.unclear).map((s) => s.kind));
 
+  /** "Notice p. 1", opening that page with the words marked. */
+  function link(place: { document_id: string; page: number | null; quote?: string | null }, page = place.page ?? 1): PlaceLink {
+    const kind = papersOfTender.find((d) => d.id === place.document_id)?.doc_type;
+    const name = kind && kind in c.papers ? c.papers[kind as keyof typeof c.papers] : c.papers.other;
+    return {
+      href: pageLink(locale, tender.id, { document_id: place.document_id, page }, page === place.page ? [place.quote] : []),
+      label: `${name} ${fill(c.page, { n: page })}`,
+    };
+  }
+
   const papers = reading.papers;
-  const link = (place: PaperPlace, page = place.page): PlaceLink => ({
-    href: pageLink(locale, tender.id, { document_id: place.document_id, page }, [place.quote]),
-    label: fill(dict.decision.page, { n: page }),
-    quote: page === place.page ? place.quote : null, // the words are the first page's
-  });
 
   /** How a value was calculated, or where else it was found. */
-  function notes(c: Criterion): ChecklistRow["notes"] {
+  function notes(row: Criterion): ChecklistRow["notes"] {
     const found: ChecklistRow["notes"] = [];
-    const exemption = c.nit_evidence?.exemption;
-    const yearly = c.check === "maximum_turnover" || c.check === "average_turnover" ? papers.yearly : null;
+    const exemption = row.nit_evidence?.exemption;
+    const yearly = row.check === "maximum_turnover" || row.check === "average_turnover" ? papers.yearly : null;
     if (exemption) found.push({ text: f.checklist.exemptionFrom, place: link(exemption) });
     if (yearly && papers.yearly_value) {
       found.push({
@@ -56,130 +69,176 @@ export async function ChecklistStep({
         place: link(yearly),
       });
     }
-    if (c.check === "bid_capacity" && typeof c.thresholds.N_years === "number") {
-      const years = c.thresholds.N_years.toFixed(2);
-      found.push({
-        text: papers.days ? fill(f.checklist.capacityDays, { years, days: papers.days }) : fill(f.checklist.capacity, { years }),
-        place: null,
-      });
-    }
     return found;
   }
 
   /** The amounts the tender prints, if the officer must choose or the checklist has another. */
-  function choices(c: Criterion): ChecklistRow["choices"] {
-    const amounts = (c.check === "tender_fee" ? papers.tender_fee : c.check === "earnest_money" ? papers.earnest_money : null) ?? [];
-    const known = amounts.some((amount) => amount.value === c.params.required_amount);
+  function choices(row: Criterion): ChecklistRow["choices"] {
+    const amounts = (row.check === "tender_fee" ? papers.tender_fee : row.check === "earnest_money" ? papers.earnest_money : null) ?? [];
+    const known = amounts.some((one) => one.value === row.params.required_amount);
     if (known && (checklist || amounts.length === 1)) return []; // chosen when it was confirmed
-    return amounts.map((amount) => ({ value: amount.value, places: amount.pages.map((page) => link(amount, page)) }));
+    return amounts.map((one) => ({ value: one.value, places: one.pages.map((page) => link(one, page)) }));
   }
 
   /** Values the tender prints; the row offers them when the checklist has others. */
-  function offer(c: Criterion): ChecklistRow["offer"] {
-    if ((c.check === "verified_experience" || c.check === "similar_works") && papers.works) {
+  function offer(row: Criterion): ChecklistRow["offer"] {
+    if ((row.check === "verified_experience" || row.check === "similar_works") && papers.works) {
       return { values: papers.works.params, place: link(papers.works) };
     }
-    if ((c.check === "maximum_turnover" || c.check === "average_turnover") && papers.yearly) {
+    if ((row.check === "maximum_turnover" || row.check === "average_turnover") && papers.yearly) {
       return { values: { percent_of: "yearly_value" }, place: link(papers.yearly) };
     }
     return null;
   }
 
-  function row(c: Criterion): ChecklistRow {
+  /** The limit of a check in a few words; what is not known yet is left out. */
+  function limit(row: Criterion): string {
+    const { params, thresholds } = row;
+    const closing = tender.bidEnd && formatDay(tender.bidEnd);
+    const deadline = typeof params.payment_deadline === "string" ? formatDay(params.payment_deadline.slice(0, 10)) : closing;
+    const validOn = closing && fill(l.validOn, { date: closing });
+    const years = (name: string) => typeof params[name] === "number" && fill(l.years, { n: Number(params[name]) });
+    const parts: Record<string, () => (string | false | null | undefined)[]> = {
+      licence_valid: () => [validOn],
+      supervisor_certificate: () => [validOn],
+      pwd_registration: () => [Boolean(params.required_class) && fill(l.classOrAbove, { class: String(params.required_class) }), validOn],
+      tender_fee: () => [params.required_amount === 0 ? l.noFee : params.required_amount != null && `≥ ${amount(params.required_amount)}`, params.required_amount !== 0 && deadline && fill(l.paidBy, { date: deadline })],
+      earnest_money: () => [
+        params.required_amount != null && `≥ ${amount(params.required_amount)}`, deadline && fill(l.paidBy, { date: deadline }),
+        params.exemption_allowed === "yes" ? l.exemption : params.exemption_allowed === "no" && l.noExemption,
+      ],
+      average_turnover: () => [thresholds.min_average_turnover_inr != null && `≥ ${amount(thresholds.min_average_turnover_inr)}`, years("turnover_years")],
+      maximum_turnover: () => [thresholds.min_turnover_in_one_year_inr != null && `≥ ${amount(thresholds.min_turnover_in_one_year_inr)}`, l.inOneYear, years("turnover_years")],
+      bid_capacity: () => [params.M != null && `M = ${params.M}`, typeof thresholds.N_years === "number" && `N = ${Number(thresholds.N_years.toFixed(2))}`],
+      gst_registration: () => [l.gstin],
+      pan: () => [l.inName],
+      required_documents: () => [fill(f.documentsNeeded, { documents: row.evidence_doc_types.map(docLabel).join(", ") })],
+    };
+    const works = () => [
+      ...PERCENTS.map(([name, n]) => params[name] != null && fill(n === 1 ? l.oneWork : l.works, { n, percent: Number(params[name]) })),
+      years("similar_work_lookback_years"),
+      typeof params.similar_work_definition === "string" && params.similar_work_definition,
+    ];
+    const said = row.check === null ? [row.rule_text ?? f.youCheck]
+      : row.check === "similar_works" || row.check === "verified_experience" ? works() : (parts[row.check]?.() ?? []);
+    const text = said.filter(Boolean).join(" · ");
+    return text.charAt(0).toUpperCase() + text.slice(1);
+  }
+
+  function row(one: Criterion): ChecklistRow {
     const sentences: Record<string, string> = f.sentences;
-    const deadline = typeof c.params.payment_deadline === "string" ? c.params.payment_deadline : null;
-    const documents = c.evidence_doc_types.map(docLabel).join(", ");
+    const read = one.nit_evidence?.page ? link(one.nit_evidence) : one.clause ? link(one.clause) : null;
     return {
-      id: c.id,
-      title: c.title,
-      // Braces in an officer's own title are text, not a box to fill in
-      sentence: (c.check && sentences[c.check]) || c.title.replace(/[{}]/g, ""),
-      detail:
-        c.check === "required_documents"
-          ? fill(f.documentsNeeded, { documents })
-          : c.check === null
-            ? (c.rule_text ?? f.youCheck)
-            : deadline
-              ? fill(f.paymentDeadline, { date: formatDate(deadline.slice(0, 10), locale) })
-              : null,
-      proof: c.nit_evidence?.page
-        ? {
-            href: pageLink(locale, tender.id, c.nit_evidence, [c.nit_evidence.quote]),
-            label: fill(dict.decision.page, { n: c.nit_evidence.page }),
-            quote: c.nit_evidence.quote,
-          }
-        : null,
-      params: c.params,
-      choices: choices(c),
-      offer: offer(c),
-      notes: notes(c),
-      unclear: c.check !== null && unclear.has(c.check),
-      standard: c.needs_verification
-        ? (c.nit_evidence?.from_template ?? ["template"]).filter((name) => name !== "exemption_allowed" || !c.nit_evidence?.exemption)
+      id: one.id,
+      code: one.code,
+      title: checkTitle(one, f.checkNames, locale),
+      limit: limit(one),
+      figures: ["average_turnover", "maximum_turnover"].includes(one.check ?? ""),
+      from: read ?? (one.source === "manual" ? c.byOfficer : c.template),
+      names: [...((one.check && sentences[one.check]) || "").matchAll(/\{(\w+)\}/g)].map((m) => m[1]),
+      params: one.params,
+      choices: choices(one),
+      offer: offer(one),
+      notes: notes(one),
+      unclear: one.check !== null && unclear.has(one.check),
+      standard: one.needs_verification
+        ? (one.nit_evidence?.from_template ?? ["template"]).filter((name) => name !== "exemption_allowed" || !one.nit_evidence?.exemption)
         : [],
     };
   }
 
-  // The next free code R1, R2 ... for a requirement the officer adds
-  const codes = new Set(criteria.map((c) => c.code));
-  let next = 1;
-  while (codes.has(`R${next}`)) next++;
+  // "C1–C8", when the codes are the template's own
+  const own = criteria.filter((one) => /^C\d+$/.test(one.code)).map((one) => one.code);
+  const codes = own.length > 1 ? ` (${own[0]}–${own[own.length - 1]})` : "";
+  const intro = (
+    <>
+      <div className="bd-intro">
+        <b>{c.introTitle}</b>
+        <span>{rich(reading.status === "succeeded" ? c.intro : c.introNoAi, { codes, input: <b>{c.states.input}</b> })}</span>
+      </div>
+      {checklist && !checklist.sources_current && <p className="bd-warn" role="status">{dict.verification.sourcesChanged}</p>}
+    </>
+  );
 
+  const more = <More dict={dict} fields={fields} reading={reading} canEdit={canEdit} rowOf={(s) => ({
+    key: s.key, title: s.title, unclear: s.unclear || s.conditional || !s.quote_checked, place: link(s), quote: s.quote,
+  })} />;
+
+  if (criteria.length === 0) {
+    return (
+      <div className="bd bd-page">
+        {intro}
+        <section className="rg-section bd-empty">
+          <p>{f.noChecklist}</p>
+          {canEdit && <BidAction action={openChecklist} fields={fields} label={f.makeChecklist} buttonClass="rg-btn" errors={dict.actionErrors} />}
+        </section>
+        {more}
+      </div>
+    );
+  }
   return (
-    <div className="space-y-6">
-      <TenderRequirements locale={locale} tenderId={tender.id} canEdit={canEdit} />
-      <Card>
-        <CardHeader>
-          <CardTitle>{f.checklistTitle}</CardTitle>
-          <CardDescription className="text-[15px]">
-            {checklist ? f.sameChecklist : f.firstChecklist}
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-5">
-          {checklist && !checklist.sources_current && (
-            <p className="flex items-start gap-2 rounded-xl bg-warning-soft p-3 text-sm text-warning">
-              <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
-              {dict.verification.sourcesChanged}
-            </p>
+    <ChecklistForm
+      fields={fields}
+      rows={criteria.map(row)}
+      closing={tender.bidEndInput}
+      closingPlace={papers.closing ? { ...link(papers.closing), value: papers.closing.value } : null}
+      yearlyValue={papers.yearly_value ?? null}
+      confirmed={checklist && { version: checklist.version, current: checklist.sources_current }}
+      canEdit={canEdit}
+      aiCompares={aiCompares}
+      intro={intro}
+      more={more}
+      texts={c}
+      words={f.checklist}
+      paramNames={dict.paramNames}
+      errors={dict.actionErrors}
+    />
+  );
+}
+
+/** What else the AI found in the tender papers, or how far its reading is. */
+function More({
+  dict,
+  fields,
+  reading,
+  canEdit,
+  rowOf,
+}: {
+  dict: Awaited<ReturnType<typeof getDictionary>>;
+  fields: { locale: string; tender_id: string; bid_id: string };
+  reading: Awaited<ReturnType<typeof getRequirements>>;
+  canEdit: boolean;
+  rowOf: (s: RequirementSuggestion) => FoundRow;
+}) {
+  const c = dict.bidPage.checklist;
+  const r = dict.requirements;
+  const done = reading.status === "succeeded";
+  const open = reading.suggestions.filter((s) => !s.added);
+  const old = done && !reading.current;
+  const say: ReactNode = reading.running ? fill(r.reading, { n: reading.progress })
+    : old ? r.filesChanged
+    : done ? (open.length === 0 ? c.nothingMore : null)
+    : reading.job_id ? r.failed
+    : reading.ai_on ? c.notRead : c.aiOffTender;
+  const canRead = canEdit && reading.ai_on && reading.has_files && !reading.running && (!done || old);
+  return (
+    <section className="rg-section" aria-labelledby="more-title">
+      <RefreshWhile running={reading.running} everyMs={4000} />
+      <div className="rg-head"><h2 id="more-title">{c.moreTitle}</h2></div>
+      {say && (
+        <div className="bd-empty">
+          <p role="status">{say}</p>
+          {canRead && (
+            <BidAction action={readRequirements} fields={fields} label={reading.job_id ? r.readAgain : r.read} confirm={r.readConfirm}
+              buttonClass="rg-btn2 rg-small" errors={dict.actionErrors} />
           )}
-          {criteria.length === 0 ? (
-            canEdit ? (
-              <ActionButton action={openChecklist} fields={fields} label={f.makeChecklist} errors={dict.actionErrors} />
-            ) : (
-              <p className="text-muted-foreground">{f.noChecklist}</p>
-            )
-          ) : (
-            <ChecklistForm
-              fields={fields}
-              rows={criteria.map(row)}
-              closing={tender.bidEndInput}
-              closingPlace={papers.closing ? { ...link(papers.closing), value: papers.closing.value } : null}
-              estimatedCost={tender.estimatedCost}
-              yearlyValue={papers.yearly_value ?? null}
-              canEdit={canEdit}
-              paramNames={dict.paramNames}
-              labels={f.checklist}
-              errors={dict.actionErrors}
-            />
-          )}
-        </CardContent>
-      </Card>
-      {canEdit && criteria.length > 0 && (
-        <>
-          {/* A new code after each save gives an empty form */}
-          <AddRequirement
-            key={`R${next}`}
-            fields={fields}
-            code={`R${next}`}
-            docTypes={TECHNICAL_DOC_TYPES.map((t) => ({ value: t, label: docLabel(t) }))}
-            labels={f.addRequirement}
-            errors={dict.actionErrors}
-          />
-          <Link className="block text-sm text-muted-foreground underline" href={`/${locale}/officer/tenders/${tender.id}/criteria`}>
-            {f.advanced}
-          </Link>
-        </>
+        </div>
       )}
-    </div>
+      {done && open.length > 0 && reading.job_id && (
+        <MoreRequirements key={reading.job_id} fields={fields} jobId={reading.job_id} canEdit={canEdit && reading.current}
+          rows={open.filter((s) => s.listed).map(rowOf)} general={open.filter((s) => !s.listed).map(rowOf)}
+          generalTitle={fill(r.general, { n: open.filter((s) => !s.listed).length })} unclear={c.unclear} errors={dict.actionErrors} />
+      )}
+    </section>
   );
 }

@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Design system — Paper &amp; Ink</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;600&family=Noto+Sans+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.t{border-collapse:separate;border-spacing:0;overflow:clip;border:1px solid #D9D7D1;border-radius:6px}
+.t th{background:#E9F0ED;text-align:left;font-size:12px;font-weight:700;color:#3A3935;padding:10px 14px;border-bottom:1px solid #D9D7D1;text-transform:uppercase;letter-spacing:0.03em}
+.t td{padding:11px 14px;border-bottom:1px solid #E4E2DD;font-size:13px}
+.t tbody tr:last-child td{border-bottom:0}
+</style>
+</helmet>
+<div style="width: 1440px; height: 1640px; box-sizing: border-box; padding: 56px 64px; background: #EDECE9; color: #1E1E1C; font-family: 'Noto Sans', 'Noto Sans Devanagari', system-ui, sans-serif; display: flex; flex-direction: column; gap: 28px">
+
+<div style="display: flex; gap: 24px; align-items: flex-end; border-bottom: 3px solid #1E1E1C; padding-bottom: 20px">
+<div style="flex: 1">
+<div style="font-size: 12px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #9A4F0A">MahaTender AI · Interface standard v2</div>
+<h1 style="margin: 6px 0 0; font-size: 40px; font-weight: 700; color: #1E1E1C">Paper &amp; Ink</h1>
+<p style="margin: 8px 0 0; font-size: 15px; line-height: 1.6; color: #4A4844; max-width: 880px">A formal, record-keeping interface for Public Works Department officers. Follows GIGW practice: department identity in the sidebar (no top bar), text-size and language controls, skip link, high contrast, plain tables, every AI result traceable to a document page, and every officer action recorded.</p>
+</div>
+<div style="font-size: 12px; color: #64625D; text-align: right; line-height: 1.6">Noto Sans · Noto Sans Devanagari<br>8 px grid · 6 px radius<br>WCAG 2.1 AA contrast</div>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px">
+<section style="background: #F7F6F3; border: 1px solid #D9D7D1; border-radius: 6px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+<h2 style="margin: 0; font-size: 15px; text-transform: uppercase; letter-spacing: 0.05em; color: #1F4F4B">Colour</h2>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 6px"><div style="height: 56px; border-radius: 4px; background: #EDECE9; border: 1px solid #D9D7D1"></div><b style="font-size: 12px">Paper · page background</b><span style="font-size: 11px; color: #64625D">#EDECE9</span></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><div style="height: 56px; border-radius: 4px; background: #F7F6F3; border: 1px solid #D9D7D1"></div><b style="font-size: 12px">Card · panels</b><span style="font-size: 11px; color: #64625D">#F7F6F3</span></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><div style="height: 56px; border-radius: 4px; background: #1E1E1C;"></div><b style="font-size: 12px">Ink · text</b><span style="font-size: 11px; color: #64625D">#1E1E1C</span></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><div style="height: 56px; border-radius: 4px; background: #2C6E68;"></div><b style="font-size: 12px">Teal · buttons, links, headers</b><span style="font-size: 11px; color: #64625D">#2C6E68</span></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><div style="height: 56px; border-radius: 4px; background: #E6F4EC; border-left: 6px solid #1E7B45"></div><b style="font-size: 12px">Met · Qualified</b><span style="font-size: 11px; color: #64625D">#1E7B45 on #E6F4EC</span></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><div style="height: 56px; border-radius: 4px; background: #FFF3DC; border-left: 6px solid #A86A00"></div><b style="font-size: 12px">Unclear · Clarify</b><span style="font-size: 11px; color: #64625D">#7A4D00 on #FFF3DC</span></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><div style="height: 56px; border-radius: 4px; background: #FBE9E8; border-left: 6px solid #B3261E"></div><b style="font-size: 12px">Not met · Rejected</b><span style="font-size: 11px; color: #64625D">#9A1F18 on #FBE9E8</span></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><div style="height: 56px; border-radius: 4px; background: #E2E6E1; border-left: 6px solid #2C6E68"></div><b style="font-size: 12px">AI suggestion · Info</b><span style="font-size: 11px; color: #64625D">#1F4F4B on #E2E6E1</span></div>
+</div>
+</section>
+
+<section style="background: #F7F6F3; border: 1px solid #D9D7D1; border-radius: 6px; padding: 24px; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 15px; text-transform: uppercase; letter-spacing: 0.05em; color: #1F4F4B">Type</h2>
+<div style="display: flex; align-items: baseline; gap: 18px; border-bottom: 1px solid #E4E2DD; padding-bottom: 10px"><span style="width: 120px; font-size: 11px; color: #64625D">Page title 24 / 700</span><span style="font-size: 24px; font-weight: 700; color: #1E1E1C">Technical Evaluation</span></div>
+<div style="display: flex; align-items: baseline; gap: 18px; border-bottom: 1px solid #E4E2DD; padding-bottom: 10px"><span style="width: 120px; font-size: 11px; color: #64625D">Section 16 / 700</span><span style="font-size: 16px; font-weight: 700">Eligibility criteria</span></div>
+<div style="display: flex; align-items: baseline; gap: 18px; border-bottom: 1px solid #E4E2DD; padding-bottom: 10px"><span style="width: 120px; font-size: 11px; color: #64625D">Label 12 caps</span><span style="font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #4A4844">Estimated cost</span></div>
+<div style="display: flex; align-items: baseline; gap: 18px; border-bottom: 1px solid #E4E2DD; padding-bottom: 10px"><span style="width: 120px; font-size: 11px; color: #64625D">Body 14 / 400</span><span style="font-size: 14px; line-height: 1.6">AI checked every document against every criterion.</span></div>
+<div style="display: flex; align-items: baseline; gap: 18px; border-bottom: 1px solid #E4E2DD; padding-bottom: 10px"><span style="width: 120px; font-size: 11px; color: #64625D">Figures (mono)</span><span style="font-family: 'Noto Sans Mono', monospace; font-size: 14px">₹ 45,00,000 · PWDE-2026-001</span></div>
+<div style="display: flex; align-items: baseline; gap: 18px"><span style="width: 120px; font-size: 11px; color: #64625D">Marathi</span><span lang="mr" style="font-family: 'Noto Sans Devanagari', sans-serif; font-size: 18px; font-weight: 600">तांत्रिक मूल्यमापन</span></div>
+</section>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px">
+<section style="background: #F7F6F3; border: 1px solid #D9D7D1; border-radius: 6px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font-size: 15px; text-transform: uppercase; letter-spacing: 0.05em; color: #1F4F4B">Buttons</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 10px">
+<button style="height: 40px; padding: 0 16px; border: 0; border-radius: 999px; background: #2C6E68; color: #FFFFFF; font: 600 13px 'Noto Sans', sans-serif">Publish tender</button>
+<button style="height: 40px; padding: 0 16px; border: 1px solid #BDBAB3; border-radius: 999px; background: #F7F6F3; color: #1E1E1C; font: 600 13px 'Noto Sans', sans-serif">Cancel</button>
+<button style="height: 40px; padding: 0 16px; border: 1px solid #2C6E68; border-radius: 999px; background: #E2E6E1; color: #1F4F4B; font: 600 13px 'Noto Sans', sans-serif">Accept AI suggestion</button>
+<button style="height: 40px; padding: 0 16px; border: 0; border-radius: 999px; background: #B3261E; color: #F7F6F3; font: 600 13px 'Noto Sans', sans-serif">Disqualify</button>
+<button disabled style="height: 40px; padding: 0 16px; border: 0; border-radius: 999px; background: #D3D0CA; color: #64625D; font: 600 13px 'Noto Sans', sans-serif">Finalize (locked)</button>
+</div>
+<p style="margin: 0; font-size: 12px; line-height: 1.5; color: #64625D">Pill shape, 40 px. Irreversible actions (publish, finalize, disqualify) always open a confirm dialog.</p>
+</section>
+<section style="background: #F7F6F3; border: 1px solid #D9D7D1; border-radius: 6px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font-size: 15px; text-transform: uppercase; letter-spacing: 0.05em; color: #1F4F4B">Status tags</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<span style="display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 3px; background: #E6F4EC; color: #155C33; border: 1px solid #A8D5B9; font-size: 12px; font-weight: 700">✓ MET</span>
+<span style="display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 3px; background: #FBE9E8; color: #9A1F18; border: 1px solid #EDB4B0; font-size: 12px; font-weight: 700">✕ NOT MET</span>
+<span style="display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 3px; background: #FFF3DC; color: #7A4D00; border: 1px solid #EBCB8B; font-size: 12px; font-weight: 700">! UNCLEAR</span>
+<span style="display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 3px; background: #EDECE9; color: #3A3935; border: 1px solid #C9C6BF; font-size: 12px; font-weight: 700">○ NOT CHECKED</span>
+<span style="display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 3px; background: #E2E6E1; color: #1F4F4B; border: 1px dashed #5E9690; font-size: 12px; font-weight: 700">AI SUGGESTED</span>
+<span style="display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 3px; background: #1E1E1C; color: #F7F6F3; font-size: 12px; font-weight: 700">OFFICER DECIDED</span>
+</div>
+<p style="margin: 0; font-size: 12px; line-height: 1.5; color: #64625D">Word + symbol + colour, never colour alone. Dashed border = not yet confirmed by an officer.</p>
+</section>
+<section style="background: #F7F6F3; border: 1px solid #D9D7D1; border-radius: 6px; padding: 24px; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 15px; text-transform: uppercase; letter-spacing: 0.05em; color: #1F4F4B">Fields</h2>
+<label style="display: flex; flex-direction: column; gap: 5px; font-size: 12px; font-weight: 700; color: #3A3935">Name of work <span style="color: #B3261E">*</span>
+<input value="Electrification of SDO building" style="height: 38px; padding: 0 10px; border: 1px solid #BDBAB3; border-radius: 4px; font: 400 14px 'Noto Sans', sans-serif"></label>
+<label style="display: flex; flex-direction: column; gap: 5px; font-size: 12px; font-weight: 700; color: #3A3935">Reason for change (recorded in audit log) <span style="color: #B3261E">*</span>
+<input placeholder="State the reason" style="height: 38px; padding: 0 10px; border: 2px solid #2C6E68; border-radius: 4px; font: 400 14px 'Noto Sans', sans-serif; outline: 3px solid #C7DAD7"></label>
+<span style="font-size: 12px; color: #9A1F18; font-weight: 600">⚠ Minimum 10 characters.</span>
+</section>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px">
+<section style="background: #F7F6F3; border: 1px solid #D9D7D1; border-radius: 6px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font-size: 15px; text-transform: uppercase; letter-spacing: 0.05em; color: #1F4F4B">Register table</h2>
+<table class="t" style="width: 100%">
+<thead><tr><th scope="col" style="width: 8%">Sr.</th><th scope="col" style="width: 40%">Bidder</th><th scope="col" style="width: 26%">Quoted (₹)</th><th scope="col" style="width: 12%">Rank</th><th scope="col" style="width: 14%">Status</th></tr></thead>
+<tbody>
+<tr><td>1</td><td><b>Shree Electricals Pvt. Ltd.</b></td><td style="font-family: 'Noto Sans Mono', monospace">42,18,500.00</td><td><b>L1</b></td><td style="color: #155C33; font-weight: 700">Qualified</td></tr>
+<tr><td>2</td><td><b>Om Sai Electrical Contractors</b></td><td style="font-family: 'Noto Sans Mono', monospace">44,90,000.00</td><td>L2</td><td style="color: #155C33; font-weight: 700">Qualified</td></tr>
+</tbody>
+</table>
+<p style="margin: 0; font-size: 12px; color: #64625D">Sr. No. column, right-aligned money with two decimals, header in caps — reads like an office register.</p>
+</section>
+<section style="background: #F7F6F3; border: 1px solid #D9D7D1; border-radius: 6px; padding: 24px; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 15px; text-transform: uppercase; letter-spacing: 0.05em; color: #1F4F4B">Evidence &amp; audit patterns</h2>
+<div style="display: flex; gap: 12px; padding: 12px; border: 1px solid #C7DAD7; border-left: 4px solid #2C6E68; border-radius: 4px; background: #EEF3F1">
+<span style="font-size: 12px; font-weight: 700; color: #1F4F4B; white-space: nowrap">AI READ</span>
+<span style="font-size: 13px; line-height: 1.5">Average turnover ₹ 13,13,333 — <a href="#" style="color: #2C6E68; font-weight: 600">CA certificate, p. 3</a> · confidence: needs review</span>
+</div>
+<div style="display: flex; gap: 12px; padding: 12px; border: 1px solid #D9D7D1; border-left: 4px solid #1E1E1C; border-radius: 4px">
+<span style="font-size: 12px; font-weight: 700; color: #1E1E1C; white-space: nowrap">RECORDED</span>
+<span style="font-size: 13px; line-height: 1.5">Changed C2 from <i>Not met</i> to <i>Met</i> by R. Deshmukh, 24 Dec 2026 16:42. Reason: revised CA certificate received.</span>
+</div>
+<p style="margin: 0; font-size: 12px; color: #64625D">AI output is always labelled and linked to its page; officer actions are stamped with name and time.</p>
+</section>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1640}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

@@ -25,6 +25,7 @@ export function ActionButton({
   doneLabel,
   errors,
   className,
+  look,
   children,
 }: {
   action: (prev: ActionState, formData: FormData) => Promise<ActionState>;
@@ -38,6 +39,8 @@ export function ActionButton({
   doneLabel?: string;
   errors: Record<NonNullable<ActionState["error"]>, string>;
   className?: string;
+  /** The button's classes ("rg-btn2 h-9"), for the pages that follow the new design */
+  look?: string;
   children?: ReactNode;
 }) {
   const [state, formAction, pending] = useActionState(action, {});
@@ -52,13 +55,19 @@ export function ActionButton({
         <input key={name} type="hidden" name={name} value={value} />
       ))}
       {children}
-      <Button type="submit" variant={variant} size={size} disabled={pending}>
-        {pending ? <Loader2 className="size-5 animate-spin" aria-hidden /> : icon}
-        {label}
-      </Button>
+      {look ? (
+        <button suppressHydrationWarning type="submit" disabled={pending} aria-busy={pending} className={look}>
+          {label}
+        </button>
+      ) : (
+        <Button type="submit" variant={variant} size={size} disabled={pending}>
+          {pending ? <Loader2 className="size-5 animate-spin" aria-hidden /> : icon}
+          {label}
+        </Button>
+      )}
       {state.error && (
-        <p role="alert" className="mt-2 flex max-w-md items-start gap-2 rounded-xl bg-danger-soft p-3 text-sm text-danger">
-          <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden />
+        <p role="alert" className={look ? "rg-box rg-red mt-2 max-w-md font-normal whitespace-normal" : "mt-2 flex max-w-md items-start gap-2 rounded-xl bg-danger-soft p-3 text-sm text-danger"}>
+          {!look && <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden />}
           <span>
             {errors[state.error]}
             {state.detail && <span className="block font-medium">{state.detail}</span>}

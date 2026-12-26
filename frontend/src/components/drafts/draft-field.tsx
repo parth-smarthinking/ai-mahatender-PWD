@@ -1,15 +1,13 @@
 "use client";
 
-import { AlertTriangle, Calculator } from "lucide-react";
-import { useRef, useState } from "react";
+import { useRef, useState, type ComponentProps } from "react";
 
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
 import type { ItemColumn, ItemRow } from "@/lib/draft-items";
 import type { FieldSource, FieldType } from "@/lib/drafts-api";
 import { fill, formatINR } from "@/lib/format";
+import { cn } from "@/lib/utils";
 
+import { DraftIcon } from "./icons";
 import { ItemsTable, type ItemsLabels } from "./items-table";
 import { SourceBadge } from "./source-badge";
 
@@ -24,7 +22,7 @@ export interface FormField {
   value: string; // "" for the items table, whose rows are in `rows`
   rows?: ItemRow[];
   columns?: ItemColumn[];
-  suggestion?: string; // a value the officer can take with one click (the Schedule B total for the cost)
+  suggestion?: string; // the cost box: the Schedule B total, taken with one click
   source: FieldSource | null;
   quote: string | null;
   confidence: number | null;
@@ -41,120 +39,148 @@ export interface FieldLabels {
   source: Record<FieldSource, string>;
   sourceHint: Record<FieldSource, string>;
   items: ItemsLabels;
-  useTotal: string; // "Use the Schedule B total: {amount}"
+  useTotal: string;
 }
 
-/**
- * One value of the template's form, used by the full form and by the form in steps.
- * The input sends "f:<name>" and the value as loaded in "was:<name>", so the action sends
- * only what changed. The input type follows the field type: date and time picker, rupees
- * (shown as ₹18,45,000 while typing), a text area for long text, else one line, and the
- * Schedule B table for an "items" field.
- */
-export function DraftField({ f, labels }: { f: FormField; labels: FieldLabels }) {
-  const [amount, setAmount] = useState(f.value);
-  const amountBox = useRef<HTMLInputElement>(null);
-  if (f.type === "items") {
-    return (
-      <ItemsTable
-        name={f.name}
-        label={f.label}
-        help={f.help}
-        initial={f.rows ?? []}
-        columns={f.columns ?? []}
-        error={f.error}
-        labels={labels.items}
-      />
-    );
-  }
+const isAmount = (text: string) => /^\d+$/.test(text.trim());
+
+/** What the input sends: "f:<name>", and the value as loaded in "was:<name>", so that only changes are saved. */
+function useField(f: FormField) {
   const id = `f-${f.name}`;
-  const describedBy = `${id}-note`;
-  const common = {
+  const [amount, setAmount] = useState(f.value);
+  const ref = useRef<HTMLInputElement>(null);
+  const area = {
     id,
     name: `f:${f.name}`,
     defaultValue: f.value,
+    maxLength: f.maxLength ?? undefined,
+    "data-source": f.source && f.value ? f.source : undefined,
     "aria-invalid": f.error ? true : undefined,
-    "aria-describedby": describedBy,
+    "aria-describedby": `${id}-note`,
+    suppressHydrationWarning: true,
   };
+  const kind: ComponentProps<"input"> =
+    f.type === "datetime"
+      ? { type: "datetime-local" }
+      : f.type === "amount"
+        ? { inputMode: "numeric", autoComplete: "off", onChange: (e) => setAmount(e.target.value) }
+        : {};
+  const take = (value: string) => {
+    if (ref.current) ref.current.value = value;
+    setAmount(value);
+  };
+  return { id, amount, take, area, input: { ...area, ...kind, ref } };
+}
 
+/** The line under a box: what is wrong, or what to confirm, or the words the AI read it from, or how to fill it. */
+function Hint({ f, labels, short }: { f: FormField; labels: FieldLabels; short?: boolean }) {
+  const help = [
+    !f.required && labels.optional,
+    f.type === "amount" && labels.amountHint,
+    f.type === "datetime" && labels.dateHint,
+    f.example && fill(labels.example, { example: f.example }),
+    f.help,
+  ].filter(Boolean);
   return (
-    <div id={`field-${f.name}`} className="scroll-mt-24 space-y-1.5">
-      <input type="hidden" name={`was:${f.name}`} value={f.value} />
-      <div className="flex flex-wrap items-center gap-2">
-        <label htmlFor={id} className="text-[15px] font-medium">
-          {f.label}
-          {!f.required && <span className="ml-1.5 text-sm font-normal text-muted-foreground">({labels.optional})</span>}
-        </label>
-        {f.source && f.value && (
-          <SourceBadge source={f.source} label={labels.source[f.source]} hint={fill(labels.sourceHint[f.source], { quote: f.quote ?? "" })} />
-        )}
-      </div>
+    <>
+      {f.error && (
+        <span className="pk-hint dr-hintBad">
+          <DraftIcon name="warning" size={0.875} /> {f.error}
+        </span>
+      )}
+      {f.warnings.map((w) => (
+        <span key={w} className="pk-hint dr-hintWarn">
+          <DraftIcon name="warning" size={0.875} /> {w}
+        </span>
+      ))}
+      {!short && f.warnings.length === 0 && (
+        f.source === "ai" && f.quote ? (
+          <span className="pk-hint dr-hintAi">
+            <i>“{f.quote}”</i>
+            {f.confidence != null && ` · ${fill(labels.sure, { pct: Math.round(f.confidence * 100) })}`}
+          </span>
+        ) : (
+          help.length > 0 && <span className="pk-hint">{help.join(" · ")}</span>
+        )
+      )}
+    </>
+  );
+}
 
-      {f.type === "datetime" ? (
-        <Input type="datetime-local" {...common} className="h-11 w-full max-w-xs text-[15px] md:text-[15px]" />
-      ) : f.type === "amount" ? (
-        <div className="flex flex-wrap items-center gap-3">
-          <Input
-            inputMode="numeric"
-            autoComplete="off"
-            {...common}
-            ref={amountBox}
-            className="h-11 w-full max-w-xs text-[15px] md:text-[15px]"
-            onChange={(e) => setAmount(e.target.value)}
-          />
-          {/^\d+$/.test(amount.trim()) && <span className="text-[15px] font-semibold tabular-nums">{formatINR(Number(amount))}</span>}
-          {f.suggestion && amount.trim() !== f.suggestion && (
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => {
-                if (amountBox.current) amountBox.current.value = f.suggestion!;
-                setAmount(f.suggestion!);
-              }}
-            >
-              <Calculator className="size-4" aria-hidden />
-              {fill(labels.useTotal, { amount: formatINR(Number(f.suggestion)) })}
-            </Button>
+const source = (f: FormField, labels: FieldLabels, small?: boolean) =>
+  f.source && f.value && (
+    <SourceBadge source={f.source} small={small} label={labels.source[f.source]} hint={fill(labels.sourceHint[f.source], { quote: f.quote ?? "" })} />
+  );
+
+/** A box of the form in steps: its name and where the value came from, the box, a line of help. */
+export function DraftField({ f, labels }: { f: FormField; labels: FieldLabels }) {
+  const { id, amount, take, area, input } = useField(f);
+  if (f.type === "items") {
+    return <ItemsTable name={f.name} help={f.help} initial={f.rows ?? []} columns={f.columns ?? []} error={f.error} labels={labels.items} />;
+  }
+  const long = f.type === "text" && (f.maxLength ?? 0) > 60;
+  // The two figures everything else depends on have a line of their own
+  const full = long || f.name === "estimated_cost" || f.name === "emd";
+  return (
+    <div id={`field-${f.name}`} className={cn("dr-field", full && "dr-full")}>
+      <input type="hidden" name={`was:${f.name}`} value={f.value} />
+      <div className="dr-fieldName">
+        <label htmlFor={id}>{f.label}</label>
+        {source(f, labels)}
+      </div>
+      {f.type === "amount" ? (
+        <div className="dr-amount">
+          <input {...input} className="pk-input dr-money" />
+          {isAmount(amount) && <b>{formatINR(Number(amount))}</b>}
+          {f.suggestion && (
+            <button type="button" onClick={() => take(f.suggestion!)} className="pk-btn2 dr-low text-[0.78125rem]">
+              <DraftIcon name="calculator" /> {labels.useTotal}
+            </button>
           )}
         </div>
       ) : (f.maxLength ?? 0) > 120 ? (
-        <Textarea {...common} maxLength={f.maxLength ?? undefined} rows={3} className="text-[15px] md:text-[15px]" />
+        <textarea {...area} rows={3} className="pk-input" />
       ) : (
-        <Input {...common} maxLength={f.maxLength ?? undefined} className="h-11 text-[15px] md:text-[15px]" />
+        <input {...input} className={cn("pk-input", !long && "dr-short")} />
       )}
-
-      <div id={describedBy} className="space-y-1 text-sm">
-        {f.error && (
-          <p className="flex items-start gap-1.5 font-medium text-danger">
-            <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />
-            {f.error}
-          </p>
-        )}
-        {f.warnings.map((w) => (
-          <p key={w} className="flex items-start gap-1.5 text-warning">
-            <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />
-            {w}
-          </p>
-        ))}
-        {f.source === "ai" && f.quote && (
-          <p className="text-muted-foreground">
-            <span className="italic">“{f.quote}”</span>
-            {f.confidence != null && <span> · {fill(labels.sure, { pct: Math.round(f.confidence * 100) })}</span>}
-          </p>
-        )}
-        {(f.help || f.example || f.type !== "text") && (
-          <p className="text-muted-foreground">
-            {[
-              f.type === "amount" && labels.amountHint,
-              f.type === "datetime" && labels.dateHint,
-              f.example && fill(labels.example, { example: f.example }),
-              f.help,
-            ]
-              .filter(Boolean)
-              .join(" · ")}
-          </p>
-        )}
+      <div id={`${id}-note`} className="flex flex-col gap-1 empty:hidden">
+        <Hint f={f} labels={labels} />
       </div>
+    </div>
+  );
+}
+
+/** How wide the box is, for values of a known length (rem). */
+function widthOf(f: FormField): string | undefined {
+  if (f.type === "amount") return "9.375rem";
+  if (f.type === "datetime") return "11.875rem";
+  if (f.name.endsWith("_months")) return "5rem";
+  if (f.name === "estimate_no") return "11.25rem";
+  return f.maxLength === null ? "7.5rem" : undefined;
+}
+
+/** The same value as one line of the whole form: name, box, source. */
+export function DraftRow({ f, labels }: { f: FormField; labels: FieldLabels }) {
+  const { id, amount, area, input } = useField(f);
+  const style = { maxWidth: widthOf(f) };
+  return (
+    <div id={`field-${f.name}`} className="dr-row">
+      <label htmlFor={id} className="dr-rowName">
+        {f.label}
+      </label>
+      <span className="dr-value">
+        <input type="hidden" name={`was:${f.name}`} value={f.value} />
+        {f.value.includes("\n") ? (
+          <textarea {...area} rows={3} className="pk-input" />
+        ) : (
+          <input {...input} style={style} className={cn("pk-input", f.type === "amount" && "font-mono")} />
+        )}
+        {f.type === "amount" && isAmount(amount) && <b>{formatINR(Number(amount))}</b>}
+        {source(f, labels, true)}
+      </span>
+      <span id={`${id}-note`} className="pk-hint flex flex-col gap-1 empty:hidden">
+        <Hint f={f} labels={labels} short />
+      </span>
     </div>
   );
 }

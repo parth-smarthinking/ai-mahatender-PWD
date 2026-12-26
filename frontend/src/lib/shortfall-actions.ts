@@ -7,6 +7,7 @@ import { isLocale } from "@/i18n/config";
 import { ApiError, apiFetch } from "./api";
 import { getToken, requireUser, type Role } from "./auth";
 import type { ActionState } from "./evaluation-actions";
+import type { LetterText } from "./shortfall-api";
 
 /*
   The shortfall buttons: send the email, resend it after a failure, and close the shortfall
@@ -45,14 +46,15 @@ function missingFrom(formData: FormData): Missing[] {
   }
 }
 
-/** The email as it will be sent, for the popup's preview. */
-export async function previewShortfall(formData: FormData): Promise<{ subject: string; text: string } | null> {
+/** The letter for what is ticked now, for the preview beside the form. */
+export async function previewLetter(formData: FormData): Promise<LetterText | null> {
   const { token, path } = await caller(formData);
   const replyBy = String(formData.get("reply_by") ?? "");
   try {
-    return await apiFetch<{ subject: string; text: string }>(`${path}/preview`, {
+    const made = await apiFetch<{ letter: LetterText | null }>(`${path}/preview`, {
       method: "POST", token, json: { missing: missingFrom(formData), reply_by: replyBy || null },
     });
+    return made.letter;
   } catch {
     return null;
   }
@@ -79,10 +81,12 @@ export async function raiseShortfall(_prev: ActionState, formData: FormData): Pr
   return { ok: true };
 }
 
+/** Try a failed email again, to the address as it is typed now. */
 export async function resendShortfall(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const { token, path } = await caller(formData);
+  const email = String(formData.get("email") ?? "").trim();
   try {
-    await apiFetch(`${path}/resend`, { method: "POST", token });
+    await apiFetch(`${path}/resend`, { method: "POST", token, json: { email: email || null } });
   } catch (err) {
     return failed(err);
   }

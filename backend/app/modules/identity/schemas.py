@@ -70,6 +70,16 @@ class UserRead(BaseModel):
     created_at: datetime
 
 
+class DepartmentRead(BaseModel):
+    """An office that an account can belong to."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    name: str
+    name_mr: str | None
+
+
 class MeRead(UserRead):
     """The signed-in user, with the name of their office for the page headings."""
 

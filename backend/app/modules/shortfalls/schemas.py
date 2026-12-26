@@ -58,9 +58,21 @@ class ShortfallPreviewIn(BaseModel):
     reply_by: ReplyDate | None = None
 
 
+class LetterPreview(BaseModel):
+    """What the letter says, part by part, as the Word and PDF files say it (letter.py)."""
+
+    office: str
+    before: list[tuple[str, str]]  # ("Date", "24-12-2026"), above the text
+    opening: str
+    rows: list[list[str]]  # number, document, status, reason, tender page
+    closing: list[str]
+    sign: list[str]
+
+
 class ShortfallPreview(BaseModel):
     subject: str
     text: str
+    letter: LetterPreview | None = None
 
 
 class ShortfallResend(BaseModel):

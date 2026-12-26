@@ -70,42 +70,21 @@ export interface PaperAmount extends PaperPlace {
   pages: number[]; // every page that prints this amount
 }
 
-/** What the "read criteria from the NIT" job found (GET /jobs/{id} result). */
-export interface NitReadResult {
-  criteria: string[];
-  needs_verification: string[];
-  not_in_nit: string[]; // "C8 Electrical Supervisor ..." the NIT doesn't ask for
-  mismatches: string[]; // NIT vs tender record, e.g. a different estimated cost: NOT changed
-  issues: string[];
-}
-
-export interface Job<R = Record<string, unknown>> {
-  id: string;
-  kind: string;
-  status: "queued" | "running" | "succeeded" | "failed";
-  progress: number;
-  result: R | null;
-  error: string | null;
-}
-
-/** A background job, or undefined if it doesn't exist (or isn't ours to see). */
-export async function getJob<R>(id: string): Promise<Job<R> | undefined> {
-  try {
-    return await apiFetch<Job<R>>(`/jobs/${id}`, { token: await getToken() });
-  } catch (err) {
-    if (err instanceof ApiError && [403, 404, 422].includes(err.status)) return undefined;
-    throw err;
-  }
-}
-
-export interface CriteriaTemplate {
-  work_category: string;
-  version: string;
-  criteria: string[]; // "C1 Valid Electrical Contractor Licence"
-}
-
 export async function listCriteria(tenderId: string): Promise<Criterion[]> {
   return apiFetch<Criterion[]>(`/tenders/${tenderId}/criteria`, { token: await getToken() });
+}
+
+/** One confirmed version of the checklist. */
+export interface ChecklistVersion {
+  version: number;
+  confirmed_at: string;
+  confirmed_by: string | null;
+  sources: string[];
+  in_force: boolean;
+}
+
+export async function listChecklistVersions(tenderId: string): Promise<ChecklistVersion[]> {
+  return apiFetch<ChecklistVersion[]>(`/tenders/${tenderId}/criteria/versions`, { token: await getToken() });
 }
 
 export async function getChecklist(tenderId: string): Promise<Checklist | null> {
@@ -166,10 +145,6 @@ export interface TenderReading {
 
 export async function getRequirements(tenderId: string): Promise<TenderReading> {
   return apiFetch<TenderReading>(`/tenders/${tenderId}/requirements`, { token: await getToken() });
-}
-
-export async function listTemplates(): Promise<CriteriaTemplate[]> {
-  return apiFetch<CriteriaTemplate[]>("/criteria-templates", { token: await getToken() });
 }
 
 /**

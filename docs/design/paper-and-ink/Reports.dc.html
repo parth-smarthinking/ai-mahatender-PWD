@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Reports</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;600&family=Noto+Sans+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2C6E68}a:hover{color:#1F4F4B}
+.card{background:#F7F6F3;border:1px solid #D9D7D1;border-radius:16px;box-shadow:0 1px 2px rgba(15,23,42,.04),0 16px 32px -18px rgba(15,23,42,.18)}
+.ch{display:flex;align-items:center;gap:10px;padding:13px 18px;border-bottom:1px solid #E4E2DD}
+.ch h2{margin:0;font-size:14px;font-weight:700;color:#1E1E1C;flex:1}
+.ic{width:34px;height:34px;flex:none;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;color:#fff}
+.ic svg{width:18px;height:18px}
+.i-teal{background:linear-gradient(140deg,#3A8A82,#1F4F4B)}
+.i-navy{background:linear-gradient(140deg,#4A6A96,#1F3A5F)}
+.i-gold{background:linear-gradient(140deg,#D2AE5E,#9A7425)}
+.i-violet{background:linear-gradient(140deg,#7A6BDA,#4A3BA8)}
+.i-green{background:linear-gradient(140deg,#2F9A5C,#155C33)}
+.i-amber{background:linear-gradient(140deg,#DDA238,#9A6510)}
+.chip{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 9px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.02em;white-space:nowrap}
+.c-teal{background:#E6EFEB;color:#1F4F4B;border:1px solid #CFE0D9}
+.c-navy{background:#E8EDF4;color:#1F3A5F;border:1px solid #C9D4E3}
+.c-gold{background:#F6EFDD;color:#7A5A16;border:1px solid #E5D3A6}
+.c-violet{background:#EEEBFA;color:#4A3BA8;border:1px solid #D3CCF2}
+.c-green{background:#E6F4EC;color:#155C33;border:1px solid #A8D5B9}
+.c-amber{background:#FFF3DC;color:#7A4D00;border:1px solid #EBCB8B}
+.c-red{background:#FBE9E8;color:#9A1F18;border:1px solid #EDB4B0}
+.c-grey{background:#EDECE9;color:#4A4844;border:1px solid #D3D0CA}
+.mono{font-family:'Noto Sans Mono',monospace}
+.idt{font-family:'Noto Sans Mono',monospace;font-size:11.5px;padding:2px 8px;border-radius:6px;background:#E8EDF4;color:#1F3A5F;border:1px solid #C9D4E3}
+.btn{height:40px;padding:0 18px;border:0;border-radius:999px;background:#2C6E68;color:#fff;font:600 13px 'Noto Sans',sans-serif;display:inline-flex;align-items:center;gap:8px;text-decoration:none;box-shadow:0 6px 14px -8px rgba(31,79,75,.7)}
+.btn:hover{background:#1F4F4B;color:#fff}
+.btn2{height:40px;padding:0 16px;border:1px solid #CFCCC5;border-radius:999px;background:#F7F6F3;color:#1E1E1C;font:600 13px 'Noto Sans',sans-serif;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+.btn2:hover{border-color:#2C6E68;color:#1F4F4B}
+.inp{height:40px;padding:0 12px;border:1px solid #CFCCC5;border-radius:10px;font:400 14px 'Noto Sans',sans-serif;box-sizing:border-box;width:100%;background:#FBFAF8;color:#1E1E1C}
+.lb{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:#1E1E1C}
+.hint{font-size:12px;font-weight:400;color:#64625D}
+.t{border-collapse:separate;border-spacing:0;width:100%}
+.t th{background:#E9F0ED;text-align:left;font-size:11px;font-weight:700;color:#1F4F4B;padding:10px 14px;border-bottom:1px solid #CFE0D9;text-transform:uppercase;letter-spacing:.04em}
+.t td{padding:12px 14px;border-bottom:1px solid #E4E2DD;font-size:13px;vertical-align:middle}
+.t tbody tr:last-child td{border-bottom:0}
+.t tbody tr:hover td{background:#F2F1EE}
+.eyebrow{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#2C6E68}
+.hdr{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end}
+.hdr h1{margin:0;font-size:28px;font-weight:800;letter-spacing:-.015em;color:#1E1E1C;line-height:1.2}
+.hdr p{margin:6px 0 0;font-size:14px;color:#64625D;max-width:760px;line-height:1.5}
+.bk{width:36px;height:36px;flex:none;border-radius:50%;background:#F7F6F3;box-shadow:0 0 0 1px #D9D7D1,0 2px 6px -3px rgba(15,23,42,.25);display:inline-flex;align-items:center;justify-content:center;color:#64625D;text-decoration:none}
+.vr{width:1px;height:20px;background:#D3D0CA}
+.tabs{display:inline-flex;gap:2px;padding:4px;border-radius:999px;background:#E2E0DA;box-shadow:inset 0 1px 2px rgba(15,23,42,.08)}
+.tabs a{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 14px;border-radius:999px;font-size:13px;font-weight:600;color:#64625D;text-decoration:none}
+.tabs a.on{background:#F7F6F3;color:#1F4F4B;box-shadow:0 1px 3px rgba(15,23,42,.15)}
+.ds{position:relative;height:250px;perspective:1000px;display:flex;align-items:center;justify-content:center}
+.ds-in{position:relative;width:150px;height:200px;transform:rotateX(44deg) rotateZ(-28deg);transform-style:preserve-3d}
+.sh{position:absolute;inset:0;background:#FDFCFA;border:1px solid #D3D0CA;border-radius:4px;box-shadow:0 12px 20px -12px rgba(15,23,42,.4);padding:10px;box-sizing:border-box;display:flex;flex-direction:column;gap:5px}
+.sh .hd{display:flex;align-items:center;gap:5px;font:700 7.5px 'Noto Sans Mono',monospace;text-transform:uppercase;color:#1F3A5F;letter-spacing:.06em;border-bottom:1px solid #E4E2DD;padding-bottom:4px}
+.sh .hd i{width:6px;height:6px;background:#C19A45;display:block;flex:none}
+.sh .ln{height:3px;border-radius:2px;background:#E7E5E0}
+.sh .tv{font:700 7.5px 'Noto Sans Mono',monospace;color:#1F4F4B}
+.ds-shadow{position:absolute;left:50%;top:62%;width:220px;height:60px;margin-left:-110px;border-radius:50%;background:rgba(44,110,104,.22);filter:blur(18px)}
+.stamp{position:absolute;right:8%;top:10%;width:78px;height:78px;border-radius:50%;border:3px double currentColor;display:flex;align-items:center;justify-content:center;text-align:center;font:800 10px 'Noto Sans',sans-serif;letter-spacing:.08em;text-transform:uppercase;transform:rotate(-16deg)}
+.note{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:12px;font-size:13px;line-height:1.5}
+.note svg{flex:none;margin-top:1px}
+.n-info{background:#E8EDF4;color:#1F3A5F;border:1px solid #C9D4E3}
+.n-warn{background:#FFF3DC;color:#6E4500;border:1px solid #EBCB8B}
+.n-red{background:#FBE9E8;color:#8A1C16;border:1px solid #EDB4B0}
+.n-ok{background:#E6F4EC;color:#155C33;border:1px solid #A8D5B9}
+.n-ai{background:#EEEBFA;color:#3E3192;border:1px solid #D3CCF2}
+.n-mute{background:#E9E8E4;color:#4A4844;border:1px solid #D9D7D1}
+.stg{display:flex;align-items:center;gap:10px;padding:12px 18px;flex-wrap:wrap}
+.stg .s{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:#8A877F;white-space:nowrap}
+.stg .d{width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;background:#E4E2DD;color:#8A877F}
+.stg .s.ok{color:#1E1E1C}.stg .s.ok .d{background:#1E7B45;color:#fff}
+.stg .s.now{color:#1F3A5F}.stg .s.now .d{background:#1F3A5F;color:#fff;box-shadow:0 0 0 4px #DCE4EF}
+.stg .ln{flex:1;min-width:24px;height:2px;background:#D9D7D1;border-radius:2px}
+.stg .ln.ok{background:#1E7B45}
+.lv{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600}
+.lv i{width:9px;height:9px;border-radius:50%;display:block}
+.kp{padding:18px 20px;border-radius:18px;display:flex;flex-direction:column;gap:12px;color:#fff;box-shadow:0 18px 30px -20px rgba(15,23,42,.55)}
+.kp dt{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:600;opacity:.92}
+.kp dt span{width:30px;height:30px;border-radius:9px;background:rgba(255,255,255,.16);display:inline-flex;align-items:center;justify-content:center}
+.kp dd{margin:0;display:flex;flex-direction:column;gap:4px}
+.kp dd b{font-size:32px;font-weight:800;letter-spacing:-.02em;line-height:1}
+.kp dd small{font-size:12px;opacity:.85}
+.cc{padding:20px 22px;display:flex;flex-direction:column;gap:14px}
+.cc h2{margin:0;font-size:17px;font-weight:800}
+.cc p.h{margin:2px 0 0;font-size:13px;color:#64625D}
+.ob{display:grid;grid-template-columns:118px minmax(0,1fr) 28px;gap:10px;align-items:center;font-size:12.5px}
+.ob .st{display:flex;height:14px;border-radius:999px;overflow:hidden;background:#E4E2DD}
+.rb{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr) 64px;gap:10px;align-items:center;font-size:12.5px}
+.rb .tr{height:12px;border-radius:999px;background:#E4E2DD;overflow:hidden}
+.rb .tr span{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#C98A12,#B3261E)}
+.ps{display:grid;grid-template-columns:150px minmax(0,1fr);gap:14px;align-items:center;font-size:12.5px}
+.ps .ax{position:relative;height:30px;border-radius:8px;background:linear-gradient(90deg,#FFF3DC 0 33.3%,#EEF2EE 33.3% 100%)}
+.ps .ax .e{position:absolute;top:-4px;bottom:-4px;left:66.6%;width:2px;background:#1E1E1C}
+.ps .ax i{position:absolute;top:8px;width:14px;height:14px;margin-left:-7px;border-radius:50%;border:2px solid #fff;box-shadow:0 2px 4px rgba(0,0,0,.2)}
+.rp{padding:18px 20px;display:flex;flex-direction:column;gap:12px}
+.lg{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:#4A4844}
+.lg span{display:inline-flex;gap:6px;align-items:center}
+.lg i{width:10px;height:10px;border-radius:3px;display:block}
+</style>
+</helmet>
+<div style="min-height: 1300px; display: flex; flex-direction: column; background: #EDECE9; color: #1E1E1C; font-family: 'Noto Sans', 'Noto Sans Devanagari', system-ui, sans-serif">
+<div style="flex: 1; display: flex; flex-wrap: wrap">
+<div style="flex: 0 0 280px; align-self: stretch; background: #EDECE9"><dc-import name="Sidebar" active="reports" role="admin" user="officer" hint-size="280px,900px"></dc-import></div>
+<main id="main" style="flex: 999 1 560px; min-width: 0; padding: 24px 28px 40px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px">
+<div class="hdr">
+<div style="flex: 1; min-width: 460px">
+<span class="eyebrow"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2M9 14l2 2 4-4"/></svg> Division figures</span>
+<h1 style="margin-top: 8px">Reports</h1>
+<p>How the evaluations are going across tenders, and the official reports to sign.</p>
+</div>
+<span class="btn2"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg> FY 2026-27</span>
+</div>
+
+<dl style="margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px">
+<div class="kp" style="background: linear-gradient(150deg, #4A6A96, #1F3A5F)"><dt><span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 2H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V6z"/><path d="M4 7v13a2 2 0 0 0 2 2h10M10 9h6M10 13h6"/></svg></span>Tenders with results</dt><dd><b>6</b><small>of 9 tenders this year</small></dd></div>
+<div class="kp" style="background: linear-gradient(150deg, #5E6B7E, #2E3746)"><dt><span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="8" r="4"/><path d="M2 21v-1a6 6 0 0 1 9.5-4.9M18.4 13.6a1.9 1.9 0 0 1 2.7 2.7L16 21.4l-3.4.8.8-3.4z"/></svg></span>Bidders checked</dt><dd><b>23</b><small>148 documents read</small></dd></div>
+<div class="kp" style="background: linear-gradient(150deg, #3A8A82, #1F4F4B)"><dt><span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></span>Qualified</dt><dd><b>65%</b><small>15 of 23 bidders</small></dd></div>
+<div class="kp" style="background: linear-gradient(150deg, #C9A04F, #8C6A1F)"><dt><span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12M6 8h12M6 13l8.5 8M6 13h3a5 5 0 0 0 0-10"/></svg></span>Below estimate</dt><dd><b>₹4.2 L</b><small>L1 vs estimate: 7.9% below</small></dd></div>
+</dl>
+
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start">
+<section class="card cc">
+<div><h2>Bid outcomes by tender</h2><p class="h">Result of the document check for every bidder.</p></div>
+<div style="display: flex; flex-direction: column; gap: 12px">
+<div class="ob"><span class="mono">PWDE-2025-014</span><div class="st"><span style="width: 75%; background: #1E7B45"></span><span style="width: 25%; background: #B3261E"></span></div><b style="text-align: right">4</b></div>
+<div class="ob"><span class="mono">PWDE-2026-004</span><div class="st"><span style="width: 75%; background: #1E7B45"></span><span style="width: 25%; background: #B3261E"></span></div><b style="text-align: right">4</b></div>
+<div class="ob"><span class="mono">PWDE-2026-001</span><div class="st"><span style="width: 50%; background: #1E7B45"></span><span style="width: 25%; background: #C98A12"></span><span style="width: 25%; background: #BDBAB3"></span></div><b style="text-align: right">4</b></div>
+<div class="ob"><span class="mono">PWDE-2025-009</span><div class="st"><span style="width: 100%; background: #1E7B45"></span></div><b style="text-align: right">3</b></div>
+<div class="ob"><span class="mono">PWDE-2026-006</span><div class="st"><span style="width: 20%; background: #1E7B45"></span><span style="width: 20%; background: #C98A12"></span><span style="width: 40%; background: #B3261E"></span><span style="width: 20%; background: #BDBAB3"></span></div><b style="text-align: right">5</b></div>
+<div class="ob"><span class="mono">PWDE-2025-011</span><div class="st"><span style="width: 66.6%; background: #1E7B45"></span><span style="width: 33.4%; background: #B3261E"></span></div><b style="text-align: right">3</b></div>
+</div>
+<div class="lg"><span><i style="background: #1E7B45"></i>Qualified</span><span><i style="background: #C98A12"></i>Clarification</span><span><i style="background: #B3261E"></i>Disqualified</span><span><i style="background: #BDBAB3"></i>Pending</span></div>
+</section>
+
+<section class="card cc">
+<div><h2>Requirements not met or unclear</h2><p class="h">What keeps bidders from qualifying, across all tenders. The 10 most common are shown.</p></div>
+<div style="display: flex; flex-direction: column; gap: 12px">
+<div class="rb"><span>Average turnover below the limit</span><div class="tr"><span style="width: 100%"></span></div><span style="text-align: right; color: #64625D">4 bidders</span></div>
+<div class="rb"><span>No similar completed work</span><div class="tr"><span style="width: 75%"></span></div><span style="text-align: right; color: #64625D">3 bidders</span></div>
+<div class="rb"><span>CA certificate without UDIN</span><div class="tr"><span style="width: 50%"></span></div><span style="text-align: right; color: #64625D">2 bidders</span></div>
+<div class="rb"><span>Licence expires before bid end</span><div class="tr"><span style="width: 50%"></span></div><span style="text-align: right; color: #64625D">2 bidders</span></div>
+<div class="rb"><span>Bid capacity statement missing</span><div class="tr"><span style="width: 25%"></span></div><span style="text-align: right; color: #64625D">1 bidder</span></div>
+<div class="rb"><span>Supervisor certificate not in firm's name</span><div class="tr"><span style="width: 25%"></span></div><span style="text-align: right; color: #64625D">1 bidder</span></div>
+</div>
+</section>
+</div>
+
+<section class="card cc">
+<div style="display: flex; gap: 12px; align-items: flex-start"><div style="flex: 1"><h2>Quoted prices vs estimate</h2><p class="h">Each dot is a qualified bidder. Left of the estimate line means a lower price.</p></div><a href="#" style="font-size: 13px; font-weight: 600">Show as a table</a></div>
+<div style="display: flex; flex-direction: column; gap: 12px">
+<div class="ps"><span class="mono">PWDE-2025-014</span><div class="ax"><span class="e"></span><i style="left: 26.3%; background: #C98A12"></i><i style="left: 51.6%; background: #36557F"></i><i style="left: 74.3%; background: #36557F"></i></div></div>
+<div class="ps"><span class="mono">PWDE-2025-009</span><div class="ax"><span class="e"></span><i style="left: 54%; background: #1E7B45"></i><i style="left: 61%; background: #36557F"></i><i style="left: 70%; background: #36557F"></i></div></div>
+<div class="ps"><span class="mono">PWDE-2025-011</span><div class="ax"><span class="e"></span><i style="left: 44%; background: #1E7B45"></i><i style="left: 58%; background: #36557F"></i></div></div>
+<div class="ps"><span class="mono">PWDE-2026-004</span><div class="ax" style="background: #F1F0EC"><span style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 12px; color: #64625D"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Prices sealed</span></div></div>
+</div>
+<div style="display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 14px; font-size: 11.5px; color: #8A877F"><span></span><span style="display: flex; justify-content: space-between"><span>−20%</span><span>−10%</span><span>Estimate</span><span>+10%</span></span></div>
+<div class="lg"><span><i style="background: #1E7B45; border-radius: 50%"></i>L1 (lowest)</span><span><i style="background: #36557F; border-radius: 50%"></i>Other qualified bidders</span><span><i style="background: #C98A12; border-radius: 50%"></i>Unusually low</span><span><i style="background: #1E1E1C; width: 2px"></i>Estimate</span></div>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 12px">
+<div><h2 style="margin: 0; font-size: 20px; font-weight: 800">Reports to sign</h2><p style="margin: 4px 0 0; font-size: 13.5px; color: #64625D">The report is made on the tender's own page. Open the tender and press “Generate report”. A tender officer can do this once a bidder is added.</p></div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px">
+<div class="card rp"><div style="display: flex; gap: 8px; align-items: center"><span class="idt">PWDE-2025-014</span><span class="chip c-navy">PRICES OPENED</span></div><b style="font-size: 14.5px; line-height: 1.4">Street-light retrofit, Kolhapur city roads</b><span class="btn2" style="height: 38px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2M9 14l2 2 4-4"/></svg> Technical evaluation summary</span><span class="btn2" style="height: 38px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 7 2 2 4-4M3 17l2 2 4-4M13 6h8M13 12h8M13 18h8"/></svg> Comparative statement</span><a href="PriceRanked.dc.html" style="font-size: 13px; font-weight: 600; display: inline-flex; gap: 4px; align-items: center">View results <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a></div>
+<div class="card rp"><div style="display: flex; gap: 8px; align-items: center"><span class="idt">PWDE-2025-009</span><span class="chip c-green">AWARDED</span></div><b style="font-size: 14.5px; line-height: 1.4">DG set 250 kVA, Collector office Nagpur</b><span class="btn2" style="height: 38px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2M9 14l2 2 4-4"/></svg> Technical evaluation summary</span><span class="btn2" style="height: 38px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 7 2 2 4-4M3 17l2 2 4-4M13 6h8M13 12h8M13 18h8"/></svg> Comparative statement</span><a href="#" style="font-size: 13px; font-weight: 600; display: inline-flex; gap: 4px; align-items: center">View results <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a></div>
+<div class="card rp"><div style="display: flex; gap: 8px; align-items: center"><span class="idt">PWDE-2026-001</span><span class="chip c-grey">TECHNICAL RESULT</span></div><b style="font-size: 14.5px; line-height: 1.4">Electrification of new SDO building</b><a href="TenderDetail.dc.html" class="btn2" style="height: 38px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg> Open the tender</a><span style="font-size: 12.5px; color: #64625D; line-height: 1.5">Comparative statement is available once prices are ranked.</span><a href="#" style="font-size: 13px; font-weight: 600; display: inline-flex; gap: 4px; align-items: center">View results <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a></div>
+</div>
+</section>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1300}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

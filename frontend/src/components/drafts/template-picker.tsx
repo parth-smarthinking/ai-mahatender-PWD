@@ -1,36 +1,46 @@
 "use client";
 
-import { ArrowRight, Check, Loader2, Search } from "lucide-react";
 import { useActionState, useState } from "react";
 
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { rich } from "@/components/paper";
 import type { Locale } from "@/i18n/config";
 import { createDraft, type DraftState } from "@/lib/draft-actions";
 import { fill } from "@/lib/format";
-import { cn } from "@/lib/utils";
 
+import { useChosenTemplate } from "./chosen-template";
 import { FormError } from "./form-error";
+import { DraftIcon } from "./icons";
 import { submitWithoutReset } from "./submit";
+
+export interface TemplateChoice {
+  key: string;
+  title: string;
+  search: string; // the English name can be searched on the Marathi page too
+  division: string;
+  yours: boolean; // the officer's own division
+  steps: number;
+  fields: number;
+}
 
 /**
  * Start a draft: find the division's template, pick it, open its form at step 1. No AI is
- * needed. With several divisions (7 today, more later) a search box over a compact list reads
- * better than big cards: type "nas" and only Nashik is left. A plain <select> would be shorter
- * still, but it can't be searched on most phones and hides the division line.
- * Nothing is picked in advance when there are several, so an officer can't open the wrong
- * division's form by pressing the button straight away.
+ * needed. The officer's own division is picked in advance; when it is not known nothing is,
+ * so that nobody opens the wrong division's form by pressing the button straight away.
  */
 export function TemplatePicker({
   locale,
   templates,
   labels,
+  noOffice,
   errors,
 }: {
   locale: Locale;
-  templates: { key: string; title: string; search: string; division: string; steps: number; fields: number }[];
+  templates: TemplateChoice[];
   labels: {
     choose: string;
+    count: string;
+    countOne: string;
+    yours: string;
     open: string;
     opening: string;
     facts: string;
@@ -41,10 +51,11 @@ export function TemplatePicker({
     stepsWord: string;
     fieldsWord: string;
   };
+  noOffice: string;
   errors: Record<NonNullable<DraftState["error"]>, string>;
 }) {
   const [state, action, pending] = useActionState(createDraft, {});
-  const [chosen, setChosen] = useState(templates.length === 1 ? templates[0].key : "");
+  const [chosen, setChosen] = useChosenTemplate();
   const [query, setQuery] = useState("");
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   const shown = templates.filter((t) => {
@@ -54,79 +65,72 @@ export function TemplatePicker({
   const picked = templates.find((t) => t.key === chosen);
 
   return (
-    <form onSubmit={submitWithoutReset(action)} className="space-y-4">
+    <form onSubmit={submitWithoutReset(action)} className="flex flex-col gap-3.5 px-[1.375rem] pt-4 pb-[1.375rem]">
       <input type="hidden" name="locale" value={locale} />
       <input type="hidden" name="mode" value="manual" />
       <input type="hidden" name="template_key" value={chosen} />
 
-      {templates.length > 4 && (
-        <div className="relative">
-          <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-          <Input
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder={labels.search}
-            aria-label={labels.search}
-            className="h-11 pl-9 text-[15px] md:text-[15px]"
-          />
-        </div>
-      )}
+      <label className="dr-search">
+        <span>
+          <DraftIcon name="search" size={1.125} />
+        </span>
+        <input
+          suppressHydrationWarning
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder={labels.search}
+          aria-label={labels.search}
+          className="pk-input"
+        />
+      </label>
 
-      <fieldset>
-        <legend className="mb-2 text-[15px] font-medium">{labels.choose}</legend>
-        {shown.length === 0 ? (
-          <p className="rounded-xl border border-dashed p-4 text-center text-sm text-muted-foreground">{labels.noMatch}</p>
-        ) : (
-          <ul className="max-h-[26rem] divide-y divide-rule overflow-y-auto rounded-xl border bg-card">
-            {shown.map((t) => {
-              const on = chosen === t.key;
-              return (
-                <li key={t.key}>
-                  <label
-                    className={cn(
-                      "relative flex cursor-pointer items-center gap-3 px-4 py-2.5 transition-colors duration-150 hover:bg-muted/50",
-                      "has-[:focus-visible]:bg-muted has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-ring",
-                      on && "bg-primary/[0.04] before:absolute before:inset-y-0 before:left-0 before:w-[3px] before:bg-brand-accent",
-                    )}
-                  >
-                    <input suppressHydrationWarning type="radio" name="pick" value={t.key} checked={on} onChange={() => setChosen(t.key)} className="sr-only" />
-                    <span
-                      className={cn(
-                        "flex size-5 shrink-0 items-center justify-center rounded-full border",
-                        on && "border-primary bg-primary text-primary-foreground",
-                      )}
-                      aria-hidden
-                    >
-                      {on && <Check className="size-3.5" />}
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className={cn("block leading-snug", on ? "font-semibold" : "font-medium")}>{t.title}</span>
-                      <span className="block text-sm text-muted-foreground">{t.division}</span>
-                    </span>
-                    {/* the template's size, as figures */}
-                    <span className="hidden shrink-0 items-end gap-3 sm:flex" aria-label={fill(labels.facts, { steps: t.steps, fields: t.fields })}>
-                      <Figure n={t.steps} word={labels.stepsWord} />
-                      <Figure n={t.fields} word={labels.fieldsWord} />
-                    </span>
-                  </label>
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </fieldset>
+      <div className="dr-listHead">
+        <span id="template-list">{labels.choose}</span>
+        <i aria-hidden />
+        <span className="pk-chip pk-navy">{templates.length === 1 ? labels.countOne : fill(labels.count, { n: templates.length })}</span>
+      </div>
+
+      <div role="radiogroup" aria-labelledby="template-list" className="dr-templates">
+        {shown.length === 0 && <p className="px-4 py-3.5 text-[0.8125rem] text-muted-foreground">{labels.noMatch}</p>}
+        {shown.map((t) => {
+          const on = chosen === t.key;
+          return (
+            <label key={t.key} className="dr-template" data-on={on}>
+              <input suppressHydrationWarning type="radio" name="pick" value={t.key} checked={on} onChange={() => setChosen(t.key)} className="sr-only" />
+              <span className="dr-radio" aria-hidden>
+                {on && <DraftIcon name="tick" size={0.75} />}
+              </span>
+              <span className="dr-name">
+                {t.title}
+                <small>
+                  {t.division}
+                  {t.yours && ` · ${labels.yours}`}
+                </small>
+              </span>
+              <span className="sr-only">{fill(labels.facts, { steps: t.steps, fields: t.fields })}</span>
+              <Figure n={t.steps} word={labels.stepsWord} />
+              <Figure n={t.fields} word={labels.fieldsWord} />
+            </label>
+          );
+        })}
+      </div>
 
       <FormError state={state} errors={errors} />
-      <div className="flex flex-wrap items-center gap-3">
-        <Button type="submit" size="lg" disabled={pending || !picked}>
-          {pending && <Loader2 className="size-5 animate-spin" aria-hidden />}
-          {pending ? labels.opening : labels.open}
-          {!pending && <ArrowRight className="size-5" aria-hidden />}
-        </Button>
-        <p role="status" className="min-w-0 text-sm text-muted-foreground">
-          {picked ? fill(labels.chosen, { title: picked.title }) : labels.pickFirst}
+      {state.noOffice && (
+        <p role="alert" className="pk-note pk-note-warn">
+          <DraftIcon name="warning" />
+          {noOffice}
         </p>
+      )}
+
+      <div className="flex flex-wrap items-center gap-3.5 pt-1">
+        <button type="submit" disabled={pending || !picked} className="pk-btn h-[2.875rem] px-[1.375rem] text-[0.875rem]">
+          {pending ? labels.opening : labels.open} <DraftIcon name="arrowRight" />
+        </button>
+        <span role="status" className="min-w-0 text-[0.8125rem] text-muted-foreground">
+          {picked ? rich(labels.chosen, { title: <b className="text-foreground">{picked.title}</b> }) : labels.pickFirst}
+        </span>
       </div>
     </form>
   );
@@ -134,9 +138,9 @@ export function TemplatePicker({
 
 function Figure({ n, word }: { n: number; word: string }) {
   return (
-    <span className="flex w-11 flex-col items-end" aria-hidden>
-      <span className="figures font-display text-[1.3rem] leading-none font-extrabold tracking-tight">{String(n).padStart(2, "0")}</span>
-      <span className="mt-0.5 text-[9.5px] tracking-[0.1em] text-muted-foreground uppercase font-bold">{word}</span>
+    <span className="dr-figure" aria-hidden>
+      <b>{String(n).padStart(2, "0")}</b>
+      <span>{word}</span>
     </span>
   );
 }

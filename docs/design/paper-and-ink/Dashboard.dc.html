@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Officer home</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700;800&amp;family=Noto+Sans+Devanagari:wght@400;600&amp;family=Noto+Sans+Mono:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2C6E68}a:hover{color:#1F4F4B}
+.card{background:#F7F6F3;border:1px solid #D9D7D1;border-radius:16px;box-shadow:0 1px 2px rgba(15,23,42,.04),0 16px 32px -18px rgba(15,23,42,.18)}
+.ch{display:flex;align-items:center;gap:10px;padding:13px 18px;border-bottom:1px solid #E4E2DD}
+.ch h2{margin:0;font-size:14px;font-weight:700;color:#1E1E1C;flex:1}
+.ic{width:34px;height:34px;flex:none;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;color:#fff}
+.ic svg{width:18px;height:18px}
+.i-teal{background:linear-gradient(140deg,#3A8A82,#1F4F4B)}
+.i-navy{background:linear-gradient(140deg,#4A6A96,#1F3A5F)}
+.i-gold{background:linear-gradient(140deg,#D2AE5E,#9A7425)}
+.i-violet{background:linear-gradient(140deg,#7A6BDA,#4A3BA8)}
+.i-green{background:linear-gradient(140deg,#2F9A5C,#155C33)}
+.i-amber{background:linear-gradient(140deg,#DDA238,#9A6510)}
+.chip{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 9px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.02em;white-space:nowrap}
+.c-teal{background:#E6EFEB;color:#1F4F4B;border:1px solid #CFE0D9}
+.c-navy{background:#E8EDF4;color:#1F3A5F;border:1px solid #C9D4E3}
+.c-gold{background:#F6EFDD;color:#7A5A16;border:1px solid #E5D3A6}
+.c-violet{background:#EEEBFA;color:#4A3BA8;border:1px solid #D3CCF2}
+.c-green{background:#E6F4EC;color:#155C33;border:1px solid #A8D5B9}
+.c-amber{background:#FFF3DC;color:#7A4D00;border:1px solid #EBCB8B}
+.c-red{background:#FBE9E8;color:#9A1F18;border:1px solid #EDB4B0}
+.c-grey{background:#EDECE9;color:#4A4844;border:1px solid #D3D0CA}
+.mono{font-family:'Noto Sans Mono',monospace}
+.idt{font-family:'Noto Sans Mono',monospace;font-size:11.5px;padding:2px 8px;border-radius:6px;background:#E8EDF4;color:#1F3A5F;border:1px solid #C9D4E3}
+.btn{height:40px;padding:0 18px;border:0;border-radius:999px;background:#2C6E68;color:#fff;font:600 13px 'Noto Sans',sans-serif;display:inline-flex;align-items:center;gap:8px;text-decoration:none;box-shadow:0 6px 14px -8px rgba(31,79,75,.7)}
+.btn:hover{background:#1F4F4B;color:#fff}
+.btn2{height:40px;padding:0 16px;border:1px solid #CFCCC5;border-radius:999px;background:#F7F6F3;color:#1E1E1C;font:600 13px 'Noto Sans',sans-serif;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+.btn2:hover{border-color:#2C6E68;color:#1F4F4B}
+.inp{height:40px;padding:0 12px;border:1px solid #CFCCC5;border-radius:10px;font:400 14px 'Noto Sans',sans-serif;box-sizing:border-box;width:100%;background:#FBFAF8;color:#1E1E1C}
+.lb{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:#1E1E1C}
+.hint{font-size:12px;font-weight:400;color:#64625D}
+.t{border-collapse:separate;border-spacing:0;width:100%}
+.t th{background:#E9F0ED;text-align:left;font-size:11px;font-weight:700;color:#1F4F4B;padding:10px 14px;border-bottom:1px solid #CFE0D9;text-transform:uppercase;letter-spacing:.04em}
+.t td{padding:12px 14px;border-bottom:1px solid #E4E2DD;font-size:13px;vertical-align:middle}
+.t tbody tr:last-child td{border-bottom:0}
+.t tbody tr:hover td{background:#F2F1EE}
+.eyebrow{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#2C6E68}
+.hdr{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end}
+.hdr h1{margin:0;font-size:28px;font-weight:800;letter-spacing:-.015em;color:#1E1E1C;line-height:1.2}
+.hdr p{margin:6px 0 0;font-size:14px;color:#64625D;max-width:760px;line-height:1.5}
+.bk{width:36px;height:36px;flex:none;border-radius:50%;background:#F7F6F3;box-shadow:0 0 0 1px #D9D7D1,0 2px 6px -3px rgba(15,23,42,.25);display:inline-flex;align-items:center;justify-content:center;color:#64625D;text-decoration:none}
+.vr{width:1px;height:20px;background:#D3D0CA}
+.tabs{display:inline-flex;gap:2px;padding:4px;border-radius:999px;background:#E2E0DA;box-shadow:inset 0 1px 2px rgba(15,23,42,.08)}
+.tabs a{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 14px;border-radius:999px;font-size:13px;font-weight:600;color:#64625D;text-decoration:none}
+.tabs a.on{background:#F7F6F3;color:#1F4F4B;box-shadow:0 1px 3px rgba(15,23,42,.15)}
+.ds{position:relative;height:250px;perspective:1000px;display:flex;align-items:center;justify-content:center}
+.ds-in{position:relative;width:150px;height:200px;transform:rotateX(44deg) rotateZ(-28deg);transform-style:preserve-3d}
+.sh{position:absolute;inset:0;background:#FDFCFA;border:1px solid #D3D0CA;border-radius:4px;box-shadow:0 12px 20px -12px rgba(15,23,42,.4);padding:10px;box-sizing:border-box;display:flex;flex-direction:column;gap:5px}
+.sh .hd{display:flex;align-items:center;gap:5px;font:700 7.5px 'Noto Sans Mono',monospace;text-transform:uppercase;color:#1F3A5F;letter-spacing:.06em;border-bottom:1px solid #E4E2DD;padding-bottom:4px}
+.sh .hd i{width:6px;height:6px;background:#C19A45;display:block;flex:none}
+.sh .ln{height:3px;border-radius:2px;background:#E7E5E0}
+.sh .tv{font:700 7.5px 'Noto Sans Mono',monospace;color:#1F4F4B}
+.ds-shadow{position:absolute;left:50%;top:62%;width:220px;height:60px;margin-left:-110px;border-radius:50%;background:rgba(44,110,104,.22);filter:blur(18px)}
+.stamp{position:absolute;right:8%;top:10%;width:78px;height:78px;border-radius:50%;border:3px double currentColor;display:flex;align-items:center;justify-content:center;text-align:center;font:800 10px 'Noto Sans',sans-serif;letter-spacing:.08em;text-transform:uppercase;transform:rotate(-16deg)}
+.note{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:12px;font-size:13px;line-height:1.5}
+.note svg{flex:none;margin-top:1px}
+.n-info{background:#E8EDF4;color:#1F3A5F;border:1px solid #C9D4E3}
+.n-warn{background:#FFF3DC;color:#6E4500;border:1px solid #EBCB8B}
+.n-red{background:#FBE9E8;color:#8A1C16;border:1px solid #EDB4B0}
+.n-ok{background:#E6F4EC;color:#155C33;border:1px solid #A8D5B9}
+.n-ai{background:#EEEBFA;color:#3E3192;border:1px solid #D3CCF2}
+.n-mute{background:#E9E8E4;color:#4A4844;border:1px solid #D9D7D1}
+.stg{display:flex;align-items:center;gap:10px;padding:12px 18px;flex-wrap:wrap}
+.stg .s{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:#8A877F;white-space:nowrap}
+.stg .d{width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;background:#E4E2DD;color:#8A877F}
+.stg .s.ok{color:#1E1E1C}.stg .s.ok .d{background:#1E7B45;color:#fff}
+.stg .s.now{color:#1F3A5F}.stg .s.now .d{background:#1F3A5F;color:#fff;box-shadow:0 0 0 4px #DCE4EF}
+.stg .ln{flex:1;min-width:24px;height:2px;background:#D9D7D1;border-radius:2px}
+.stg .ln.ok{background:#1E7B45}
+.lv{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600}
+.lv i{width:9px;height:9px;border-radius:50%;display:block}
+.wel{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:center;padding:22px 26px;border-radius:20px;background:linear-gradient(120deg,#E3EEEA 0%,#EEF2F6 55%,#F6EFDD 100%);border:1px solid #D3DFDA}
+.wel h1{margin:4px 0 0;font-size:28px;font-weight:800;letter-spacing:-.015em}
+.wel p{margin:6px 0 0;font-size:14px;color:#4A4844}
+.st{display:flex;background:#F7F6F3;border-radius:16px;box-shadow:0 0 0 1px #D9D7D1,0 10px 24px -18px rgba(15,23,42,.4)}
+.st div{padding:12px 20px;display:flex;flex-direction:column;gap:2px;border-left:1px solid #E4E2DD}
+.st div:first-child{border-left:0}
+.st b{font-size:26px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.st span{font-size:11.5px;font-weight:600;color:#64625D;white-space:nowrap}
+.tk{display:flex;align-items:stretch;height:54px;border-radius:14px;overflow:hidden;background:#F7F6F3;border:1px solid #D9D7D1;box-shadow:0 1px 2px rgba(15,23,42,.04),0 12px 24px -20px rgba(15,23,42,.35)}
+.tk-l{flex:none;display:flex;align-items:center;gap:9px;padding:0 30px 0 18px;background:linear-gradient(140deg,#2C6E68,#1F4F4B);color:#FFFFFF;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 50%,calc(100% - 14px) 100%,0 100%)}
+.tk-v{flex:1;min-width:0;overflow:hidden;position:relative;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 36px,#000 calc(100% - 36px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 36px,#000 calc(100% - 36px),transparent 100%)}
+.tk-t{display:flex;width:max-content;height:100%;align-items:center;animation:tkm 120s linear infinite}
+.tk:hover .tk-t,.tk:focus-within .tk-t{animation-play-state:paused}
+@keyframes tkm{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.tk-t{animation-duration:240s}}
+.tk-i{display:inline-flex;align-items:center;gap:10px;padding:0 24px;height:100%;font-size:13px;white-space:nowrap;border-right:1px solid #E4E2DD;text-decoration:none;color:#1E1E1C}
+.tk-i:hover{background:#EEF3F1;color:#1E1E1C}
+.tk-i:hover .tk-n{text-decoration:underline}
+.tk-d{font:700 11px 'Noto Sans Mono',monospace;padding:4px 8px;border-radius:6px;letter-spacing:.02em}
+.d-red{background:#FBE9E8;color:#9A1F18;border:1px solid #EDB4B0}
+.d-amb{background:#FFF3DC;color:#7A4D00;border:1px solid #EBCB8B}
+.d-nav{background:#E8EDF4;color:#1F3A5F;border:1px solid #C9D4E3}
+.d-tea{background:#E6EFEB;color:#1F4F4B;border:1px solid #CFE0D9}
+.tk-n{font-weight:600}
+.tk-id{font:500 11.5px 'Noto Sans Mono',monospace;color:#64625D}
+.tk-new{font-size:9.5px;font-weight:800;letter-spacing:.08em;color:#FFFFFF;background:#B3261E;padding:2px 6px;border-radius:4px}
+.tk-r{flex:none;display:flex;align-items:center;gap:10px;padding:0 16px;border-left:1px solid #E4E2DD;font-size:12.5px;font-weight:600}
+.tk-p{display:none;align-items:center;gap:5px;font-size:11px;font-weight:700;color:#64625D;letter-spacing:.04em}
+.tk:hover .tk-p,.tk:focus-within .tk-p{display:inline-flex}
+.tk-p i{width:3px;height:10px;background:#64625D;border-radius:1px;display:block;box-shadow:5px 0 0 #64625D;margin-right:5px}
+.pipe{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0}
+.pipe .c{padding:14px 14px 16px;display:flex;flex-direction:column;gap:8px;border-left:1px solid #E4E2DD;position:relative}
+.pipe .c:first-child{border-left:0}
+.pipe .h{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:700;color:#4A4844}
+.pipe .h i{width:8px;height:8px;border-radius:50%;display:block}
+.pipe .n{font-size:26px;font-weight:800;line-height:1}
+.pipe a{display:block;padding:6px 8px;border-radius:8px;background:#F1F0EC;font-size:11.5px;color:#1E1E1C;text-decoration:none;line-height:1.35;border:1px solid #E4E2DD}
+.pipe a b{display:block;font:700 10.5px 'Noto Sans Mono',monospace;color:#1F3A5F}
+.q{display:grid;grid-template-columns:6px minmax(0,1fr) 90px 130px;gap:14px;align-items:center;padding:14px 18px 14px 0;border-bottom:1px solid #E4E2DD}
+.q:last-child{border-bottom:0}
+.q .pr{align-self:stretch;border-radius:0 4px 4px 0}
+.q .t{font-size:14px;font-weight:600;line-height:1.4}
+.q .m{font-size:12px;color:#64625D;margin-top:3px;display:flex;gap:8px;align-items:center}
+.ev{display:grid;grid-template-columns:minmax(0,1fr) 220px 70px;gap:16px;align-items:center;padding:14px 18px;border-bottom:1px solid #E4E2DD;text-decoration:none;color:#1E1E1C}
+.ev:hover{background:#F2F1EE}
+.sb{display:flex;height:8px;border-radius:999px;overflow:hidden;background:#E4E2DD}
+.dl{display:flex;gap:12px;align-items:center;padding:12px 16px;border-bottom:1px solid #E4E2DD}
+.dl:last-child{border-bottom:0}
+.dt{width:46px;flex:none;border-radius:10px;overflow:hidden;text-align:center;box-shadow:0 0 0 1px #D9D7D1;background:#FDFCFA}
+.dt span{display:block;font-size:9.5px;font-weight:800;letter-spacing:.08em;color:#fff;padding:2px 0}
+.dt b{display:block;font-size:18px;font-weight:800;padding:3px 0 4px}
+.ac{display:flex;gap:12px;padding:10px 16px;font-size:13px;line-height:1.45}
+.ac i{width:8px;height:8px;border-radius:50%;flex:none;margin-top:6px;display:block}
+.qk{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px}
+.qk a{display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:12px;background:#F1F0EC;border:1px solid #E4E2DD;text-decoration:none;color:#1E1E1C;font-size:13px;font-weight:600}
+.lg{width:9px;height:9px;border-radius:3px;display:block}
+</style>
+</helmet>
+<div style="min-height: 1740px; display: flex; flex-direction: column; background: #EDECE9; color: #1E1E1C; font-family: 'Noto Sans', 'Noto Sans Devanagari', system-ui, sans-serif">
+<div style="flex: 1; display: flex; flex-wrap: wrap">
+<div style="flex: 0 0 280px; align-self: stretch; background: #EDECE9"><dc-import name="Sidebar" active="home" role="admin" user="officer" hint-size="280px,900px"></dc-import></div>
+<main id="main" style="flex: 999 1 560px; min-width: 0; padding: 24px 28px 40px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px">
+<section class="wel">
+<div>
+<span class="eyebrow"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18zM6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2M10 6h4M10 10h4M10 14h4M10 18h4"></path></svg> South Mumbai B-1 (Elec.) Division · Saturday, 26 December 2026</span>
+<h1>Namaskar, A. Kulkarni</h1>
+<p>4 items wait for your decision today. The oldest has waited 2 days.</p>
+</div>
+<div class="st">
+<div><b style="color: #1F3A5F">6</b><span>Active tenders</span></div>
+<div><b style="color: #4A4844">23</b><span>Bids received</span></div>
+<div><b style="color: #9A1F18">4</b><span>Need your attention</span></div>
+<div><b style="color: #155C33">15</b><span>Qualified so far</span></div>
+</div>
+</section>
+
+<section class="tk" aria-label="Important dates">
+<div class="tk-l"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M16 2v4M8 2v4M3 10h18"></path></svg> Important dates</div>
+<div class="tk-v">
+<div class="tk-t">
+<a href="#" class="tk-i"><span class="tk-d d-red">28 DEC 2026</span><span class="tk-n">Clarification reply due from Sahyadri Electricals</span><span class="tk-id">PWDE-2026-001</span><span class="tk-new">NEW</span></a>
+<a href="#" class="tk-i"><span class="tk-d d-red">30 DEC 2026</span><span class="tk-n">Evaluation committee meeting, technical result</span><span class="tk-id">PWDE-2026-001</span></a>
+<a href="#" class="tk-i"><span class="tk-d d-amb">31 DEC 2026</span><span class="tk-n">Additional performance security due from L1</span><span class="tk-id">PWDE-2025-014</span></a>
+<a href="#" class="tk-i"><span class="tk-d d-amb">02 JAN 2027</span><span class="tk-n">Shortfall reply due, Deccan Electro Services</span><span class="tk-id">PWDE-2026-006</span></a>
+<a href="#" class="tk-i"><span class="tk-d d-nav">05 JAN 2027</span><span class="tk-n">Pre-bid meeting, Solar rooftop 150 kWp, Bandra</span><span class="tk-id">PWDE-2026-009</span></a>
+<a href="#" class="tk-i"><span class="tk-d d-nav">09 JAN 2027</span><span class="tk-n">Bid submission ends, HT substation upgrade</span><span class="tk-id">PWDE-2026-007</span></a>
+<a href="#" class="tk-i"><span class="tk-d d-tea">12 JAN 2027</span><span class="tk-n">Envelope 1 (technical) opening, 11:00</span><span class="tk-id">PWDE-2026-007</span></a>
+<a href="#" class="tk-i"><span class="tk-d d-tea">15 JAN 2027</span><span class="tk-n">Agreement signing, DG set 250 kVA, Nagpur</span><span class="tk-id">PWDE-2025-009</span></a>
+<a href="#" class="tk-i" aria-hidden="true" tabindex="-1"><span class="tk-d d-red">28 DEC 2026</span><span class="tk-n">Clarification reply due from Sahyadri Electricals</span><span class="tk-id">PWDE-2026-001</span><span class="tk-new">NEW</span></a>
+<a href="#" class="tk-i" aria-hidden="true" tabindex="-1"><span class="tk-d d-red">30 DEC 2026</span><span class="tk-n">Evaluation committee meeting, technical result</span><span class="tk-id">PWDE-2026-001</span></a>
+<a href="#" class="tk-i" aria-hidden="true" tabindex="-1"><span class="tk-d d-amb">31 DEC 2026</span><span class="tk-n">Additional performance security due from L1</span><span class="tk-id">PWDE-2025-014</span></a>
+<a href="#" class="tk-i" aria-hidden="true" tabindex="-1"><span class="tk-d d-amb">02 JAN 2027</span><span class="tk-n">Shortfall reply due, Deccan Electro Services</span><span class="tk-id">PWDE-2026-006</span></a>
+<a href="#" class="tk-i" aria-hidden="true" tabindex="-1"><span class="tk-d d-nav">05 JAN 2027</span><span class="tk-n">Pre-bid meeting, Solar rooftop 150 kWp, Bandra</span><span class="tk-id">PWDE-2026-009</span></a>
+<a href="#" class="tk-i" aria-hidden="true" tabindex="-1"><span class="tk-d d-nav">09 JAN 2027</span><span class="tk-n">Bid submission ends, HT substation upgrade</span><span class="tk-id">PWDE-2026-007</span></a>
+<a href="#" class="tk-i" aria-hidden="true" tabindex="-1"><span class="tk-d d-tea">12 JAN 2027</span><span class="tk-n">Envelope 1 (technical) opening, 11:00</span><span class="tk-id">PWDE-2026-007</span></a>
+<a href="#" class="tk-i" aria-hidden="true" tabindex="-1"><span class="tk-d d-tea">15 JAN 2027</span><span class="tk-n">Agreement signing, DG set 250 kVA, Nagpur</span><span class="tk-id">PWDE-2025-009</span></a>
+</div>
+</div>
+<div class="tk-r"><span class="tk-p"><i></i>PAUSED</span><a href="#all-dates">View all</a></div>
+</section>
+
+<section class="card" style="overflow: hidden">
+<div class="ch"><span class="ic i-navy" style="width: 28px; height: 28px; border-radius: 8px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 2H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V6z"></path><path d="M4 7v13a2 2 0 0 0 2 2h10M10 9h6M10 13h6"></path></svg></span><h2>Tender pipeline</h2><span class="hint">Where each tender stands, from drafting to award</span></div>
+<div class="pipe">
+<div class="c"><span class="h"><i style="background: #9A7425"></i>Drafting</span><span class="n" style="color: #7A5A16">2</span><a href="DraftForm.dc.html"><b>NOTICE 24</b>Fire alarm, Govt. Hostel, Worli</a><a href="Drafts.dc.html"><b>NOTICE 19</b>DG set, JJ Hospital</a></div>
+<div class="c"><span class="h"><i style="background: #36557F"></i>Bids open</span><span class="n" style="color: #1F3A5F">2</span><a href="#"><b>PWDE-2026-007</b>HT substation upgrade, JJ Hospital annexe</a><a href="#"><b>PWDE-2026-009</b>Solar rooftop 150 kWp, Bandra</a></div>
+<div class="c" style="background: #F2F6F4"><span class="h"><i style="background: #2C6E68"></i>Technical evaluation</span><span class="n" style="color: #1F4F4B">2</span><a href="TenderDetail.dc.html" style="background: #FDFCFA; border-color: #CFE0D9"><b>PWDE-2026-001</b>Electrification of new SDO building</a><a href="TenderDetail.dc.html" style="background: #FDFCFA; border-color: #CFE0D9"><b>PWDE-2026-006</b>Fire alarm system, Worli</a></div>
+<div class="c"><span class="h"><i style="background: #5B4BC4"></i>Prices opened</span><span class="n" style="color: #4A3BA8">2</span><a href="PriceRanked.dc.html"><b>PWDE-2025-014</b>Street-light retrofit, Kolhapur</a><a href="PriceUpload.dc.html"><b>PWDE-2026-004</b>Street lighting, Colaba ward</a></div>
+<div class="c"><span class="h"><i style="background: #1E7B45"></i>Awarded</span><span class="n" style="color: #155C33">1</span><a href="#"><b>PWDE-2025-009</b>DG set 250 kVA, Nagpur</a></div>
+<div class="c"><span class="h"><i style="background: #8A877F"></i>Report signed</span><span class="n" style="color: #4A4844">0</span><span style="font-size: 12px; color: #8A877F">None yet this month</span></div>
+</div>
+</section>
+
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; align-items: start">
+<div style="display: flex; flex-direction: column; gap: 20px">
+<section class="card" style="overflow: hidden">
+<div class="ch"><span class="ic i-amber" style="width: 28px; height: 28px; border-radius: 8px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"></path><path d="M12 9v4M12 17h.01"></path></svg></span><h2>Your decisions today</h2><span class="chip c-red">4 WAITING</span></div>
+<div class="q"><span class="pr" style="background: #B3261E"></span><div><div class="t">Sahyadri Electricals: 3 checks wait for your decision</div><div class="m"><span class="idt">PWDE-2026-001</span>Turnover, licence validity, similar work · waiting 2 days</div></div><span class="chip c-red" style="justify-self: start">HIGH</span><a href="BidResults.dc.html" class="btn" style="height: 36px; justify-content: center">Open results</a></div>
+<div class="q"><span class="pr" style="background: #C98A12"></span><div><div class="t">Shivam Electricals quoted 12% below the estimated cost</div><div class="m"><span class="idt">PWDE-2025-014</span>Ask for additional performance security</div></div><span class="chip c-amber" style="justify-self: start">REVIEW</span><a href="PriceRanked.dc.html" class="btn2" style="height: 36px; justify-content: center">Review price</a></div>
+<div class="q"><span class="pr" style="background: #36557F"></span><div><div class="t">1 priced BOQ still to upload before ranking</div><div class="m"><span class="idt">PWDE-2026-004</span>Sai Power Services</div></div><span class="chip c-navy" style="justify-self: start">TO DO</span><a href="PriceUpload.dc.html" class="btn2" style="height: 36px; justify-content: center">Upload BOQ</a></div>
+<div class="q"><span class="pr" style="background: #36557F"></span><div><div class="t">Shortfall letter to Deccan Electro Services is ready to sign</div><div class="m"><span class="idt">PWDE-2026-006</span>Reply due 7 days after sending</div></div><span class="chip c-navy" style="justify-self: start">TO DO</span><a href="Shortfall.dc.html" class="btn2" style="height: 36px; justify-content: center">Open letter</a></div>
+</section>
+
+<section class="card" style="overflow: hidden">
+<div class="ch"><span class="ic i-violet" style="width: 28px; height: 28px; border-radius: 8px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"></path><path d="M19 3v4M17 5h4"></path></svg></span><h2>Under evaluation · AI result so far</h2><a href="Tenders.dc.html" style="font-size: 13px; font-weight: 600">See all tenders ›</a></div>
+<a href="TenderDetail.dc.html" class="ev"><div><span class="idt">PWDE-2026-001</span><div style="font-size: 14px; font-weight: 700; margin-top: 6px">Electrification of new SDO building</div><div style="font-size: 12px; color: #64625D; margin-top: 2px">₹45.0 L · bids closed 12-12-2026</div></div><div><div class="sb"><span style="width: 50%; background: #1E7B45"></span><span style="width: 25%; background: #C98A12"></span><span style="width: 25%; background: #BDBAB3"></span></div><div style="font-size: 11.5px; color: #64625D; margin-top: 6px">2 qualified · 1 check · 1 being read</div></div><b style="text-align: right; font-size: 18px">4 <span style="font-size: 11px; color: #64625D; font-weight: 600">bids</span></b></a>
+<a href="TenderDetail.dc.html" class="ev"><div><span class="idt">PWDE-2026-006</span><div style="font-size: 14px; font-weight: 700; margin-top: 6px">Fire alarm system, Govt. Hostel, Worli</div><div style="font-size: 12px; color: #64625D; margin-top: 2px">₹36.8 L · bids closed 20-12-2026</div></div><div><div class="sb"><span style="width: 20%; background: #1E7B45"></span><span style="width: 20%; background: #C98A12"></span><span style="width: 40%; background: #B3261E"></span><span style="width: 20%; background: #BDBAB3"></span></div><div style="font-size: 11.5px; color: #64625D; margin-top: 6px">1 qualified · 1 check · 2 not met · 1 being read</div></div><b style="text-align: right; font-size: 18px">5 <span style="font-size: 11px; color: #64625D; font-weight: 600">bids</span></b></a>
+<div style="padding: 10px 18px; display: flex; gap: 14px; font-size: 11.5px; color: #64625D; background: #F1F0EC"><span style="display: inline-flex; gap: 5px; align-items: center"><i class="lg" style="background: #1E7B45"></i>Qualified</span><span style="display: inline-flex; gap: 5px; align-items: center"><i class="lg" style="background: #C98A12"></i>Needs a check</span><span style="display: inline-flex; gap: 5px; align-items: center"><i class="lg" style="background: #B3261E"></i>Not met</span><span style="display: inline-flex; gap: 5px; align-items: center"><i class="lg" style="background: #BDBAB3"></i>Being read</span></div>
+</section>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 20px">
+<section class="card" style="overflow: hidden">
+<div class="ch"><h2>Quick actions</h2></div>
+<div class="qk">
+<a href="Drafts.dc.html"><span class="ic i-teal" style="width: 30px; height: 30px; border-radius: 9px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"></path><path d="M19 3v4M17 5h4"></path></svg></span>Create tender with AI</a>
+<a href="UploadTender.dc.html"><span class="ic i-navy" style="width: 30px; height: 30px; border-radius: 9px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"></path></svg></span>Upload tender</a>
+<a href="PriceEvaluation.dc.html"><span class="ic i-gold" style="width: 30px; height: 30px; border-radius: 9px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12M6 8h12M6 13l8.5 8M6 13h3a5 5 0 0 0 0-10"></path></svg></span>Price Evaluation</a>
+<a href="Reports.dc.html"><span class="ic i-green" style="width: 30px; height: 30px; border-radius: 9px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"></rect><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2M9 14l2 2 4-4"></path></svg></span>Reports</a>
+</div>
+</section>
+
+<section class="card" style="overflow: hidden; padding-bottom: 6px">
+<div class="ch"><h2>Recent activity</h2></div>
+<div class="ac"><i style="background: #5B4BC4"></i><span>AI finished reading <b>Om Sai Electro Works</b> (24 pages)<span style="display: block; font-size: 11.5px; color: #8A877F">10 minutes ago</span></span></div>
+<div class="ac"><i style="background: #1E7B45"></i><span>You confirmed checklist version 2 for <b>PWDE-2026-001</b><span style="display: block; font-size: 11.5px; color: #8A877F">Yesterday, 16:20</span></span></div>
+<div class="ac"><i style="background: #36557F"></i><span>Bids ranked for <b>PWDE-2025-014</b><span style="display: block; font-size: 11.5px; color: #8A877F">22-12-2026, 11:40</span></span></div>
+<div class="ac"><i style="background: #9A7425"></i><span>Notice 24 saved as draft version 3<span style="display: block; font-size: 11.5px; color: #8A877F">21-12-2026, 17:05</span></span></div>
+</section>
+</div>
+</div>
+
+<section id="all-dates" class="card" style="overflow: hidden">
+<div class="ch"><span class="ic i-gold" style="width: 28px; height: 28px; border-radius: 8px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M16 2v4M8 2v4M3 10h18"></path></svg></span><h2>All important dates</h2><span class="hint">Next 3 weeks · from tender papers and committee orders</span></div>
+<table class="t">
+<thead><tr><th style="width: 140px">Date</th><th>Event</th><th style="width: 160px">Tender ID</th><th style="width: 130px">Days left</th></tr></thead>
+<tbody>
+<tr><td class="mono" style="font-weight: 700">28-12-2026</td><td>Clarification reply due from Sahyadri Electricals</td><td class="mono">PWDE-2026-001</td><td><span class="chip c-red">2 DAYS</span></td></tr>
+<tr><td class="mono" style="font-weight: 700">30-12-2026</td><td>Evaluation committee meeting, technical result</td><td class="mono">PWDE-2026-001</td><td><span class="chip c-red">4 DAYS</span></td></tr>
+<tr><td class="mono" style="font-weight: 700">31-12-2026</td><td>Additional performance security due from L1</td><td class="mono">PWDE-2025-014</td><td><span class="chip c-amber">5 DAYS</span></td></tr>
+<tr><td class="mono" style="font-weight: 700">02-01-2027</td><td>Shortfall reply due, Deccan Electro Services</td><td class="mono">PWDE-2026-006</td><td><span class="chip c-amber">7 DAYS</span></td></tr>
+<tr><td class="mono" style="font-weight: 700">05-01-2027</td><td>Pre-bid meeting, Solar rooftop 150 kWp, Govt. Polytechnic, Bandra</td><td class="mono">PWDE-2026-009</td><td><span class="chip c-navy">10 DAYS</span></td></tr>
+<tr><td class="mono" style="font-weight: 700">09-01-2027</td><td>Bid submission ends, HT substation upgrade, JJ Hospital annexe</td><td class="mono">PWDE-2026-007</td><td><span class="chip c-navy">14 DAYS</span></td></tr>
+<tr><td class="mono" style="font-weight: 700">12-01-2027</td><td>Envelope 1 (technical) opening, 11:00</td><td class="mono">PWDE-2026-007</td><td><span class="chip c-teal">17 DAYS</span></td></tr>
+<tr><td class="mono" style="font-weight: 700">15-01-2027</td><td>Agreement signing, DG set 250 kVA, Collector office Nagpur</td><td class="mono">PWDE-2025-009</td><td><span class="chip c-teal">20 DAYS</span></td></tr>
+</tbody>
+</table>
+</section>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1740}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

@@ -1,12 +1,9 @@
 "use client";
 
-import { AlertCircle, CircleCheck, Loader2, Upload } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 
 import { fill } from "@/lib/format";
-
-import { Button } from "./ui/button";
 
 type Phase =
   | { name: "idle" }
@@ -126,34 +123,21 @@ export function DocumentUploader({
   }
 
   return (
-    <div className={compact ? "space-y-1" : "space-y-2"}>
-      <div className="flex flex-wrap items-center gap-2">
-        <label className={compact ? "text-sm text-muted-foreground" : "text-sm font-medium"} htmlFor={`doctype-${bidId ?? tenderId}`}>
+    <div className="flex flex-col gap-1.5">
+      <div className={compact ? "flex flex-wrap items-center gap-2" : "flex flex-wrap items-end gap-2.5"}>
+        <label className={compact ? "flex items-center gap-2 text-[0.8125rem] text-muted-foreground" : "rg-field flex-[0_1_18rem]"}>
           {labels.docType}
-          {compact && ":"}
+          <select suppressHydrationWarning value={docType} onChange={(e) => setDocType(e.target.value)} disabled={busy} className="rg-input w-auto max-w-full bg-card">
+            {docTypes.map((t) => (
+              <option key={t.value} value={t.value}>
+                {t.label}
+              </option>
+            ))}
+          </select>
         </label>
-        <select suppressHydrationWarning
-          id={`doctype-${bidId ?? tenderId}`}
-          value={docType}
-          onChange={(e) => setDocType(e.target.value)}
-          disabled={busy}
-          className={
-            compact
-              ? "h-9 max-w-full rounded-lg border border-primary/70 bg-card px-3 text-sm shadow-xs"
-              : "h-10 max-w-full rounded-md border bg-card px-3 text-sm"
-          }
-        >
-          {docTypes.map((t) => (
-            <option key={t.value} value={t.value}>
-              {t.label}
-            </option>
-          ))}
-        </select>
-        <Button type="button" variant="outline" size={compact ? "sm" : "default"} disabled={busy}
-          className={compact ? "bg-card shadow-sm" : undefined} onClick={() => input.current?.click()}>
-          {busy ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Upload className="size-4" aria-hidden />}
+        <button suppressHydrationWarning type="button" disabled={busy} onClick={() => input.current?.click()} className="rg-btn2 h-9">
           {labels.button}
-        </Button>
+        </button>
         <input suppressHydrationWarning
           ref={input}
           type="file"
@@ -166,36 +150,15 @@ export function DocumentUploader({
           }}
         />
       </div>
-
-      <div aria-live="polite" className={compact ? "text-xs" : "text-sm"}>
-        {phase.name === "idle" && !compact && <p className="text-muted-foreground">{labels.hint}</p>}
-        {phase.name === "uploading" && (
-          <div className="space-y-1">
-            <p className="text-muted-foreground">
-              {labels.uploading} {phase.pct}%
-            </p>
-            <div className="h-1.5 max-w-xs overflow-hidden rounded-full bg-muted">
-              <div className="h-full bg-primary transition-[width]" style={{ width: `${phase.pct}%` }} />
-            </div>
-          </div>
-        )}
-        {phase.name === "checking" && (
-          <p className="flex items-center gap-1.5 text-info">
-            <Loader2 className="size-4 animate-spin" aria-hidden />
-            {labels.checking}
-          </p>
-        )}
-        {phase.name === "done" && (
-          <p className="flex items-center gap-1.5 text-success">
-            <CircleCheck className="size-4" aria-hidden />
-            {labels.done}
-          </p>
-        )}
+      <div aria-live="polite" className="text-[0.75rem] text-muted-foreground">
+        {phase.name === "idle" && !compact && labels.hint}
+        {phase.name === "uploading" && `${labels.uploading} ${phase.pct}%`}
+        {phase.name === "checking" && labels.checking}
+        {phase.name === "done" && <span className="font-semibold text-success">{labels.done}</span>}
         {phase.name === "error" && (
-          <p role="alert" className="flex items-start gap-1.5 text-danger">
-            <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden />
+          <span role="alert" className="font-semibold text-danger">
             {phase.message}
-          </p>
+          </span>
         )}
       </div>
     </div>

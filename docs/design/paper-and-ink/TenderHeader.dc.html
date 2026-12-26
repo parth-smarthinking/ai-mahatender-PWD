@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tender header</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&family=Noto+Sans+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="background: #F7F6F3; border-bottom: 1px solid #D9D7D1; padding: 16px 28px 0; color: #1E1E1C; font-family: 'Noto Sans', 'Noto Sans Devanagari', system-ui, sans-serif; display: flex; flex-direction: column; gap: 12px">
+<nav aria-label="Breadcrumb" style="display: flex; gap: 6px; font-size: 12px; color: #64625D">
+<a href="Dashboard.dc.html" style="color: #2C6E68">Home</a><span>›</span><a href="Tenders.dc.html" style="color: #2C6E68">Technical Evaluation</a><span>›</span><span style="color: #1E1E1C; font-weight: 600">PWDE-2026-001</span>
+</nav>
+<div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start">
+<div style="flex: 1; min-width: 320px; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center">
+<span style="font-family: 'Noto Sans Mono', monospace; font-size: 13px; font-weight: 500; padding: 2px 8px; border: 1px solid #C9C6BF; border-radius: 3px; background: #F0EFEB">PWDE-2026-001</span>
+<span style="padding: 3px 8px; border-radius: 3px; background: #FFF3DC; color: #7A4D00; border: 1px solid #EBCB8B; font-size: 12px; font-weight: 700">UNDER EVALUATION</span>
+<span style="font-size: 12px; color: #64625D">Made with Create tender with AI · v3 approved</span>
+</div>
+<h1 style="margin: 0; font-size: 28px; font-weight: 800; letter-spacing: -0.015em; font-weight: 700; color: #1E1E1C">Internal and external electrification of the new Sub-Divisional Office building</h1>
+<div style="display: flex; flex-wrap: wrap; gap: 0; font-size: 12px; color: #64625D; border: 1px solid #E4E2DD; border-radius: 4px; align-self: flex-start">
+<span style="padding: 6px 12px; border-right: 1px solid #E4E2DD">Estimated cost <b style="color: #1E1E1C">₹ 45,00,000</b></span>
+<span style="padding: 6px 12px; border-right: 1px solid #E4E2DD">EMD <b style="color: #1E1E1C">₹ 45,000</b></span>
+<span style="padding: 6px 12px; border-right: 1px solid #E4E2DD">Bid submission ended <b style="color: #1E1E1C">12-12-2026, 17:00</b></span>
+<span style="padding: 6px 12px; border-right: 1px solid #E4E2DD">Completion <b style="color: #1E1E1C">6 months</b></span>
+<span style="padding: 6px 12px">Region <b style="color: #1E1E1C">Mumbai</b></span>
+</div>
+</div>
+<div style="display: flex; gap: 8px">
+<a href="Reports.dc.html" style="height: 38px; padding: 0 14px; display: inline-flex; align-items: center; border-radius: 999px; border: 1px solid #BDBAB3; color: #1E1E1C; font-weight: 600; font-size: 13px; text-decoration: none">Technical report</a>
+<a href="PriceEvaluation.dc.html" style="height: 38px; padding: 0 14px; display: inline-flex; align-items: center; border-radius: 999px; background: #2C6E68; color: #FFFFFF; font-weight: 600; font-size: 13px; text-decoration: none">Price evaluation</a>
+</div>
+</div>
+<nav aria-label="Tender sections" style="display: flex; gap: 2px; overflow-x: auto">
+<sc-for list="{{tabs}}" as="tab" hint-placeholder-count="5">
+<sc-if value="{{tab.on}}" hint-placeholder-val="{{false}}">
+<a href="{{tab.href}}" aria-current="page" style="padding: 10px 16px; font-size: 13px; font-weight: 700; color: #1E1E1C; border-bottom: 3px solid #1E1E1C; text-decoration: none; white-space: nowrap">{{tab.label}}</a>
+</sc-if>
+<sc-if value="{{tab.off}}" hint-placeholder-val="{{true}}">
+<a href="{{tab.href}}" style="padding: 10px 16px; font-size: 13px; font-weight: 500; color: #4A4844; border-bottom: 3px solid transparent; text-decoration: none; white-space: nowrap">{{tab.label}}</a>
+</sc-if>
+</sc-for>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"tab":{"editor":"enum","options":["overview","criteria","evaluation","bidders","documents"],"default":"overview"},"$preview":{"width":1192,"height":200}}'>
+class Component extends DCLogic {
+renderVals() {
+const t = this.props.tab ?? 'overview';
+const list = [
+{ id: 'overview', label: 'Overview', href: 'TenderDetail.dc.html' },
+{ id: 'criteria', label: 'Eligibility checklist', href: 'Criteria.dc.html' },
+{ id: 'evaluation', label: 'Evaluation matrix', href: 'Evaluation.dc.html' },
+{ id: 'bidders', label: 'Bidders (4)', href: 'TenderDetail.dc.html' },
+{ id: 'documents', label: 'Tender documents', href: 'DocViewer.dc.html' }
+];
+return { tabs: list.map((x) => ({ ...x, on: x.id === t, off: x.id !== t })) };
+}
+}
+</script>
+</body>
+</html>

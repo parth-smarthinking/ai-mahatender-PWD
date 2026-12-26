@@ -1,0 +1,456 @@
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "BidChecklist.dc.html": {
+      "expand": "fill",
+      "h": 1200,
+      "is_interactive": true,
+      "page": "eval",
+      "title": "Bid step 2 — confirm checklist",
+      "w": 1440,
+      "x": 3040,
+      "y": 1860
+    },
+    "BidHeader.dc.html": {
+      "h": 210,
+      "is_interactive": true,
+      "page": "system",
+      "title": "Bid header + 4-step bar component",
+      "w": 1192,
+      "x": 1848,
+      "y": 320
+    },
+    "BidResults.dc.html": {
+      "expand": "fill",
+      "h": 1400,
+      "is_interactive": true,
+      "page": "eval",
+      "title": "Bid step 4 — results & decisions",
+      "w": 1440,
+      "x": 1520,
+      "y": 3180
+    },
+    "BidSignatures.dc.html": {
+      "expand": "fill",
+      "h": 1200,
+      "is_interactive": true,
+      "page": "eval",
+      "title": "Bid step 3 — signatures",
+      "w": 1440,
+      "x": 0,
+      "y": 3180
+    },
+    "BidUpload.dc.html": {
+      "expand": "fill",
+      "h": 1060,
+      "is_interactive": true,
+      "page": "eval",
+      "title": "Bid step 1 — upload & sort files",
+      "w": 1440,
+      "x": 1520,
+      "y": 1860
+    },
+    "BidderCheck.dc.html": {
+      "expand": "fill",
+      "h": 1300,
+      "is_interactive": true,
+      "page": "bidder",
+      "title": "Check result — files and checklist",
+      "w": 1440,
+      "x": 1520,
+      "y": 0
+    },
+    "BidderDocuments.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "is_interactive": true,
+      "page": "bidder",
+      "title": "My documents",
+      "w": 1440,
+      "x": 1520,
+      "y": 1420
+    },
+    "BidderHome.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "is_interactive": true,
+      "page": "bidder",
+      "title": "Bidder home",
+      "w": 1440,
+      "x": 0,
+      "y": 0
+    },
+    "BidderTenders.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "is_interactive": true,
+      "page": "bidder",
+      "title": "Find tenders",
+      "w": 1440,
+      "x": 0,
+      "y": 1420
+    },
+    "Criteria.dc.html": {
+      "expand": "fill",
+      "h": 1200,
+      "is_interactive": true,
+      "page": "eval",
+      "title": "Tender — eligibility checklist",
+      "w": 1440,
+      "x": 0,
+      "y": 1860
+    },
+    "Dashboard.dc.html": {
+      "expand": "fill",
+      "h": 1740,
+      "is_interactive": true,
+      "page": "eval",
+      "title": "Officer home (important dates ticker pauses on hover)",
+      "w": 1440,
+      "x": 0,
+      "y": 0
+    },
+    "DesignSystem.dc.html": {
+      "h": 1640,
+      "page": "system",
+      "title": "Design system — Paper & Ink",
+      "w": 1440,
+      "x": 0,
+      "y": 0
+    },
+    "DocViewer.dc.html": {
+      "expand": "fill",
+      "h": 1200,
+      "is_interactive": true,
+      "page": "eval",
+      "title": "Document page viewer",
+      "w": 1440,
+      "x": 0,
+      "y": 4700
+    },
+    "DraftForm.dc.html": {
+      "expand": "fill",
+      "h": 1100,
+      "is_interactive": true,
+      "page": "draft",
+      "title": "Draft — fill in steps (stepper, sources, document stack)",
+      "w": 1440,
+      "x": 3040,
+      "y": 2060
+    },
+    "DraftHistory.dc.html": {
+      "expand": "fill",
+      "h": 1240,
+      "is_interactive": true,
+      "page": "draft",
+      "title": "Draft — history timeline",
+      "w": 1440,
+      "x": 1520,
+      "y": 3480
+    },
+    "DraftVersion.dc.html": {
+      "expand": "fill",
+      "h": 1660,
+      "is_interactive": true,
+      "page": "draft",
+      "title": "Draft — form and documents (versions, checks, approve)",
+      "w": 1440,
+      "x": 0,
+      "y": 3480
+    },
+    "Drafts.dc.html": {
+      "expand": "fill",
+      "h": 1120,
+      "is_interactive": true,
+      "page": "draft",
+      "title": "Create tender with AI — start and drafts",
+      "w": 1440,
+      "x": 1520,
+      "y": 2060
+    },
+    "Evaluation.dc.html": {
+      "expand": "fill",
+      "h": 1200,
+      "is_interactive": true,
+      "page": "eval",
+      "title": "Tender — evaluation matrix",
+      "w": 1440,
+      "x": 1520,
+      "y": 4700
+    },
+    "Help.dc.html": {
+      "expand": "fill",
+      "h": 1200,
+      "is_interactive": true,
+      "page": "draft",
+      "title": "Help desk",
+      "w": 1440,
+      "x": 0,
+      "y": 5260
+    },
+    "Login.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "is_interactive": true,
+      "page": "public",
+      "title": "Officer sign in",
+      "w": 1440,
+      "x": 1520,
+      "y": 0
+    },
+    "Main.dc.html": {
+      "expand": "fill",
+      "h": 1300,
+      "is_interactive": true,
+      "page": "public",
+      "title": "Portal home",
+      "w": 1440,
+      "x": 0,
+      "y": 0
+    },
+    "PriceBidder.dc.html": {
+      "expand": "fill",
+      "h": 960,
+      "is_interactive": true,
+      "page": "draft",
+      "title": "Price — bidder: why this position, AI, documents",
+      "w": 1440,
+      "x": 4560,
+      "y": 0
+    },
+    "PriceDialogs.dc.html": {
+      "expand": "fill",
+      "h": 640,
+      "is_interactive": true,
+      "page": "draft",
+      "title": "Price — comparative statement & re-open dialogs",
+      "w": 1192,
+      "x": 4560,
+      "y": 1080
+    },
+    "PriceEvaluation.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "is_interactive": true,
+      "page": "draft",
+      "title": "Price Evaluation — tender register",
+      "w": 1440,
+      "x": 0,
+      "y": 0
+    },
+    "PriceRanked.dc.html": {
+      "expand": "fill",
+      "h": 1940,
+      "is_interactive": true,
+      "page": "draft",
+      "title": "Price — ranked bidders, comparison, decision",
+      "w": 1440,
+      "x": 3040,
+      "y": 0
+    },
+    "PriceUpload.dc.html": {
+      "expand": "fill",
+      "h": 1060,
+      "is_interactive": true,
+      "page": "draft",
+      "title": "Price — upload priced BOQs, then rank",
+      "w": 1440,
+      "x": 1520,
+      "y": 0
+    },
+    "Reports.dc.html": {
+      "expand": "fill",
+      "h": 1300,
+      "is_interactive": true,
+      "page": "draft",
+      "title": "Reports",
+      "w": 1440,
+      "x": 0,
+      "y": 2060
+    },
+    "Shortfall.dc.html": {
+      "expand": "fill",
+      "h": 1200,
+      "is_interactive": true,
+      "page": "eval",
+      "title": "Shortfall letter",
+      "w": 1440,
+      "x": 3040,
+      "y": 3180
+    },
+    "Sidebar.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "system",
+      "title": "Sidebar component (sidebar-only layout)",
+      "w": 280,
+      "x": 1520,
+      "y": 0
+    },
+    "TenderDetail.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "is_interactive": true,
+      "page": "eval",
+      "title": "Tender — overview & bidders",
+      "w": 1440,
+      "x": 3040,
+      "y": 0
+    },
+    "TenderHeader.dc.html": {
+      "h": 200,
+      "is_interactive": true,
+      "page": "system",
+      "title": "Tender header component",
+      "w": 1192,
+      "x": 1848,
+      "y": 0
+    },
+    "Tenders.dc.html": {
+      "expand": "fill",
+      "h": 1200,
+      "is_interactive": true,
+      "page": "eval",
+      "title": "Technical Evaluation — tender register",
+      "w": 1440,
+      "x": 1520,
+      "y": 0
+    },
+    "UploadTender.dc.html": {
+      "expand": "fill",
+      "h": 1200,
+      "is_interactive": true,
+      "page": "draft",
+      "title": "Upload tender",
+      "w": 1440,
+      "x": 3040,
+      "y": 3480
+    },
+    "Users.dc.html": {
+      "expand": "fill",
+      "h": 1200,
+      "is_interactive": true,
+      "page": "draft",
+      "title": "Users (admin)",
+      "w": 1440,
+      "x": 1520,
+      "y": 5260
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-12-25T11:30:00Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "launch": {
+    "page": "eval",
+    "view": "canvas"
+  },
+  "notes": {
+    "t_bid": {
+      "kind": "title1",
+      "maxW": 2960,
+      "page": "bidder",
+      "text": "Bidder workspace — phase 2 (switched off in the pilot)",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "t_off1": {
+      "kind": "title1",
+      "maxW": 4480,
+      "page": "eval",
+      "text": "Tenders & technical evaluation — follows the backend flow",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "t_off2": {
+      "kind": "title1",
+      "maxW": 5752,
+      "page": "draft",
+      "text": "Price, reports, tender drafting & administration",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "t_public": {
+      "kind": "title1",
+      "maxW": 2960,
+      "page": "public",
+      "text": "Portal home & sign in",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "t_system": {
+      "kind": "title1",
+      "maxW": 3040,
+      "page": "system",
+      "text": "Paper & Ink — design system",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "Login.dc.html",
+    "DesignSystem.dc.html",
+    "Sidebar.dc.html",
+    "TenderHeader.dc.html",
+    "BidHeader.dc.html",
+    "Dashboard.dc.html",
+    "Tenders.dc.html",
+    "TenderDetail.dc.html",
+    "Criteria.dc.html",
+    "BidUpload.dc.html",
+    "BidChecklist.dc.html",
+    "BidSignatures.dc.html",
+    "BidResults.dc.html",
+    "Shortfall.dc.html",
+    "DocViewer.dc.html",
+    "Evaluation.dc.html",
+    "PriceEvaluation.dc.html",
+    "PriceUpload.dc.html",
+    "PriceRanked.dc.html",
+    "PriceBidder.dc.html",
+    "PriceDialogs.dc.html",
+    "Reports.dc.html",
+    "Drafts.dc.html",
+    "DraftForm.dc.html",
+    "DraftVersion.dc.html",
+    "DraftHistory.dc.html",
+    "UploadTender.dc.html",
+    "Help.dc.html",
+    "Users.dc.html",
+    "BidderHome.dc.html",
+    "BidderCheck.dc.html",
+    "BidderTenders.dc.html",
+    "BidderDocuments.dc.html"
+  ],
+  "pages": [
+    {
+      "id": "system",
+      "name": "Design system"
+    },
+    {
+      "id": "public",
+      "name": "Portal home & sign in"
+    },
+    {
+      "id": "eval",
+      "name": "Officer — tenders & evaluation"
+    },
+    {
+      "id": "draft",
+      "name": "Officer — price, reports, drafting, admin"
+    },
+    {
+      "id": "bidder",
+      "name": "Bidder (phase 2)"
+    }
+  ],
+  "title": "MahaTender AI — UI redesign"
+}

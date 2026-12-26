@@ -79,7 +79,7 @@ export function UploadStep({
             </ActionButton>
           )}
           {canEdit && <FileDrop tenderId={fields.tender_id} bidId={fields.bid_id} labels={f.drop} />}
-          <LiveChecklist part="files" tenderId={fields.tender_id} bidId={fields.bid_id} first={progress} labels={f.live} docTypes={dict.docTypes} />
+          <LiveChecklist tenderId={fields.tender_id} bidId={fields.bid_id} first={progress} labels={f.live} docTypes={dict.docTypes} />
           {documents.length > 0 && (
             <ul className="divide-y rounded-2xl border">
               {uploads.map((doc) => {

@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bid step 1 — upload the bidder's documents</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&amp;family=Noto+Sans+Devanagari:wght@400;600&amp;family=Noto+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2C6E68}a:hover{color:#1F4F4B}
+.fl{display:grid;grid-template-columns:minmax(0,1fr) 190px 280px 44px;align-items:center;column-gap:16px}
+.tag{display:inline-flex;align-items:center;gap:5px;padding:2px 7px;border-radius:3px;font-size:11.5px;font-weight:700;white-space:nowrap}
+.sel{width:100%;height:36px;padding:0 10px;border:1px solid #BDBAB3;border-radius:6px;background:#F7F6F3;color:#1E1E1C;font:400 13px 'Noto Sans',sans-serif}
+.del{width:36px;height:36px;border:0;border-radius:6px;background:transparent;color:#8A877F;display:inline-flex;align-items:center;justify-content:center}
+.del:hover{background:#E4E2DD;color:#9A1F18}
+</style>
+</helmet>
+<div style="min-height: 1060px; display: flex; flex-direction: column; background: #EDECE9; color: #1E1E1C; font-family: 'Noto Sans', 'Noto Sans Devanagari', system-ui, sans-serif">
+<div style="flex: 1; display: flex; flex-wrap: wrap">
+<div style="flex: 0 0 280px; align-self: stretch; background: #EDECE9"><dc-import name="Sidebar" active="tenders" role="admin" user="officer" hint-size="280px,900px"></dc-import></div>
+<main id="main" style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+<dc-import name="BidHeader" step="1" hint-size="100%,210px"></dc-import>
+<div style="padding: 24px 28px 40px; display: flex; flex-direction: column; gap: 20px">
+
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 16px">
+<h2 style="margin: 0; flex: 1; font-size: 18px; font-weight: 700">Upload the bidder's documents</h2>
+<span style="font-size: 13px; color: #64625D">6 files · 3 ready · 1 checking · 2 need you</span>
+</div>
+
+<div style="border: 1.5px dashed #BDBAB3; border-radius: 8px; background: #F7F6F3; padding: 18px 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 16px">
+<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#2C6E68" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"></path></svg>
+<div style="flex: 1; min-width: 240px"><b style="font-size: 14px">Drop all the files here</b><div style="font-size: 12.5px; color: #64625D; margin-top: 2px">PDF, Excel, JPG or PNG, up to 100 MB. A merged scan of many documents is fine: the AI finds each document in it.</div></div>
+<button style="height: 38px; padding: 0 16px; border: 0; border-radius: 999px; background: #2C6E68; color: #FFFFFF; font: 600 13px 'Noto Sans', sans-serif">Choose files</button>
+</div>
+
+<div role="table" aria-label="Uploaded files" style="display: flex; flex-direction: column">
+<div role="row" class="fl" style="padding: 0 4px 8px; border-bottom: 1px solid #BDBAB3; font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: #64625D">
+<span role="columnheader">File</span><span role="columnheader">Status</span><span role="columnheader">Document type</span><span role="columnheader"><span style="position: absolute; left: -9999px">Delete</span></span>
+</div>
+
+<div role="row" class="fl" style="padding: 12px 4px; border-bottom: 1px solid #D9D7D1">
+<span role="cell" style="min-width: 0"><a href="DocViewer.dc.html" style="font-weight: 600; font-size: 13.5px">licence_classA.pdf</a><span style="display: block; font-size: 12px; color: #64625D; margin-top: 2px">1 page</span></span>
+<span role="cell"><span class="tag" style="background: #E6F4EC; color: #155C33"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>Ready</span></span>
+<span role="cell"><select class="sel" aria-label="Document type for licence_classA.pdf"><option>Electrical Contractor Licence</option></select></span>
+<span role="cell"><button class="del" aria-label="Delete licence_classA.pdf"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"></path></svg></button></span>
+</div>
+
+<div role="row" class="fl" style="padding: 12px 4px; border-bottom: 1px solid #D9D7D1">
+<span role="cell" style="min-width: 0"><a href="DocViewer.dc.html" style="font-weight: 600; font-size: 13.5px">ca_certificate.pdf</a><span style="display: block; font-size: 12px; color: #64625D; margin-top: 2px">3 pages · scanned</span></span>
+<span role="cell"><span class="tag" style="background: #FFF3DC; color: #7A4D00">! Check the type</span></span>
+<span role="cell"><select class="sel" aria-label="Document type for ca_certificate.pdf"><option>CA turnover certificate</option></select></span>
+<span role="cell"><button class="del" aria-label="Delete ca_certificate.pdf"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"></path></svg></button></span>
+</div>
+
+<div role="row" class="fl" style="padding: 12px 4px; border-bottom: 1px solid #D9D7D1">
+<span role="cell" style="min-width: 0"><a href="DocViewer.dc.html" style="font-weight: 600; font-size: 13.5px">completion_bhiwandi.pdf</a><span style="display: block; font-size: 12px; color: #64625D; margin-top: 2px">2 pages</span></span>
+<span role="cell"><span class="tag" style="background: #E6F4EC; color: #155C33"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>Ready</span></span>
+<span role="cell"><select class="sel" aria-label="Document type for completion_bhiwandi.pdf"><option>Work completion certificate</option></select></span>
+<span role="cell"><button class="del" aria-label="Delete completion_bhiwandi.pdf"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"></path></svg></button></span>
+</div>
+
+<div role="row" class="fl" style="padding: 12px 4px; border-bottom: 1px solid #D9D7D1">
+<span role="cell" style="min-width: 0"><a href="DocViewer.dc.html" style="font-weight: 600; font-size: 13.5px">scan_0042.jpg</a><span style="display: block; font-size: 12px; color: #64625D; margin-top: 2px">1 page · blurry, check it is readable</span></span>
+<span role="cell"><span class="tag" style="background: #FFF3DC; color: #7A4D00">! Choose document type</span></span>
+<span role="cell"><select class="sel" aria-label="Document type for scan_0042.jpg" style="border: 1.5px solid #A86A00"><option>Choose</option><option>EMD receipt</option><option>GST registration certificate</option><option>PAN card</option></select></span>
+<span role="cell"><button class="del" aria-label="Delete scan_0042.jpg"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"></path></svg></button></span>
+</div>
+
+<div role="row" style="padding: 12px 4px 16px; border-bottom: 1px solid #D9D7D1; display: flex; flex-direction: column; gap: 12px">
+<div class="fl">
+<span role="cell" style="min-width: 0"><a href="#" style="font-weight: 600; font-size: 13.5px">bid_documents_merged.pdf</a><span style="display: block; font-size: 12px; color: #64625D; margin-top: 2px">24 pages · scanned · many documents</span></span>
+<span role="cell" style="display: flex; flex-direction: column; gap: 6px; padding-right: 8px"><span class="tag" style="background: #E8EDF4; color: #1F3A5F; align-self: flex-start">Identifying · 62%</span><span style="height: 4px; border-radius: 2px; background: #E4E2DD"><span style="display: block; width: 62%; height: 4px; border-radius: 2px; background: #2C6E68"></span></span></span>
+<span role="cell" style="font-size: 13px; color: #64625D">Merged file (many documents)</span>
+<span role="cell"><button class="del" aria-label="Delete bid_documents_merged.pdf"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"></path></svg></button></span>
+</div>
+<div style="margin-left: 14px; padding-left: 18px; border-left: 2px solid #D9D7D1; display: flex; flex-direction: column; gap: 8px">
+<p style="margin: 0; font-size: 13px; color: #1F4F4B; display: flex; gap: 8px; align-items: flex-start"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-top: 2px; flex: none"><path d="M12 3l1.9 5.8L20 10l-6.1 1.2L12 17l-1.9-5.8L4 10l6.1-1.2z"></path></svg>AI identified 4 documents in this file so far. Open “Change the pages” and compare them with the file.</p>
+<ul style="margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 32px; font-size: 13.5px">
+<li style="display: flex; gap: 10px; align-items: center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#1E7B45" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Ready"><path d="M20 6 9 17l-5-5"></path></svg><a href="DocViewer.dc.html" style="font-weight: 600">PWD registration certificate</a><span style="color: #64625D">Pages 1–2</span></li>
+<li style="display: flex; gap: 10px; align-items: center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#1E7B45" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Ready"><path d="M20 6 9 17l-5-5"></path></svg><a href="DocViewer.dc.html" style="font-weight: 600">GST registration certificate</a><span style="color: #64625D">Pages 3–4</span></li>
+<li style="display: flex; gap: 10px; align-items: center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#1E7B45" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Ready"><path d="M20 6 9 17l-5-5"></path></svg><a href="DocViewer.dc.html" style="font-weight: 600">Statement I and work orders</a><span style="color: #64625D">Pages 5–9</span></li>
+<li style="display: flex; gap: 10px; align-items: center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#1E7B45" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Ready"><path d="M20 6 9 17l-5-5"></path></svg><a href="DocViewer.dc.html" style="font-weight: 600">Bid capacity statement</a><span style="color: #64625D">Pages 10–12</span></li>
+</ul>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+<span style="font-size: 13px; color: #64625D; flex: 1; min-width: 220px">Pages in no document yet: 13–24 (still being read)</span>
+<button style="height: 34px; padding: 0 14px; border: 1px solid #BDBAB3; border-radius: 999px; background: #F7F6F3; color: #1E1E1C; font: 600 12.5px 'Noto Sans', sans-serif">Change the pages</button>
+</div>
+</div>
+</div>
+
+<div role="row" style="padding: 12px 4px; border-bottom: 1px solid #D9D7D1; display: flex; flex-direction: column; gap: 6px">
+<div class="fl">
+<span role="cell" style="min-width: 0"><span style="font-weight: 600; font-size: 13.5px">emd_receipt_locked.pdf</span><span style="display: block; font-size: 12px; color: #64625D; margin-top: 2px">Could not be opened</span></span>
+<span role="cell"><span class="tag" style="background: #FBE9E8; color: #9A1F18">✕ Password protected</span></span>
+<span role="cell" style="font-size: 13px; color: #64625D">EMD receipt</span>
+<span role="cell"><button class="del" aria-label="Delete emd_receipt_locked.pdf"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"></path></svg></button></span>
+</div>
+<span style="font-size: 12.5px; color: #9A1F18">Ask the bidder for an unlocked copy, then delete this file and upload the new one.</span>
+</div>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; padding-top: 4px">
+<p role="status" style="margin: 0; flex: 1; min-width: 280px; font-size: 13.5px; color: #64625D">Choose the document type of every file to continue. 1 file is still being checked.</p>
+<button disabled="" style="height: 42px; padding: 0 20px; border: 0; border-radius: 999px; background: #D3D0CA; color: #64625D; font: 600 13.5px 'Noto Sans', sans-serif; display: inline-flex; align-items: center; gap: 8px">Continue to checklist<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button>
+</div>
+
+</div>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1060}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

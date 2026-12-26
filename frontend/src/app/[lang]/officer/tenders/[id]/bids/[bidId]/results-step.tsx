@@ -1,30 +1,49 @@
-import { CheckCheck, Flag, PenLine, RefreshCw, Sparkles, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 
-import { ActionButton } from "@/components/action-button";
-import { ShortfallDialog } from "@/components/shortfall/shortfall-dialog";
-import { OverallBadge } from "@/components/status-badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { LiveChecklist } from "@/components/verification/live-checklist";
-import { ResultsBoard, type BoardItem, type Place } from "@/components/verification/results-board";
+import { AiProgress } from "@/components/bid/ai-progress";
+import { BidAction } from "@/components/bid/bid-action";
+import { BidIcon } from "@/components/bid/icons";
+import { ResultsBoard, type BoardItem, type Condition, type Place } from "@/components/verification/results-board";
 import type { Locale } from "@/i18n/config";
-import type { getDictionary } from "@/i18n/dictionaries";
-import { acceptAllClear, finalizeBid, verifyAgain } from "@/lib/evaluation-actions";
+import type { Dictionary } from "@/i18n/dictionaries";
+import { acceptAllClear, verifyAgain } from "@/lib/evaluation-actions";
 import { checkTitle } from "@/lib/check-title";
 import { checkedText, wordsOf } from "@/lib/checked-value";
 import { OPEN_BID, questionsOf, type BidEvaluation, type BidProgress, type CriterionResult, type ResultStatus } from "@/lib/evaluation-api";
-import { fill } from "@/lib/format";
+import { fill, formatDay, formatINR } from "@/lib/format";
 import { pageLink } from "@/lib/page-link";
 import { pageList } from "@/lib/page-list";
 import { possiblePages } from "@/lib/possible-pages";
-import { getShortfallItems } from "@/lib/shortfall-api";
-import type { ApiDocument } from "@/lib/tenders-api";
+import { listDocuments, type ApiDocument } from "@/lib/tenders-api";
+import { cn } from "@/lib/utils";
 
 // What needs the officer comes first
 const ORDER: ResultStatus[] = ["NOT_MET", "UNCLEAR", "MET", "NOT_APPLICABLE"];
 
-/** Step 3: the answers, the few open questions, and the officer's decision. */
+const OVERALL = { QUALIFIED: "rg-green", DISQUALIFIED: "bd-out", CLARIFICATION_NEEDED: "rg-amber", NOT_EVALUATED: "rg-grey" } as const;
+const COUNT = { NOT_MET: "bd-red", UNCLEAR: "bd-amber", MET: "bd-green", NOT_APPLICABLE: "bd-muted font-semibold" } as const;
+
+/** The figures a rule compared, when it does not list its conditions itself. */
+function comparedBy(r: CriterionResult, names: Dictionary["bidPage"]["results"]["compared"]): Condition[] {
+  const d = r.details;
+  const figure = (key: string) => (d[key] !== undefined && d[key] !== null && Number.isFinite(Number(d[key])) ? Number(d[key]) : null);
+  const years = d.turnover && typeof d.turnover === "object" ? Object.values(d.turnover).map(Number) : [];
+  const amounts: [string, number | null][] = [
+    [names.average, figure("average")],
+    [names.capacity, figure("bid_capacity")],
+    [names.highest, r.check === "maximum_turnover" && years.length > 0 ? Math.max(...years) : null],
+  ];
+  const needed = figure("required_min");
+  const day = (key: string) => (typeof d[key] === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d[key]) ? d[key] : null);
+  const [valid, end] = [day("valid_upto"), day("bid_end")];
+  return [
+    ...amounts.filter((a): a is [string, number] => a[1] !== null && needed !== null)
+      .map(([name, found]) => ({ name, ok: found >= (needed ?? 0), found: formatINR(found), needed: formatINR(needed ?? 0) })),
+    ...(valid && end ? [{ name: names.valid, ok: valid >= end, found: formatDay(valid), needed: formatDay(end) }] : []),
+  ];
+}
+
+/** Step 4: the answers, the few open questions, and the officer's decision. */
 export async function ResultsStep({
   dict,
   locale,
@@ -36,11 +55,10 @@ export async function ResultsStep({
   filesReady,
   checklistHref,
   documents,
-  canRaiseShortfall,
   signaturesLeft,
   signaturesHref,
 }: {
-  dict: Awaited<ReturnType<typeof getDictionary>>;
+  dict: Dictionary;
   locale: Locale;
   fields: { locale: string; tender_id: string; bid_id: string };
   bid: BidEvaluation;
@@ -50,7 +68,6 @@ export async function ResultsStep({
   filesReady: boolean;
   checklistHref: string;
   documents: ApiDocument[];
-  canRaiseShortfall: boolean;
   signaturesLeft: number; // signatures no officer has looked at yet
   signaturesHref: string;
 }) {
@@ -61,6 +78,8 @@ export async function ResultsStep({
   const stale = bid.verification_dirty || bid.results.length === 0;
   const ai = bid.ai_check;
   const b = f.board;
+  const t = dict.bidPage.results;
+  const paper = await listDocuments(fields.tender_id); // the tender's own, for their number of pages
   const canDecide = canVerify && isOpen && !stale && checklistCurrent && !ai?.running;
   const statusLabel: Record<ResultStatus, string> = {
     MET: v.pass,
@@ -81,6 +100,7 @@ export async function ResultsStep({
     const doc = documents.find((x) => x.id === id);
     return (doc?.part_of && documents.find((x) => x.id === doc.part_of)) || doc;
   };
+  const pagesOf = (id: string) => [...documents, ...paper].find((x) => x.id === id)?.quality.pages;
   const pageLabel = (name: string, page: number | null) => (page ? `${name} · ${fill(d.page, { n: page })}` : name);
   const names: Record<string, string> = { ...v.fields, ...dict.fieldNames };
   const items: BoardItem[] = results.map((r) => {
@@ -88,7 +108,7 @@ export async function ResultsStep({
     const places: Place[] = [];
     const add = (place: Place) => {
       const key = (p: Place) => [p.document_id, p.page, p.name, p.value].join("|");
-      if (!places.some((p) => key(p) === key(place))) places.push(place);
+      if (!places.some((p) => key(p) === key(place))) places.push({ pages: pagesOf(place.document_id), ...place });
     };
     // Values that could not be used come first: they are why the officer has to look.
     for (const q of questionsOf(r)) {
@@ -142,7 +162,7 @@ export async function ResultsStep({
     if (possible) {
       for (const p of possiblePages(r.title, documents)) {
         const label = p.to > p.from ? `${p.filename} · ${fill(f.merged.pages, { from: p.from, to: p.to })}` : pageLabel(p.filename, p.from);
-        places.push({ document_id: p.document_id, page: p.from, to: p.to, label });
+        places.push({ document_id: p.document_id, page: p.from, pages: pagesOf(p.document_id), to: p.to, label });
       }
     }
     return {
@@ -159,101 +179,75 @@ export async function ResultsStep({
       byAi: r.details.found_by_ai === true,
       places,
       possible: possible && places.length > 0,
-      tender: r.clause && { document_id: r.clause.document_id, page: r.clause.page, label: pageLabel(r.clause.reference, r.clause.page), words: r.clause_quote ? [r.clause_quote] : [] },
+      tender: r.clause && { document_id: r.clause.document_id, page: r.clause.page, pages: pagesOf(r.clause.document_id), label: pageLabel(r.clause.reference, r.clause.page), words: r.clause_quote ? [r.clause_quote] : [] },
       questions: questionsOf(r),
-      conditions: (r.details.conditions ?? []).map((c) => ({ ...c, name: (b.conditionNames as Record<string, string>)[c.key] ?? c.key })),
+      conditions: r.details.conditions?.map((c) => ({ ...c, name: (b.conditionNames as Record<string, string>)[c.key] ?? c.key })) ?? comparedBy(r, t.compared),
       version: r.evaluated_at,
     };
   });
   const mustConfirm = !checklistCurrent || bid.results.length === 0;
-  // Not met or unclear: the likely missing documents, for the shortfall popup
-  const suggestions = canRaiseShortfall && results.length > 0 ? await getShortfallItems(fields.tender_id, fields.bid_id) : [];
+  const open = isOpen && results.length > 0;
 
   return (
-    <div className="space-y-6">
-      {canRaiseShortfall && results.length > 0 && (
-        <div className="flex justify-end">
-          <ShortfallDialog key={suggestions.map((s) => `${s.criterion_id} ${s.ticked}`).join()} fields={fields} suggestions={suggestions}
-            names={Object.fromEntries(items.map((i) => [i.id, i.title]))}
-            labels={{ ...dict.shortfall, cancel: dict.common.cancel }} errors={dict.actionErrors} />
-        </div>
-      )}
+    <div className="bd bd-page bd-results">
       {(stale || !checklistCurrent) && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-warning-soft p-4">
-          <p className="flex items-start gap-2 text-[15px] text-warning">
-            <TriangleAlert className="mt-0.5 size-5 shrink-0" aria-hidden />
-            {mustConfirm ? f.checklistChanged : filesReady ? f.filesChanged : f.filesNotReady}
-          </p>
-          {canVerify && mustConfirm && (
-            <Button asChild><Link href={checklistHref}>{f.goChecklist}</Link></Button>
-          )}
+        <div className="bd-alert">
+          <BidIcon name="pencil" />
+          <span role="status">{mustConfirm ? f.checklistChanged : filesReady ? f.filesChanged : f.filesNotReady}</span>
+          {canVerify && mustConfirm && <Link href={checklistHref}>{f.goChecklist} ›</Link>}
           {canVerify && !mustConfirm && filesReady && (
-            <ActionButton action={verifyAgain} fields={fields} label={f.verifyAgain} size="default"
-              icon={<RefreshCw className="size-5" aria-hidden />} errors={dict.actionErrors} />
+            <BidAction action={verifyAgain} fields={fields} label={f.verifyAgain} buttonClass="bd-alertButton" errors={dict.actionErrors}>{f.verifyAgain} ›</BidAction>
           )}
         </div>
       )}
-
-      {isOpen && signaturesLeft > 0 && results.length > 0 && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-warning-soft p-4">
-          <p className="flex items-start gap-2 text-[15px] text-warning">
-            <PenLine className="mt-0.5 size-5 shrink-0" aria-hidden />{fill(f.signatures.left, { n: signaturesLeft })}
-          </p>
-          <Button asChild variant="outline"><Link href={signaturesHref}>{f.signatures.review}</Link></Button>
+      {open && signaturesLeft > 0 && (
+        <div className="bd-alert">
+          <BidIcon name="pencil" />
+          <span role="status">{fill(f.signatures.left, { n: signaturesLeft })}</span>
+          <Link href={signaturesHref}>{f.signatures.review} ›</Link>
         </div>
       )}
-
-      <LiveChecklist part="requirements" tenderId={fields.tender_id} bidId={fields.bid_id} first={progress} labels={f.live} docTypes={dict.docTypes} />
+      {progress.running && progress.requirements.length > 0 && (
+        <div className="bd-alert">
+          <BidIcon name="pencil" />
+          <AiProgress tenderId={fields.tender_id} bidId={fields.bid_id} first={progress} text={f.live.requirements} />
+        </div>
+      )}
       {canVerify && isOpen && !stale && checklistCurrent && bid.bidder_ai && ai && !ai.running && ai.status !== "done" && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-info-soft p-4">
-          <p className="text-[15px] text-info">{ai.status === "failed" ? b.ai.failed : b.ai.notYet}</p>
-          <ActionButton action={verifyAgain} fields={fields} label={b.ai.start} size="default"
-            icon={<Sparkles className="size-5" aria-hidden />} errors={dict.actionErrors}
-            confirm={ai.to_read > 0 ? fill(b.ai.confirmRead, { n: ai.to_read }) : b.ai.confirmNotes} />
+        <div className="bd-alert">
+          <BidIcon name="pencil" />
+          <span role="status">{ai.status === "failed" ? b.ai.failed : b.ai.notYet}</span>
+          <BidAction action={verifyAgain} fields={fields} label={b.ai.start} buttonClass="bd-alertButton" errors={dict.actionErrors}
+            confirm={ai.to_read > 0 ? fill(b.ai.confirmRead, { n: ai.to_read }) : b.ai.confirmNotes}>{b.ai.start} ›</BidAction>
         </div>
       )}
 
       {results.length > 0 && (
-        <Card>
-          <CardHeader>
-            <CardTitle>{isOpen ? f.resultsTitle : f.finalResult}</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="flex flex-wrap items-center gap-3">
-              {isOpen && <span className="text-sm text-muted-foreground">{dict.liveEval.suggested}:</span>}
-              <OverallBadge status={bid.suggested} label={dict.overall[bid.suggested]} />
-              {ORDER.filter((s) => count(s) > 0).map((s) => (
-                <span key={s} className="text-base font-semibold">{count(s)} {statusLabel[s]}</span>
-              ))}
-            </div>
-            {canDecide && (
-              <div className="flex flex-wrap items-start gap-3">
-                {clearUndecided > 0 && (
-                  <ActionButton action={acceptAllClear} fields={fields} label={fill(f.acceptAll, { n: clearUndecided })}
-                    icon={<CheckCheck className="size-5" aria-hidden />} variant="outline" errors={dict.actionErrors} />
-                )}
-                {bid.undecided.length === 0 ? (
-                  <ActionButton action={finalizeBid} fields={fields} label={d.finalize} icon={<Flag className="size-5" aria-hidden />}
-                    confirm={[signaturesLeft > 0 && fill(f.signatures.finalWarning, { n: signaturesLeft }), fill(d.finalizeConfirm, { result: dict.overall[bid.suggested] })].filter(Boolean).join(" ")} errors={dict.actionErrors} />
-                ) : (
-                  <p className="self-center text-sm text-muted-foreground">{fill(f.leftToDecide, { n: bid.undecided.length })}</p>
-                )}
-              </div>
+        <section aria-labelledby="results-title" className="bd-summary">
+          <h2 id="results-title">{isOpen ? f.resultsTitle : f.finalResult}</h2>
+          <div className="flex flex-wrap items-center gap-x-[1.125rem] gap-y-2 text-[0.875rem]">
+            <span className="bd-muted">{isOpen ? dict.liveEval.suggested : dict.liveEval.final}:</span>
+            <span className={cn("bd-overall", OVERALL[bid.suggested])}>{dict.overall[bid.suggested]}</span>
+            {ORDER.filter((s) => count(s) > 0).map((s) => <b key={s} className={COUNT[s]}>{count(s)} {statusLabel[s]}</b>)}
+          </div>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2.5">
+            {canDecide && clearUndecided > 0 && (
+              <BidAction action={acceptAllClear} fields={fields} label={fill(f.acceptAll, { n: clearUndecided })} buttonClass="rg-btn2 bd-decide" errors={dict.actionErrors}>
+                <BidIcon name="allPassed" />{fill(f.acceptAll, { n: clearUndecided })}
+              </BidAction>
             )}
-            {locale === "mr" && <p className="text-sm text-muted-foreground">{d.englishNote}</p>}
-          </CardContent>
-        </Card>
-      )}
-
-      {ai?.status === "done" && (
-        <div className="space-y-1 text-sm text-muted-foreground">
-          <p>{fill(b.ai.done, { n: ai.pages })}</p>
-          {ai.unread.length > 0 && (
-            <p className="text-warning">
-              {fill(b.ai.unread, { list: ai.unread.map((u) => `${u.filename} ${pageList(u.pages)}`).join("; ") })}
-            </p>
-          )}
-        </div>
+            <span className="bd-muted text-[0.8125rem]">
+              {!isOpen ? (stale ? null : d.closed) : bid.undecided.length > 0 ? fill(f.leftToDecide, { n: bid.undecided.length }) : t.allDecided}
+            </span>
+            <span className="flex-1" />
+            {ai?.status === "done" && (
+              <span className="bd-hint">
+                {fill(b.ai.done, { n: ai.pages })}{" "}
+                {ai.unread.length > 0 && fill(b.ai.unread, { list: ai.unread.map((u) => `${u.filename} ${pageList(u.pages)}`).join("; ") })}
+              </span>
+            )}
+          </div>
+        </section>
       )}
 
       {items.length > 0 && (
@@ -261,31 +255,24 @@ export async function ResultsStep({
           items={items}
           fields={fields}
           canDecide={canDecide}
-          labels={{ ...b, note: d.note, changed: d.changedWarning, tooShort: d.tooShort }}
-          markLabels={f.viewer}
-          areaLabels={b.areas}
-          statusLabels={statusLabel}
-          questionLabels={{ ...f.questions, yes: v.yes, no: v.no, fields: v.fields }}
+          texts={{ t, b, viewer: f.viewer, statuses: statusLabel, questions: { ...f.questions, yes: v.yes, no: v.no, fields: v.fields }, note: d.note, tooShort: d.tooShort }}
           errors={dict.actionErrors}
         />
       )}
 
       {ai?.status === "done" && (
-        <details className="rounded-2xl border p-4">
-          <summary className="cursor-pointer font-medium">{b.ai.info}</summary>
-          <ul className="mt-3 space-y-2 text-[15px]">
+        <details className="bd-group">
+          <summary><BidIcon name="chevron" />{b.ai.info}</summary>
+          <ul className="bd-information">
             {Object.entries(ai.information).map(([key, a]) => {
               const first = a.answer === "met" ? a.pages[0] : undefined;
               return (
                 <li key={key}>
                   {b.ai.infoNames[key as keyof typeof b.ai.infoNames] ?? key}:{" "}
                   {first ? (
-                    <a className="text-primary underline" target="_blank" rel="noopener"
-                      href={pageLink(locale, fields.tender_id, first, [a.words])}>
-                      {b.ai.seen} · {fill(d.page, { n: first.page })}
-                    </a>
+                    <a target="_blank" rel="noopener" href={pageLink(locale, fields.tender_id, first, [a.words])}>{b.ai.seen} · {fill(d.page, { n: first.page })}</a>
                   ) : (
-                    <span className="text-muted-foreground">{b.ai.notSeen}</span>
+                    <span className="bd-muted">{b.ai.notSeen}</span>
                   )}
                 </li>
               );
@@ -293,8 +280,7 @@ export async function ResultsStep({
           </ul>
         </details>
       )}
-      {items.length > 0 && <p className="text-sm text-muted-foreground">{b.ai.cannot}</p>}
-      {!isOpen && !stale && checklistCurrent && <p className="text-sm text-muted-foreground">{d.closed}</p>}
+      {items.length > 0 && <p className="bd-hint">{b.ai.cannot}</p>}
     </div>
   );
 }

@@ -1,23 +1,21 @@
-import { AlertTriangle, CheckCircle2, ClipboardCheck, FileStack, PencilLine } from "lucide-react";
 import Link from "next/link";
-import { notFound } from "next/navigation";
 
-import { DocumentStack } from "@/components/drafts/document-stack";
-import { draftName, draftTone, stackFor, stepOf, toFormFields, textOf } from "@/components/drafts/draft-meta";
-import { DraftTabs } from "@/components/drafts/draft-tabs";
+import { DraftHeader } from "@/components/drafts/draft-header";
+import { savedText, stackFor, stepOf, toFormFields, when } from "@/components/drafts/draft-meta";
+import type { FormField } from "@/components/drafts/draft-field";
 import { GenerateForm } from "@/components/drafts/generate-form";
+import { DraftIcon } from "@/components/drafts/icons";
+import { loadDraft } from "@/components/drafts/load-draft";
+import { ProgressPanel } from "@/components/drafts/progress-panel";
 import { SourceBadge } from "@/components/drafts/source-badge";
 import { StepForm } from "@/components/drafts/step-form";
 import { Stepper, type StepItem } from "@/components/drafts/stepper";
-import { IdTag, PageHeader } from "@/components/page-header";
-import { Pill } from "@/components/status-badge";
-import { buttonVariants } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { getDictionary, getLocale } from "@/i18n/dictionaries";
-import { getDraft, listDraftTemplates, type FieldType } from "@/lib/drafts-api";
-import { fill, formatDateTime, formatINR } from "@/lib/format";
+import { getDictionary, getLocale, type Dictionary } from "@/i18n/dictionaries";
+import type { Draft, DraftTemplate } from "@/lib/drafts-api";
 import { formatPaise, itemAmount, itemsTotal, type ItemRow } from "@/lib/draft-items";
-import { isUuid } from "@/lib/tenders-api";
+import { fill, formatINR } from "@/lib/format";
+
+import "@/components/drafts/drafts.css";
 
 export async function generateMetadata() {
   return { title: (await getDictionary()).drafts.title };
@@ -30,77 +28,50 @@ export async function generateMetadata() {
  * "Missing" errors (after the officer pressed Next with empty boxes).
  */
 export default async function DraftStepsPage({ params, searchParams }: PageProps<"/[lang]/officer/drafts/[id]/form">) {
-  const { id } = await params;
-  if (!isUuid(id)) notFound();
-  const [dict, locale, query] = await Promise.all([getDictionary(), getLocale(), searchParams]);
+  const [{ id }, dict, locale, query] = await Promise.all([params, getDictionary(), getLocale(), searchParams]);
+  const { draft, template } = await loadDraft(id, locale);
   const d = dict.drafts;
   const s = d.steps;
-  const [draft, templates] = await Promise.all([getDraft(id), listDraftTemplates()]);
-  if (!draft) notFound();
-  const template = templates.find((t) => t.key === draft.template_key);
   const steps = template?.steps ?? [];
   const base = `/${locale}/officer/drafts/${id}`;
   const stepHref = (n: number, check = false) => `${base}/form?step=${n}${check ? "&check=1" : ""}`;
 
-  const review = steps.length + 1;
+  const total = steps.length + 1; // the review is the last step
   const asked = Number(query.step);
-  const current = Number.isInteger(asked) && asked >= 1 && asked <= review ? asked : 1;
+  const current = Number.isInteger(asked) && asked >= 1 && asked <= total ? asked : 1;
   const check = query.check === "1";
 
   // A step is done when none of its fields has an error; it "has a problem" when an error sits
   // on a value the officer already gave (a "Missing" on an empty box is not a problem yet).
   const done = steps.map((st) => st.fields.every((f) => !draft.errors[f]));
   const given = (f: string) => { const v = draft.fields[f]?.value; return Array.isArray(v) ? v.length > 0 : !!v; };
-  const problem = steps.map((st) => st.fields.some((f) => draft.errors[f] && given(f)));
   const items: StepItem[] = [
     ...steps.map((st, i) => ({
       title: st.title,
       done: done[i],
-      problem: problem[i],
+      problem: st.fields.some((f) => draft.errors[f] && given(f)),
       reachable: i + 1 <= current || done.slice(0, i).every(Boolean),
     })),
     { title: s.review, done: false, problem: false, reachable: done.every(Boolean) },
   ];
+  const step = steps[current - 1];
 
-  const stack = stackFor(draft, template, { ...d.stack, status: d.status });
-
-  const header = (
-    <>
-      <PageHeader
-        back={{ href: `/${locale}/officer/drafts`, label: d.title }}
-        eyebrow={
-          <>
-            {textOf(draft, "notice_no") && <IdTag>{fill(d.noticeNo, { n: textOf(draft, "notice_no") })}</IdTag>}
-            <Pill tone={draftTone[draft.status]} label={d.status[draft.status]} />
-          </>
-        }
-        title={draftName(draft, d.untitled)}
-        description={draft.template_title}
-        actions={<DraftTabs base={base} active="form" labels={d.tabs} />}
-      />
+  return (
+    <div className="dr-page">
+      <DraftHeader draft={draft} active="form" note={savedText(draft.updated_at, new Date().getTime(), d)} d={d} locale={locale} />
       <Stepper steps={items} current={current} href={(n) => stepHref(n)} labels={s} />
-    </>
-  );
-
-  // ------------------------------------------------------------------ one step
-  if (current < review) {
-    const st = steps[current - 1];
-    const fields = toFormFields(template, draft, st.fields, (_name, value) => check || value !== "");
-    return (
-      <>
-        {header}
-        <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
-          <Card>
-            <CardHeader>
-              <p className="text-[12px] tracking-[0.12em] text-brand-accent uppercase font-bold">{fill(s.stepOf, { n: current, total: steps.length })}</p>
-              <CardTitle className="font-display text-2xl font-extrabold tracking-tight">{st.title}</CardTitle>
-              {st.help && <p className="text-[15px] text-muted-foreground">{st.help}</p>}
-            </CardHeader>
-            <CardContent>
+      <div className="dr-form">
+        <section aria-labelledby="step" className="pk-card dr-sheet">
+          <div>
+            <span className="dr-stepNo">{fill(s.stepOf, { n: current, total })}</span>
+          </div>
+          <h2 id="step">{step ? step.title : s.reviewTitle}</h2>
+          <p>{step ? step.help : s.reviewHint}</p>
+          {step ? (
+            <>
               {check && !done[current - 1] && (
-                <p role="alert" className="mb-5 flex items-start gap-2 rounded-xl bg-danger-soft p-3 text-sm text-danger">
-                  <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />
-                  {s.fixFirst}
+                <p role="alert" className="pk-note pk-note-red mt-3">
+                  <DraftIcon name="warning" /> {s.fixFirst}
                 </p>
               )}
               <StepForm
@@ -110,199 +81,176 @@ export default async function DraftStepsPage({ params, searchParams }: PageProps
                 revision={draft.revision}
                 step={current}
                 last={current === steps.length}
-                fields={fields}
+                fields={toFormFields(template, draft, step.fields, (_name, value) => check || value !== "")}
                 labels={{ ...d, ...s }}
                 errors={dict.actionErrors}
               />
-            </CardContent>
-          </Card>
-          <aside className="sticky top-6 hidden space-y-2 xl:block">
-            <DocumentStack {...stack} />
-            <div className="flex items-end justify-between border-t border-rule pt-3">
-              <div>
-                <p className="text-[11px] tracking-[0.12em] text-muted-foreground uppercase font-bold">{s.filled}</p>
-                <p className="figures font-display text-4xl leading-none font-extrabold tracking-tight">
-                  {Math.round(stack.progress * steps.length)}
-                  <span className="text-xl text-muted-foreground">/{steps.length}</span>
-                </p>
-              </div>
-              <p className="max-w-[11rem] text-right text-[11px] leading-relaxed text-muted-foreground uppercase font-bold">
-                {stack.docs.slice().reverse().join(" · ")}
-              </p>
-            </div>
-          </aside>
-        </div>
-      </>
-    );
-  }
-
-  // ------------------------------------------------------------------ review + generate
-  const typeOf = (name: string): FieldType => template?.fields.find((f) => f.name === name)?.type ?? "text";
-  const show = (name: string, value: string | null) => {
-    if (!value) return null;
-    if (typeOf(name) === "amount" && /^\d+$/.test(value)) return formatINR(Number(value));
-    if (typeOf(name) === "datetime") return formatDateTime(value, locale);
-    return value;
-  };
-  const errorList = Object.entries(draft.errors);
-  const fieldLinks = Object.fromEntries(
-    (template?.fields ?? []).map((f) => [f.name, `${stepHref(stepOf(template, f.name), true)}#field-${f.name}`]),
+            </>
+          ) : (
+            <Review draft={draft} template={template} base={base} stepHref={stepHref} dict={dict} locale={locale} />
+          )}
+        </section>
+        <ProgressPanel stack={stackFor(draft, template, { ...d.stack, status: d.status })} d={d} />
+      </div>
+    </div>
   );
-  const current_version = draft.versions.find((v) => v.current);
+}
+
+/** The last step: every value once more, what still has to be done, and "Generate documents". */
+function Review({
+  draft,
+  template,
+  base,
+  stepHref,
+  dict,
+  locale,
+}: {
+  draft: Draft;
+  template: DraftTemplate | undefined;
+  base: string;
+  stepHref: (n: number, check?: boolean) => string;
+  dict: Dictionary;
+  locale: "en" | "mr";
+}) {
+  const d = dict.drafts;
+  const s = d.steps;
+  const steps = template?.steps ?? [];
+  const fieldLinks = Object.fromEntries((template?.fields ?? []).map((f) => [f.name, `${stepHref(stepOf(template, f.name), true)}#field-${f.name}`]));
+  const labelOf = (name: string) => template?.fields.find((f) => f.name === name)?.label ?? name;
+  const problems = Object.entries(draft.errors);
+  const made = draft.versions.find((v) => v.current);
 
   return (
     <>
-      {header}
-      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 font-display text-2xl font-extrabold tracking-tight">
-              <ClipboardCheck className="size-5 text-brand-accent" aria-hidden />
-              {s.reviewTitle}
-            </CardTitle>
-            <p className="text-[15px] text-muted-foreground">{s.reviewHint}</p>
-          </CardHeader>
-          <CardContent className="space-y-6">
-            {steps.map((st, i) => (
-              <section key={st.key} aria-labelledby={`review-${st.key}`} className="space-y-2">
-                <div className="flex items-center justify-between gap-3 border-b pb-2">
-                  <h2 id={`review-${st.key}`} className="font-semibold">
-                    {i + 1}. {st.title}
-                  </h2>
-                  <Link href={stepHref(i + 1)} className={buttonVariants({ variant: "ghost", size: "sm" })}>
-                    <PencilLine className="size-4" aria-hidden />
-                    {s.edit}
-                    <span className="sr-only"> {st.title}</span>
-                  </Link>
-                </div>
-                <dl className="divide-y">
-                  {toFormFields(template, draft, st.fields).map((f) => (
-                    <div key={f.name} className="grid gap-1 py-2.5 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] sm:gap-4">
-                      <dt className="text-sm text-muted-foreground">{f.label}</dt>
-                      <dd className="min-w-0 space-y-1">
-                        <div className="flex flex-wrap items-start gap-2">
-                          {f.rows ? (
-                            <ItemsSummary rows={f.rows} labels={{ ...s, item: d.items.item }} empty={s.empty} />
-                          ) : (
-                            <span className="min-w-0 font-medium break-words">
-                              {show(f.name, f.value) ?? <span className="text-muted-foreground italic">{s.empty}</span>}
-                            </span>
-                          )}
-                          {f.source && (f.value || f.rows?.length) && (
-                            <SourceBadge source={f.source} label={d.source[f.source]} hint={fill(d.sourceHint[f.source], { quote: f.quote ?? "" })} />
-                          )}
-                        </div>
-                        {f.error && (
-                          <p className="flex items-start gap-1.5 text-sm font-medium text-danger">
-                            <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />
-                            {f.error}
-                          </p>
-                        )}
-                        {f.warnings.map((w) => (
-                          <p key={w} className="flex items-start gap-1.5 text-sm text-warning">
-                            <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />
-                            {w}
-                          </p>
-                        ))}
-                      </dd>
-                    </div>
-                  ))}
-                </dl>
-              </section>
-            ))}
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 font-display text-2xl font-extrabold tracking-tight">
-              <FileStack className="size-5 text-brand-accent" aria-hidden />
-              {d.docsTitle}
-            </CardTitle>
-            <p className="text-[15px] text-muted-foreground">{d.docsHint}</p>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <DocumentStack {...stack} size="sm" />
-            {errorList.length > 0 && (
-              <div role="alert" className="space-y-2 rounded-xl bg-danger-soft p-4 text-sm text-danger">
-                <p className="font-medium">{fill(s.problems, { n: errorList.length })}</p>
-                <ul className="space-y-1">
-                  {errorList.map(([name, message]) => (
-                    <li key={name}>
-                      <Link href={fieldLinks[name] ?? stepHref(1)} className="underline underline-offset-4">
-                        {template?.fields.find((f) => f.name === name)?.label ?? name}
-                      </Link>
-                      {": "}
-                      {message} · {fill(s.inStep, { n: stepOf(template, name) })}
-                    </li>
-                  ))}
-                </ul>
+      {steps.map((st, i) => (
+        <section key={st.key} aria-labelledby={`review-${st.key}`}>
+          <h3 id={`review-${st.key}`} className="dr-group">
+            <span>
+              {i + 1} · {st.title}
+            </span>
+            <Link href={stepHref(i + 1)} aria-label={`${s.edit}: ${st.title}`} className="tracking-normal text-primary normal-case underline">
+              {s.edit}
+            </Link>
+          </h3>
+          <dl>
+            {toFormFields(template, draft, st.fields).map((f) => (
+              <div key={f.name} className="dr-row">
+                <dt className="dr-rowName">{f.label}</dt>
+                <dd className="dr-value">
+                  {f.rows?.length ? <ItemsSummary rows={f.rows} labels={{ ...s, item: d.items.item }} /> : <span className="min-w-0 font-semibold break-words">{shown(f) ?? s.empty}</span>}
+                  {f.source && (f.value || !!f.rows?.length) && (
+                    <SourceBadge small source={f.source} label={d.source[f.source]} hint={fill(d.sourceHint[f.source], { quote: f.quote ?? "" })} />
+                  )}
+                </dd>
+                {(f.error || f.warnings.length > 0) && (
+                  <dd className="pk-hint flex flex-col gap-1">
+                    {f.error && (
+                      <span className="dr-hintBad">
+                        <DraftIcon name="warning" size={0.875} /> {f.error}
+                      </span>
+                    )}
+                    {f.warnings.map((w) => (
+                      <span key={w} className="dr-hintWarn">
+                        <DraftIcon name="warning" size={0.875} /> {w}
+                      </span>
+                    ))}
+                  </dd>
+                )}
               </div>
-            )}
-            {draft.conflicts.length > 0 && (
-              <p className="rounded-xl bg-warning-soft p-3 text-sm text-warning">
-                {s.conflicts}{" "}
-                <Link href={base} className="font-medium underline underline-offset-4">
-                  {d.tabs.draft}
-                </Link>
-              </p>
-            )}
-            {draft.ready_to_generate && draft.warnings.length > 0 && (
-              <p className="text-sm text-muted-foreground">{s.warningsNote}</p>
-            )}
-            <GenerateForm
-              locale={locale}
-              draftId={id}
-              label={draft.versions.length ? d.regenerate : d.generate}
-              goToField={d.goToField}
-              disabled={!draft.ready_to_generate}
-              fieldLinks={fieldLinks}
-              errors={dict.actionErrors}
-            />
-            {current_version && (
-              <p className="flex items-start gap-2 text-sm text-muted-foreground">
-                <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-success" aria-hidden />
-                <span>
-                  {fill(d.upToDate, { n: current_version.number })}{" "}
-                  <Link href={`${base}?v=${current_version.number}`} className="font-medium text-primary underline underline-offset-4">
-                    {s.seeDocuments}
-                  </Link>
-                </span>
-              </p>
-            )}
-          </CardContent>
-        </Card>
+            ))}
+          </dl>
+        </section>
+      ))}
+
+      <div className="mt-4 flex flex-col gap-3.5">
+        {problems.length > 0 && (
+          <div className="pk-note pk-note-red">
+            <DraftIcon name="warning" />
+            <div>
+              {fill(s.problems, { n: problems.length })}
+              <ul>
+                {problems.map(([name, message]) => (
+                  <li key={name}>
+                    <Link href={fieldLinks[name] ?? stepHref(1)} className="font-bold underline">
+                      {labelOf(name)}
+                    </Link>
+                    {": "}
+                    {message} · {fill(s.inStep, { n: stepOf(template, name) })}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        )}
+        {draft.conflicts.length > 0 && (
+          <p className="pk-note pk-note-warn">
+            <DraftIcon name="warning" />
+            <span>
+              {s.conflicts}{" "}
+              <Link href={base} className="font-bold underline">
+                {d.tabs.draft}
+              </Link>
+            </span>
+          </p>
+        )}
+        {draft.ready_to_generate && draft.warnings.length > 0 && <p className="pk-hint">{s.warningsNote}</p>}
+        <GenerateForm
+          main
+          locale={locale}
+          draftId={draft.id}
+          label={draft.versions.length ? d.regenerate : d.generate}
+          goToField={d.goToField}
+          disabled={!draft.ready_to_generate}
+          fieldLinks={fieldLinks}
+          errors={dict.actionErrors}
+          className="dr-foot"
+          back={
+            <Link href={stepHref(steps.length)} className="pk-btn2">
+              ← {s.back}
+            </Link>
+          }
+        />
+        {made && (
+          <p className="pk-hint">
+            {fill(d.upToDate, { n: made.number })}{" "}
+            <Link href={`${base}?v=${made.number}`} className="font-semibold text-primary underline">
+              {s.seeDocuments}
+            </Link>
+          </p>
+        )}
       </div>
     </>
   );
 }
 
+function shown(f: FormField): string | null {
+  if (!f.value) return null;
+  if (f.type === "amount" && /^\d+$/.test(f.value)) return formatINR(Number(f.value));
+  return f.type === "datetime" ? when(f.value) : f.value;
+}
+
 /** Schedule B on the review: each item with quantity × rate = amount, then the total. */
-function ItemsSummary({ rows, labels, empty }: { rows: ItemRow[]; labels: { item: string; itemsCount: string; itemsTotal: string }; empty: string }) {
-  if (rows.length === 0) return <span className="text-muted-foreground italic">{empty}</span>;
-  const { total } = itemsTotal(rows);
+function ItemsSummary({ rows, labels }: { rows: ItemRow[]; labels: { item: string; itemsCount: string; itemsTotal: string } }) {
   return (
-    <div className="w-full min-w-0 space-y-2">
-      <p className="font-medium">{fill(labels.itemsCount, { n: rows.length })}</p>
-      <ol className="space-y-2 text-sm">
+    <div className="flex min-w-0 flex-1 flex-col gap-2">
+      <b>{fill(labels.itemsCount, { n: rows.length })}</b>
+      <ol className="flex flex-col gap-2 text-[0.8125rem]">
         {rows.map((r, i) => {
           const amount = itemAmount(r);
           return (
-            <li key={i} className="rounded-lg bg-muted/40 p-2.5">
+            <li key={i}>
               <p className="line-clamp-2 break-words">
-                <span className="font-semibold">{fill(labels.item, { n: i + 1 })}.</span> {r.description}
+                {fill(labels.item, { n: i + 1 })}. {r.description}
               </p>
-              <p className="text-muted-foreground tabular-nums">
-                {r.quantity} {r.unit} × {r.rate ? formatPaise(Number(r.rate)) : "—"} ={" "}
-                <span className="font-semibold text-foreground">{amount === null ? "—" : formatPaise(amount)}</span>
+              <p className="font-mono text-[0.75rem] text-muted-foreground">
+                {r.quantity} {r.unit} × {r.rate ? formatPaise(Number(r.rate)) : "–"} = {amount === null ? "–" : formatPaise(amount)}
               </p>
             </li>
           );
         })}
       </ol>
-      <p className="flex justify-between gap-2 font-semibold tabular-nums">
-        <span>{labels.itemsTotal}</span>
-        {formatPaise(total)}
+      <p className="flex justify-between gap-2 font-semibold">
+        {labels.itemsTotal} <span className="font-mono">{formatPaise(itemsTotal(rows).total)}</span>
       </p>
     </div>
   );

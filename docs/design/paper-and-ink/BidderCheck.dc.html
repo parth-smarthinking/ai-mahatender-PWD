@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bidder — check result (phase 2)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;600&family=Noto+Sans+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2C6E68}a:hover{color:#1F4F4B}
+.card{background:#F7F6F3;border:1px solid #D9D7D1;border-radius:16px;box-shadow:0 1px 2px rgba(15,23,42,.04),0 16px 32px -18px rgba(15,23,42,.18)}
+.ch{display:flex;align-items:center;gap:10px;padding:13px 18px;border-bottom:1px solid #E4E2DD}
+.ch h2{margin:0;font-size:14px;font-weight:700;color:#1E1E1C;flex:1}
+.ic{width:34px;height:34px;flex:none;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;color:#fff}
+.ic svg{width:18px;height:18px}
+.i-teal{background:linear-gradient(140deg,#3A8A82,#1F4F4B)}
+.i-navy{background:linear-gradient(140deg,#4A6A96,#1F3A5F)}
+.i-gold{background:linear-gradient(140deg,#D2AE5E,#9A7425)}
+.i-violet{background:linear-gradient(140deg,#7A6BDA,#4A3BA8)}
+.i-green{background:linear-gradient(140deg,#2F9A5C,#155C33)}
+.i-amber{background:linear-gradient(140deg,#DDA238,#9A6510)}
+.chip{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 9px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.02em;white-space:nowrap}
+.c-teal{background:#E6EFEB;color:#1F4F4B;border:1px solid #CFE0D9}
+.c-navy{background:#E8EDF4;color:#1F3A5F;border:1px solid #C9D4E3}
+.c-gold{background:#F6EFDD;color:#7A5A16;border:1px solid #E5D3A6}
+.c-violet{background:#EEEBFA;color:#4A3BA8;border:1px solid #D3CCF2}
+.c-green{background:#E6F4EC;color:#155C33;border:1px solid #A8D5B9}
+.c-amber{background:#FFF3DC;color:#7A4D00;border:1px solid #EBCB8B}
+.c-red{background:#FBE9E8;color:#9A1F18;border:1px solid #EDB4B0}
+.c-grey{background:#EDECE9;color:#4A4844;border:1px solid #D3D0CA}
+.mono{font-family:'Noto Sans Mono',monospace}
+.idt{font-family:'Noto Sans Mono',monospace;font-size:11.5px;padding:2px 8px;border-radius:6px;background:#E8EDF4;color:#1F3A5F;border:1px solid #C9D4E3}
+.btn{height:40px;padding:0 18px;border:0;border-radius:999px;background:#2C6E68;color:#fff;font:600 13px 'Noto Sans',sans-serif;display:inline-flex;align-items:center;gap:8px;text-decoration:none;box-shadow:0 6px 14px -8px rgba(31,79,75,.7)}
+.btn:hover{background:#1F4F4B;color:#fff}
+.btn2{height:40px;padding:0 16px;border:1px solid #CFCCC5;border-radius:999px;background:#F7F6F3;color:#1E1E1C;font:600 13px 'Noto Sans',sans-serif;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+.btn2:hover{border-color:#2C6E68;color:#1F4F4B}
+.inp{height:40px;padding:0 12px;border:1px solid #CFCCC5;border-radius:10px;font:400 14px 'Noto Sans',sans-serif;box-sizing:border-box;width:100%;background:#FBFAF8;color:#1E1E1C}
+.lb{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:#1E1E1C}
+.hint{font-size:12px;font-weight:400;color:#64625D}
+.t{border-collapse:separate;border-spacing:0;width:100%}
+.t th{background:#E9F0ED;text-align:left;font-size:11px;font-weight:700;color:#1F4F4B;padding:10px 14px;border-bottom:1px solid #CFE0D9;text-transform:uppercase;letter-spacing:.04em}
+.t td{padding:12px 14px;border-bottom:1px solid #E4E2DD;font-size:13px;vertical-align:middle}
+.t tbody tr:last-child td{border-bottom:0}
+.t tbody tr:hover td{background:#F2F1EE}
+.eyebrow{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#2C6E68}
+.hdr{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end}
+.hdr h1{margin:0;font-size:28px;font-weight:800;letter-spacing:-.015em;color:#1E1E1C;line-height:1.2}
+.hdr p{margin:6px 0 0;font-size:14px;color:#64625D;max-width:760px;line-height:1.5}
+.bk{width:36px;height:36px;flex:none;border-radius:50%;background:#F7F6F3;box-shadow:0 0 0 1px #D9D7D1,0 2px 6px -3px rgba(15,23,42,.25);display:inline-flex;align-items:center;justify-content:center;color:#64625D;text-decoration:none}
+.vr{width:1px;height:20px;background:#D3D0CA}
+.tabs{display:inline-flex;gap:2px;padding:4px;border-radius:999px;background:#E2E0DA;box-shadow:inset 0 1px 2px rgba(15,23,42,.08)}
+.tabs a{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 14px;border-radius:999px;font-size:13px;font-weight:600;color:#64625D;text-decoration:none}
+.tabs a.on{background:#F7F6F3;color:#1F4F4B;box-shadow:0 1px 3px rgba(15,23,42,.15)}
+.ds{position:relative;height:250px;perspective:1000px;display:flex;align-items:center;justify-content:center}
+.ds-in{position:relative;width:150px;height:200px;transform:rotateX(44deg) rotateZ(-28deg);transform-style:preserve-3d}
+.sh{position:absolute;inset:0;background:#FDFCFA;border:1px solid #D3D0CA;border-radius:4px;box-shadow:0 12px 20px -12px rgba(15,23,42,.4);padding:10px;box-sizing:border-box;display:flex;flex-direction:column;gap:5px}
+.sh .hd{display:flex;align-items:center;gap:5px;font:700 7.5px 'Noto Sans Mono',monospace;text-transform:uppercase;color:#1F3A5F;letter-spacing:.06em;border-bottom:1px solid #E4E2DD;padding-bottom:4px}
+.sh .hd i{width:6px;height:6px;background:#C19A45;display:block;flex:none}
+.sh .ln{height:3px;border-radius:2px;background:#E7E5E0}
+.sh .tv{font:700 7.5px 'Noto Sans Mono',monospace;color:#1F4F4B}
+.ds-shadow{position:absolute;left:50%;top:62%;width:220px;height:60px;margin-left:-110px;border-radius:50%;background:rgba(44,110,104,.22);filter:blur(18px)}
+.stamp{position:absolute;right:8%;top:10%;width:78px;height:78px;border-radius:50%;border:3px double currentColor;display:flex;align-items:center;justify-content:center;text-align:center;font:800 10px 'Noto Sans',sans-serif;letter-spacing:.08em;text-transform:uppercase;transform:rotate(-16deg)}
+.note{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:12px;font-size:13px;line-height:1.5}
+.note svg{flex:none;margin-top:1px}
+.n-info{background:#E8EDF4;color:#1F3A5F;border:1px solid #C9D4E3}
+.n-warn{background:#FFF3DC;color:#6E4500;border:1px solid #EBCB8B}
+.n-red{background:#FBE9E8;color:#8A1C16;border:1px solid #EDB4B0}
+.n-ok{background:#E6F4EC;color:#155C33;border:1px solid #A8D5B9}
+.n-ai{background:#EEEBFA;color:#3E3192;border:1px solid #D3CCF2}
+.n-mute{background:#E9E8E4;color:#4A4844;border:1px solid #D9D7D1}
+.fr{display:flex;flex-direction:column;gap:8px;padding:13px 0;border-bottom:1px solid #E4E2DD}
+.fr:last-child{border-bottom:0}
+.fl{display:flex;gap:8px;align-items:flex-start;padding:9px 11px;border-radius:10px;background:#FFF3DC;color:#6E4500;font-size:12.5px;line-height:1.45}
+.fl svg{flex:none;margin-top:1px}
+.cr{padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+.code{height:32px;min-width:40px;padding:0 8px;box-sizing:border-box;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;font:700 13px 'Noto Sans Mono',monospace;background:#E8EDF4;color:#1F3A5F;flex:none}
+.evd{display:flex;flex-direction:column;gap:3px;padding:9px 12px;border-radius:10px;background:#EFEEEA;font-size:12px}
+.evd q{font-family:'Noto Sans Mono',monospace;font-size:11.5px;color:#3A3935}
+</style>
+</helmet>
+<div style="min-height: 1300px; display: flex; flex-direction: column; background: #EDECE9; color: #1E1E1C; font-family: 'Noto Sans', 'Noto Sans Devanagari', system-ui, sans-serif">
+<div style="flex: 1; display: flex; flex-wrap: wrap">
+<div style="flex: 0 0 280px; align-self: stretch; background: #EDECE9"><dc-import name="Sidebar" active="bcheck" role="bidder" user="bidder" hint-size="280px,900px"></dc-import></div>
+<main id="main" style="flex: 999 1 560px; min-width: 0; padding: 24px 28px 40px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px">
+<div class="hdr">
+<div style="flex: 1; min-width: 460px">
+<div style="display: flex; align-items: center; gap: 12px"><a href="BidderHome.dc.html" class="bk" title="Check my documents"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></a><span class="vr"></span><span class="idt">PWDE-2026-006</span><span class="chip c-grey">PHASE 2 DESIGN</span></div>
+<h1 style="margin-top: 12px">Solar rooftop 50 kWp, Govt. Polytechnic</h1>
+<p>Upload your bid documents. The system checks them with the same rules the officer will use, and tells you what to fix before you submit.</p>
+</div>
+</div>
+
+<div class="note n-mute"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span>Only you can see this check. Tender officers never see it, and it is not your bid.</span></div>
+
+<section style="border-radius: 18px; border: 2px solid #EDB4B0; background: linear-gradient(120deg, #FBE9E8, #FDF3F2); padding: 20px 22px; display: flex; gap: 16px; align-items: center; color: #8A1C16">
+<span style="width: 52px; height: 52px; border-radius: 50%; background: #B3261E; color: #FFFFFF; display: inline-flex; align-items: center; justify-content: center; flex: none"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6M9 9l6 6"/></svg></span>
+<div style="flex: 1"><b style="font-size: 19px">Fix these before you submit</b><div style="font-size: 14px; margin-top: 4px; line-height: 1.5">A criterion is not met, a document is missing, or a file has a problem. See the details below.</div></div>
+<div style="display: flex; gap: 8px; flex: none"><span class="chip c-green" style="height: 28px; font-size: 12px">5 MET</span><span class="chip c-amber" style="height: 28px; font-size: 12px">1 UNCLEAR</span><span class="chip c-red" style="height: 28px; font-size: 12px">1 NOT MET</span></div>
+</section>
+
+<div style="display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 20px; align-items: start">
+<section class="card" style="padding: 20px">
+<h2 style="margin: 0 0 14px; font-size: 18px; font-weight: 800; display: flex; align-items: center; gap: 10px"><span class="ic i-navy" style="width: 30px; height: 30px; border-radius: 9px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg></span>Your files</h2>
+<div style="border: 2px dashed #B7C9C4; border-radius: 16px; background: #EEF3F1; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+<label class="lb" style="font-size: 12.5px">Document type<select class="inp" style="height: 38px"><option>Detect automatically</option></select></label>
+<span class="btn" style="height: 42px; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg> Add files</span>
+<span class="hint">PDF or clear photos, up to 25 MB each. You can choose several files at once.</span>
+</div>
+<div style="margin-top: 8px">
+<div class="fr"><div style="display: flex; gap: 10px; align-items: center"><span style="color: #64625D"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg></span><span style="flex: 1; min-width: 0"><b style="display: block; font-size: 13.5px; font-weight: 600">Electrical Contractor Licence</b><span class="mono" style="font-size: 11px; color: #8A877F">licence_classA.pdf</span></span><span class="chip c-green">READ</span></div></div>
+<div class="fr"><div style="display: flex; gap: 10px; align-items: center"><span style="color: #64625D"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg></span><span style="flex: 1; min-width: 0"><b style="display: block; font-size: 13.5px; font-weight: 600">PWD registration certificate</b><span class="mono" style="font-size: 11px; color: #8A877F">pwd_reg_IIIA.pdf</span></span><span class="chip c-green">READ</span></div></div>
+<div class="fr"><div style="display: flex; gap: 10px; align-items: center"><span style="color: #64625D"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg></span><span style="flex: 1; min-width: 0"><b style="display: block; font-size: 13.5px; font-weight: 600">CA turnover certificate</b><span class="mono" style="font-size: 11px; color: #8A877F">turnover_FY24-26.pdf</span></span><span class="chip c-amber">1 TO FIX</span></div><div class="fl"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg><span>Some details in this file can't be read clearly. Check that the right page is included and legible.</span></div></div>
+<div class="fr"><div style="display: flex; gap: 10px; align-items: center"><span style="color: #64625D"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg></span><span style="flex: 1; min-width: 0"><b style="display: block; font-size: 13.5px; font-weight: 600">GST registration</b><span class="mono" style="font-size: 11px; color: #8A877F">gst_27AAACS.pdf</span></span><span class="chip c-green">READ</span></div></div>
+<div class="fr"><div style="display: flex; gap: 10px; align-items: center"><span style="color: #64625D"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg></span><span style="flex: 1; min-width: 0"><b style="display: block; font-size: 13.5px; font-weight: 600">Bid capacity statement</b><span class="mono" style="font-size: 11px; color: #8A877F">bid_capacity.pdf</span></span><span class="chip c-navy">READING…</span></div></div>
+</div>
+<div class="note n-red" style="margin-top: 12px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg><span><b>Documents missing</b><br>• Completion certificate for a solar PV work</span></div>
+<span class="btn2" style="margin-top: 12px; width: 100%; justify-content: center; box-sizing: border-box"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 1-15 6.7L3 16M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M3 21v-5h5"/></svg> Check again</span>
+</section>
+
+<div style="display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: baseline; gap: 10px"><h2 style="margin: 0; font-size: 18px; font-weight: 800; flex: 1">Checklist</h2><span style="font-size: 12.5px; color: #64625D">Set by the department for this tender</span></div>
+<div class="card cr"><div style="display: flex; gap: 12px; align-items: center"><span class="code">T1</span><b style="flex: 1; font-size: 14px; font-weight: 600">Electrical Contractor Licence, Class A</b><span class="chip c-green"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m8 12 3 3 5-6"/></svg> MET</span></div><span style="font-size: 13.5px; color: #64625D">Valid licence in the firm's name, valid beyond the bid end date.</span></div>
+<div class="card cr"><div style="display: flex; gap: 12px; align-items: center"><span class="code">T2</span><b style="flex: 1; font-size: 14px; font-weight: 600">PWD registration, Class IV-A or above</b><span class="chip c-green"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m8 12 3 3 5-6"/></svg> MET</span></div><span style="font-size: 13.5px; color: #64625D">Class III-A registration found; it is above IV-A.</span></div>
+<div class="card cr" style="border-color: #EBCB8B; box-shadow: inset 4px 0 0 #C98A12"><div style="display: flex; gap: 12px; align-items: center"><span class="code" style="background: #FFF3DC; color: #7A4D00">T3</span><b style="flex: 1; font-size: 14px; font-weight: 600">Average annual turnover ≥ ₹9,72,000</b><span class="chip c-amber"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg> UNCLEAR</span></div><span style="font-size: 13.5px; color: #64625D">The certificate shows the amounts, but no UDIN could be read. Add a certificate with a UDIN.</span><div class="evd"><span><b>turnover_FY24-26.pdf</b> · Page 1</span><q>Average turnover for three years: Rs. 14,20,000/-</q></div></div>
+<div class="card cr" style="border-color: #EDB4B0; box-shadow: inset 4px 0 0 #B3261E"><div style="display: flex; gap: 12px; align-items: center"><span class="code" style="background: #FBE9E8; color: #9A1F18">T4</span><b style="flex: 1; font-size: 14px; font-weight: 600">Similar works: solar PV installations</b><span class="chip c-red"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6M9 9l6 6"/></svg> NOT MET</span></div><span style="font-size: 13.5px; color: #64625D">No completion certificate for a solar work was found among your files.</span></div>
+<div class="card cr"><div style="display: flex; gap: 12px; align-items: center"><span class="code">T5</span><b style="flex: 1; font-size: 14px; font-weight: 600">Bid capacity statement</b><span class="chip c-green"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m8 12 3 3 5-6"/></svg> MET</span></div><span style="font-size: 13.5px; color: #64625D">Bid capacity ₹48.6 L is above the estimate.</span></div>
+<div class="card cr"><div style="display: flex; gap: 12px; align-items: center"><span class="code">T6</span><b style="flex: 1; font-size: 14px; font-weight: 600">GST and PAN</b><span class="chip c-green"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m8 12 3 3 5-6"/></svg> MET</span></div></div>
+<div class="card cr"><div style="display: flex; gap: 12px; align-items: center"><span class="code">T7</span><b style="flex: 1; font-size: 14px; font-weight: 600">Supervisor competency certificate</b><span class="chip c-green"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m8 12 3 3 5-6"/></svg> MET</span></div></div>
+</div>
+</div>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1300}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

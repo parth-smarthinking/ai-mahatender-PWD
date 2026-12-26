@@ -146,8 +146,8 @@ All HTTP paths below use the default `/api/v1` prefix except `/health`, `/health
 
 ### Dashboard and operational tools
 
-- **Entry point.** `/dashboard/summary`, `/dashboard/attention`, `/dashboard/tenders`, and `/dashboard/tenders/{tender_id}/bids` in [`dashboard/router.py`](../backend/app/modules/dashboard/router.py).
-- **What happens.** [`dashboard/queries.py`](../backend/app/modules/dashboard/queries.py) builds department-scoped aggregates and paginated read models from PostgreSQL. It uses evaluation validity and saved pricing to report what stands now. An out-of-date qualification can count as attention needed even when the persisted bid status is qualified.
+- **Entry point.** `/dashboard/summary`, `/dashboard/attention`, `/dashboard/tenders`, `/dashboard/tenders/{tender_id}/bids`, and for the officer's home `/dashboard/pipeline`, `/dashboard/dates`, and `/dashboard/activity` in [`dashboard/router.py`](../backend/app/modules/dashboard/router.py).
+- **What happens.** [`dashboard/queries.py`](../backend/app/modules/dashboard/queries.py) builds department-scoped aggregates and paginated read models from PostgreSQL. It uses evaluation validity and saved pricing to report what stands now. [`dashboard/home.py`](../backend/app/modules/dashboard/home.py) reads the stage of every tender, the coming dates in tender papers and shortfall letters, and the latest steps in the audit log. An out-of-date qualification can count as attention needed even when the persisted bid status is qualified.
 - **When it breaks.** Compare requests with the same role, department, filters and pagination. Inspect the query and its definition of active, awaiting decision, or needing re-verification before assuming the source record is wrong. Use `test_dashboard.py`. Operational modules in [`diagnostics/`](../backend/app/diagnostics) cover job timing, AI usage, sample evaluation and the speed test. `Makefile` defines the supported entry points. Run paid AI diagnostics only with an approved provider and synthetic data.
 
 ## 4. Worked failure by layer

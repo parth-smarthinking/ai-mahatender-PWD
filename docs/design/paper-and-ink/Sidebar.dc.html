@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sidebar</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.nv:hover{background:#E4E2DD !important}
+</style>
+</helmet>
+<div style="width: 280px; box-sizing: border-box; min-height: 900px; height: 100%; padding: 12px 0 12px 12px; background: #EDECE9; font-family: 'Noto Sans', 'Noto Sans Devanagari', system-ui, sans-serif; color: #1E1E1C">
+<nav aria-label="Sections" style="box-sizing: border-box; min-height: 876px; height: 100%; display: flex; flex-direction: column; background: #F7F6F3; border: 1px solid #D9D7D1; border-radius: 20px; box-shadow: 0 1px 2px rgba(17,24,39,.04), 0 10px 24px -18px rgba(17,24,39,.25); padding: 16px 0 12px">
+
+<div style="display: flex; align-items: center; gap: 10px; padding: 0 12px 0 16px; margin-bottom: 18px">
+<img src="/_blob/40a8aa25cd440d5a258cd106e6523f5e" alt="Public Works Department, Maharashtra" width="42" height="42" style="flex: none; width: 42px; height: 42px; border-radius: 50%; object-fit: cover; background: #FFFFFF; box-shadow: 0 0 0 1px #D9D7D1, 0 5px 10px -6px rgba(28,49,80,.4)">
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.2">
+<span style="font-size: 17px; font-weight: 800; letter-spacing: -0.01em; white-space: nowrap">MahaTender AI</span>
+<span style="font-size: 11px; color: #64625D; white-space: nowrap">{{tagline}}</span>
+</span>
+<button type="button" aria-label="Close side panel" title="Close side panel" style="width: 32px; height: 32px; flex: none; border: 0; border-radius: 10px; background: transparent; color: #64625D; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"></rect><path d="M9 4v16M15 10l-2 2 2 2"></path></svg></button>
+</div>
+
+<div style="margin: 0 12px 14px; padding: 10px 12px; border-radius: 12px; background: #E6EFEB; border: 1px solid #CFE0D9; display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 10px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #2C6E68">{{desk}}</span>
+<span style="font-size: 12px; font-weight: 700; color: #1F4F4B">{{office}}</span>
+</div>
+
+<div style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+<sc-for list="{{groups}}" as="g" hint-placeholder-count="2">
+<div style="padding: 10px 24px 6px; font-size: 10px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #8F8C86">{{g.title}}</div>
+<sc-for list="{{g.items}}" as="item" hint-placeholder-count="4">
+<sc-if value="{{item.on}}" hint-placeholder-val="{{false}}">
+<a href="{{item.href}}" aria-current="page" style="margin: 0 12px; display: flex; align-items: center; gap: 12px; padding: 7px 10px 7px 7px; border-radius: 12px; text-decoration: none; font-size: 14px; font-weight: 700; color: #1F4F4B; background: #E2E6E1; box-shadow: inset 0 0 0 1px rgba(44,110,104,.18)">
+<span style="width: 32px; height: 32px; flex: none; border-radius: 9px; background: linear-gradient(160deg, #37847C, #2C6E68); color: #FFFFFF; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 10px -5px rgba(31,79,75,.6), inset 0 1px 0 rgba(255,255,255,.22)"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{item.d}}"></path></svg></span>
+<span style="flex: 1">{{item.label}}</span>
+<sc-if value="{{item.badge}}" hint-placeholder-val="{{false}}"><span style="min-width: 22px; height: 20px; padding: 0 7px; box-sizing: border-box; border-radius: 999px; background: #2C6E68; color: #FFFFFF; font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center">{{item.badge}}</span></sc-if>
+</a>
+</sc-if>
+<sc-if value="{{item.off}}" hint-placeholder-val="{{true}}">
+<a href="{{item.href}}" class="nv" style="margin: 0 12px; display: flex; align-items: center; gap: 12px; padding: 7px 10px 7px 7px; border-radius: 12px; text-decoration: none; font-size: 14px; font-weight: 600; color: #3A3935">
+<span style="width: 32px; height: 32px; flex: none; border-radius: 9px; background: #FFFFFF; color: #2C6E68; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 10px -7px rgba(31,79,75,.55), inset 0 0 0 1px #E4E2DD"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{item.d}}"></path></svg></span>
+<span style="flex: 1">{{item.label}}</span>
+<sc-if value="{{item.badge}}" hint-placeholder-val="{{false}}"><span style="min-width: 22px; height: 20px; padding: 0 7px; box-sizing: border-box; border-radius: 999px; background: #2C6E68; color: #FFFFFF; font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center">{{item.badge}}</span></sc-if>
+</a>
+</sc-if>
+</sc-for>
+</sc-for>
+</div>
+
+<div style="margin-top: 12px; padding: 12px 12px 0; border-top: 1px solid #E4E2DD; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; justify-content: space-between; padding: 0 4px">
+<span role="group" aria-label="Language" style="display: inline-flex; padding: 3px; border-radius: 999px; background: #EDECE9; border: 1px solid #D9D7D1">
+<button type="button" aria-pressed="true" style="height: 26px; padding: 0 10px; border: 0; border-radius: 999px; background: #2C6E68; color: #FFFFFF; font: 700 11px 'Noto Sans', sans-serif">English</button>
+<button type="button" aria-pressed="false" style="height: 26px; padding: 0 10px; border: 0; border-radius: 999px; background: transparent; color: #3A3935; font: 600 12px 'Noto Sans Devanagari', sans-serif">मराठी</button>
+</span>
+<span role="group" aria-label="Text size" style="display: inline-flex; gap: 2px">
+<button type="button" style="width: 26px; height: 26px; border: 1px solid #D9D7D1; border-radius: 999px; background: transparent; color: #3A3935; font: 600 10px 'Noto Sans', sans-serif">A−</button>
+<button type="button" style="width: 26px; height: 26px; border: 1px solid #D9D7D1; border-radius: 999px; background: transparent; color: #3A3935; font: 600 12px 'Noto Sans', sans-serif">A+</button>
+</span>
+</div>
+<button type="button" aria-label="Account menu" style="display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px; border: 1px solid #E4E2DD; border-radius: 14px; background: #FFFFFF; text-align: left; font-family: inherit">
+<span style="position: relative; width: 38px; height: 38px; flex: none; border-radius: 50%; background: #2C6E68; color: #FFFFFF; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{initials}}<span title="System online" style="position: absolute; right: -1px; bottom: -1px; width: 11px; height: 11px; border-radius: 50%; background: #1E7B45; border: 2px solid #FFFFFF"></span></span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.3">
+<span style="font-size: 13px; font-weight: 700; color: #1E1E1C; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{name}}</span>
+<span style="font-size: 11px; color: #64625D; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{designation}}</span>
+</span>
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8F8C86" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 9l4-4 4 4M16 15l-4 4-4-4"></path></svg>
+</button>
+</div>
+
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"active":{"editor":"enum","options":["home","tenders","price","reports","drafts","help","users","bhome","bcheck","btenders","bdocs"],"default":"home"},"role":{"editor":"enum","options":["officer","admin","bidder"],"default":"admin"},"user":{"editor":"enum","options":["officer","evaluator","admin","bidder"],"default":"officer"},"$preview":{"width":280,"height":900}}'>
+class Component extends DCLogic {
+renderVals() {
+const role = this.props.role ?? 'admin';
+const active = this.props.active ?? (role === 'bidder' ? 'bhome' : 'home');
+const user = this.props.user ?? (role === 'bidder' ? 'bidder' : 'officer');
+const who = {
+officer: ['AK', 'A. Kulkarni', 'Executive Engineer · Tender officer'],
+evaluator: ['RD', 'R. Deshmukh', 'Deputy Engineer · Evaluator'],
+admin: ['SA', 'S. Apte', 'System administrator'],
+bidder: ['SE', 'Shree Electricals Pvt. Ltd.', 'Bidder · Class A contractor']
+}[user];
+const I = {
+home: 'M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6h-6v6H4a1 1 0 01-1-1z',
+tenders: 'M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z',
+price: 'M9 11l3 3 8-8M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V5a2 2 0 012-2h9',
+reports: 'M4 20V10M10 20V4M16 20v-7M22 20H2',
+drafts: 'M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8zM14 3v5h5M12 12v6M9 15h6',
+help: 'M12 21a9 9 0 100-18 9 9 0 000 18zM12 8a4 4 0 100 8 4 4 0 000-8zM5.6 5.6l3.6 3.6M14.8 14.8l3.6 3.6M18.4 5.6l-3.6 3.6M9.2 14.8l-3.6 3.6',
+users: 'M9 11a4 4 0 100-8 4 4 0 000 8zM2 21c.8-3.5 3.6-5.5 7-5.5s6.2 2 7 5.5M17 4a4 4 0 010 7M22 21c-.5-2.5-2-4.2-4-5',
+check: 'M11 18a7 7 0 100-14 7 7 0 000 14zM21 21l-5-5M8 11h6',
+find: 'M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z',
+docs: 'M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8zM14 3v5h5M9 13h6M9 17h4'
+};
+const mk = (list) => list.map((it) => ({ ...it, badge: it.badge || '', on: it.id === active, off: it.id !== active }));
+let groups;
+if (role === 'bidder') {
+groups = [
+{ title: 'Bidder', items: mk([
+{ id: 'bhome', label: 'Home', href: 'BidderHome.dc.html', d: I.home },
+{ id: 'bcheck', label: 'Check my bid', href: 'BidderCheck.dc.html', d: I.check },
+{ id: 'btenders', label: 'Find tenders', href: 'BidderTenders.dc.html', d: I.find },
+{ id: 'bdocs', label: 'My documents', href: 'BidderDocuments.dc.html', d: I.docs }
+]) },
+{ title: 'Support', items: mk([{ id: 'help', label: 'Help', href: 'Help.dc.html', d: I.help }]) }
+];
+} else {
+groups = [
+{ title: 'Tender work', items: mk([
+{ id: 'home', label: 'Home', href: 'Dashboard.dc.html', d: I.home },
+{ id: 'tenders', label: 'Technical Evaluation', href: 'Tenders.dc.html', d: I.tenders, badge: '5' },
+{ id: 'price', label: 'Price Evaluation', href: 'PriceEvaluation.dc.html', d: I.price },
+{ id: 'reports', label: 'Reports', href: 'Reports.dc.html', d: I.reports },
+{ id: 'drafts', label: 'Create tender with AI', href: 'Drafts.dc.html', d: I.drafts }
+]) },
+{ title: 'Support', items: mk([{ id: 'help', label: 'Help', href: 'Help.dc.html', d: I.help }]) }
+];
+if (role === 'admin') groups.push({ title: 'Administration', items: mk([{ id: 'users', label: 'Users', href: 'Users.dc.html', d: I.users }]) });
+}
+return {
+groups,
+initials: who[0], name: who[1], designation: who[2],
+tagline: role === 'bidder' ? 'Bidder self-check' : 'PWD Electrical · Pilot',
+desk: role === 'bidder' ? 'Bidder desk' : (user === 'admin' ? 'Administrator desk' : (user === 'evaluator' ? 'Evaluator desk' : 'Tender officer desk')),
+office: role === 'bidder' ? 'PAN AAKCS4411M' : 'South Mumbai B-1 (Elec.) Division'
+};
+}
+}
+</script>
+</body>
+</html>

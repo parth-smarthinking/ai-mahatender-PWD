@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tender — evaluation matrix</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&amp;family=Noto+Sans+Devanagari:wght@400;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2C6E68}a:hover{color:#1E1E1C}
+.m{border-collapse:separate;border-spacing:0;overflow:clip}
+.m th{background:#E9F0ED;text-align:center;font-size:11px;font-weight:700;color:#1F4F4B;padding:10px 8px;border-bottom:1px solid #CFE0D9;border-right:1px solid #E4E2DD;text-transform:uppercase;letter-spacing:0.03em}
+.m td{padding:10px 8px;border-bottom:1px solid #E4E2DD;border-right:1px solid #E4E2DD;font-size:12px;text-align:center;font-weight:700}
+.m tbody tr:last-child td,.m tbody tr:last-child th{border-bottom:0}
+</style>
+</helmet>
+<div style="min-height: 1200px; display: flex; flex-direction: column; background: #EDECE9; color: #1E1E1C; font-family: 'Noto Sans', 'Noto Sans Devanagari', system-ui, sans-serif">
+<div style="flex: 1; display: flex; flex-wrap: wrap">
+<div style="flex: 0 0 280px; align-self: stretch; background: #EDECE9"><dc-import name="Sidebar" active="tenders" role="admin" user="officer" hint-size="280px,900px"></dc-import></div>
+<main id="main" style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+<dc-import name="TenderHeader" tab="evaluation" hint-size="100%,200px"></dc-import>
+<div style="padding: 20px 28px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: center">
+<div style="flex: 1; min-width: 300px"><h2 style="margin: 0; font-size: 18px; color: #1E1E1C">Evaluation matrix</h2><p style="margin: 4px 0 0; font-size: 13px; color: #64625D">Each bidder against each checklist item (version 2). Open a bidder to see evidence and decide.</p></div>
+<div style="display: flex; gap: 14px; font-size: 12px; color: #4A4844; flex-wrap: wrap">
+<span style="display: flex; gap: 6px; align-items: center"><span style="width: 14px; height: 14px; background: #E6F4EC; border: 1px solid #A8D5B9"></span>Decided by officer</span>
+<span style="display: flex; gap: 6px; align-items: center"><span style="width: 14px; height: 14px; background: #F7F6F3; border: 1px dashed #5E9690"></span>AI suggestion, not yet decided</span>
+</div>
+</div>
+
+<section style="background: #F7F6F3; border: 1px solid #D9D7D1; border-radius: 6px; overflow: hidden">
+<div style="overflow-x: auto">
+<table class="m" style="width: 100%; min-width: 1000px">
+<thead><tr><th scope="col" style="width: 20%; text-align: left">Bidder</th><th scope="col" style="width: 7%">C1 Licence</th><th scope="col" style="width: 7%">C2 PWD reg.</th><th scope="col" style="width: 7%">C3 Turnover</th><th scope="col" style="width: 7%">C4 Similar</th><th scope="col" style="width: 7%">C5 Capacity</th><th scope="col" style="width: 7%">C6 GST</th><th scope="col" style="width: 7%">C7 PAN</th><th scope="col" style="width: 7%">C8 Supervisor</th><th scope="col" style="width: 24%; text-align: left">Overall</th></tr></thead>
+<tbody>
+<tr><th scope="row" style="text-align: left; padding: 10px 12px; border-bottom: 1px solid #E4E2DD; border-right: 1px solid #E4E2DD; font-size: 13px"><span style="display:flex;align-items:center;gap:10px"><span style="width:30px;height:30px;flex:none;border-radius:8px;background:#E6F4EC;color:#155C33;border:1px solid #A8D5B9;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center">SE</span>Shree Electricals Pvt. Ltd.</span></th><td style="background: #E6F4EC; color: #155C33">✓</td><td style="background: #E6F4EC; color: #155C33">✓</td><td style="background: #E6F4EC; color: #155C33">✓</td><td style="background: #E6F4EC; color: #155C33">✓</td><td style="background: #E6F4EC; color: #155C33">✓</td><td style="background: #E6F4EC; color: #155C33">✓</td><td style="background: #E6F4EC; color: #155C33">✓</td><td style="background: #E6F4EC; color: #155C33">✓</td><td style="text-align: left; color: #155C33">QUALIFIED · final</td></tr>
+<tr><th scope="row" style="text-align: left; padding: 10px 12px; border-bottom: 1px solid #E4E2DD; border-right: 1px solid #E4E2DD; font-size: 13px"><span style="display:flex;align-items:center;gap:10px"><span style="width:30px;height:30px;flex:none;border-radius:8px;background:#FFF3DC;color:#7A4D00;border:1px solid #EBCB8B;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center">SP</span><a href="BidResults.dc.html">Sahyadri Power Works</a></span></th><td style="background: #E6F4EC; color: #155C33">✓</td><td style="background: #E6F4EC; color: #155C33">✓</td><td style="color: #9A1F18; outline: 1px dashed #B3261E; outline-offset: -4px">✕</td><td style="color: #7A4D00; outline: 1px dashed #A86A00; outline-offset: -4px">!</td><td style="color: #7A4D00; outline: 1px dashed #A86A00; outline-offset: -4px">!</td><td style="background: #E6F4EC; color: #155C33">✓</td><td style="background: #E6F4EC; color: #155C33">✓</td><td style="background: #E6F4EC; color: #155C33">✓</td><td style="text-align: left; color: #7A4D00">CLARIFICATION NEEDED · shortfall open</td></tr>
+<tr><th scope="row" style="text-align: left; padding: 10px 12px; border-bottom: 1px solid #E4E2DD; border-right: 1px solid #E4E2DD; font-size: 13px"><span style="display:flex;align-items:center;gap:10px"><span style="width:30px;height:30px;flex:none;border-radius:8px;background:#E6EFEB;color:#1F4F4B;border:1px solid #A9CBC7;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center">OS</span><a href="BidUpload.dc.html">Om Sai Electrical Contractors</a></span></th><td style="color: #64625D">○</td><td style="color: #64625D">○</td><td style="color: #64625D">○</td><td style="color: #64625D">○</td><td style="color: #64625D">○</td><td style="color: #64625D">○</td><td style="color: #64625D">○</td><td style="color: #64625D">○</td><td style="text-align: left; color: #1F4F4B">NOT EVALUATED · files changed, run verification</td></tr>
+<tr><th scope="row" style="text-align: left; padding: 10px 12px; border-right: 1px solid #E4E2DD; font-size: 13px"><span style="display:flex;align-items:center;gap:10px"><span style="width:30px;height:30px;flex:none;border-radius:8px;background:#FBE9E8;color:#9A1F18;border:1px solid #EDB4B0;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center">DE</span>Deccan Electro Services</span></th><td style="background: #FBE9E8; color: #9A1F18">✕</td><td style="background: #E6F4EC; color: #155C33">✓</td><td style="background: #E6F4EC; color: #155C33">✓</td><td style="background: #FBE9E8; color: #9A1F18">✕</td><td style="background: #E6F4EC; color: #155C33">✓</td><td style="background: #E6F4EC; color: #155C33">✓</td><td style="background: #E6F4EC; color: #155C33">✓</td><td style="background: #E6F4EC; color: #155C33">✓</td><td style="text-align: left; color: #9A1F18">DISQUALIFIED · final</td></tr>
+</tbody>
+</table>
+</div>
+<div style="padding: 10px 14px; border-top: 1px solid #D9D7D1; font-size: 12px; color: #64625D">✓ Met · ✕ Not met · ! Unclear · ○ Not checked yet</div>
+</section>
+
+<div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: 14px 16px; background: #F7F6F3; border: 1px solid #D9D7D1; border-radius: 6px">
+<span style="flex: 1; min-width: 260px; font-size: 13px"><b>2 of 4 bidders final.</b> Price evaluation opens when every bidder is qualified or disqualified.</span>
+<button disabled="" style="height: 38px; padding: 0 14px; border: 0; border-radius: 999px; background: #D3D0CA; color: #64625D; font: 600 13px 'Noto Sans', sans-serif">Go to price evaluation</button>
+</div>
+</div>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1200}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

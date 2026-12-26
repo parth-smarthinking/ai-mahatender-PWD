@@ -1,6 +1,5 @@
 "use client";
 
-import { Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 
@@ -26,8 +25,7 @@ export function AutoRefresh({ active, label, everyMs = 4000, maxMinutes = 5 }: {
 
   if (!active) return null;
   return (
-    <p role="status" className="flex items-center gap-2 rounded-2xl bg-info-soft p-4 text-[15px] text-info">
-      <Loader2 className="size-5 animate-spin" aria-hidden />
+    <p role="status" className="rg-box rg-teal">
       {label}
     </p>
   );

@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Create tender with AI — form and documents</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;600&family=Noto+Sans+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2C6E68}a:hover{color:#1F4F4B}
+.card{background:#F7F6F3;border:1px solid #D9D7D1;border-radius:16px;box-shadow:0 1px 2px rgba(15,23,42,.04),0 16px 32px -18px rgba(15,23,42,.18)}
+.ch{display:flex;align-items:center;gap:10px;padding:13px 18px;border-bottom:1px solid #E4E2DD}
+.ch h2{margin:0;font-size:14px;font-weight:700;color:#1E1E1C;flex:1}
+.ic{width:34px;height:34px;flex:none;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;color:#fff}
+.ic svg{width:18px;height:18px}
+.i-teal{background:linear-gradient(140deg,#3A8A82,#1F4F4B)}
+.i-navy{background:linear-gradient(140deg,#4A6A96,#1F3A5F)}
+.i-gold{background:linear-gradient(140deg,#D2AE5E,#9A7425)}
+.i-violet{background:linear-gradient(140deg,#7A6BDA,#4A3BA8)}
+.i-green{background:linear-gradient(140deg,#2F9A5C,#155C33)}
+.i-amber{background:linear-gradient(140deg,#DDA238,#9A6510)}
+.chip{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 9px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.02em;white-space:nowrap}
+.c-teal{background:#E6EFEB;color:#1F4F4B;border:1px solid #CFE0D9}
+.c-navy{background:#E8EDF4;color:#1F3A5F;border:1px solid #C9D4E3}
+.c-gold{background:#F6EFDD;color:#7A5A16;border:1px solid #E5D3A6}
+.c-violet{background:#EEEBFA;color:#4A3BA8;border:1px solid #D3CCF2}
+.c-green{background:#E6F4EC;color:#155C33;border:1px solid #A8D5B9}
+.c-amber{background:#FFF3DC;color:#7A4D00;border:1px solid #EBCB8B}
+.c-red{background:#FBE9E8;color:#9A1F18;border:1px solid #EDB4B0}
+.c-grey{background:#EDECE9;color:#4A4844;border:1px solid #D3D0CA}
+.mono{font-family:'Noto Sans Mono',monospace}
+.idt{font-family:'Noto Sans Mono',monospace;font-size:11.5px;padding:2px 8px;border-radius:6px;background:#E8EDF4;color:#1F3A5F;border:1px solid #C9D4E3}
+.btn{height:40px;padding:0 18px;border:0;border-radius:999px;background:#2C6E68;color:#fff;font:600 13px 'Noto Sans',sans-serif;display:inline-flex;align-items:center;gap:8px;text-decoration:none;box-shadow:0 6px 14px -8px rgba(31,79,75,.7)}
+.btn:hover{background:#1F4F4B;color:#fff}
+.btn2{height:40px;padding:0 16px;border:1px solid #CFCCC5;border-radius:999px;background:#F7F6F3;color:#1E1E1C;font:600 13px 'Noto Sans',sans-serif;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+.btn2:hover{border-color:#2C6E68;color:#1F4F4B}
+.inp{height:40px;padding:0 12px;border:1px solid #CFCCC5;border-radius:10px;font:400 14px 'Noto Sans',sans-serif;box-sizing:border-box;width:100%;background:#FBFAF8;color:#1E1E1C}
+.lb{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:#1E1E1C}
+.hint{font-size:12px;font-weight:400;color:#64625D}
+.t{border-collapse:separate;border-spacing:0;width:100%}
+.t th{background:#E9F0ED;text-align:left;font-size:11px;font-weight:700;color:#1F4F4B;padding:10px 14px;border-bottom:1px solid #CFE0D9;text-transform:uppercase;letter-spacing:.04em}
+.t td{padding:12px 14px;border-bottom:1px solid #E4E2DD;font-size:13px;vertical-align:middle}
+.t tbody tr:last-child td{border-bottom:0}
+.t tbody tr:hover td{background:#F2F1EE}
+.eyebrow{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#2C6E68}
+.hdr{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end}
+.hdr h1{margin:0;font-size:28px;font-weight:800;letter-spacing:-.015em;color:#1E1E1C;line-height:1.2}
+.hdr p{margin:6px 0 0;font-size:14px;color:#64625D;max-width:760px;line-height:1.5}
+.bk{width:36px;height:36px;flex:none;border-radius:50%;background:#F7F6F3;box-shadow:0 0 0 1px #D9D7D1,0 2px 6px -3px rgba(15,23,42,.25);display:inline-flex;align-items:center;justify-content:center;color:#64625D;text-decoration:none}
+.vr{width:1px;height:20px;background:#D3D0CA}
+.tabs{display:inline-flex;gap:2px;padding:4px;border-radius:999px;background:#E2E0DA;box-shadow:inset 0 1px 2px rgba(15,23,42,.08)}
+.tabs a{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 14px;border-radius:999px;font-size:13px;font-weight:600;color:#64625D;text-decoration:none}
+.tabs a.on{background:#F7F6F3;color:#1F4F4B;box-shadow:0 1px 3px rgba(15,23,42,.15)}
+.ds{position:relative;height:250px;perspective:1000px;display:flex;align-items:center;justify-content:center}
+.ds-in{position:relative;width:150px;height:200px;transform:rotateX(44deg) rotateZ(-28deg);transform-style:preserve-3d}
+.sh{position:absolute;inset:0;background:#FDFCFA;border:1px solid #D3D0CA;border-radius:4px;box-shadow:0 12px 20px -12px rgba(15,23,42,.4);padding:10px;box-sizing:border-box;display:flex;flex-direction:column;gap:5px}
+.sh .hd{display:flex;align-items:center;gap:5px;font:700 7.5px 'Noto Sans Mono',monospace;text-transform:uppercase;color:#1F3A5F;letter-spacing:.06em;border-bottom:1px solid #E4E2DD;padding-bottom:4px}
+.sh .hd i{width:6px;height:6px;background:#C19A45;display:block;flex:none}
+.sh .ln{height:3px;border-radius:2px;background:#E7E5E0}
+.sh .tv{font:700 7.5px 'Noto Sans Mono',monospace;color:#1F4F4B}
+.ds-shadow{position:absolute;left:50%;top:62%;width:220px;height:60px;margin-left:-110px;border-radius:50%;background:rgba(44,110,104,.22);filter:blur(18px)}
+.stamp{position:absolute;right:8%;top:10%;width:78px;height:78px;border-radius:50%;border:3px double currentColor;display:flex;align-items:center;justify-content:center;text-align:center;font:800 10px 'Noto Sans',sans-serif;letter-spacing:.08em;text-transform:uppercase;transform:rotate(-16deg)}
+.note{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:12px;font-size:13px;line-height:1.5}
+.note svg{flex:none;margin-top:1px}
+.n-info{background:#E8EDF4;color:#1F3A5F;border:1px solid #C9D4E3}
+.n-warn{background:#FFF3DC;color:#6E4500;border:1px solid #EBCB8B}
+.n-red{background:#FBE9E8;color:#8A1C16;border:1px solid #EDB4B0}
+.n-ok{background:#E6F4EC;color:#155C33;border:1px solid #A8D5B9}
+.n-ai{background:#EEEBFA;color:#3E3192;border:1px solid #D3CCF2}
+.n-mute{background:#E9E8E4;color:#4A4844;border:1px solid #D9D7D1}
+.src{display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 7px;border-radius:999px;font-size:10.5px;font-weight:700}
+.s-ai{border:1px solid #B9AFEA;color:#4A3BA8}
+.s-you{border:1px solid #9ACBAE;color:#155C33}
+.s-tpl{border:1px solid #B5C3D8;color:#1F3A5F}
+.kv{display:grid;grid-template-columns:200px minmax(0,1fr);gap:6px 16px;align-items:center;padding:11px 0;border-bottom:1px dashed #E0DED8;font-size:13.5px}
+.kv:last-child{border-bottom:0}
+.kv>span:first-child{color:#64625D;font-size:13px}
+.kv .v{display:flex;align-items:center;gap:8px;min-width:0}
+.kv .v .inp{height:36px;font-size:13.5px}
+.gh{font-size:11px;font-weight:800;letter-spacing:.1em;color:#9A7425;text-transform:uppercase;padding:14px 0 2px}
+.vch{display:flex;flex-direction:column;gap:6px;padding:12px 14px;border:1px solid #D9D7D1;border-radius:12px;background:#FBFAF8;flex:1}
+.th{width:118px;height:150px;flex:none;border-radius:6px;background:#FDFCFA;border:1px solid #D3D0CA;padding:10px;box-sizing:border-box;display:flex;flex-direction:column;gap:5px;transform:perspective(500px) rotateX(18deg);transform-origin:bottom;color:#64625D;text-decoration:none}
+.th .ln{height:3px;border-radius:2px;background:#E7E5E0}
+.th.on{transform:none;border-top:3px solid #C19A45;box-shadow:0 18px 30px -16px rgba(15,23,42,.45);color:#1E1E1C}
+.ck{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid #EDEBE6;font-size:13px}
+.ck:last-child{border-bottom:0}
+</style>
+</helmet>
+<div style="min-height: 1660px; display: flex; flex-direction: column; background: #EDECE9; color: #1E1E1C; font-family: 'Noto Sans', 'Noto Sans Devanagari', system-ui, sans-serif">
+<div style="flex: 1; display: flex; flex-wrap: wrap">
+<div style="flex: 0 0 280px; align-self: stretch; background: #EDECE9"><dc-import name="Sidebar" active="drafts" role="admin" user="officer" hint-size="280px,900px"></dc-import></div>
+<main id="main" style="flex: 999 1 560px; min-width: 0; padding: 24px 28px 40px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px">
+<div class="hdr">
+<div style="flex: 1; min-width: 460px">
+<div style="display: flex; align-items: center; gap: 12px"><a href="Drafts.dc.html" class="bk" title="Create tender with AI"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></a><span class="vr"></span><span class="idt">Notice 19</span><span class="chip c-amber">DOCUMENTS MADE</span></div>
+<h1 style="margin-top: 12px">Solar rooftop 50 kWp, Govt. Polytechnic</h1>
+<p>South Mumbai Electrical Division - B-1 percentage rate tender</p>
+</div>
+<nav class="tabs"><a href="DraftForm.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 7 2 2 4-4M3 17l2 2 4-4M13 6h8M13 12h8M13 18h8"/></svg> Fill in steps</a><a href="DraftVersion.dc.html" class="on"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8l6 6v4"/><path d="M14 2v6h6M18.4 13.6a2 2 0 0 1 2.8 2.8L16 21.6l-3.6.9.9-3.6z"/></svg> Form and documents</a><a href="DraftHistory.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l4 2"/></svg> History</a></nav>
+</div>
+
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start">
+<section class="card" style="overflow: hidden">
+<div style="padding: 20px 22px 4px"><h2 style="margin: 0; font-size: 22px; font-weight: 800; display: flex; align-items: center; gap: 10px"><span class="ic i-navy" style="width: 30px; height: 30px; border-radius: 9px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8l6 6v4"/><path d="M14 2v6h6M18.4 13.6a2 2 0 0 1 2.8 2.8L16 21.6l-3.6.9.9-3.6z"/></svg></span>Tender details</h2><p style="margin: 6px 0 0; font-size: 13.5px; color: #64625D">Each value shows where it came from. Change anything that is wrong, then save.</p></div>
+<div style="padding: 0 22px 8px">
+<div class="gh">1 · Tender identity</div>
+<div class="kv"><span>E-tender notice number</span><span class="v"><input class="inp" value="19" style="max-width: 120px"><span class="src s-you"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="8" r="4"/><path d="M2 21v-1a6 6 0 0 1 9.5-4.9M18.4 13.6a1.9 1.9 0 0 1 2.7 2.7L16 21.4l-3.4.8.8-3.4z"/></svg> You</span></span></div>
+<div class="kv"><span>Financial year</span><span class="v"><input class="inp" value="2026-27" style="max-width: 120px"><span class="src s-tpl"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18zM6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2M10 6h4M10 10h4M10 14h4M10 18h4"/></svg> Template</span></span></div>
+<div class="kv"><span>Estimate number</span><span class="v"><input class="inp" value="1102/2026-27" style="max-width: 180px"><span class="src s-you"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="8" r="4"/><path d="M2 21v-1a6 6 0 0 1 9.5-4.9M18.4 13.6a1.9 1.9 0 0 1 2.7 2.7L16 21.4l-3.4.8.8-3.4z"/></svg> You</span></span></div>
+<div class="gh">2 · Work details</div>
+<div class="kv"><span>Name of work</span><span class="v"><input class="inp" value="Supply, installation, testing and commissioning of 50 kWp…"><span class="src s-ai"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8h8M7 12h10M7 16h6"/></svg> AI</span></span></div>
+<div class="kv"><span>Time limit for completion (months)</span><span class="v"><input class="inp" value="6" style="max-width: 80px"><span class="src s-you"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="8" r="4"/><path d="M2 21v-1a6 6 0 0 1 9.5-4.9M18.4 13.6a1.9 1.9 0 0 1 2.7 2.7L16 21.4l-3.4.8.8-3.4z"/></svg> You</span></span></div>
+<div class="gh">4 · Cost, deposits and fee</div>
+<div class="kv"><span>Amount put to tender (Rs.)</span><span class="v"><input class="inp mono" value="3240000" style="max-width: 150px"><b style="font-size: 13px">₹32,40,000</b><span class="src s-you"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="8" r="4"/><path d="M2 21v-1a6 6 0 0 1 9.5-4.9M18.4 13.6a1.9 1.9 0 0 1 2.7 2.7L16 21.4l-3.4.8.8-3.4z"/></svg> You</span></span></div>
+<div class="kv"><span>Earnest money deposit (Rs.)</span><span class="v"><input class="inp mono" value="32400" style="max-width: 150px"><b style="font-size: 13px">₹32,400</b><span class="src s-tpl"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18zM6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2M10 6h4M10 10h4M10 14h4M10 18h4"/></svg> Template</span></span></div>
+<div class="kv"><span>Tender fee (Rs.)</span><span class="v"><input class="inp mono" value="590" style="max-width: 150px"><b style="font-size: 13px">₹590</b><span class="src s-tpl"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18zM6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2M10 6h4M10 10h4M10 14h4M10 18h4"/></svg> Template</span></span></div>
+<div class="gh">5 · Dates</div>
+<div class="kv"><span>Tender submission ends</span><span class="v"><input class="inp" value="05-01-2027  17:00" style="max-width: 190px"><span class="src s-you"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="8" r="4"/><path d="M2 21v-1a6 6 0 0 1 9.5-4.9M18.4 13.6a1.9 1.9 0 0 1 2.7 2.7L16 21.4l-3.4.8.8-3.4z"/></svg> You</span></span></div>
+<div class="kv"><span>Tender opening, date and time</span><span class="v"><input class="inp" value="07-01-2027  11:00" style="max-width: 190px"><span class="src s-tpl"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18zM6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2M10 6h4M10 10h4M10 14h4M10 18h4"/></svg> Template</span></span></div>
+</div>
+<div style="display: flex; align-items: center; gap: 14px; padding: 14px 22px; border-top: 1px solid #E4E2DD; background: #F1F0EC"><span class="btn" style="height: 44px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg> Save changes</span><span style="display: flex; gap: 6px; align-items: center; color: #1E7B45; font-size: 13px; font-weight: 600"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m8 12 3 3 5-6"/></svg> Saved</span></div>
+</section>
+
+<section class="card" style="overflow: hidden">
+<div style="padding: 20px 22px 4px"><h2 style="margin: 0; font-size: 22px; font-weight: 800; display: flex; align-items: center; gap: 10px"><span class="ic i-gold" style="width: 30px; height: 30px; border-radius: 9px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 2H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V6z"/><path d="M4 7v13a2 2 0 0 0 2 2h10M10 9h6M10 13h6"/></svg></span>Documents</h2><p style="margin: 6px 0 0; font-size: 13.5px; color: #64625D">Makes the DTP (about 100 pages), the 2-page notice and the BOQ (NIC .xls) from the division's approved template.</p></div>
+<div style="padding: 6px 22px 22px; display: flex; flex-direction: column; gap: 14px">
+<div class="ds" style="height: 220px; background: radial-gradient(ellipse at 50% 60%, #E8EDF4 0%, rgba(232,237,244,0) 70%)">
+<div class="ds-shadow" style="background: rgba(31,58,95,.22)"></div>
+<div class="ds-in" style="width: 120px; height: 160px">
+<div class="sh" style="transform: translate3d(6px, 5px, 0)"><div class="hd"><i></i>BOQ</div><div class="ln"></div><div class="ln"></div></div>
+<div class="sh" style="transform: translate3d(3px, 2px, 0)"><div class="hd"><i></i>Notice</div><div class="ln"></div><div class="ln"></div></div>
+<div class="sh"><div class="hd"><i></i>Draft Tender Paper</div><span class="tv">NOTICE NO. 19/2026-27</span><div class="ln"></div><span class="tv" style="color: #1E1E1C">SOLAR ROOFTOP 50 KWP…</span><div class="ln" style="width: 70%"></div><span class="tv">₹32,40,000</span><div class="ln"></div></div>
+</div>
+<div class="stamp" style="color: #1F3A5F; right: 14%">Documents made</div>
+</div>
+<div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap"><span class="btn2" style="height: 44px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 15h6M13 12l3 3-3 3"/></svg> Generate again</span><span style="font-size: 13px; color: #64625D">Version 2 already uses these values.</span></div>
+<div class="note n-ok"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 22h18M6 18v-7M10 18v-7M14 18v-7M18 18v-7M12 2l8 5H4z"/></svg><span style="flex: 1">Added to Tenders as <b class="mono">PWDE-2026-006</b></span><a href="TenderDetail.dc.html" style="color: #155C33; font-weight: 700">Open tender</a></div>
+<div style="font-size: 11px; font-weight: 800; letter-spacing: .1em; color: #64625D; text-transform: uppercase">Versions</div>
+<div style="display: flex; gap: 10px">
+<div class="vch" style="border-color: #2C6E68; background: #E9F0ED; box-shadow: 0 0 0 1px #2C6E68"><span style="display: flex; justify-content: space-between; align-items: center"><b style="font-size: 14px">Version 2</b><span class="chip c-navy">CURRENT</span></span><span style="font-size: 12px; color: #64625D">23-12-2026 16:05</span><span style="font-size: 12px; color: #1E7B45; font-weight: 600">All checks passed</span></div>
+<div class="vch"><span style="display: flex; justify-content: space-between; align-items: center"><b style="font-size: 14px">Version 1</b><span class="chip c-grey">OLDER VALUES</span></span><span style="font-size: 12px; color: #64625D">22-12-2026 12:40</span><span style="font-size: 12px; color: #9A1F18; font-weight: 600">Some checks failed</span></div>
+</div>
+</div>
+</section>
+</div>
+
+<section class="card" style="padding: 22px; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 24px; align-items: start">
+<div style="display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; gap: 14px; align-items: flex-end">
+<a href="#" class="th on"><span style="font: 700 8px 'Noto Sans Mono', monospace; text-transform: uppercase; color: #2C6E68">dtp</span><div class="ln"></div><div class="ln" style="width: 70%"></div><div class="ln"></div><div class="ln" style="width: 50%"></div><b style="margin-top: auto; font-size: 13px">DTP</b></a>
+<a href="#" class="th"><span style="font: 700 8px 'Noto Sans Mono', monospace; text-transform: uppercase; color: #2C6E68">notice</span><div class="ln"></div><div class="ln" style="width: 70%"></div><div class="ln"></div><b style="margin-top: auto; font-size: 13px">Notice</b></a>
+<a href="#" class="th"><span style="font: 700 8px 'Noto Sans Mono', monospace; text-transform: uppercase; color: #2C6E68">boq</span><div class="ln"></div><div class="ln"></div><div class="ln" style="width: 60%"></div><b style="margin-top: auto; font-size: 13px">BOQ</b></a>
+<span style="flex: 1"></span>
+</div>
+<div style="display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; color: #64625D"><span>Draft preview, stamped “DRAFT - NOT APPROVED”.</span><a href="#" style="display: inline-flex; gap: 6px; align-items: center; font-weight: 600">Open in a new tab <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg></a></div>
+<div style="background: linear-gradient(180deg, #D6DCE5, #CBD2DC); border-radius: 14px; padding: 26px; display: flex; justify-content: center">
+<article style="position: relative; overflow: hidden; width: 100%; max-width: 520px; background: #FDFCFA; padding: 38px 42px; box-shadow: 0 24px 40px -20px rgba(15,23,42,.45); font-family: 'Noto Serif', Georgia, serif; font-size: 13px; line-height: 1.75; display: flex; flex-direction: column; gap: 10px; border-radius: 3px">
+<div aria-hidden="true" style="position: absolute; top: 45%; left: -10%; width: 120%; text-align: center; transform: rotate(-24deg); font: 800 34px 'Noto Sans', sans-serif; color: rgba(179,38,30,0.13); letter-spacing: 0.08em; white-space: nowrap">DRAFT - NOT APPROVED</div>
+<b style="text-align: center; color: #1F3A5F">PUBLIC WORKS DEPARTMENT, MAHARASHTRA<br>South Mumbai B-1 (Electrical) Division</b>
+<b style="text-align: center; text-decoration: underline">DRAFT TENDER PAPER</b>
+<span>Name of work: <mark style="background: #EEEBFA; outline: 1px solid #B9AFEA">Supply, installation, testing and commissioning of 50 kWp grid-connected solar rooftop system at Govt. Polytechnic</mark></span>
+<span>Estimated cost: <mark style="background: #E6F4EC; outline: 1px solid #9ACBAE">Rs. 32,40,000/-</mark> · EMD: <mark style="background: #E8EDF4; outline: 1px solid #B5C3D8">Rs. 32,400/-</mark></span>
+<span>Time limit: <mark style="background: #E6F4EC; outline: 1px solid #9ACBAE">6 (six) calendar months</mark> including monsoon.</span>
+<span style="color: #64625D">… page 1 of 104</span>
+</article>
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 16px">
+<div>
+<b style="font-size: 15px">Values inserted · DTP</b><div style="font-size: 12.5px; color: #64625D; margin-top: 2px">Which value went where in this document.</div>
+<div style="border: 1px solid #D9D7D1; border-radius: 12px; overflow: hidden; margin-top: 10px">
+<table class="t"><thead><tr><th style="width: 54px">Page</th><th>Field</th><th>Text inserted</th></tr></thead><tbody>
+<tr><td class="mono">1</td><td>Name of work</td><td style="color: #4A4844">Supply, installation, testing…</td></tr>
+<tr><td class="mono">1</td><td>Amount put to tender</td><td class="mono">Rs. 32,40,000/-</td></tr>
+<tr><td class="mono">5</td><td>Earnest money deposit</td><td class="mono">Rs. 32,400/-</td></tr>
+<tr><td class="mono">17</td><td>Time limit</td><td>6 (six) calendar months</td></tr>
+</tbody></table>
+</div>
+</div>
+<div>
+<b style="font-size: 15px">Checks</b>
+<div style="margin-top: 6px">
+<div class="ck"><span style="color: #1E7B45"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m8 12 3 3 5-6"/></svg></span><span>All values are present · <span style="color: #64625D">All documents</span></span></div>
+<div class="ck"><span style="color: #1E7B45"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m8 12 3 3 5-6"/></svg></span><span>Old tender's details removed · <span style="color: #64625D">DTP</span></span></div>
+<div class="ck"><span style="color: #1E7B45"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m8 12 3 3 5-6"/></svg></span><span>BOQ format unchanged (NIC) · <span style="color: #64625D">BOQ</span></span></div>
+<div class="ck"><span style="color: #1E7B45"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m8 12 3 3 5-6"/></svg></span><span>Estimated cost is the same everywhere · <span style="color: #64625D">All documents</span></span></div>
+<div class="ck"><span style="color: #1E7B45"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m8 12 3 3 5-6"/></svg></span><span>EMD is the same everywhere · <span style="color: #64625D">All documents</span></span></div>
+</div>
+</div>
+<div style="border: 1px solid #E5D3A6; border-radius: 16px; background: linear-gradient(160deg, #FBF6EA, #F7F6F3 70%); padding: 18px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 16px 32px -20px rgba(154,116,37,.5)">
+<div style="display: flex; gap: 12px; align-items: center"><span class="ic i-gold"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></span><div><b style="font-size: 16px">Approve</b><div style="font-size: 12.5px; color: #64625D">After approval the final files can be downloaded.</div></div></div>
+<label style="display: flex; gap: 10px; align-items: center; font-size: 13.5px"><input type="checkbox" style="width: 18px; height: 18px; accent-color: #2C6E68">I have reviewed the DTP, notice and BOQ</label>
+<button disabled style="height: 44px; border: 0; border-radius: 999px; background: #D8D5CF; color: #7A776F; font: 600 14px 'Noto Sans', sans-serif; display: inline-flex; align-items: center; justify-content: center; gap: 8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg> Approve version 2</button>
+</div>
+</div>
+</section>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1660}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

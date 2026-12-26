@@ -112,10 +112,15 @@ class VersionRead(BaseModel):
 
 class HistoryItem(BaseModel):
     at: datetime
-    by: str | None
+    by: str | None  # email
+    by_name: str | None = None
     action: str
     before: dict[str, Any] | None
     after: dict[str, Any] | None
+
+
+class AiState(BaseModel):
+    ai_on: bool  # off: the officer fills the form by hand; text and speech are not read
 
 
 class TranscriptRead(BaseModel):

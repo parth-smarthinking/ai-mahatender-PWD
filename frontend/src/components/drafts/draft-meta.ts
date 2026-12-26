@@ -1,12 +1,9 @@
-import type { Tone } from "@/components/status-badge";
 import { asItems, itemsTotal } from "@/lib/draft-items";
-import { fill, formatINR } from "@/lib/format";
 import type { Draft, DraftTemplate } from "@/lib/drafts-api";
+import { fill, formatDay, formatINR, formatTime } from "@/lib/format";
 
-import type { StackLine } from "./document-stack";
+import type { SheetTexts } from "./document-stack";
 import type { FormField } from "./draft-field";
-
-export const draftTone: Record<Draft["status"], Tone> = { editing: "info", generated: "warning", approved: "success" };
 
 /** A text value of the draft ("" when empty, or for the items table). */
 export function textOf(draft: Draft, name: string): string {
@@ -17,6 +14,22 @@ export function textOf(draft: Draft, name: string): string {
 /** A draft's name in lists and headers: the name of work once it is known. */
 export function draftName(draft: Draft, untitled: string): string {
   return textOf(draft, "name_of_work") || untitled;
+}
+
+/** "South Mumbai Electrical Division - B-1 percentage rate tender" -> "… - B-1", where there is little room. */
+export const shortTitle = (title: string) => title.replace(/^(.* - B-1)\s.*$/, "$1");
+
+/** "25-12-2026 11:20" in India. The form's own dates ("2026-12-11T13:00") are India time already. */
+export function when(iso: string): string {
+  const at = /(Z|[+-]\d{2}:?\d{2})$/.test(iso) ? iso : `${iso}+05:30`;
+  return `${formatDay(at)} ${formatTime(at)}`;
+}
+
+/** "Saved 2 min ago"; after an hour the day and the time. */
+export function savedText(iso: string, now: number, d: { savedNow: string; savedMinutes: string; savedAt: string }): string {
+  const minutes = Math.floor((now - Date.parse(iso)) / 60_000);
+  if (minutes < 1) return d.savedNow;
+  return minutes < 60 ? fill(d.savedMinutes, { n: minutes }) : fill(d.savedAt, { when: when(iso) });
 }
 
 /**
@@ -51,7 +64,7 @@ export function toFormFields(
       confidence: v?.confidence ?? null,
       rows,
       columns: f.columns ?? undefined,
-      suggestion: f.name === "estimated_cost" ? costFromItems(draft, value) : undefined,
+      suggestion: f.name === "estimated_cost" ? costFromItems(draft) : undefined,
       error: error && showError(f.name, rows ? (rows.length ? "rows" : "") : value) ? error : null,
       warnings: draft.warnings.filter((w) => w.field === f.name).map((w) => w.message),
     };
@@ -66,39 +79,41 @@ export function stepOf(template: DraftTemplate | undefined, field: string): numb
 
 /**
  * When the template has a Schedule B (items), the amount put to tender must equal its total
- * rounded to the rupee. Offer that figure for the cost box ("Use the total") when it differs.
+ * rounded to the rupee. The cost box offers that figure ("Use Schedule B total").
  */
-function costFromItems(draft: Draft, current: string): string | undefined {
-  const rows = asItems(draft.fields.items?.value);
-  if (rows.length === 0) return undefined;
-  const { rounded } = itemsTotal(rows);
-  return rounded > 0 && String(rounded) !== current ? String(rounded) : undefined;
+function costFromItems(draft: Draft): string | undefined {
+  const { rounded } = itemsTotal(asItems(draft.fields.items?.value));
+  return rounded > 0 ? String(rounded) : undefined;
 }
 
-/**
- * What the 3D document stack shows for a draft: the three document names (bottom to top),
- * how far the steps are done, the key values "typed" on the top sheet, and the stamp.
- */
+/** What the picture of the three papers shows for a draft, and how many steps are filled. */
 export function stackFor(
   draft: Draft,
   template: DraftTemplate | undefined,
-  labels: { stampDraft: string; status: Record<Draft["status"], string>; summary: string },
+  labels: { stampDraft: string; notice: string; estimate: string; status: Record<Draft["status"], string>; summary: string },
 ) {
   const steps = template?.steps ?? [];
   const done = steps.filter((st) => st.fields.every((f) => !draft.errors[f])).length;
-  const label = (name: string) => template?.fields.find((f) => f.name === name)?.label ?? name;
-  const lines: StackLine[] = [];
-  for (const name of ["notice_no", "estimate_no", "name_of_work"]) {
-    const v = textOf(draft, name);
-    if (v) lines.push({ label: label(name), value: v });
-  }
-  const cost = textOf(draft, "estimated_cost");
-  if (/^\d+$/.test(cost)) lines.push({ label: label("estimated_cost"), value: formatINR(Number(cost)) });
+  const [notice, year, estimate, cost] = ["notice_no", "financial_year", "estimate_no", "estimated_cost"].map((n) => textOf(draft, n));
   const docs = template?.documents;
+  const plain = (title: string) => title.replace(/\s*\(.*\)$/, "");
+  const boqVersion = /\d+\.\d+/.exec(docs?.boq ?? "")?.[0];
+  const sheets: SheetTexts = {
+    boq: boqVersion ? `BOQ · v${boqVersion}` : "BOQ",
+    notice: plain(docs?.notice ?? "Notice"),
+    dtp: plain(docs?.dtp ?? "DTP"),
+    lines: [
+      notice && fill(labels.notice, { n: [notice, year].filter(Boolean).join("/") }),
+      estimate && fill(labels.estimate, { n: estimate }),
+    ].filter(Boolean),
+    work: textOf(draft, "name_of_work"),
+    cost: /^\d+$/.test(cost) ? formatINR(Number(cost)) : "",
+  };
   return {
-    docs: [docs?.boq ?? "BOQ", docs?.notice ?? "Notice", docs?.dtp ?? "DTP"] as [string, string, string],
-    progress: steps.length ? done / steps.length : 0,
-    lines,
+    sheets,
+    done,
+    total: steps.length,
+    documents: docs ? [docs.dtp, docs.notice, docs.boq] : [],
     state: draft.status,
     stamp: draft.status === "editing" ? labels.stampDraft : labels.status[draft.status],
     summary: fill(labels.summary, { done, total: steps.length, status: labels.status[draft.status] }),

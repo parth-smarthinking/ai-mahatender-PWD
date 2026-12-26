@@ -4,7 +4,7 @@ import uuid
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 from typing import Any
 
@@ -14,7 +14,9 @@ from sqlalchemy import event, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import (
+    AuditLog,
     Bid,
+    BidShortfall,
     BidStatus,
     Company,
     Criterion,
@@ -23,9 +25,12 @@ from app.models import (
     Department,
     Document,
     DocumentStatus,
+    DraftStatus,
+    EmailStatus,
     ResultStatus,
     Tender,
     TenderChecklist,
+    TenderDraft,
     TenderStatus,
     UserRole,
 )
@@ -36,6 +41,7 @@ from app.modules.evaluation.validity import (
     technical_revision,
 )
 from app.modules.pricing.sheet import rank, ranked_entry
+from app.modules.tenders.facts import IST
 from tests.helpers import auth, make_department, make_user
 
 API = "/api/v1/dashboard"
@@ -356,15 +362,16 @@ async def test_totals_and_what_waits(
         "pending": 2,
     }
     todo = await get(api, office, "mine", "/attention")
-    assert todo["total"] == totals["attention"] == 3
+    assert todo["total"] == totals["attention"] == 4
     assert [
         (i["kind"], i["company"], i["undecided"], i["percent_below"]) for i in todo["items"]
     ] == [
         ("verify_again", "Firm 2", None, None),
         ("decide", "Firm 5", 2, None),
         ("low_price", "Firm 0", None, "11.0"),
+        ("upload_boq", "Firm 0", None, None),  # the evaluated tender
     ]
-    pages = [await get(api, office, "mine", f"/attention?limit=1&offset={n}") for n in range(4)]
+    pages = [await get(api, office, "mine", f"/attention?limit=1&offset={n}") for n in range(5)]
     assert [p["items"] for p in pages] == [[i] for i in todo["items"]] + [[]]
 
     assert (await get(api, office, "other", "/summary"))["bids"]["total"] == 2
@@ -420,7 +427,10 @@ async def test_a_page_does_not_cost_more_with_more_tenders(
             await get(api, office, "mine", path)
         return len(sent)
 
-    paths = ("/summary", "/attention", "/tenders", "/tenders?limit=5")
+    paths = [
+        *("/summary", "/attention", "/tenders", "/tenders?limit=5&stage=technical"),
+        *("/pipeline", "/dates", "/activity"),
+    ]
     statuses = [BidStatus.QUALIFIED, BidStatus.UNDER_EVALUATION]
     await make_tender(db_session, office["mine"], statuses)
     few = [await cost(path) for path in paths]
@@ -502,10 +512,267 @@ async def test_the_bids_of_one_tender(
     assert hidden.status_code == 404
 
 
-@pytest.mark.parametrize("path", ["/summary", "/attention", "/tenders"])
+@pytest.mark.parametrize(
+    "path", ["/summary", "/attention", "/tenders", "/pipeline", "/dates", "/activity"]
+)
 async def test_only_staff_may_look(
     api: httpx.AsyncClient, office: dict[str, Any], path: str
 ) -> None:
     assert (await api.get(f"{API}{path}")).status_code == 401
     bidder = await api.get(f"{API}{path}", headers=office["headers"]["bidder"])
     assert bidder.status_code == 403
+
+
+# --- the officer's home ------------------------------------------------------------------------
+
+
+def draft(department: Department, notice: str = "", **values: Any) -> TenderDraft:
+    fields = {"notice_no": notice, "name_of_work": "Fire alarm, Worli"}
+    return TenderDraft(
+        **{
+            "id": uuid.uuid4(),
+            "department_id": department.id,
+            "template_key": "south_mumbai_b1_v1",
+            "fields": {k: {"value": v, "source": "officer"} for k, v in fields.items()},
+            **values,
+        }
+    )
+
+
+async def test_what_the_answers_say_so_far(
+    api: httpx.AsyncClient, db_session: AsyncSession, office: dict[str, Any]
+) -> None:
+    s = BidStatus
+    statuses = [s.UNDER_EVALUATION] * 4 + [s.SUBMITTED, s.SHORTFALL, s.WITHDRAWN]
+    made = await make_tender(
+        db_session, office["mine"], [*statuses, s.QUALIFIED, s.QUALIFIED, s.DISQUALIFIED]
+    )
+    bids, (first, second, optional) = made.bids, made.criteria
+    (await result_of(db_session, bids[1], first)).system_status = ResultStatus.UNCLEAR
+    (await result_of(db_session, bids[2], first)).system_status = ResultStatus.UNCLEAR
+    (await result_of(db_session, bids[2], second)).system_status = ResultStatus.NOT_MET
+    (await result_of(db_session, bids[2], second)).officer_status = ResultStatus.MET
+    (await result_of(db_session, bids[3], second)).system_status = ResultStatus.NOT_MET
+    (await result_of(db_session, bids[0], optional)).system_status = ResultStatus.NOT_MET
+    bids[8].verification_dirty = True
+    await db_session.commit()
+
+    tender = (await get(api, office, "mine", "/tenders"))["items"][0]
+    assert tender["so_far"] == {"qualified": 2, "to_check": 4, "not_met": 2, "unchecked": 1}
+    assert sum(tender["so_far"].values()) == tender["bids"]["total"] == 9
+
+
+async def test_what_waits_says_since_when_and_for_what(
+    api: httpx.AsyncClient, db_session: AsyncSession, office: dict[str, Any]
+) -> None:
+    s = BidStatus
+    open_one = await make_tender(db_session, office["mine"], [s.UNDER_EVALUATION, s.SHORTFALL])
+    since = datetime(2026, 1, 2, tzinfo=UTC)
+    (await result_of(db_session, open_one.bids[0], open_one.criteria[0])).evaluated_at = since
+    failed = BidShortfall(bid_id=open_one.bids[1].id, missing=[], email_status=EmailStatus.FAILED)
+    db_session.add(failed)
+
+    done = await make_tender(db_session, office["mine"], [s.QUALIFIED] * 3 + [s.DISQUALIFIED])
+    uploaded = {"rates": [], "total": "990"}
+    done.tender.details = {"price": {"items": [], "bids": {str(done.bids[1].id): uploaded}}}
+    await make_tender(db_session, office["other"], [s.QUALIFIED])
+    await db_session.commit()
+
+    page = await get(api, office, "mine", "/attention")
+    assert [(i["kind"], i["names"], i["missing"]) for i in page["items"]] == [
+        ("decide", ["A", "B"], None),
+        ("upload_boq", ["Firm 0", "Firm 2"], 2),
+        ("letter_failed", [], None),
+    ]
+    assert datetime.fromisoformat(page["items"][0]["since"]) == since
+    assert page["items"][1]["bid_id"] in {str(done.bids[0].id), str(done.bids[2].id)}
+    totals = await get(api, office, "mine", "/summary")
+    assert totals["attention"] == 3
+    assert datetime.fromisoformat(totals["attention_since"]) == since
+
+    # Not before every bid has a result that stands, and not once the bids are ranked
+    done.bids[3].verification_dirty = True
+    failed.resolved_at = datetime.now(UTC)
+    await db_session.commit()
+    kinds = [i["kind"] for i in (await get(api, office, "mine", "/attention"))["items"]]
+    assert kinds == ["verify_again", "decide"]
+    done.bids[3].verification_dirty = False
+    done.tender.details = {"price": {"items": [], "bids": {}, "ranked": {"order": []}}}
+    await db_session.commit()
+    kinds = [i["kind"] for i in (await get(api, office, "mine", "/attention"))["items"]]
+    assert kinds == ["decide"]
+
+
+async def test_where_every_tender_stands(
+    api: httpx.AsyncClient, db_session: AsyncSession, office: dict[str, Any]
+) -> None:
+    empty = (await get(api, office, "mine", "/pipeline"))["stages"]
+    assert [(s["stage"], s["total"], s["newest"]) for s in empty] == [
+        (name, 0, []) for name in ("drafting", "bids_open", "technical", "prices", "awarded")
+    ]
+
+    mine, soon = office["mine"], datetime.now(UTC) + timedelta(days=9)
+    past = soon - timedelta(days=30)
+    working, approved = draft(mine, "24"), draft(mine, "19", status=DraftStatus.APPROVED)
+    unnamed = draft(mine, " ", updated_at=datetime(2020, 1, 1, tzinfo=UTC))
+    db_session.add_all([working, approved, unnamed, draft(office["other"], "7")])
+    await db_session.flush()
+
+    made = datetime(2026, 1, 1, tzinfo=UTC)
+
+    async def add(name: str, statuses: list[BidStatus], **values: Any) -> None:
+        nonlocal made
+        made += timedelta(hours=1)
+        await make_tender(db_session, mine, statuses, reference_no=name, created_at=made, **values)
+
+    price = {"price": {"items": [], "bids": {"x": {"total": "1"}}}}
+    await add("DRAFTED", [], draft_id=working.id, bid_submission_end=soon)
+    await add("OPEN/1", [], draft_id=approved.id, bid_submission_end=soon)
+    await add("OPEN/2", [BidStatus.WITHDRAWN], bid_submission_end=soon)
+    await add("OPEN/3", [], details={"price": {"items": [], "bids": {}}})
+    await add("CLOSED", [], bid_submission_end=past)
+    await add("BIDS IN", [BidStatus.SUBMITTED], bid_submission_end=soon)
+    await add("PRICED", [BidStatus.QUALIFIED], details=price)
+    await add("AWARDED", [BidStatus.QUALIFIED], details=price, status=TenderStatus.AWARDED)
+    await add("CANCELLED", [BidStatus.QUALIFIED], status=TenderStatus.CANCELLED)
+    await make_tender(db_session, office["other"], [])
+
+    stages = (await get(api, office, "mine", "/pipeline"))["stages"]
+    assert [(s["stage"], s["total"], [i["reference"] for i in s["newest"]]) for s in stages] == [
+        ("drafting", 2, ["24", None]),
+        ("bids_open", 3, ["OPEN/3", "OPEN/2"]),
+        ("technical", 2, ["BIDS IN", "CLOSED"]),
+        ("prices", 1, ["PRICED"]),
+        ("awarded", 1, ["AWARDED"]),
+    ]
+    assert stages[0]["newest"][0] == {
+        "id": str(working.id),
+        "reference": "24",
+        "title": "Fire alarm, Worli",
+    }
+    for stage, total in (("bids_open", 3), ("technical", 2), ("prices", 1)):
+        assert (await get(api, office, "mine", f"/tenders?stage={stage}"))["total"] == total
+
+
+async def test_the_coming_dates(
+    api: httpx.AsyncClient, db_session: AsyncSession, office: dict[str, Any]
+) -> None:
+    mine, today = office["mine"], datetime.now(IST).date()
+
+    def day(n: int) -> date:
+        return today + timedelta(days=n)
+
+    def at(n: int, hour: int) -> datetime:
+        return datetime.combine(day(n), datetime.min.time(), IST) + timedelta(hours=hour)
+
+    long_ago = datetime.now(UTC) - timedelta(days=40)
+    paper_ = {
+        "prebid": f"{day(3):%d.%m.%Y} @ 12.00 hrs, Bandra",
+        "opening_at": f"{day(12)}T11:00",
+        "financial_opening_at": f"{day(30)}T11:00",
+    }
+    await make_tender(
+        db_session,
+        mine,
+        [],
+        reference_no="A",
+        bid_submission_end=at(9, 23),
+        details={"from_draft": paper_},
+        created_at=long_ago,
+    )
+    odd = {"prebid": "Not Applicable", "opening_at": "to be decided"}
+    await make_tender(db_session, mine, [], reference_no="B", details={"from_draft": odd})
+    one = {"prebid": f"{day(-1):%d/%m/%Y}", "opening_at": f"{today}T00:30"}
+    made = await make_tender(
+        db_session,
+        mine,
+        [BidStatus.SHORTFALL] * 3,
+        reference_no="C",
+        bid_submission_end=at(-1, 23),
+        details={"from_draft": one},
+    )
+    for bid, due, resolved in zip(
+        made.bids, (day(2), day(2), day(-1)), (None, datetime.now(UTC), None), strict=True
+    ):
+        db_session.add(BidShortfall(bid_id=bid.id, missing=[], reply_by=due, resolved_at=resolved))
+    unapproved = draft(mine, "1")
+    db_session.add(unapproved)
+    await db_session.flush()
+    for values in ({"status": TenderStatus.CANCELLED}, {"draft_id": unapproved.id}):
+        await make_tender(db_session, mine, [], bid_submission_end=at(5, 12), **values)
+    await make_tender(db_session, office["other"], [], bid_submission_end=at(5, 12))
+    await db_session.commit()
+
+    items = (await get(api, office, "mine", "/dates"))["items"]
+    assert [(i["kind"], i["reference_no"], i["days_left"], i["is_new"]) for i in items] == [
+        ("opening", "C", 0, True),
+        ("shortfall_reply", "C", 2, True),
+        ("prebid", "A", 3, False),
+        ("bid_end", "A", 9, False),
+        ("technical_opening", "A", 12, False),
+    ]
+    assert items[1]["company"] == "Firm 0" and items[1]["at"] is None
+    assert items[1]["on"] == day(2).isoformat()
+    assert datetime.fromisoformat(items[3]["at"]) == at(9, 23)
+    assert items[2]["at"] is None  # written in words: only the day is sure
+    month = (await get(api, office, "mine", "/dates?days=30"))["items"]
+    assert [i["kind"] for i in month][-1] == "price_opening"
+
+
+async def test_what_was_done_lately(
+    api: httpx.AsyncClient, db_session: AsyncSession, office: dict[str, Any]
+) -> None:
+    me = await make_user(db_session, "me@pwd.test", UserRole.TENDER_OFFICER, office["mine"])
+    office["headers"]["me"] = await auth(api, "me@pwd.test")
+    made = await make_tender(db_session, office["mine"], [BidStatus.QUALIFIED], reference_no="A")
+    hidden = await make_tender(db_session, office["other"], [])
+    files = [
+        paper(made.tender, None, bid_id=made.bids[0].id, quality={"pages": n}) for n in (24, 3)
+    ]
+    working = draft(office["mine"], "24")
+    db_session.add_all([*files, working])
+    await db_session.flush()
+
+    minute = 0
+
+    def log(action: str, about: uuid.UUID, actor: Any = None, **after: Any) -> None:
+        nonlocal minute
+        minute += 1
+        db_session.add(
+            AuditLog(
+                action=action,
+                entity_type={"checklist": "tender", "price": "tender"}.get(
+                    kind := action.split(".")[0], kind
+                ),
+                entity_id=about,
+                actor_user_id=actor.id if actor else None,
+                after=after or None,
+                created_at=datetime(2026, 1, 1, 10, minute, tzinfo=UTC),
+            )
+        )
+
+    log("tender_draft.generated", working.id, me, version=3)
+    log("price.ranked", made.tender.id)
+    log("price.ranked", hidden.tender.id)
+    log("checklist.confirmed", made.tender.id, me, version=2)
+    log("bid.finalized", made.bids[0].id, me, status="qualified")
+    log("document.identified_by_ai", files[1].id)
+    log("document.identified_by_ai", files[0].id)  # the same bidder: the newest is shown
+    log("document.downloaded", files[0].id, me)
+    log("checklist.confirmed", uuid.uuid4(), me, version=1)  # deleted since
+    await db_session.commit()
+
+    items = (await get(api, office, "me", "/activity?limit=5"))["items"]
+    names = ("kind", "company", "reference_no", "notice_no", "number", "status", "by_me")
+    assert [tuple(i[n] for n in names) for i in items] == [
+        ("ai_read", "Firm 0", "A", None, 24, None, False),
+        ("finalized", "Firm 0", "A", None, None, "qualified", True),
+        ("checklist_confirmed", None, "A", None, 2, None, True),
+        ("ranked", None, "A", None, None, None, False),
+        ("draft_saved", None, None, "24", 3, None, True),
+    ]
+    assert items[0]["by"] is None and items[1]["by"] == me.full_name
+    assert len((await get(api, office, "me", "/activity"))["items"]) == 4
+    assert [i["kind"] for i in (await get(api, office, "other", "/activity"))["items"]] == [
+        "ranked"
+    ]

@@ -1,11 +1,13 @@
-import { ExternalLink } from "lucide-react";
 import { notFound } from "next/navigation";
 
-import { IdTag, PageHeader } from "@/components/page-header";
-import { MarkedPage } from "@/components/verification/marked-page";
+import { DocViewer } from "@/components/bid/doc-viewer";
+import type { PageMark } from "@/components/bid/page-sheet";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
+import { getBidEvaluation } from "@/lib/evaluation-api";
 import { fill } from "@/lib/format";
 import { getDocument } from "@/lib/tenders-api";
+
+import "@/components/bid/bid.css";
 
 type Props = PageProps<"/[lang]/officer/tenders/[id]/view/[docId]">;
 
@@ -13,44 +15,50 @@ export async function generateMetadata({ params }: Props) {
   return { title: (await getDocument((await params).docId))?.original_filename ?? "Document" };
 }
 
-/** One page of a tender's or bidder's file (?page=), with the matched words (?words=, ?value=) in yellow. */
+/** "0.1,0.2,0.3,0.4": left, top, right, bottom as shares of the page. */
+function boxFrom(text: string | string[] | undefined): PageMark["boxes"] | undefined {
+  const [left, top, right, bottom, ...more] = String(text ?? "").split(",").map(Number);
+  const fits = [left, top, right, bottom].every((n) => n >= 0 && n <= 1) && left < right && top < bottom;
+  return fits && more.length === 0 ? [[left, top, right, bottom]] : undefined;
+}
+
+/** One page of a tender's or bidder's file (?page=), with the matched words (?words=, ?value=)
+ *  or one place (?box=) in yellow. */
 export default async function ViewPage({ params, searchParams }: Props) {
   const [{ id, docId }, query, dict, locale] = await Promise.all([params, searchParams, getDictionary(), getLocale()]);
   const doc = await getDocument(docId);
   if (!doc) notFound();
-  const page = Math.max(1, Math.trunc(Number(query.page)) || 1);
+  const bid = doc.bid_id ? await getBidEvaluation(id, doc.bid_id) : undefined;
+  const t = dict.bidPage.viewer;
+  const total = doc.quality.pages ?? 1;
+  const page = Math.min(Math.max(1, Math.trunc(Number(query.page)) || 1), Math.max(1, total));
   const words = [query.words ?? []].flat();
   const values = [query.value ?? []].flat();
-  const wanted = words.length > 0 ? words : values;
-  const v = dict.flow.viewer;
-  const b = dict.flow.board;
+  const type = doc.doc_type ? (dict.docTypes[doc.doc_type as keyof typeof dict.docTypes] ?? doc.doc_type) : null;
+  const base = `/${locale}/officer/tenders/${id}`;
   return (
-    <>
-      <PageHeader
-        back={{ href: `/${locale}/officer/tenders/${id}`, label: v.backToTender }}
-        eyebrow={<IdTag>{fill(dict.decision.page, { n: page })}</IdTag>}
-        title={doc.original_filename}
-        actions={
-          <a href={`/api/documents/${doc.id}/download?view=1#page=${page}`} target="_blank" rel="noopener"
-            className="inline-flex items-center gap-1 text-sm text-primary underline">
-            <ExternalLink className="size-4" aria-hidden />{v.original}
-          </a>
-        }
-      />
-      <div className="space-y-4">
-        {wanted.length > 0 && (
-          <section className="space-y-2 rounded-2xl border bg-card p-4">
-            <h2 className="text-sm font-medium text-muted-foreground">{v.lookingFor}</h2>
-            <ul className="space-y-1.5">
-              {wanted.map((text, i) => (
-                <li key={i} className="text-[15px] break-words"><mark className="rounded-sm bg-yellow-200 px-1 text-foreground">{text}</mark></li>
-              ))}
-            </ul>
-          </section>
-        )}
-        <MarkedPage key={`${page} ${words.join(" ")} ${values.join(" ")}`} documentId={doc.id} page={page} words={words} values={values} labels={v}
-          pageLabels={{ page: b.bidderPage, previous: b.previous, next: b.next, larger: b.larger, smaller: b.smaller, failed: b.pageFailed }} />
-      </div>
-    </>
+    <DocViewer
+      key={`${page} ${words.join(" ")} ${values.join(" ")} ${query.box}`}
+      documentId={doc.id}
+      filename={doc.original_filename}
+      info={[type, bid?.company, total === 1 ? t.onePage : fill(t.pageCount, { n: total }), doc.quality.needs_ocr && t.scanned].filter(Boolean).join(" · ")}
+      back={doc.bid_id ? { href: `${base}/bids/${doc.bid_id}`, label: bid && bid.results.length > 0 ? t.backToResults : dict.flow.viewer.back } : { href: base, label: dict.flow.viewer.backToTender }}
+      pages={Array.from({ length: total }, (_, i) => i + 1)}
+      total={total}
+      firstPage={page}
+      type={
+        <label className="bd-field">
+          {t.type}
+          <select suppressHydrationWarning disabled className="bd-typeSelect"><option>{type ?? "–"}</option></select>
+        </label>
+      }
+      matched={{ words, values }}
+      boxes={boxFrom(query.box)}
+      fields={{}}
+      texts={t}
+      board={dict.flow.board}
+      viewer={dict.flow.viewer}
+      errors={dict.actionErrors}
+    />
   );
 }

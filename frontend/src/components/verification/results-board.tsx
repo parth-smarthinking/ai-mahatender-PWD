@@ -1,16 +1,13 @@
 "use client";
 
-import {
-  AlertCircle, Check, ChevronDown, ChevronLeft, ChevronRight, CircleAlert, CircleCheck, CircleX, ExternalLink, FileText,
-  Loader2, MessageCircleQuestion, Minus, Sparkles, X,
-} from "lucide-react";
 import { useActionState, useState } from "react";
 
-import { Pill, ResultBadge } from "@/components/status-badge";
-import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
-import { MarkedPage, type MarkLabels } from "@/components/verification/marked-page";
+import { Refused, type ActionErrors } from "@/components/bid/bid-action";
+import { BidIcon } from "@/components/bid/icons";
+import { PassAll } from "@/components/bid/pass-all";
+import { SidePage } from "@/components/bid/side-page";
 import { QuestionForm } from "@/components/verification/question-form";
+import type { Dictionary } from "@/i18n/dictionaries";
 import { decideCriterion, type ActionState } from "@/lib/evaluation-actions";
 import type { Question } from "@/lib/evaluation-api";
 import { fill } from "@/lib/format";
@@ -24,6 +21,7 @@ const AREAS: Area[] = ["legal", "work", "finance", "resources"];
 export interface Place {
   document_id: string;
   page: number | null;
+  pages?: number; // of the file, if known
   label: string; // "file.pdf · Page 12"
   to?: number; // its last page, if it has several
   name?: string; // what was checked there: "Valid up to"
@@ -57,21 +55,32 @@ export interface BoardItem {
   possible: boolean; // only places to look, found by kind of document: no proof
   tender: Place | null; // the tender page that asks for it
   questions: Question[];
-  conditions: Condition[]; // empty if the rule has only one
+  conditions: Condition[]; // empty if the rule has none to show
   version: string; // a new one gives fresh forms
 }
 
-type Labels = Record<
-  | "conditions" | "found" | "needed" | "todo" | "todoHint" | "todoDone" | "passed" | "passedHint" | "decided" | "all" | "byAi" | "larger" | "smaller" | "pageFailed" | "tenderPage" | "bidderPage"
-  | "previous" | "next" | "newTab" | "pickOne" | "noPages" | "pass" | "fail" | "ask" | "notApplicable" | "reasonLabel" | "reasonHint" | "save"
-  | "cancel" | "checkedPage" | "changeAnswer" | "possible" | "bidderPages" | "checked" | "doubtful" | "notRead" | "changed" | "note" | "yourAnswer" | "earlierAnswer" | "asked" | "optional" | "ok" | "failed" | "review" | "tooShort",
-  string
->;
+export interface BoardTexts {
+  t: Dictionary["bidPage"]["results"];
+  b: Dictionary["flow"]["board"];
+  viewer: Dictionary["flow"]["viewer"];
+  statuses: Record<Status, string>;
+  questions: React.ComponentProps<typeof QuestionForm>["labels"];
+  note: string;
+  tooShort: string;
+}
 
 const fine = (s: Status) => s === "MET" || s === "NOT_APPLICABLE";
 // An answer given before the system's changed is an old one: the system's counts until the officer
 // looks again. It never turns an officer's "no" into a pass by itself.
 const now = (i: BoardItem): Status => (!i.changed ? i.final : fine(i.system) && !fine(i.final) ? "UNCLEAR" : i.system);
+const waits = (i: BoardItem) => !i.decided && (!fine(i.system) || i.changed);
+
+const LOOK = {
+  MET: { icon: "pass", colour: "text-[#155c33]", tag: "bd-tagPass", sign: "✓" },
+  NOT_MET: { icon: "fail", colour: "text-[#9a1f18]", tag: "bd-tagFail", sign: "✕" },
+  UNCLEAR: { icon: "review", colour: "text-[#7a4d00]", tag: "bd-tagReview", sign: "!" },
+  NOT_APPLICABLE: { icon: "none", colour: "text-[#64625d]", tag: "bd-tagNone", sign: "–" },
+} as const;
 
 function areaStatus(items: BoardItem[]): Status {
   const needed = items.filter((i) => i.mandatory);
@@ -88,26 +97,18 @@ export function ResultsBoard({
   items,
   fields,
   canDecide,
-  labels,
-  markLabels,
-  areaLabels,
-  statusLabels,
-  questionLabels,
+  texts,
   errors,
 }: {
   items: BoardItem[];
   fields: Record<string, string>;
   canDecide: boolean;
-  labels: Labels;
-  markLabels: MarkLabels;
-  areaLabels: Record<Area, string>;
-  statusLabels: Record<Status, string>;
-  questionLabels: React.ComponentProps<typeof QuestionForm>["labels"];
-  errors: Record<NonNullable<ActionState["error"]>, string>;
+  texts: BoardTexts;
+  errors: ActionErrors;
 }) {
+  const { t, b, viewer, statuses } = texts;
   const href = (p: Place) => pageLink(fields.locale, fields.tender_id, p, p.words, p.values);
-  const open = (i: BoardItem) => !i.decided && (!fine(i.system) || i.changed);
-  const left = (a: Area) => items.filter((i) => i.area === a && open(i)).length;
+  const left = (a: Area) => items.filter((i) => i.area === a && waits(i)).length;
   // One area at a time: every requirement is in exactly one, so nothing is listed twice.
   const [chosen, setArea] = useState<Area | null>(null);
   const area = chosen ?? AREAS.find((a) => left(a) > 0) ?? AREAS.find((a) => items.some((i) => i.area === a)) ?? "legal";
@@ -116,7 +117,7 @@ export function ResultsBoard({
   const [place, setPlace] = useState<{ item: string; index: number } | null>(null); // -1: the tender page
 
   const shown = items.filter((i) => i.area === area);
-  const todo = shown.filter(open);
+  const todo = shown.filter(waits);
   const passed = shown.filter((i) => !i.decided && fine(i.system) && !i.changed);
   const decided = shown.filter((i) => i.decided);
   // After a decision the item leaves the list and the next one opens by itself.
@@ -132,9 +133,7 @@ export function ResultsBoard({
       index={index}
       fields={fields}
       canDecide={canDecide}
-      labels={labels}
-      statusLabels={statusLabels}
-      questionLabels={questionLabels}
+      texts={texts}
       errors={errors}
       onOpen={() => { setArea(area); setPicked(item.id); setPlace({ item: item.id, index: 0 }); }}
       onPlace={(n) => { setArea(area); setPicked(item.id); setPlace({ item: item.id, index: n }); }}
@@ -143,255 +142,218 @@ export function ResultsBoard({
   );
 
   return (
-    <div className="space-y-6">
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4" role="group" aria-label={labels.all}>
+    <>
+      <div className="bd-areas" role="group" aria-label={b.all}>
         {AREAS.map((a) => {
           const own = items.filter((i) => i.area === a);
           const n = (s: Status) => own.filter((i) => now(i) === s).length;
           const status = areaStatus(own);
           const asked = own.filter((i) => i.decided && i.final === "UNCLEAR").length; // answered: "Ask bidder"
           const review = n("UNCLEAR") - asked;
+          const waiting = own.filter((i) => !i.decided);
+          const doubtful = waiting.filter((i) => i.system === "UNCLEAR");
+          const counts = [
+            n("NOT_MET") > 0 && fill(b.failed, { n: n("NOT_MET") }),
+            review > 0 && fill(t.inReview, { n: review }),
+            asked > 0 && fill(b.asked, { n: asked }),
+            n("MET") > 0 && fill(b.ok, { n: n("MET") }),
+            n("NOT_APPLICABLE") > 0 && fill(t.notApplicable, { n: n("NOT_APPLICABLE") }),
+          ].filter(Boolean).join(" · ");
           return (
-            <button suppressHydrationWarning key={a} type="button" aria-pressed={area === a} disabled={own.length === 0}
-              onClick={() => { setArea(a); setPicked(null); }}
-              className={cn(
-                "space-y-2 rounded-2xl border-2 bg-card p-4 text-left transition-colors hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none disabled:opacity-50",
-                area === a ? "border-primary" : status === "NOT_MET" ? "border-danger/50" : status === "UNCLEAR" ? "border-warning/50" : "border-success/50",
-              )}>
-              <span className="block text-base font-semibold">{areaLabels[a]}</span>
-              {own.length > 0 && <ResultBadge status={status} label={status === "UNCLEAR" && review === 0 ? labels.ask : statusLabels[status]} />}
-              <span className="flex flex-wrap gap-x-3 text-sm text-muted-foreground">
-                {n("MET") > 0 && <span className="text-success">{fill(labels.ok, { n: n("MET") })}</span>}
-                {n("NOT_MET") > 0 && <span className="text-danger">{fill(labels.failed, { n: n("NOT_MET") })}</span>}
-                {review > 0 && <span className="text-warning">{fill(labels.review, { n: review })}</span>}
-                {asked > 0 && <span className="text-warning">{fill(labels.asked, { n: asked })}</span>}
+            <div key={a} className="bd-area" data-current={area === a}>
+              <button suppressHydrationWarning type="button" aria-pressed={area === a} disabled={own.length === 0} onClick={() => { setArea(a); setPicked(null); }}>
+                <b>{b.areas[a]}</b>
+                {own.length > 0 && (
+                  <span className={cn("bd-result", LOOK[status].tag)}>
+                    <span aria-hidden>{LOOK[status].sign}</span> {status === "UNCLEAR" && review === 0 ? b.ask : statuses[status]}
+                  </span>
+                )}
+              </button>
+              <span className="bd-counts">
+                {own.length === 0 ? t.noItems : counts}
+                {canDecide && doubtful.length > 0 && waiting.length > 1 && !waiting.some((i) => i.system === "NOT_MET") && (
+                  <>
+                    {" · "}
+                    <PassAll key={waiting.map((i) => i.id).join()} fields={fields} texts={t} board={b} errors={errors}
+                      clear={waiting.filter((i) => i.system === "MET").map((i) => i.id)}
+                      doubtful={waiting.filter((i) => i.system !== "MET").map((i) => ({ id: i.id, title: i.title }))} />
+                  </>
+                )}
               </span>
-            </button>
+            </div>
           );
         })}
       </div>
-      <div className="grid items-start gap-6 lg:grid-cols-2">
-        <div className="min-w-0 space-y-6">
-          <section className="space-y-3" aria-live="polite">
-            <h2 className="text-lg font-semibold">{areaLabels[area]} · {fill(labels.todo, { n: todo.length })}</h2>
-            {todo.length === 0 ? (
+
+      <div className="bd-desk">
+        <div className="flex min-w-0 flex-col gap-4">
+          <section aria-live="polite" className="flex flex-col gap-2">
+            <h3 className="text-[1rem] font-bold">{b.areas[area]} · {fill(b.todo, { n: todo.length })}</h3>
+            {todo.length > 0 ? (
               <>
-                <p className="flex items-center gap-2 text-success"><CircleCheck className="size-5" aria-hidden />{labels.todoDone}</p>
-                {nextArea && (
-                  <Button type="button" variant="outline" onClick={() => { setArea(nextArea); setPicked(null); }}>
-                    {areaLabels[nextArea]} ({left(nextArea)})<ChevronRight className="size-4" aria-hidden />
-                  </Button>
-                )}
+                <p className="bd-hint">{b.todoHint}</p>
+                <ol className="mt-1 flex flex-col gap-2">{todo.map(row)}</ol>
               </>
             ) : (
-              <>
-                <p className="text-sm text-muted-foreground">{labels.todoHint}</p>
-                <ol className="space-y-2">{todo.map(row)}</ol>
-              </>
+              <p className="bd-hint">
+                {b.todoDone}{" "}
+                {nextArea && (
+                  <button type="button" className="rg-link font-semibold" onClick={() => { setArea(nextArea); setPicked(null); }}>
+                    {b.areas[nextArea]} ({left(nextArea)}) ›
+                  </button>
+                )}
+              </p>
             )}
           </section>
-          {passed.length > 0 && (
-            <Group title={fill(labels.passed, { n: passed.length })} hint={labels.passedHint} open={passed.some((i) => i.id === current?.id)}>
-              {passed.map(row)}
-            </Group>
-          )}
-          {decided.length > 0 && (
-            <Group title={fill(labels.decided, { n: decided.length })} open={decided.some((i) => i.id === current?.id)}>
-              {decided.map(row)}
-            </Group>
-          )}
+          <Group title={fill(b.passed, { n: passed.length })} open={passed.some((i) => i.id === current?.id)}
+            count={passed.length > 0 ? fill(b.ok, { n: passed.length }) : undefined} hint={passed.length > 0 ? b.passedHint : undefined}>
+            {passed.map(row)}
+          </Group>
+          <Group title={fill(b.decided, { n: decided.length })} open={decided.some((i) => i.id === current?.id)}>
+            {decided.map(row)}
+          </Group>
         </div>
 
-        <div className="min-w-0 lg:sticky lg:top-4">
+        <div className="bd-beside">
           {view ? (
-            <div className="space-y-2">
-              <div className="flex flex-wrap items-center gap-2">
-                <FileText className="size-5 shrink-0 text-muted-foreground" aria-hidden />
-                <p className="min-w-0 flex-1 truncate font-medium" title={view.label}>
-                  {view === current?.tender ? `${labels.tenderPage}: ` : ""}{view.label}
-                </p>
-                <a href={href(view)} target="_blank" rel="noopener" className="inline-flex items-center gap-1 text-sm text-primary underline">
-                  <ExternalLink className="size-4" aria-hidden />{labels.newTab}
-                </a>
-              </div>
-              {index >= 0 && current?.places.length === 0 && <p className="text-sm text-muted-foreground">{labels.noPages}</p>}
-              <MarkedPage key={`${current?.id} ${index} ${href(view)}`} documentId={view.document_id} page={view.page ?? 1} words={view.words ?? []} values={view.values} labels={markLabels}
-                pageLabels={{ page: labels.bidderPage, previous: labels.previous, next: labels.next, larger: labels.larger, smaller: labels.smaller, failed: labels.pageFailed }} />
-            </div>
+            <SidePage key={`${current?.id} ${index} ${href(view)}`} documentId={view.document_id} page={view.page ?? 1} pages={view.pages}
+              title={view === current?.tender ? `${b.tenderPage}: ${view.label}` : view.label} href={href(view)} words={view.words} values={view.values}
+              board={b} viewer={viewer} pageOf={t.pageOf} />
           ) : (
-            <p className="rounded-xl border border-dashed p-8 text-center text-muted-foreground">
-              {current ? labels.noPages : labels.pickOne}
-            </p>
+            <p className="bd-pagePanel bd-hint">{current ? b.noPages : b.pickOne}</p>
           )}
         </div>
       </div>
-    </div>
+    </>
   );
 }
 
-function Group({ title, hint, open, children }: { title: string; hint?: string; open: boolean; children: React.ReactNode }) {
+/** "Passed (3)": closed until the officer opens it, or one of its lines is the one shown. */
+function Group({ title, count, hint, open, children }: { title: string; count?: string; hint?: string; open: boolean; children: React.ReactNode[] }) {
   const [shown, setShown] = useState(false);
   const visible = shown || open;
   return (
-    <section className="space-y-2">
-      <button suppressHydrationWarning type="button" aria-expanded={visible} onClick={() => setShown(!visible)} className="flex items-center gap-2 text-lg font-semibold">
-        <ChevronDown className={cn("size-5 transition-transform", !visible && "-rotate-90")} aria-hidden />{title}
+    <section className="bd-group">
+      <button suppressHydrationWarning type="button" aria-expanded={visible} onClick={() => setShown(!visible)}>
+        <BidIcon name="chevron" className={cn(visible && "rotate-90")} />
+        {title}
+        {count && <span className="text-[0.78125rem] font-normal text-[#155c33]">{count}</span>}
       </button>
-      {hint && <p className="text-sm text-muted-foreground">{hint}</p>}
-      {visible && <ol className="space-y-2">{children}</ol>}
+      {visible && (
+        <div className="mt-1.5">
+          {hint && <p className="bd-hint ml-6">{hint}</p>}
+          {children.length > 0 && <ol className="mt-2 flex flex-col gap-2">{children}</ol>}
+        </div>
+      )}
     </section>
   );
 }
 
-const ICON = { MET: CircleCheck, NOT_MET: CircleX, UNCLEAR: CircleAlert, NOT_APPLICABLE: Minus } as const;
-const COLOUR = { MET: "text-success", NOT_MET: "text-danger", UNCLEAR: "text-warning", NOT_APPLICABLE: "text-muted-foreground" } as const;
-
 function Row({
-  item, open, index, fields, canDecide, labels, statusLabels, questionLabels, errors, onOpen, onPlace, onDecided,
+  item, open, index, fields, canDecide, texts, errors, onOpen, onPlace, onDecided,
 }: {
   item: BoardItem;
   open: boolean;
   index: number;
   fields: Record<string, string>;
   canDecide: boolean;
-  labels: Labels;
-  statusLabels: Record<Status, string>;
-  questionLabels: React.ComponentProps<typeof QuestionForm>["labels"];
-  errors: Record<NonNullable<ActionState["error"]>, string>;
+  texts: BoardTexts;
+  errors: ActionErrors;
   onOpen: () => void;
   onPlace: (n: number) => void;
   onDecided: () => void;
 }) {
+  const { t, b, statuses } = texts;
   const status = now(item);
-  const Icon = ICON[status];
+  const look = LOOK[status];
   const checked = item.places.some((p) => p.name); // else only pages to look at
-  // A decided row shows the officer's answer in the words of the buttons: "Needs review" after
-  // "Ask the bidder" read like a rejection.
-  const answers = { MET: labels.pass, NOT_MET: labels.fail, UNCLEAR: labels.ask, NOT_APPLICABLE: labels.notApplicable };
-  const answer = item.decided ? fill(labels.yourAnswer, { answer: answers[item.final] }) : null;
-  const DecidedIcon = answer && item.final === "UNCLEAR" ? MessageCircleQuestion : Icon;
+  const answers = { MET: b.pass, NOT_MET: b.fail, UNCLEAR: b.ask, NOT_APPLICABLE: b.notApplicable };
+  const answer = item.decided ? fill(b.yourAnswer, { answer: answers[item.final] }) : null;
   return (
-    <li className={cn("rounded-xl border bg-card", open && "border-primary ring-1 ring-primary", item.changed && "border-warning")}>
-      <button suppressHydrationWarning type="button" aria-expanded={open} onClick={onOpen} className="flex w-full items-start gap-3 p-3 text-left">
-        <DecidedIcon className={cn("mt-0.5 size-5 shrink-0", COLOUR[status])} aria-label={answer ? undefined : statusLabels[status]} aria-hidden={answer ? true : undefined} />
+    <li className="bd-item" data-open={open}>
+      <button suppressHydrationWarning type="button" aria-expanded={open} onClick={onOpen} className="bd-itemHead">
+        <BidIcon name={look.icon} size={18} className={cn("mt-px", look.colour)} />
         <span className="min-w-0 flex-1">
-          <span className={cn("font-medium", open ? "block" : "line-clamp-2")}>{item.title}</span>
-          {answer && <span className={cn("mt-0.5 block text-sm font-medium", COLOUR[item.final])}>{answer}</span>}
+          <b className={open ? "font-bold" : "font-semibold"}>{item.title}</b>
+          {item.changed && <span className="mt-0.5 block text-[0.75rem] text-[#7a4d00]">{t.changed}</span>}
+          {answer && <span className={cn("mt-0.5 block text-[0.75rem]", LOOK[item.final].colour)}>{answer}</span>}
         </span>
-        {!item.mandatory && <Pill tone="neutral" label={labels.optional} />}
+        {!item.mandatory && <span className="bd-result bd-tagNone">{b.optional}</span>}
+        {item.byAi && <span className="bd-result bd-tagNone">{b.byAi}</span>}
+        <span className={cn("bd-result", look.tag)}>{item.decided && item.final === "UNCLEAR" ? b.ask : statuses[status]}</span>
       </button>
       {open && (
-        <div className="space-y-3 border-t p-3">
-          <div className="flex flex-wrap gap-2">
-            {!answer && <ResultBadge status={status} label={statusLabels[status]} />}
-            {item.byAi && <Pill tone="info" Icon={Sparkles} label={labels.byAi} />}
-          </div>
-          <p className="break-words">{item.reason}</p>
-          {item.changed && <p className="text-sm text-warning">{labels.changed} {fill(labels.earlierAnswer, { answer: answers[item.final] })}</p>}
-          {item.note && <p className="text-sm whitespace-pre-line text-muted-foreground">{labels.note}: {item.note}</p>}
-          {item.conditions.length > 0 && <Conditions items={item.conditions} labels={labels} statusLabels={statusLabels} />}
-          {item.possible && <p className="text-sm text-muted-foreground">{labels.possible}</p>}
-          {checked && (
-            <div className="space-y-1.5">
-              <p className="text-sm font-medium text-muted-foreground">{labels.checked}</p>
-              <ul className="space-y-1.5">
-                {item.places.map((p, i) => (
-                  <li key={i}>
-                    <button type="button" aria-pressed={index === i} title={p.label} onClick={() => onPlace(i)}
-                      className={cn(
-                        "flex w-full items-start gap-3 rounded-lg border px-3 py-2 text-left transition-colors hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none",
-                        index === i && "border-primary bg-secondary/50",
-                      )}>
-                      <span className="min-w-0 flex-1">
-                        <span className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-                          {p.name}{p.doubtful && <Pill tone="warning" label={p.value ? labels.doubtful : labels.notRead} className="px-2 py-0.5 text-xs" />}
-                        </span>
-                        {p.value && (
-                          <span className="line-clamp-4 font-medium break-words">
-                            <mark className={cn("rounded-sm px-1 text-foreground", index === i ? "bg-yellow-300" : "bg-yellow-100")}>{p.value}</mark>
-                          </span>
-                        )}
+        <div className="bd-itemBody">
+          <p className="leading-[1.55] break-words">{item.reason}</p>
+          {item.changed && <p className="text-[0.75rem] text-[#7a4d00]">{fill(b.earlierAnswer, { answer: answers[item.final] })}</p>}
+          {item.note && <p className="text-[0.75rem] whitespace-pre-line text-[#64625d]">{texts.note}: {item.note}</p>}
+          {item.conditions.length > 0 && (
+            <div className="flex flex-col gap-1.5">
+              <span className="bd-over">{b.conditions}</span>
+              <ul className="bd-conditions">
+                {item.conditions.map((c) => {
+                  const one: Status = c.ok === null ? "UNCLEAR" : c.ok ? "MET" : "NOT_MET";
+                  return (
+                    <li key={c.name}>
+                      <BidIcon name={LOOK[one].icon} label={statuses[one]} className={cn("mt-px", LOOK[one].colour)} />
+                      <span>
+                        <b className="font-semibold">{c.name}</b>
+                        {c.found && <span className="block text-[0.75rem] text-[#64625d]">{b.found}: {c.found} · {b.needed}: {c.needed}</span>}
                       </span>
-                      <span className="shrink-0 text-sm text-primary underline">
-                        {p.page && p.to && p.to > p.page ? fill(labels.bidderPages, { from: p.page, to: p.to })
-                          : p.page ? fill(labels.bidderPage, { n: p.page }) : <FileText className="size-4" aria-hidden />}
-                      </span>
-                    </button>
-                  </li>
-                ))}
+                    </li>
+                  );
+                })}
               </ul>
             </div>
           )}
-          <div className="flex flex-wrap items-center gap-2">
-            {!checked && item.places.map((p, i) => (
-              <Button key={`${p.document_id}-${p.page}`} type="button" size="sm" variant={index === i ? "default" : "outline"} title={p.label}
-                onClick={() => onPlace(i)}>
-                {p.page && p.to && p.to > p.page ? fill(labels.bidderPages, { from: p.page, to: p.to }) : p.page ? fill(labels.bidderPage, { n: p.page }) : <FileText className="size-4" aria-hidden />}
-              </Button>
-            ))}
-            {!checked && item.places.length > 1 && (
-              <>
-                <Button type="button" size="sm" variant="ghost" aria-label={labels.previous} disabled={index <= 0} onClick={() => onPlace(index - 1)}>
-                  <ChevronLeft className="size-4" aria-hidden />
-                </Button>
-                <Button type="button" size="sm" variant="ghost" aria-label={labels.next} disabled={index >= item.places.length - 1} onClick={() => onPlace(index + 1)}>
-                  <ChevronRight className="size-4" aria-hidden />
-                </Button>
-              </>
-            )}
-            {item.tender && (
-              <Button type="button" size="sm" variant={index === -1 || item.places.length === 0 ? "default" : "ghost"} title={item.tender.label} onClick={() => onPlace(-1)}>
-                {labels.tenderPage}
-              </Button>
-            )}
-          </div>
-          {canDecide && item.questions.length > 0 && !item.decided && (
-            <QuestionForm key={item.version} fields={fields} questions={item.questions} labels={questionLabels} errors={errors} />
+          {(item.places.length > 0 || item.tender) && (
+            <div className="flex flex-col gap-1.5">
+              {item.places.length > 0 && <span className="bd-over">{item.possible ? b.possible : b.checked}</span>}
+              {item.places.map((p, i) => (
+                <button key={i} type="button" aria-pressed={index === i} title={p.label} onClick={() => onPlace(i)} className="bd-place">
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[0.75rem] text-[#64625d]">
+                      {p.name ?? p.label}
+                      {p.doubtful && <> <span className="bd-result bd-tagReview ml-1">{p.value ? b.doubtful : b.notRead}</span></>}
+                    </span>
+                    {p.value && <span className="mt-[3px] line-clamp-4 font-semibold break-words"><mark>{p.value}</mark></span>}
+                  </span>
+                  <span className="shrink-0 text-[0.78125rem] text-[#2c6e68] underline">
+                    {p.page && p.to && p.to > p.page ? fill(b.bidderPages, { from: p.page, to: p.to }) : fill(b.bidderPage, { n: p.page ?? 1 })}
+                  </span>
+                </button>
+              ))}
+              {item.places.length === 0 && <span className="text-[0.75rem] text-[#64625d]">{b.noPages}</span>}
+              {item.tender && (
+                <button type="button" aria-pressed={index === -1} title={item.tender.label} onClick={() => onPlace(-1)} className="rg-link self-start text-[0.78125rem] font-semibold">
+                  {b.tenderPage}
+                </button>
+              )}
+            </div>
           )}
-          {canDecide && <Decide key={`${item.version}-${item.decided}`} item={item} fields={fields} labels={labels} errors={errors} onDecided={onDecided} />}
+          {!checked && item.places.length === 0 && !item.tender && <p className="text-[0.75rem] text-[#64625d]">{b.noPages}</p>}
+          {canDecide && item.questions.length > 0 && !item.decided && (
+            <QuestionForm key={item.version} fields={fields} questions={item.questions} labels={texts.questions} errors={errors} />
+          )}
+          {canDecide && <Decide key={`${item.version}-${item.decided}`} item={item} fields={fields} texts={texts} errors={errors} onDecided={onDecided} />}
         </div>
       )}
     </li>
   );
 }
 
-function Conditions({ items, labels, statusLabels }: { items: Condition[]; labels: Labels; statusLabels: Record<Status, string> }) {
-  return (
-    <div className="space-y-1.5">
-      <p className="text-sm font-medium text-muted-foreground">{labels.conditions}</p>
-      <ul className="divide-y rounded-lg border">
-        {items.map((c) => {
-          const status: Status = c.ok === null ? "UNCLEAR" : c.ok ? "MET" : "NOT_MET";
-          const Icon = ICON[status];
-          return (
-            <li key={c.name} className="flex items-start gap-3 px-3 py-2">
-              <Icon className={cn("mt-0.5 size-5 shrink-0", COLOUR[status])} aria-label={statusLabels[status]} />
-              <span className="min-w-0 flex-1">
-                <span className="block font-medium">{c.name}</span>
-                {c.found && (
-                  <span className="block text-sm text-muted-foreground">
-                    {labels.found}: {c.found} · {labels.needed}: {c.needed}
-                  </span>
-                )}
-              </span>
-            </li>
-          );
-        })}
-      </ul>
-    </div>
-  );
-}
-
-/** Pass / Fail / Ask bidder. A reason is asked only when it differs from the system's answer. */
+/** Pass / Fail / Ask bidder / Not applicable, the system's own answer first. A reason is asked
+ *  only for another answer. */
 function Decide({
-  item, fields, labels, errors, onDecided,
+  item, fields, texts, errors, onDecided,
 }: {
   item: BoardItem;
   fields: Record<string, string>;
-  labels: Labels;
-  errors: Record<NonNullable<ActionState["error"]>, string>;
+  texts: BoardTexts;
+  errors: ActionErrors;
   onDecided: () => void;
 }) {
+  const { t, b } = texts;
   const [choice, setChoice] = useState<Status | null>(null);
   const [editing, setEditing] = useState(!item.decided);
   const [state, action, pending] = useActionState(async (prev: ActionState, form: FormData) => {
@@ -400,63 +362,56 @@ function Decide({
     return result;
   }, {});
   if (!editing) {
-    return <Button type="button" variant="outline" size="sm" onClick={() => setEditing(true)}>{labels.changeAnswer}</Button>;
+    return <button type="button" className="rg-btn2 bd-decide self-start" onClick={() => setEditing(true)}>{b.changeAnswer}</button>;
   }
   const page = item.possible ? null : item.places[0]?.page;
   // The system asked the officer, so "I looked at this page" is the reason. Editable.
-  const suggested = item.system === "UNCLEAR" && page ? fill(labels.checkedPage, { n: page }) : "";
+  const suggested = item.system === "UNCLEAR" && page ? fill(b.checkedPage, { n: page }) : "";
   const options: { status: Status; label: string; icon: React.ReactNode }[] = [
-    { status: "MET", label: labels.pass, icon: <Check className="size-5" aria-hidden /> },
-    { status: "NOT_MET", label: labels.fail, icon: <X className="size-5" aria-hidden /> },
-    { status: "UNCLEAR", label: labels.ask, icon: <MessageCircleQuestion className="size-5" aria-hidden /> },
-    { status: "NOT_APPLICABLE", label: labels.notApplicable, icon: <Minus className="size-5" aria-hidden /> },
+    { status: "MET", label: b.pass, icon: <BidIcon name="tick" size={15} stroke={2.4} /> },
+    { status: "NOT_MET", label: b.fail, icon: <BidIcon name="cross" size={15} stroke={2.4} /> },
+    { status: "UNCLEAR", label: b.ask, icon: <BidIcon name="talk" size={15} /> },
+    { status: "NOT_APPLICABLE", label: b.notApplicable, icon: <BidIcon name="dash" size={15} stroke={2.4} /> },
   ];
+  options.sort((x, y) => Number(y.status === item.system) - Number(x.status === item.system));
   const hidden = Object.entries({ ...fields, criterion_id: item.id }).map(([name, value]) => (
     <input key={name} type="hidden" name={name} value={value} />
   ));
   return (
-    <div className="space-y-3">
-      <div className="flex flex-wrap gap-2">
+    <>
+      <div className="flex flex-wrap gap-2 pt-0.5">
         {options.map((o) =>
           o.status === item.system ? (
             <form key={o.status} action={action}>
               {hidden}
               <input type="hidden" name="status" value={o.status} />
-              <Button type="submit" disabled={pending}>
-                {pending && choice === null ? <Loader2 className="size-5 animate-spin" aria-hidden /> : o.icon}{o.label}
-              </Button>
+              <button type="submit" disabled={pending} aria-busy={pending} className="rg-btn bd-decide">{o.icon}{o.label}</button>
             </form>
           ) : (
-            <Button key={o.status} type="button" variant="outline" aria-pressed={choice === o.status} disabled={pending}
-              className={cn(choice === o.status && "border-primary ring-1 ring-primary")} onClick={() => setChoice(o.status)}>
+            <button key={o.status} type="button" aria-pressed={choice === o.status} disabled={pending} onClick={() => setChoice(o.status)}
+              className={cn(choice === o.status ? "rg-btn3" : "rg-btn2", "bd-decide")}>
               {o.icon}{o.label}
-            </Button>
+            </button>
           ),
         )}
       </div>
+      {choice === null && <span className="text-[0.75rem] text-[#64625d]">{t.otherAnswer}</span>}
       {choice !== null && (
-        <form action={action} className="space-y-2">
+        <form action={action} className="flex flex-col gap-2">
           {hidden}
           <input type="hidden" name="status" value={choice} />
-          <label className="block space-y-1 text-sm">
-            <span className="font-medium">{labels.reasonLabel}</span>
-            <Textarea name="note" required minLength={10} maxLength={4000} title={labels.tooShort} placeholder={labels.reasonHint}
-              defaultValue={state.error ? state.values?.note : suggested} className="min-h-16 text-[15px]" />
+          <label className="rg-field" data-plain="true">
+            {b.reasonLabel}
+            <textarea name="note" required minLength={10} maxLength={4000} title={texts.tooShort} placeholder={b.reasonHint} rows={2} className="rg-input"
+              defaultValue={state.error ? state.values?.note : suggested} />
           </label>
           <div className="flex gap-2">
-            <Button type="submit" disabled={pending}>
-              {pending && <Loader2 className="size-5 animate-spin" aria-hidden />}{labels.save}
-            </Button>
-            <Button type="button" variant="ghost" disabled={pending} onClick={() => setChoice(null)}>{labels.cancel}</Button>
+            <button type="submit" disabled={pending} aria-busy={pending} className="rg-btn bd-decide">{b.save}</button>
+            <button type="button" disabled={pending} className="rg-btn2 bd-decide" onClick={() => setChoice(null)}>{b.cancel}</button>
           </div>
         </form>
       )}
-      {state.error && (
-        <p role="alert" className="flex items-start gap-2 rounded-xl bg-danger-soft p-3 text-sm text-danger">
-          <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden />
-          <span>{errors[state.error]}{state.detail && <span className="block font-medium">{state.detail}</span>}</span>
-        </p>
-      )}
-    </div>
+      <Refused state={state} errors={errors} />
+    </>
   );
 }

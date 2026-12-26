@@ -1,23 +1,26 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { IdTag, PageHeader } from "@/components/page-header";
-import { ShortfallPanel } from "@/components/shortfall/shortfall-panel";
-import { BidStateBadge, Pill } from "@/components/status-badge";
-import { StepBar, type Step } from "@/components/verification/step-bar";
+import { BidAction } from "@/components/bid/bid-action";
+import { BidHeader, type Step } from "@/components/bid/bid-header";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import { getCurrentUser } from "@/lib/auth";
-import { getTender } from "@/lib/data";
+import { getTenderById as getTender } from "@/lib/tenders-api";
+import { finalizeBid } from "@/lib/evaluation-actions";
 import { CRITERIA_EDITABLE, OPEN_BID, getBidEvaluation, getBidProgress, getChecklist } from "@/lib/evaluation-api";
+import { fill } from "@/lib/format";
 import { getShortfall } from "@/lib/shortfall-api";
 import { toReview } from "@/lib/signatures";
 import { getSignatures } from "@/lib/signatures-api";
-import { documentIsPending, listDocuments } from "@/lib/tenders-api";
+import { documentIsPending, listBids, listDocuments } from "@/lib/tenders-api";
 
 import { ChecklistStep } from "./checklist-step";
 import { LegacyBid } from "./legacy-bid";
 import { ResultsStep } from "./results-step";
 import { SignaturesStep } from "./signatures-step";
 import { UploadStep } from "./upload-step";
+
+import "@/components/bid/bid.css";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/officer/tenders/[id]/bids/[bidId]">) {
   const { id, bidId } = await params;
@@ -41,9 +44,11 @@ export default async function BidPage({
   const checklist = await getChecklist(id);
   if (!checklist && !CRITERIA_EDITABLE.includes(tender.status)) return <LegacyBid id={id} bidId={bidId} />;
 
-  const [documents, shortfall, progress, signatures] = await Promise.all([
-    listDocuments(id, bidId), getShortfall(id, bidId), getBidProgress(id, bidId), getSignatures(id, bidId),
+  const [documents, shortfall, progress, signatures, bids] = await Promise.all([
+    listDocuments(id, bidId), getShortfall(id, bidId), getBidProgress(id, bidId), getSignatures(id, bidId), listBids(id),
   ]);
+  const about = bids.find((b) => b.id === bidId);
+  if (!about) notFound();
   const f = dict.flow;
   const base = `/${locale}/officer/tenders/${id}`;
   const here = (step: Step) => `${base}/bids/${bidId}?step=${step}`;
@@ -66,53 +71,68 @@ export default async function BidPage({
     : asked === "results" && verified ? "results"
     : verified && asked === undefined ? "results" : "upload";
 
+  // Finalising: only when every item is decided, and nothing changed since
+  const d = dict.decision;
+  const h = dict.bidPage.header;
+  const signaturesLeft = toReview(signatures);
+  const inOrder = !stale && verified && checklist?.sources_current === true && !bid.ai_check?.running;
+  const waits = isFinal && !stale ? d.closed
+    : bid.bid_status === "shortfall" ? h.shortfallOpen
+    : !inOrder ? h.verifyFirst
+    : bid.undecided.length > 0 ? h.decideFirst : null;
+  const canRaise = canVerify && !shortfall && bid.results.length > 0
+    && ["submitted", "under_evaluation", "clarification_requested"].includes(bid.bid_status);
+
   return (
     <>
-      <PageHeader
-        back={{ href: base, label: f.allBidders }}
-        eyebrow={
+      <BidHeader
+        dict={dict}
+        locale={locale}
+        tender={tender}
+        bid={about}
+        status={bid.bid_status}
+        again={isFinal && stale}
+        current={step}
+        steps={{
+          upload: { href: here("upload"), done: canContinue },
+          checklist: { href: canContinue ? here("checklist") : undefined, done: bid.results.length > 0 },
+          signatures: {
+            href: signatures && documents.length > 0 ? here("signatures") : undefined,
+            done: signatures?.state === "done" && signatures.signatures.length > 0 && signaturesLeft === 0,
+          },
+          results: { href: verified ? here("results") : undefined, done: isFinal && !stale },
+        }}
+        actions={
           <>
-            <IdTag>{tender.reference}</IdTag>
-            {bid.official_bid_id && <IdTag>{bid.official_bid_id}</IdTag>}
-            {isFinal && stale ? (
-              <Pill tone="warning" label={f.bidState.again} />
-            ) : (
-              <BidStateBadge status={bid.bid_status} label={dict.bidStatus[bid.bid_status]} />
+            {(shortfall || canRaise) && (
+              <Link href={`${base}/bids/${bidId}/shortfall`} className="rg-btn2">{shortfall ? dict.shortfall.panelTitle : h.raise}</Link>
+            )}
+            {canVerify && (
+              <BidAction action={finalizeBid} fields={fields} label={h.finalise} buttonClass="rg-btn" disabled={waits !== null} title={waits ?? undefined} errors={dict.actionErrors}
+                confirm={[signaturesLeft > 0 && fill(f.signatures.finalWarning, { n: signaturesLeft }), fill(d.finalizeConfirm, { result: dict.overall[bid.suggested] })].filter(Boolean).join(" ")} />
             )}
           </>
         }
-        title={bid.company}
       />
-      <StepBar
-        label={f.steps.label}
-        current={step}
-        steps={[
-          { id: "upload", label: f.steps.upload, href: here("upload"), done: canContinue },
-          { id: "checklist", label: f.steps.checklist, href: canContinue ? here("checklist") : undefined, done: bid.results.length > 0 },
-          { id: "signatures", label: f.steps.signatures, href: signatures && documents.length > 0 ? here("signatures") : undefined,
-            done: signatures?.state === "done" && signatures.signatures.length > 0 && toReview(signatures) === 0 },
-          { id: "results", label: f.steps.results, href: verified ? here("results") : undefined, done: isFinal && !stale },
-        ]}
-      />
-      {shortfall && <ShortfallPanel dict={dict} fields={fields} shortfall={shortfall} canEdit={canVerify} />}
       {step === "upload" && (
-        <UploadStep dict={dict} fields={fields} documents={documents} canEdit={canVerify} needsId={needsId}
-          progress={progress} canContinue={canContinue} bidderAi={bid.bidder_ai === true}
-          canDelete={OPEN_BID.includes(bid.bid_status)} />
+        <div className="mt-5">
+          <UploadStep dict={dict} fields={fields} documents={documents} canEdit={canVerify} needsId={needsId}
+            progress={progress} canContinue={canContinue} bidderAi={bid.bidder_ai === true}
+            canDelete={OPEN_BID.includes(bid.bid_status)} />
+        </div>
       )}
       {step === "checklist" && (
         <ChecklistStep locale={locale} fields={fields} tender={tender} checklist={checklist}
-          canEdit={canVerify && CRITERIA_EDITABLE.includes(tender.status)} />
+          canEdit={canVerify && CRITERIA_EDITABLE.includes(tender.status)} aiCompares={bid.bidder_ai === true} />
       )}
       {step === "signatures" && signatures && (
         <SignaturesStep dict={dict} fields={fields} list={signatures} documents={documents}
-          canDecide={canVerify && OPEN_BID.includes(bid.bid_status)} />
+          canDecide={canVerify && OPEN_BID.includes(bid.bid_status)} resultsHref={verified ? here("results") : undefined} />
       )}
       {step === "results" && (
         <ResultsStep dict={dict} locale={locale} fields={fields} bid={bid} progress={progress} canVerify={canVerify}
           checklistCurrent={checklist?.sources_current === true} filesReady={canContinue} checklistHref={here("checklist")} documents={documents}
-          signaturesLeft={toReview(signatures)} signaturesHref={here("signatures")}
-          canRaiseShortfall={canVerify && !shortfall && ["submitted", "under_evaluation", "clarification_requested"].includes(bid.bid_status)} />
+          signaturesLeft={signaturesLeft} signaturesHref={here("signatures")} />
       )}
     </>
   );

@@ -1,132 +1,83 @@
-import { UserPlus } from "lucide-react";
-import Link from "next/link";
-
-import { AddBidForm } from "@/components/add-bid-form";
-import { BidderList } from "@/components/bidder-list";
-import { ReportCard } from "@/features/reports/components/report-card";
-import { type Tone } from "@/components/status-badge";
 import { TenderHeader } from "@/components/tender-header";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { AddBidder } from "@/components/tenders/add-bidder";
+import { BidderList, type BidderRow, type CheckMark } from "@/components/tenders/bidder-list";
 import type { Locale } from "@/i18n/config";
-import { getDictionary } from "@/i18n/dictionaries";
+import { getDictionary, type Dictionary } from "@/i18n/dictionaries";
 import { getTenderEvaluation, type BidEvaluation } from "@/lib/evaluation-api";
-import { documentIsPending, listBids, listDocuments, type DocumentWithAi, type TenderView } from "@/lib/tenders-api";
+import { fill } from "@/lib/format";
+import { documentIsPending, listBids, listDocuments, type BidView, type DocumentWithAi, type TenderView } from "@/lib/tenders-api";
 
-type BidState = "upload" | "checking" | "checklist" | "again" | "results" | "qualified" | "disqualified" | "clarification_requested" | "shortfall" | "withdrawn";
+const markOf = { MET: "met", NOT_MET: "notMet", UNCLEAR: "unclear", NOT_APPLICABLE: "met" } as const;
 
-const toneOf: Record<BidState, Tone> = {
-  upload: "neutral",
-  checking: "info",
-  checklist: "neutral",
-  again: "warning",
-  results: "info",
-  qualified: "success",
-  disqualified: "danger",
-  clarification_requested: "warning",
-  shortfall: "warning",
-  withdrawn: "neutral",
-};
+/** What one line says about a bidder: the checks so far, the step in hand, and what comes next. */
+function rowOf(bid: BidView, evaluation: BidEvaluation | undefined, documents: DocumentWithAi[], codes: string[], href: string, b: Dictionary["bidders"]): BidderRow {
+  const results = new Map(evaluation?.results.map((result) => [result.code, result]));
+  const final = bid.status === "qualified" || bid.status === "disqualified";
+  const again = bid.status !== "submitted" && bid.status !== "withdrawn" && (results.size === 0 || (evaluation?.verification_dirty ?? false));
+  const checked = results.size > 0 && !again;
+  const marks: CheckMark[] = codes.map((code) => (checked && results.has(code) ? markOf[results.get(code)!.final_status] : "unchecked"));
+  const count = (mark: CheckMark) => marks.filter((m) => m === mark).length;
+  const uploads = documents.filter((doc) => !doc.part_of);
 
-function stateOf(status: string, evaluation: BidEvaluation | undefined, documents: DocumentWithAi[]): BidState {
-  if (status === "withdrawn") return "withdrawn";
-  if (status === "shortfall") return "shortfall"; // waiting for the bidder's remaining documents
-  if (documents.length === 0) return "upload";
-  if (documents.some(documentIsPending)) return "checking";
-  const verified = status !== "submitted";
-  if (!evaluation || evaluation.results.length === 0 || evaluation.verification_dirty) return verified ? "again" : "checklist";
-  if (status === "qualified" || status === "disqualified" || status === "clarification_requested") return status;
-  return "results";
+  let text = b.unchecked;
+  if (again) text = b.waiting;
+  else if (checked && bid.status === "disqualified") text = fill(b.mandatoryNotMet, { n: evaluation?.failing.length ?? 0 });
+  else if (checked && count("met") === codes.length) text = fill(b.allMet, { met: codes.length, n: codes.length });
+  else if (checked) {
+    text = [
+      [b.nMet, count("met")],
+      [b.nNotMet, count("notMet")],
+      [b.nUnclear, count("unclear")],
+    ].flatMap(([words, n]) => (n ? [fill(String(words), { n: Number(n) })] : [])).join(" · ");
+  }
+
+  const at = (step: number, name: string) => ({ step, stepText: fill(b.stepNow, { n: step, name }) });
+  const place = bid.status === "withdrawn" ? { step: 0, stepText: b.state.withdrawn }
+    : again ? at(1, b.filesChanged)
+    : final ? { step: 5, stepText: b.allDone }
+    : checked ? at(4, b.steps.results)
+    : uploads.length === 0 ? at(1, b.steps.upload)
+    : documents.some(documentIsPending) ? at(1, b.filesRead)
+    : at(2, b.steps.checklist);
+
+  return {
+    id: bid.id,
+    href,
+    name: bid.company,
+    bidId: bid.officialBidId,
+    files: uploads.map((doc) => doc.original_filename),
+    marks,
+    checked: text,
+    ...place,
+    state: again || bid.status === "submitted" ? "under_evaluation" : (bid.status as BidderRow["state"]),
+    action: bid.status === "withdrawn" ? "open" : again ? "rerun" : final ? "viewReport" : "continue",
+  };
 }
 
-/** The tender's bidders, where each one stands, and one button to add the next. */
-export async function Bidders({
-  tender,
-  locale,
-  canAdd,
-  adding,
-  officer,
-}: {
-  tender: TenderView;
-  locale: Locale;
-  canAdd: boolean;
-  adding: boolean;
-  /** The signed-in tender officer (or admin), who may make the evaluation report; else null. */
-  officer: { fullName: string } | null;
-}) {
+/** The tender's bidders, where each one stands, and a row to add the next. */
+export async function Bidders({ tender, locale, canAdd, active }: { tender: TenderView; locale: Locale; canAdd: boolean; active: "overview" | "bidders" }) {
   const [dict, bids, documents, evaluation] = await Promise.all([
     getDictionary(),
     listBids(tender.id),
     listDocuments(tender.id),
     getTenderEvaluation(tender.id),
   ]);
-  const f = dict.flow;
-  const base = `/${locale}/officer/tenders/${tender.id}`;
-  const evaluations = new Map(evaluation.bids.map((b) => [b.bid_id, b]));
-
+  const b = dict.bidders;
+  const codes = evaluation.criteria;
+  const evaluations = new Map(evaluation.bids.map((bid) => [bid.bid_id, bid]));
   return (
     <>
-      <TenderHeader
-        tender={tender}
-        locale={locale}
-        active="bidders"
-        showEvaluation={false}
-        labels={{ back: dict.nav.tenders, status: dict.tenderStatus[tender.status], tabs: dict.tabs }}
-        actions={
-          canAdd && !adding && (
-            <Button asChild size="lg">
-              <Link href={`${base}?view=add`}>
-                <UserPlus className="size-5" aria-hidden />
-                {f.addBidder}
-              </Link>
-            </Button>
-          )
-        }
-      />
-      <div className="space-y-6">
-        {adding && canAdd && (
-          <Card className="max-w-2xl">
-            <CardHeader>
-              <CardTitle>{f.addBidder}</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <AddBidForm locale={locale} tenderId={tender.id} labels={{
-                ...dict.tenderDetail, officialBidId: f.officialBidId, compulsory: f.compulsory, addBidButton: f.continueUpload,
-              }} />
-              <Link href={base} className="inline-block text-sm text-muted-foreground underline">{dict.common.cancel}</Link>
-            </CardContent>
-          </Card>
-        )}
-        {bids.length === 0 ? (
-          !adding && <p className="text-muted-foreground">{canAdd ? f.noBidders : dict.tenderDetail.noBids}</p>
-        ) : (
-          <BidderList
-            order={Object.keys(toneOf)}
-            labels={{ ...dict.bidderFilters, states: f.bidState }}
-            rows={bids.map((bid) => {
-              const state = stateOf(bid.status, evaluations.get(bid.id), documents.filter((doc) => doc.bid_id === bid.id));
-              return {
-                id: bid.id,
-                href: `${base}/bids/${bid.id}`,
-                company: bid.company,
-                officialBidId: bid.officialBidId ?? null,
-                state,
-                stateLabel: f.bidState[state],
-                tone: toneOf[state],
-              };
-            })}
-          />
-        )}
-        {officer && bids.length > 0 && (
-          <ReportCard
-            tenderId={tender.id}
-            // Draft unless every bidder (withdrawn ones aside) has a final result
-            draft={bids.some((b) => !["qualified", "disqualified", "withdrawn"].includes(b.status))}
-            preparedBy={officer.fullName}
-            labels={dict.evalReport}
-          />
-        )}
-      </div>
+      <TenderHeader tender={tender} locale={locale} active={active} />
+      <section aria-label={dict.common.bidder} className="rg-section mt-5">
+        <BidderList
+          dict={b}
+          range={codes.length > 1 ? `${codes[0]}–${codes[codes.length - 1]}` : (codes[0] ?? "")}
+          rows={bids.map((bid) =>
+            rowOf(bid, evaluations.get(bid.id), documents.filter((doc) => doc.bid_id === bid.id), codes, `/${locale}/officer/tenders/${tender.id}/bids/${bid.id}`, b),
+          )}
+        />
+        {canAdd && <AddBidder locale={locale} tenderId={tender.id} labels={b} errors={dict.tenderDetail.bidErrors} />}
+      </section>
     </>
   );
 }

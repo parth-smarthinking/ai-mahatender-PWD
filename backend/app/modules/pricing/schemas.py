@@ -3,12 +3,16 @@
 import uuid
 from datetime import datetime
 from decimal import Decimal
+from typing import Literal
 
 from pydantic import BaseModel, Field, field_validator
 
 
 def _clean(value: str) -> str:
     return " ".join(value.split())
+
+
+Blocker = Literal["ranked", "verify_again", "open_results", "none_qualified", "boq_missing"]
 
 
 class PriceItem(BaseModel):
@@ -30,6 +34,7 @@ class PriceBidder(BaseModel):
     file: str | None
     uploaded_by: str | None
     uploaded_at: datetime | None
+    rates: list[Decimal | None] = []  # one per item of the sheet, in its order
 
 
 class PriceRank(BaseModel):
@@ -39,6 +44,9 @@ class PriceRank(BaseModel):
     tie: bool
     label: str  # "L1", "L1 (tie)", "L2", ...
     total: Decimal
+    percent: Decimal | None = None  # against the estimated cost: -12.1 = 12.1% below it
+    over_lowest: Decimal = Decimal(0)  # rupees more than L1
+    unusually_low: bool = False  # further below the estimate than the template allows
 
 
 class PriceRanking(BaseModel):
@@ -57,6 +65,12 @@ class PriceState(BaseModel):
     can_rank: bool
     rank_blocker: str | None  # why "Rank bids" is not possible yet
     ranking: PriceRanking | None
+    # The same reason as a word, for a screen that says it in Marathi too
+    rank_blocker_kind: Blocker | None = None
+    estimated_cost: Decimal | None = None  # of the tender
+    low_percent: Decimal | None = None  # a price or a rate further below than this is marked
+    # When the comparative statement of this ranking was last downloaded
+    comparative_at: datetime | None = None
 
 
 class PriceReopen(BaseModel):

@@ -4,7 +4,9 @@
     "tagline": "Faster, fairer tender evaluation",
     "pilot": "Pilot: PWD Electrical tenders",
     "sampleData": "Showing sample data",
-    "footer": "AI suggests. Officers decide."
+    "footer": "AI suggests. Officers decide.",
+    "emblem": "Public Works Department, Maharashtra",
+    "panelTagline": "PWD Electrical · Pilot"
   },
   "nav": {
     "home": "Home",
@@ -20,10 +22,31 @@
     "menu": "Menu",
     "collapse": "Close side panel",
     "expand": "Open side panel",
-    "drafts": "Create tender with AI"
+    "drafts": "Create tender with AI",
+    "sections": "Sections",
+    "users": "Users",
+    "groups": {
+      "work": "Tender work",
+      "support": "Support",
+      "admin": "Administration",
+      "bidder": "Bidder"
+    }
   },
   "language": {
     "label": "Language"
+  },
+  "textSize": {
+    "group": "Text size",
+    "smaller": "Smaller text",
+    "larger": "Larger text",
+    "normal": "Normal text"
+  },
+  "desk": {
+    "admin": "Administrator desk",
+    "tender_officer": "Tender officer desk",
+    "evaluator": "Evaluator desk",
+    "bidder": "Bidder desk",
+    "allOffices": "All divisions"
   },
   "common": {
     "tenderId": "Tender ID",
@@ -128,127 +151,135 @@
     "boq_quoted": "Quoted BOQ",
     "other": "Other document"
   },
-  "home": {
-    "nav": {
-      "home": "Home",
-      "tenders": "Tenders",
-      "scrutiny": "AI scrutiny",
-      "process": "How it works",
-      "help": "Helpdesk"
-    },
-    "signIn": "Officer sign in",
-    "titleLead": "AI-powered tender",
-    "titleAccent": "scrutiny & verification",
-    "titleTail": "for government officers",
-    "subtitle": "Read every bid document, check each eligibility criterion against the tender and prepare reports, with the source page beside every finding, in English and Marathi.",
-    "primary": "Open officer desk",
-    "secondary": "See how it works",
-    "stats": [
-      {
-        "value": "7",
-        "label": "PWD divisions with approved templates"
-      },
-      {
-        "value": "2",
-        "label": "languages: English and मराठी"
-      },
-      {
-        "value": "100%",
-        "label": "final decisions made by officers"
-      }
-    ],
-    "visual": {
-      "label": "Example tender under scrutiny",
-      "sheet": "Tender · DTP",
-      "id": "PWD/E/SM-B1/2026-27/033",
-      "status": "Scrutiny complete",
-      "rows": [
-        "GST registration",
-        "EMD ₹18,450",
-        "Turnover, 3 years",
-        "Electrical licence"
-      ],
-      "clarify": "Clarify",
-      "sign": "Officer sign-off",
-      "source": "Source: page 4",
-      "seal": "PWD · Electrical · Verified",
-      "back1": "Notice",
-      "back2": "BOQ"
-    },
-    "process": {
-      "kicker": "The process",
-      "title": "How verification works",
-      "steps": [
-        {
-          "title": "Upload tender & bid PDFs",
-          "desc": "Each file is checked for type and readability as it arrives."
-        },
-        {
-          "title": "Automated GST, EMD & eligibility checks",
-          "desc": "AI reads the documents and marks each criterion, citing the page it used."
-        },
-        {
-          "title": "Officer review & sign-off",
-          "desc": "You confirm or change every result. The report is ready to sign."
-        }
-      ]
-    }
-  },
-  "welcome": {
-    "title": "Tender work, made simple",
-    "subtitle": "Document checks, eligibility evaluation and reports, all in one place, in English and Marathi.",
-    "chooseRole": "Who are you?",
-    "officer": {
-      "title": "Department officer",
-      "desc": "Create tenders, evaluate bids and prepare reports.",
-      "cta": "Continue as officer"
-    },
-    "bidder": {
-      "title": "Bidder (contractor)",
-      "desc": "Check your documents before you submit, and find tenders you qualify for.",
-      "cta": "Continue as bidder"
-    },
-    "trust1": "Every AI result shows the document page it came from",
-    "trust2": "Officers make every final decision",
-    "trust3": "Files are stored on the department's own server",
-    "sample": {
-      "notice": "Notice no.",
-      "estimate": "Estimate no.",
-      "work": "Name of work",
-      "workValue": "Providing electrical installation, sample building",
-      "cost": "Estimated cost",
-      "summary": "Example: the DTP, notice and BOQ of a tender, stacked and sealed as approved.",
-      "caption": "DTP · Notice · BOQ — example"
-    }
-  },
   "officer": {
-    "greeting": "Namaskar",
-    "intro": "Here is what needs your attention today.",
+    "greeting": "Namaskar, {name}",
+    "waiting": {
+      "none": "Nothing waits for your decision right now.",
+      "one": "1 item waits for your decision today.",
+      "many": "{n} items wait for your decision today.",
+      "oldestOne": "The oldest has waited 1 day.",
+      "oldest": "The oldest has waited {n} days."
+    },
     "stats": {
       "activeTenders": "Active tenders",
       "bidsReceived": "Bids received",
       "needAttention": "Need your attention",
       "qualified": "Qualified so far"
     },
-    "attention": {
-      "title": "Needs your attention",
-      "empty": "Nothing needs your attention right now.",
-      "decide": "{name}: {n} checks wait for your decision.",
-      "decideAction": "Open results",
-      "lowBid": "{name} quoted {pct}% below the estimated cost.",
-      "lowBidAction": "Review price"
+    "dates": {
+      "title": "Important dates",
+      "viewAll": "View all",
+      "paused": "Paused",
+      "new": "New",
+      "none": "No dates in the next 3 weeks",
+      "all": "All important dates",
+      "hint": "Next 3 weeks · from tender papers and letters to bidders",
+      "date": "Date",
+      "event": "Event",
+      "tenderId": "Tender ID",
+      "daysLeft": "Days left",
+      "today": "Today",
+      "day": "1 day",
+      "days": "{n} days",
+      "kinds": {
+        "shortfall_reply": "Shortfall reply due, {company}",
+        "bid_end": "Bid submission ends, {title}",
+        "prebid": "Pre-bid meeting, {title}",
+        "opening": "Opening of bids, {time}",
+        "technical_opening": "Envelope 1 (technical) opening, {time}",
+        "price_opening": "Envelope 2 (price) opening, {time}"
+      }
     },
-    "tenders": {
-      "title": "Under evaluation",
-      "estimated": "Estimated cost",
-      "bidEnd": "Bid submission ends",
-      "bids": "Bids",
-      "result": "AI evaluation result",
-      "open": "Open evaluation"
+    "pipeline": {
+      "title": "Tender pipeline",
+      "hint": "Where each tender stands, from drafting to award",
+      "stages": {
+        "drafting": "Drafting",
+        "bids_open": "Bids open",
+        "technical": "Technical evaluation",
+        "prices": "Prices opened",
+        "awarded": "Awarded",
+        "signed": "Report signed"
+      },
+      "none": "None now",
+      "notRecorded": "Not recorded yet",
+      "notice": "Notice {n}",
+      "noNumber": "No number yet",
+      "noName": "Name of work not given yet"
     },
-    "quickLinks": "Quick actions",
-    "draftNit": "Draft a new NIT",
-    "allTenders": "See all tenders"
+    "decisions": {
+      "title": "Your decisions today",
+      "count": "{n} waiting",
+      "none": "Nothing needs your decision right now.",
+      "high": "High",
+      "review": "Review",
+      "todo": "To do",
+      "sinceOne": "waiting 1 day",
+      "since": "waiting {n} days",
+      "decideOne": "{name}: 1 check waits for your decision",
+      "decide": "{name}: {n} checks wait for your decision",
+      "openResults": "Open results",
+      "verifyAgain": "{name}: the papers changed, so the result must be verified again",
+      "verifyAgainNote": "A new or changed file since the final result",
+      "lowPrice": "{name} quoted {pct}% below the estimated cost",
+      "lowPriceNote": "Ask for additional performance security",
+      "reviewPrice": "Review price",
+      "uploadBoqOne": "1 priced BOQ still to upload before ranking",
+      "uploadBoq": "{n} priced BOQs still to upload before ranking",
+      "uploadBoqAction": "Upload BOQ",
+      "letterFailed": "The shortfall email to {name} could not be sent",
+      "letterFailedNote": "Check the address and send it again",
+      "openLetter": "Open letter"
+    },
+    "evaluation": {
+      "title": "Under evaluation · AI result so far",
+      "all": "See all tenders",
+      "none": "No tender has bids to evaluate right now.",
+      "closed": "bids closed {date}",
+      "closes": "bids close {date}",
+      "qualified": "Qualified",
+      "check": "Needs a check",
+      "notMet": "Not met",
+      "unchecked": "Not checked yet",
+      "nQualified": "{n} qualified",
+      "nCheck": "{n} to check",
+      "nNotMet": "{n} not met",
+      "nUnchecked": "{n} not checked yet",
+      "bids": "bids",
+      "bid": "bid"
+    },
+    "quick": {
+      "title": "Quick actions",
+      "upload": "Upload tender"
+    },
+    "activity": {
+      "title": "Recent activity",
+      "none": "Nothing yet.",
+      "justNow": "Just now",
+      "minute": "1 minute ago",
+      "minutes": "{n} minutes ago",
+      "hour": "1 hour ago",
+      "hours": "{n} hours ago",
+      "yesterday": "Yesterday, {time}",
+      "you": "You",
+      "system": "The system",
+      "kinds": {
+        "tender_added": "{by} added tender {tender}",
+        "ai_read": "AI finished reading {bidder} ({n} pages)",
+        "ai_readNoCount": "AI finished reading {bidder}",
+        "checklist_confirmed": "{by} confirmed checklist version {n} for {tender}",
+        "shortfall_sent": "{by} asked {bidder} for missing documents",
+        "finalized_qualified": "{by} finalised {bidder} as qualified",
+        "finalized_disqualified": "{by} finalised {bidder} as not qualified",
+        "finalized_other": "{by} asked {bidder} for a clarification",
+        "boq_uploaded": "{by} uploaded the priced BOQ of {bidder}",
+        "ranked": "Bids ranked for {tender}",
+        "report_made": "Technical report made for {tender}",
+        "draft_saved": "{notice} saved as draft version {n}",
+        "draft_approved": "{notice} approved, version {n}"
+      },
+      "aDraft": "A tender draft"
+    }
   },
   "tenders": {
     "regionFailed": "Could not save. Try again.",
@@ -344,51 +375,31 @@
     "openEvaluation": "Back to evaluation",
     "contact": "PAN {pan} · GSTIN {gstin}"
   },
-  "price": {
-    "title": "Price analysis",
-    "subtitle": "Financial bids are opened only for technically qualified bidders.",
-    "pendingNote": "Shown as a preview: {name} is included only if its clarification is accepted.",
-    "ranking": "Ranking",
-    "l1": "Lowest (L1)",
-    "lowFlag": "Unusually low: {pct}% below the estimate. Ask for additional performance security as per the government order.",
-    "itemwise": "Item-wise comparison",
-    "estimateBar": "Estimated cost",
-    "pending": "Pending clarification"
-  },
   "reports": {
     "title": "Reports",
     "subtitle": "How the evaluations are going across tenders, and the official reports to sign.",
     "technical": {
-      "title": "Technical evaluation summary",
-      "desc": "Criteria, each bidder's result with reasons, and the committee's signature block."
+      "title": "Technical evaluation summary"
     },
     "comparative": {
-      "title": "Comparative statement",
-      "desc": "Quoted amounts of qualified bidders, ranking and comparison with the estimate."
+      "title": "Comparative statement"
     },
-    "preview": "Preview",
-    "draftWatermark": "DRAFT: generated from sample data",
-    "committee": "Evaluation Committee",
-    "member": "Member",
-    "chairman": "Chairman",
-    "recommendation": "Recommendation",
-    "techRecommendation": "{qualified} bidder(s) are technically qualified. Clarification is pending for {pending} bidder(s). Financial bids of qualified bidders may be opened.",
-    "compRecommendation": "{name} is the lowest (L1) among technically qualified bidders at {amount} ({pct} the estimate).",
-    "reasons": "Reasons",
-    "date": "Date",
     "kpi": {
       "tenders": "Tenders with results",
       "bidders": "Bidders checked",
       "qualified": "Qualified",
       "qualifiedOf": "{q} of {n} bidders",
-      "avgL1": "L1 vs estimate",
-      "avgL1Hint": "Average over tenders with prices opened",
       "savings": "Below estimate",
-      "savingsHint": "Estimate minus L1, all priced tenders"
+      "tendersOf": "of {n} tenders this year",
+      "tendersOfPast": "of {n} tenders that year",
+      "documents": "{n} documents read",
+      "l1": "L1 vs estimate: {pct}",
+      "noPrices": "no bids are ranked yet"
     },
     "outcomes": {
       "title": "Bid outcomes by tender",
-      "hint": "Result of the document check for every bidder."
+      "hint": "Result of the document check for every bidder.",
+      "cut": "{n} of {total} tenders are shown."
     },
     "prices": {
       "title": "Quoted prices vs estimate",
@@ -398,65 +409,61 @@
       "l1": "L1 (lowest)",
       "other": "Other qualified bidders",
       "sealed": "Prices sealed",
-      "table": "Show as a table"
+      "table": "Show as a table",
+      "chart": "Show as dots"
     },
     "docs": {
       "title": "Reports to sign",
       "hint": "The report is made on the tender's own page. Open the tender and press “Generate report”. A tender officer can do this once a bidder is added.",
-      "openTender": "Open the tender"
+      "openTender": "Open the tender",
+      "notRanked": "Comparative statement is available once prices are ranked.",
+      "results": "View results"
     },
     "rejections": {
       "title": "Requirements not met or unclear",
-      "hint": "What keeps bidders from qualifying, across all tenders. The 10 most common are shown.",
-      "count": "{n} bidders"
+      "hint": "What keeps bidders from qualifying, across all tenders. The 10 most common are shown."
     },
     "empty": {
       "outcomes": "No bidder has a result yet.",
       "reasons": "No requirement is failed or unclear.",
       "prices": "No prices have been opened yet."
-    }
-  },
-  "nit": {
-    "title": "Draft a new NIT",
-    "subtitle": "Fill in the basic details. The eligibility criteria and amounts are calculated for you.",
-    "details": "Work details",
-    "nameOfWork": "Name of work",
-    "nameOfWorkPlaceholder": "Example: Electrification of Tahsil office building, Niphad",
-    "estimatedCost": "Estimated cost (₹)",
-    "completionMonths": "Completion period (months)",
-    "draft": "Draft NIT",
-    "copyDraft": "Copy draft",
-    "eligibility": "Eligibility criteria",
-    "c1": "Valid Electrical Contractor Licence from the Industries, Energy & Labour Department.",
-    "c2": "Registered with PWD in the Electrical category.",
-    "c3": "Average annual turnover of the last 3 years at least {pct}% of the estimated cost: {amount}.",
-    "c4": "Similar work ({type}) in the last {years} years: one work of {one}, or two of {two} each, or three of {three} each.",
-    "c5": "Bid capacity (2.5 × A × N − B) at least the estimated cost: {amount}.",
-    "c6": "Valid GST registration, PAN, and an electrical supervisor with a Certificate of Competency.",
-    "amounts": "Amounts",
-    "emdLine": "EMD ({pct}%)",
-    "clauseCheck": "Check a clause",
-    "clauseHint": "Paste a clause to see if it may restrict competition. Or try an example:",
-    "clausePlaceholder": "Paste a clause here",
-    "check": "Check clause",
-    "verdict": {
-      "ok": "Looks fine",
-      "review": "Please review",
-      "restrictive": "May restrict competition"
     },
-    "unknownClause": "No problem found by the sample rules. The real AI check (backend step 13) will compare the clause with government orders.",
-    "untitled": "(name of work)"
+    "eyebrow": "Division figures",
+    "year": "FY {years}",
+    "yearLabel": "Financial year"
   },
   "help": {
     "title": "Help",
-    "subtitle": "Ready answers to common questions, in English and Marathi. They are fixed texts, not written by AI.",
-    "greeting": "Namaskar! Choose a question from the list, or type what you want to know.",
-    "placeholder": "Type your question…",
-    "send": "Send",
-    "suggestions": "Common questions",
-    "bidderQuestions": "Questions bidders ask",
-    "fallback": "There is no ready answer for this. Try other words, or choose a question from the list. For the Mahatenders portal, call its helpdesk or ask your division office.",
-    "source": "Source"
+    "subtitle": "How to use MahaTender AI. Answers are from a fixed help library on this server.",
+    "placeholder": "Type a question, e.g. how do I raise a shortfall?",
+    "fallback": "There is no ready answer for this. Try other words, or choose a topic above.",
+    "source": "Source",
+    "search": "Search help",
+    "topicList": "Topics",
+    "topics": {
+      "start": {
+        "title": "Getting started",
+        "text": "Sign in, roles, your division"
+      },
+      "technical": {
+        "title": "Technical evaluation",
+        "text": "Files, checklist, decisions"
+      },
+      "price": {
+        "title": "Price and reports",
+        "text": "BOQ ranking, statements"
+      },
+      "drafts": {
+        "title": "Creating tenders",
+        "text": "Templates, versions, approval"
+      }
+    },
+    "common": "Common questions",
+    "answersFor": "Answers for “{q}”",
+    "stillNeed": "Still need help?",
+    "desk": "Help desk",
+    "email": "Email",
+    "hours": "Office hours: Mon–Sat, 10:00–18:00 (except 2nd and 4th Saturday)"
   },
   "errorPage": {
     "title": "This page could not be shown",
@@ -540,18 +547,16 @@
     "qualityAlert": "{n} document(s) are hard to read. Scan them again."
   },
   "auth": {
-    "title": "Sign in",
-    "subtitle": "Use the email and password given by your department or the MahaTender administrator.",
-    "email": "Email",
+    "title": "Officer sign in",
+    "subtitle": "For authorised PWD officers only. Accounts are issued by the division's system administrator.",
+    "email": "Official email ID",
     "password": "Password",
     "submit": "Sign in",
     "signingIn": "Signing in…",
-    "remember": "Remember me",
-    "rememberHint": "Keeps your email filled in and keeps you signed in when the browser is closed. Use only on your own computer.",
+    "remember": "Keep me signed in on this office computer (do not use on shared machines)",
     "signIn": "Sign in",
     "signOut": "Sign out",
     "signedInAs": "Signed in as",
-    "noAccount": "No account? Ask your division office.",
     "errors": {
       "missing": "Enter your email and password.",
       "invalid": "Email or password is wrong. Check and try again.",
@@ -559,8 +564,17 @@
       "bidderOff": "Bidder accounts are not open in this pilot. Only department officers can sign in for now.",
       "wait": "Too many wrong passwords for this email. Please wait 15 minutes and try again."
     },
-    "showPassword": "Show password",
-    "hidePassword": "Hide password"
+    "emailHint": "as issued by your administrator",
+    "show": "Show",
+    "hide": "Hide",
+    "forgot": "Forgot password or account locked? Contact your division's system administrator.",
+    "about": "About this system",
+    "aboutText": "MahaTender AI assists tender officers and evaluation committees with document scrutiny, eligibility checks, price comparison and report preparation for PWD Electrical tenders.",
+    "about1": "Every AI result cites the document page it was read from",
+    "about2": "Officers take every final decision; changes are recorded",
+    "about3": "Files are stored on the department's own server",
+    "notice": "Notice:",
+    "noticeText": "This is a Government computer system. Unauthorised access is an offence under the Information Technology Act, 2000. All activity is logged."
   },
   "roles": {
     "admin": "Administrator",
@@ -570,50 +584,37 @@
   },
   "users": {
     "title": "Users",
-    "subtitle": "Who can sign in, and what they can do. Every change is recorded in the audit log.",
-    "add": "Add a user",
+    "subtitle": "Administrators only. People see tenders of their own department; administrators see all.",
+    "add": "Add user",
     "fullName": "Full name",
     "email": "Email",
     "role": "Role",
-    "password": "Temporary password (min. 12 characters)",
+    "password": "First password",
     "create": "Create user",
     "created": "User created.",
     "active": "Active",
-    "inactive": "Deactivated",
+    "inactive": "Inactive",
     "deactivate": "Deactivate",
     "activate": "Activate",
-    "you": "You",
-    "added": "Added {date}",
-    "menuLink": "Manage users",
     "errors": {
       "duplicate": "A user with this email already exists.",
       "invalid": "Please check the details. The password needs at least 12 characters.",
       "offline": "The system is not reachable right now.",
       "forbidden": "Only administrators can add users."
-    }
-  },
-  "newTender": {
-    "regionNone": "Not set",
-    "region": "Region",
-    "title": "Create a tender",
-    "subtitle": "It is saved as a draft in your department. Next you can add bidders and upload documents.",
-    "reference": "Tender reference no.",
-    "referenceHint": "The ID used on Mahatenders, e.g. PWDE-2026-008",
-    "name": "Name of work",
-    "estimatedCost": "Estimated cost (₹)",
-    "emd": "EMD (₹)",
-    "emdHint": "Usually 1% of the estimated cost: {amount}",
-    "completionMonths": "Completion period (months)",
-    "bidEnd": "Bid submission end date",
-    "create": "Create tender",
-    "creating": "Creating…",
-    "errors": {
-      "duplicate": "A tender with this reference already exists.",
-      "invalid": "Please check the details.",
-      "offline": "The system is not reachable right now.",
-      "forbidden": "Your role cannot create tenders.",
-      "noDepartment": "Your account has no department. Ask the administrator."
-    }
+    },
+    "name": "Name",
+    "emailExample": "name@mahatender.local",
+    "department": "Department",
+    "status": "Status",
+    "action": "Action",
+    "all": "All",
+    "noDesignation": "Designation: –",
+    "evaluatorOption": "Evaluator (view, cannot decide)",
+    "passwordHint": "At least 12 characters. It cannot be changed afterwards yet.",
+    "roleOf": "Role of {name}",
+    "changeRole": "Change role",
+    "changeRoleHint": "{name} becomes: {role}. This changes what they can see and do, from their next page.",
+    "foot": "Sign-in is locked for 15 minutes after 10 wrong passwords. Bidder accounts are switched off in this pilot."
   },
   "upload": {
     "button": "Upload file",
@@ -628,12 +629,6 @@
       "inspection": "The file arrived, but it could not be checked. Review it in the file list.",
       "status": "The file was uploaded. Check its status in the file list."
     }
-  },
-  "docStatus": {
-    "uploaded": "Uploaded",
-    "processing": "Checking file…",
-    "processed": "Checked",
-    "failed": "Problem"
   },
   "docCheck": {
     "scanned": "Scanned copy",
@@ -850,45 +845,18 @@
     "CLARIFICATION_NEEDED": "Clarification needed",
     "NOT_EVALUATED": "Not evaluated"
   },
-  "bidderFilters": {
-    "searchPlaceholder": "Search bidders by name or bid ID",
-    "status": "Status",
-    "all": "All",
-    "showing": "Showing {n} of {total} bidders",
-    "noResults": "No bidders match. Try another name or status.",
-    "clear": "Clear"
-  },
   "shortfall": {
-    "documentFor": "Document",
     "otherOption": "Other (additional document)",
-    "add": "Add to shortfall",
-    "title": "Ask the bidder for missing documents",
-    "intro": "Tick what the bidder must still send, and check each reason: the bidder will read it. Then download the letter, or send it by email.",
-    "fromResults": "From the results (not met or unclear)",
-    "other": "Other documents",
     "addOther": "Add another document",
-    "otherPlaceholder": "Name of the missing document",
-    "remove": "Remove",
-    "email": "Bidder's email (optional)",
-    "replyBy": "Reply by (optional)",
-    "preview": "Preview email",
-    "hidePreview": "Hide preview",
-    "send": "Send email",
     "reason": "Reason (the bidder reads this)",
-    "letter": "Letter to the bidder",
-    "letterHint": "One file with everything ticked above. Word can be edited; PDF is ready to print or share.",
     "word": "Download Word",
     "pdf": "Download PDF",
     "downloadFailed": "The letter could not be made. Try again.",
-    "emailHint": "The same list goes to this address.",
-    "shared": "I will share the letter myself",
-    "sharedHint": "No email: download the letter and share it yourself. The bid then waits for the bidder's documents.",
     "notMet": "Missing or not met",
     "notVerified": "Not verified",
     "noneChosen": "Choose or type at least one document.",
     "badEmail": "Enter a valid email address.",
     "panelTitle": "Shortfall",
-    "replyByOn": "Reply by {date}",
     "emailStatus": {
       "queued": "Email being sent",
       "sent": "Email sent",
@@ -896,10 +864,6 @@
       "by_hand": "Letter shared by hand"
     },
     "resend": "Resend email",
-    "hintChoose": "Choose doc type & upload to verify",
-    "hintNoAi": "Stored & checked; AI does not read yet.",
-    "uploadHint": "Choose which document it is, then upload. Stored and checked; the AI does not read it yet.",
-    "verify": "Mark verified",
     "verifyConfirm": "Close the shortfall? Documents without a file are recorded as not received, and the bid goes back to evaluation.",
     "received": "Received",
     "notReceived": "Not received",
@@ -1087,7 +1051,6 @@
       "firstPages": "AI reads the first 8 pages of each document."
     },
     "addBidder": "Add bidder",
-    "allBidders": "All bidders",
     "noBidders": "No bidders yet. Click “Add bidder” to start.",
     "officialBidId": "MahaTenders Bid ID (optional)",
     "saveBidId": "Save Bid ID",
@@ -1095,63 +1058,27 @@
     "openBid": "Open bidder",
     "steps": {
       "label": "Steps",
-      "upload": "Upload",
+      "upload": "Upload files",
       "checklist": "Checklist",
       "signatures": "Signatures",
       "results": "Results"
     },
     "signatures": {
-      "title": "Signatures",
-      "intro": "Every signature found in the bidder's files is here. Approve one, and the signatures that are almost the same pass with it. The others stay for you to check.",
-      "count": "{total} signatures found, {left} to review",
       "searching": "Looking for signatures… {n}%",
       "notYet": "The files have not been searched for signatures yet.",
       "nobody": "No signature was found.",
       "failed": "The search did not finish. Please try again.",
       "find": "Find signatures",
       "findAgain": "Search again",
-      "limits": "The system only compares how signatures look. It cannot prove who signed or that a signature is genuine, and it can miss a signature. “100% alike” means the same picture was used again.",
-      "all": "All",
       "nothingLeft": "No signature left to review.",
-      "pageOf": "Page {n}",
       "whose": "Whose signature?",
       "approve": "Approve",
-      "approveMore": "Approve these {n}",
-      "similar": "Others that look like this one",
-      "similarHint": "Tick the ones signed by the same person to decide them together.",
-      "tick": "Page {n} · {percent}%",
-      "wrong": "Wrong signature",
       "notSignature": "Not a signature",
-      "undo": "Back to review",
-      "likeApproved": "{percent}% like the approved one on page {n}. Please compare.",
-      "likeRejected": "{percent}% like the wrong one on page {n}!",
-      "different": "Not like any approved signature yet.",
-      "passedWith": "{percent}% the same as page {n}",
-      "pickOne": "Choose a signature to see its page.",
       "picture": "Signature on page {n}",
       "newTab": "New tab",
-      "left": "{n} signatures still need review.",
+      "left": "Signatures still to review: {n}.",
       "review": "Review signatures",
-      "finalWarning": "{n} signatures are not reviewed yet.",
-      "sides": {
-        "department": "PWD / Government",
-        "bidder": "Bidder",
-        "other": "Other (CA, notary, witness)"
-      },
-      "groups": {
-        "review": "To review ({n})",
-        "matched": "Passed automatically ({n})",
-        "approved": "Approved by officer ({n})",
-        "rejected": "Wrong ({n})",
-        "not_signature": "Not a signature ({n})"
-      },
-      "hints": {
-        "review": "Look at the page beside it, then decide.",
-        "matched": "Almost the same picture as one you approved. You can still change it.",
-        "approved": "You approved these yourself.",
-        "rejected": "You marked these as wrong.",
-        "not_signature": "Stamps or printed words found by mistake."
-      }
+      "finalWarning": "Signatures not reviewed yet: {n}."
     },
     "bidState": {
       "upload": "Upload pending",
@@ -1185,19 +1112,11 @@
     "waitForFiles": "The files are being checked. Please wait…",
     "chooseTypes": "Choose the document type of every file to continue.",
     "continue": "Continue to checklist",
-    "checklistTitle": "Check the requirements of this tender",
-    "firstChecklist": "Fill in the highlighted values. All bidders of this tender are checked with the same list.",
-    "sameChecklist": "Same list as for the other bidders. If you change it, they must be verified again.",
     "makeChecklist": "Make the checklist",
     "noChecklist": "A tender officer has not made the checklist yet.",
     "documentsNeeded": "Documents: {documents}",
     "youCheck": "You check this yourself in the results.",
-    "paymentDeadline": "Payment deadline: {date}",
-    "advanced": "Advanced checklist settings",
     "checklist": {
-      "closing": "Tender closing date and time (IST)",
-      "fillThis": "Fill in the missing value",
-      "onePercent": "Fill in at least one percentage",
       "checkThis": "Standard value: check it against this tender",
       "checkThese": "Not found in the tender, so the standard value is used. Please check: {names}",
       "twoAmounts": "The tender prints more than one amount. Choose the right one:",
@@ -1212,15 +1131,12 @@
       "exemptionFrom": "The tender mentions an exemption, please check:",
       "yearly": "Yearly value: {cost} ÷ {days} days × 365 = {value}.",
       "yearlyMonths": "Yearly value: {cost} ÷ {months} months × 12 = {value}.",
-      "capacityDays": "Completion time N = {days} days ÷ 365 = {years} years.",
-      "capacity": "Completion time N = {years} years.",
       "unclear": "The tender gives different values: check this one",
       "yes": "Yes",
       "no": "No",
       "choose": "Choose",
       "remove": "Remove",
       "removeConfirm": "Remove “{title}” from the checklist?",
-      "confirm": "Confirm and start verification",
       "confirming": "Verifying…"
     },
     "checkNames": {
@@ -1251,17 +1167,10 @@
       "pan": "PAN is valid and in the bidder's name.",
       "maximum_turnover": "Highest yearly turnover within the last {turnover_years} years is at least {percent_of_estimated_cost} of {percent_of}"
     },
-    "addRequirement": {
-      "add": "Add requirement",
-      "requirement": "What is required?",
-      "document": "Which document proves it?",
-      "noDocument": "No document: I will check it myself",
-      "save": "Add to checklist"
-    },
     "resultsTitle": "Results",
     "finalResult": "Final result",
     "acceptAll": "Accept {n} passed checks",
-    "leftToDecide": "{n} left to decide before you can finalize.",
+    "leftToDecide": "{n} left to decide before you can finalise.",
     "decided": "Decided",
     "acceptUnclear": "Answer the questions above, or choose Pass or Fail yourself.",
     "questions": {
@@ -1326,7 +1235,6 @@
       "failed": "{n} fail",
       "review": "{n} to review",
       "ai": {
-        "running": "AI is comparing the whole file with the checklist… {n}%",
         "start": "Check every requirement with AI",
         "confirmRead": "Send {n} pages of this bidder's files to the AI service, once? They leave this computer and can't be taken back. This costs money.",
         "confirmNotes": "Compare the notes of this bidder's pages with the checklist using the AI service? The pages are not sent again. This costs a small amount.",
@@ -1378,20 +1286,15 @@
     },
     "viewer": {
       "back": "Back to the bidder's files",
-      "documentName": "Name of the document",
-      "details": "What was read from this document",
-      "hint": "Click a detail to see it marked in yellow on the page.",
       "looking": "Finding the words on the page…",
       "notMarked": "Its place could not be marked. Look for it on page {n}.",
       "unavailable": "The yellow marks are not available right now. The pages can still be read.",
       "corrected": "Corrected to the amount written on the page. The AI had read:",
       "onlyWords": "The sentence is marked in yellow on page {n}. The value itself could not be marked.",
-      "matched": "Marked in yellow on page {n}",
       "lookingFor": "Matched words",
       "backToTender": "Back to the tender",
       "nothing": "No details were read from this document.",
-      "original": "Open the original file",
-      "check": "Check this value"
+      "opening": "Opening the page…"
     }
   },
   "decision": {
@@ -1414,46 +1317,19 @@
     "details": "Numbers used",
     "evidence": "Evidence",
     "noEvidence": "No evidence found in the documents.",
-    "openFile": "Open file",
     "page": "Page {n}",
     "failing": "Not met",
     "unclear": "Unclear",
     "undecided": "Still to decide",
     "none": "None",
     "acceptAll": "Accept all clear answers",
-    "acceptAllHint": "Accepts every Met and Not met answer you haven't decided. Unclear ones stay for you to check.",
-    "finalize": "Finalize result",
-    "finalizeConfirm": "Finalize this bid as “{result}”? This is recorded in the audit log.",
-    "finalizeHint": "Sets the bid's result once every criterion is decided.",
-    "evaluatorNote": "You can decide each criterion. A tender officer finalizes the result.",
+    "finalizeConfirm": "Finalise this bid as “{result}”? This is recorded in the audit log.",
+    "evaluatorNote": "You can decide each criterion. A tender officer finalises the result.",
     "closed": "This bid's result is final. Decisions can't be changed.",
-    "englishNote": "System reasons are in English.",
-    "backToMatrix": "Back to evaluation",
     "decidedOn": "Decided on {date}",
     "yes": "Yes",
-    "no": "No"
-  },
-  "nitRead": {
-    "title": "Read the criteria from the NIT",
-    "hint": "The AI reads the uploaded NIT and sets the criteria from it, with the page and words it found each one in. You check the result; values it isn't sure about keep the template value and are marked.",
-    "noNit": "Upload the NIT first (on the “Tender documents” tab, document type “NIT”). Then the AI can read the criteria from it.",
-    "uploadNit": "Upload the NIT",
-    "button": "Read criteria from NIT",
-    "confirm": "This replaces all current criteria with what the AI reads from the NIT. Continue?",
-    "reading": "Reading the NIT. This usually takes 20 to 40 seconds…",
-    "failed": "The AI could not read the NIT.",
-    "doneTitle": "Criteria read from the NIT",
-    "doneText": "{n} criteria were set from the NIT. Check each one below before starting the evaluation.",
-    "mismatchTitle": "The NIT and the tender record don't match",
-    "mismatchHint": "The tender record was NOT changed. Check which value is right and correct the record or the NIT.",
-    "verifyTitle": "Please verify",
-    "notInNitTitle": "In the template but not asked for in this NIT (not added)",
-    "issuesTitle": "Notes from the reading",
-    "verifyHint": "The AI wasn't sure about this one, or a value kept the template's. Compare it with the NIT before starting the evaluation.",
-    "fromNit": "From the NIT",
-    "fromNitPage": "From the NIT, page {n}",
-    "valuesFromNit": "Values taken from the NIT",
-    "keptTemplate": "Kept from the template (not found in the NIT)"
+    "no": "No",
+    "englishNote": "System reasons are in English."
   },
   "precheck": {
     "subtitle": "Upload your bid documents. The system checks them with the same rules the officer will use, and tells you what to fix before you submit.",
@@ -1529,7 +1405,6 @@
     "startHint": "Choose the template. Its form opens in short steps; the standard entries are already filled in.",
     "template": "Template",
     "textLabel": "Tender details",
-    "textPlaceholder": "For example: e-Tender Notice 33 of 2026-27, estimate OW/C/HA/4521/2026-27, providing electrical installation for …, estimated cost 18,45,000 rupees, EMD 18,500, time limit 4 months, bids from 3 December 2026 1 pm to 11 December 2026 1 pm …",
     "mic": {
       "start": "Speak",
       "stop": "Stop",
@@ -1543,7 +1418,7 @@
     },
     "readButton": "Read details",
     "reading": "The AI is reading your details. This takes 10–20 seconds…",
-    "aiOff": "The AI is switched off right now. Use the form above: it works without the AI.",
+    "aiOff": "The AI is switched off right now. Use the form: it works without the AI.",
     "listTitle": "Your drafts",
     "listEmpty": "No drafts yet. Choose a template to start one.",
     "templateNames": {
@@ -1557,7 +1432,6 @@
     },
     "untitled": "New tender draft",
     "noticeNo": "Notice {n}",
-    "updated": "Updated {date}",
     "status": {
       "editing": "Editing",
       "generated": "Documents made",
@@ -1566,11 +1440,9 @@
     "tabs": {
       "form": "Fill in steps",
       "draft": "Form and documents",
-      "history": "History"
+      "history": "History",
+      "label": "This draft"
     },
-    "yourText": "Your text",
-    "yourTextHint": "Add or correct details and let the AI read again. It fills empty fields and never changes a value you typed.",
-    "readAgain": "Read again",
     "questionsTitle": "Please answer",
     "questionsHint": "Click a question to go to its field.",
     "questionKind": {
@@ -1679,11 +1551,30 @@
       "filled": "Filled",
       "unclear": "Asked about",
       "conflicts": "Disagreed with your value",
-      "model": "AI model: {model}",
+      "model": "AI model",
       "versionN": "Version {n}",
       "checksOk": "checks passed",
       "checksFailed": "some checks failed",
-      "itemsCount": "{n} items"
+      "itemsCount": "{n} items",
+      "system": "the system",
+      "version": "Version",
+      "tender": "Tender",
+      "soFar": "This draft so far",
+      "totals": {
+        "versions": "Versions",
+        "changes": "Changes",
+        "ai": "AI values",
+        "downloads": "Downloads"
+      },
+      "legend": {
+        "title": "Legend",
+        "changed": "Values changed by you",
+        "ai": "Read by the AI",
+        "generated": "Documents generated",
+        "approved": "Approved",
+        "downloaded": "Files downloaded"
+      },
+      "locked": "Entries cannot be edited or deleted."
     },
     "picker": {
       "choose": "Division's template",
@@ -1695,7 +1586,10 @@
       "chosen": "Chosen: {title}",
       "pickFirst": "Choose your division's template first.",
       "stepsWord": "steps",
-      "fieldsWord": "values"
+      "fieldsWord": "values",
+      "count": "{n} templates",
+      "countOne": "1 template",
+      "yours": "your division"
     },
     "steps": {
       "title": "Steps",
@@ -1733,20 +1627,42 @@
       "spec": "Specification code / technical specification (optional)",
       "calcNote": "A preview: the system works out the final amounts and the rates in words."
     },
-    "useTotal": "Use the Schedule B total: {amount}",
+    "useTotal": "Use Schedule B total",
     "stack": {
       "stampDraft": "Draft",
-      "summary": "The three tender documents: {done} of {total} steps filled. Status: {status}."
+      "summary": "The three tender documents: {done} of {total} steps filled. Status: {status}.",
+      "notice": "Notice no. {n}",
+      "estimate": "Est. {n}"
     },
     "noticeShort": "Notice",
     "inTenders": "Added to Tenders as {ref}",
     "openTender": "Open tender",
-    "notInTenders": "Not in Tenders yet:"
+    "notInTenders": "Not in Tenders yet:",
+    "eyebrow": "Tender drafting",
+    "uploadInstead": "Upload a tender instead",
+    "officersOnly": "Tender officers create tenders. An evaluator can read them, once they are made, in Technical Evaluation.",
+    "noOffice": "Your account has no division, and a draft belongs to one. A tender officer of the division can start it.",
+    "describe": {
+      "title": "Describe the work instead",
+      "on": "The AI is switched on",
+      "off": "The AI is switched off right now",
+      "tag": "AI",
+      "text": "Type or speak the tender details in English or मराठी. The AI fills the form; every value it reads is marked so you can check it.",
+      "placeholder": "For example: e-Tender Notice 33 of 2026-27, replacement of LT panel at Mantralaya annexe, estimate ₹18,45,000, 4 months…"
+    },
+    "oldSystem": "Files from the old e-Tender system? {link} and the details are read for you.",
+    "oldSystemLink": "Upload them",
+    "savedNow": "Saved just now",
+    "savedMinutes": "Saved {n} min ago",
+    "savedAt": "Saved {when}",
+    "sources": "Where values come from",
+    "sourceAi": "Read by the AI from your words",
+    "checkOk": "Passed",
+    "checkFailed": "Failed"
   },
   "uploadTender": {
-    "title": "Upload tender",
-    "subtitle": "Add the tender's papers. The details are read from them and filled in for you to check.",
-    "filesTitle": "1. Tender papers",
+    "title": "Upload an existing tender",
+    "subtitle": "For tenders made outside this system. The system reads the papers and fills the details; you check and save.",
     "filesHint": "Add the notice, DTP and BOQ as separate files, or one PDF that has them all. You do not need to sort them.",
     "drop": "Drop the files here, or choose them",
     "dropHint": "PDF, or Excel for the BOQ. Up to 25 MB each.",
@@ -1758,7 +1674,6 @@
       "boq": "BOQ"
     },
     "contains": "Contains",
-    "containsHint": "Found from the file. Click to change.",
     "chooseContents": "Choose what this file contains.",
     "pages": "{n} pages",
     "onePage": "1 page",
@@ -1768,29 +1683,18 @@
     "allScanned": "This file is a scan (pictures of pages), so nothing can be read from it. Please type the details.",
     "someScanned": "{n} of {total} pages have no text to read (blank, drawings or scans).",
     "unreadable": "This file could not be opened. It may be locked or damaged.",
-    "detailsTitle": "2. Tender details",
-    "detailsWaiting": "Add the papers first. The details found in them appear here.",
     "reading": "Reading the papers…",
-    "foundAll": "All {total} details were found. Please check them; you can change any of them.",
     "foundSome": "{n} of {total} details were found. Please check them and fill in the rest.",
     "foundNone": "No details could be read from these papers. Please type them.",
     "severalWorks": "These papers list more than one work. The details below are of the first one. Please check that it is the right one.",
-    "fromPage": "From page {page}",
-    "fromFile": "From {file}",
-    "fromFilePage": "From {file}, page {page}",
-    "printed": "Printed as",
     "edited": "Changed by you",
     "restore": "Use the paper's value",
     "typed": "Typed by you",
     "notFound": "Not found in the papers",
     "needed": "Needed: please type it.",
-    "optional": "Type it, or leave it empty.",
-    "referenceEmpty": "Type it, or a temporary number is given.",
     "titleEmpty": "Type it, or the file's name is used.",
     "regionFound": "From the places named in the papers",
     "regionNone": "Choose a region",
-    "upload": "Create tender",
-    "uploading": "Creating the tender…",
     "waitReading": "Wait until the papers are read.",
     "waitContents": "Choose what each file contains.",
     "waitCost": "Type the estimated cost.",
@@ -1803,45 +1707,61 @@
     "retry": "Try again",
     "region": "Region",
     "fields": {
-      "reference_no": "Tender reference (estimate number)",
+      "reference_no": "Tender ID",
       "title": "Name of work",
       "estimated_cost": "Estimated cost (₹)",
-      "emd_amount": "Earnest money deposit (₹)",
-      "bid_end": "Bid submission ends",
+      "emd_amount": "EMD (₹)",
+      "bid_end": "Bid submission end",
       "completion_months": "Completion period (months)"
     },
     "fromPapers": "From the papers",
     "kindsGuessed": "Not printed in the file. Click to change.",
-    "samePapers": "A tender made from the same file is already in Tenders: {ref}. You can still create a new one."
+    "samePapers": "A tender made from the same file is already in Tenders: {ref}. You can still create a new one.",
+    "crumb": "Upload existing tender",
+    "steps": {
+      "papers": "Add tender papers",
+      "details": "Check details found",
+      "save": "Save tender"
+    },
+    "readFiles": "The system read {what}.",
+    "filesPages": "{n} files ({pages} pages)",
+    "filePages": "1 file ({pages} pages)",
+    "readRest": "Values with a dashed border were found in them — page shown under each. Check every one.",
+    "added": "Papers added",
+    "type": "type: {kinds}",
+    "changeType": "Change what this file contains",
+    "items": "Excel file",
+    "page": "{name} p. {n}",
+    "inFile": "{name}",
+    "noId": "No ID found in papers — the system will give a reference",
+    "back": "Back",
+    "next": "Check details",
+    "save": "Save tender",
+    "saving": "Saving…",
+    "removeShort": "Remove",
+    "division": "Division / office",
+    "allDivisions": "Your own division"
   },
   "results": {
     "title": "Price Evaluation",
     "subtitle": "Bidders who passed the document check in Technical Evaluation, ranked by quoted price. The officer decides.",
     "stage": {
       "technical": "Technical result",
-      "financial": "Prices opened",
-      "awarded": "Awarded"
-    },
-    "stageHint": {
-      "technical": "Prices stay sealed until the technical result is final.",
-      "financial": "The technical result is final. The officer decides after the prices are ranked.",
-      "awarded": "Awarded on {date}."
+      "awarded": "Awarded",
+      "prices": "Prices opened"
     },
     "bidders": "{n} bidders",
     "lowest": "Lowest qualified (L1)",
-    "open": "View results",
     "ranking": "Ranking of qualified bidders",
     "rankingHint": "Ordered by quoted price, lowest first.",
-    "sealed": "Prices are sealed",
+    "sealed": "Prices sealed",
     "sealedHint": "Financial bids are opened only for qualified bidders, after the technical result is final.",
     "recommended": "Recommended",
-    "awarded": "Awarded",
     "notRanked": "Not ranked",
     "notRankedHint": "These bidders didn't pass the document check, or their result is not final yet. Their prices are not opened.",
     "notFinal": "The result is not final yet.",
     "compare": "Side-by-side comparison",
     "row": {
-      "rank": "Rank",
       "quoted": "Quoted amount",
       "vsEstimate": "vs estimate",
       "diffL1": "More than L1",
@@ -1851,37 +1771,89 @@
       "checks": "Requirements met",
       "ai": "AI assessment"
     },
-    "ai": {
-      "strong": "Strong",
-      "acceptable": "Acceptable",
-      "review": "Needs a look"
-    },
-    "level": {
-      "good": "Good",
-      "ok": "Fair",
-      "warn": "Check"
-    },
     "why": "Why this position",
-    "positionRanked": "L{n} of {total} qualified bidders, ranked by quoted price.",
+    "positionRanked": "{rank} of {total} qualified bidders, ranked by quoted price.",
     "positionSealed": "Qualified. The ranking is made once prices are opened.",
     "aiTitle": "AI assessment",
     "aiHint": "Compares this bidder's past work and capacity with this tender. It explains and warns; it doesn't change the price order.",
     "concerns": "Concerns",
-    "noConcerns": "No concerns found.",
+    "noConcerns": "The AI does not look for concerns yet.",
     "checksTitle": "Document check (from Technical Evaluation)",
     "checksCount": "{met} of {total} met",
-    "decision": "Officer's decision",
-    "decisionPending": "L1 is recommended because it is the lowest qualified price. Choosing another bidder needs a written reason, kept for audit.",
-    "decisionSealed": "The decision is made after prices are opened.",
-    "estimate": "Estimate"
+    "decisionPending": "L1 is recommended because it is the lowest qualified price. Choosing another bidder needs a written reason. The decision is not recorded in this system yet.",
+    "estimate": "Estimate {amount}",
+    "searchHint": "Tender ID, name of work or bidder",
+    "stageLabel": "Stage",
+    "date": "Date",
+    "sorted": "Sorted by: Stage, then bid submission end",
+    "qualified": "Qualified",
+    "of": "{n} of {total}",
+    "boqsMissing": "Not ranked · {n} of {total} BOQs uploaded",
+    "noneQualified": "No bidder qualified",
+    "rankAgain": "rank again",
+    "footnote": "Prices stay sealed until the technical result is final. Financial bids are opened only for qualified bidders.",
+    "empty": "No tender is in evaluation yet.",
+    "noMatch": "No tender matches. Change the filters or clear them.",
+    "bidder": "1 bidder",
+    "stepsLabel": "Steps",
+    "steps": {
+      "technical": "Technical result",
+      "upload": "Upload priced BOQs",
+      "rank": "Rank bids",
+      "statement": "Comparative statement",
+      "decision": "Officer's decision"
+    },
+    "decisionMissing": "The decision is not recorded in this system yet.",
+    "rankedBy": "Ranked by {name} on {when}.",
+    "tiles": {
+      "estimated": "Estimated cost",
+      "estimatedFrom": "from the tender papers",
+      "lowest": "Lowest bid (L1)",
+      "spread": "Spread L1 → {last}",
+      "spreadText": "{pct}% between lowest and highest",
+      "onlyOne": "only one bidder is ranked",
+      "qualified": "Qualified bidders",
+      "disqualified": "{n} disqualified, not ranked",
+      "others": "{n} not ranked",
+      "none": "every bidder is ranked"
+    },
+    "unusuallyLow": "Unusually low",
+    "tie": "Tie: decide as per rules",
+    "below": "{pct}% below estimate",
+    "above": "{pct}% above estimate",
+    "lowNote": "Unusually low: {pct}% below the estimate. Ask for additional performance security as per the government order.",
+    "noCity": "City not recorded",
+    "noAi": "No AI assessment",
+    "notAvailable": "Not available",
+    "barNote": "Black line on each bar = estimated cost ({amount})",
+    "items": {
+      "title": "Item-wise comparison",
+      "shown": "{n} of {total} items · rates in ₹",
+      "showAll": "Show all items",
+      "showFew": "Show the first items only",
+      "item": "Item",
+      "qty": "Qty",
+      "estimated": "Estimated rate",
+      "total": "Total"
+    },
+    "aiMissing": "The AI does not assess this yet.",
+    "priceBelow": "{pct}% below the estimate.",
+    "priceAbove": "{pct}% above the estimate.",
+    "lowestItem": "The rate of item {n} is {pct}% below the estimated rate.",
+    "noChecks": "The documents of this bidder are not checked yet.",
+    "outcome": {
+      "qualified": "Qualified",
+      "disqualified": "Disqualified",
+      "clarification": "Clarification",
+      "pending": "Pending"
+    },
+    "notRankedOne": "Not ranked."
   },
   "evalReport": {
-    "cardTitle": "Technical evaluation report",
-    "cardHint": "Makes a PDF of each bidder's result, to download, sign and upload to the e-tender portal. It is not stored and never contains prices.",
     "generate": "Generate report",
     "title": "Generate technical evaluation report",
     "intro": "The results and reasons come from the evaluation. Fill in what the tender record does not hold, and who signs. The PDF downloads straight away.",
-    "draftNote": "Some bidders have no final result yet, so this report will be a DRAFT. Finalize every bidder for a final report.",
+    "draftNote": "Some bidders have no final result yet, so this report will be a DRAFT. Finalise every bidder for a final report.",
     "office": "Office / division",
     "officePlaceholder": "e.g. Executive Engineer, Raigad Electrical Division, PWD",
     "openedOn": "Envelope No. 1 opened on",
@@ -1901,13 +1873,11 @@
     "needName": "Please enter at least one name for the sign-off.",
     "create": "Create and download PDF",
     "cancel": "Cancel",
-    "failed": "Could not make the report."
+    "failed": "Could not make the report.",
+    "close": "Close"
   },
   "priceEval": {
-    "rankedBy": "Ranked by {name} on {when}.",
     "stale": "A bidder's technical result changed after ranking. Re-open the prices and rank again before downloading the comparative statement.",
-    "tie": "Tie: decide as per rules",
-    "downloadHint": "Download the comparative statement (Excel) for the file. It is made fresh each time and not stored.",
     "panel": {
       "title": "Priced BOQs of qualified bidders",
       "hint": "After Envelope 2 is opened on the e-tender portal, download each qualified bidder's priced BOQ (Excel) and upload it here. Only the rates are read; the file is not kept.",
@@ -1922,7 +1892,8 @@
       "removeConfirm": "Remove this bidder's priced BOQ? You can upload it again.",
       "rank": "Rank bids",
       "rankConfirm": "Rank the bids by total (L1 = lowest)? The prices are locked after ranking.",
-      "failed": "Could not do it."
+      "failed": "Could not do it.",
+      "working": "Working…"
     },
     "actions": {
       "download": "Download comparative statement",
@@ -1941,7 +1912,594 @@
       "needReason": "Type the reason.",
       "reopenConfirm": "Re-open",
       "cancel": "Cancel",
-      "failed": "Could not do it."
+      "failed": "Could not do it.",
+      "downloadHint": "Excel, made fresh each time and not stored",
+      "reopenHint": "Remove the ranking so a priced BOQ can be changed",
+      "fileLine": "{file} · {items} items · {bidders} bidders",
+      "reopenNote": "L1, L2 and L3 are cleared until the bids are ranked again.",
+      "close": "Close"
+    },
+    "blocker": {
+      "boq_missing": "Upload the priced BOQ of every qualified bidder first.",
+      "open_results": "Finish the technical evaluation of every bidder first.",
+      "verify_again": "A bidder's papers or the tender's checklist changed. Verify that bidder again in Technical Evaluation first.",
+      "none_qualified": "No bidder is qualified."
+    },
+    "how": {
+      "open": {
+        "title": "Open Envelope 2",
+        "text": "On the e-tender portal, for qualified bidders only."
+      },
+      "upload": {
+        "title": "Upload priced BOQs",
+        "text": "Only the rates are read."
+      },
+      "rank": {
+        "title": "Rank bids",
+        "text": "L1 = lowest. The prices are locked after ranking."
+      },
+      "download": {
+        "title": "Download statement",
+        "text": "Comparative statement (Excel) for the file."
+      }
     }
+  },
+  "portal": {
+    "gov": "Government of Maharashtra",
+    "govOther": "महाराष्ट्र शासन",
+    "deptOther": "सार्वजनिक बांधकाम विभाग",
+    "skip": "Skip to main content",
+    "department": "Public Works Department, Government of Maharashtra",
+    "system": "e-Tender Scrutiny & Evaluation System",
+    "signIn": "Officer sign in",
+    "menu": "Main",
+    "nav": {
+      "home": "Home",
+      "process": "How it works",
+      "tenders": "Open tenders",
+      "bidders": "For bidders",
+      "help": "Help & FAQ",
+      "contact": "Contact"
+    },
+    "pilot": "Pilot · PWD Electrical tenders",
+    "title": "AI-assisted scrutiny and evaluation of tenders, with the officer in charge of every decision",
+    "intro": "Draft tender papers from approved division templates, read every bid document, check each eligibility criterion against the NIT, compare prices and prepare committee reports — in English and Marathi, with a citation to the page every finding came from.",
+    "bidderButton": "Bidder: check documents before you bid",
+    "notices": "Notices",
+    "notice1": "Help desk now answers in Marathi",
+    "notice2": "Templates approved for 7 PWD divisions",
+    "notice3": "Pilot opened for PWD Electrical tenders",
+    "process": "How a tender moves through the system",
+    "step": "Step {n}",
+    "steps": {
+      "prepare": {
+        "title": "Prepare tender",
+        "text": "Draft with AI from approved DTP, notice and BOQ templates, or upload papers."
+      },
+      "criteria": {
+        "title": "Set criteria",
+        "text": "Eligibility checklist read from the NIT and confirmed by the officer."
+      },
+      "bids": {
+        "title": "Receive bids",
+        "text": "Bidder documents uploaded and read in the background."
+      },
+      "evaluate": {
+        "title": "Evaluate",
+        "text": "AI suggests met / not met per criterion; the committee decides and records reasons."
+      },
+      "report": {
+        "title": "Price & report",
+        "text": "Ranking, low-bid check and signed technical and comparative reports."
+      }
+    },
+    "promises": {
+      "traceable": {
+        "title": "Traceable",
+        "text": "Each AI finding links to the exact document and page it was read from."
+      },
+      "accountable": {
+        "title": "Accountable",
+        "text": "AI suggests, officers decide. Every change is stamped with name, time and reason."
+      },
+      "secure": {
+        "title": "Secure",
+        "text": "Files stay on the department's own server; external AI only with department approval."
+      }
+    },
+    "footer": {
+      "dept": "Public Works Department",
+      "gov": "Government of Maharashtra",
+      "owner": "Content owned and managed by PWD",
+      "help": "Help desk",
+      "phone": "[Help desk phone]",
+      "email": "[Help desk email]",
+      "hours": "10:00–18:00, working days",
+      "policies": "Policies",
+      "privacy": "Privacy policy",
+      "terms": "Terms of use",
+      "accessibility": "Accessibility statement",
+      "updated": "Last updated: {date} · AI suggests. Officers decide.",
+      "copyright": "© Public Works Department, Government of Maharashtra",
+      "helpLink": "Help",
+      "accessibilityLink": "Accessibility"
+    }
+  },
+  "bidPage": {
+    "header": {
+      "where": "Breadcrumb",
+      "evaluation": "Technical Evaluation",
+      "officialId": "Official bid ID",
+      "submitted": "Submitted",
+      "steps": "Bid steps",
+      "notes": {
+        "upload": "Add, type and split files",
+        "checklist": "Confirm and verify",
+        "signatures": "Review found signatures",
+        "results": "Decide and finalise"
+      },
+      "raise": "Raise shortfall",
+      "finalise": "Finalise bid",
+      "decideFirst": "Decide every mandatory item first",
+      "verifyFirst": "Verify the bid first",
+      "shortfallOpen": "While a shortfall is open the bid cannot be finalised."
+    },
+    "checklist": {
+      "title": "Checklist",
+      "introTitle": "Prepare the checklist this bid is verified against",
+      "intro": "Built from the e-Tender notice, the PWD Electrical template{codes} and the AI reading of the DTP. Clear items are ticked for you; fill the items marked {input}. Confirming freezes the checklist as a new version for every bidder of this tender.",
+      "introNoAi": "Built from the e-Tender notice and the PWD Electrical template{codes}. Clear items are ticked for you; fill the items marked {input}. Confirming freezes the checklist as a new version for every bidder of this tender.",
+      "columns": {
+        "use": "Use",
+        "item": "Item",
+        "limit": "Limit",
+        "from": "From",
+        "state": "State"
+      },
+      "states": {
+        "clear": "Ticked · clear",
+        "input": "Needs your input",
+        "check": "Please check"
+      },
+      "use": "Use {code}",
+      "similar": "What counts as similar?",
+      "similarHint": "e.g. internal electrification of buildings",
+      "closing": "Tender closing date and time (IST)",
+      "page": "p. {n}",
+      "template": "Template",
+      "byOfficer": "Added by an officer",
+      "papers": {
+        "nit": "Notice",
+        "dtp": "DTP",
+        "corrigendum": "Corrigendum",
+        "other": "Tender papers"
+      },
+      "limits": {
+        "validOn": "valid on {date}",
+        "classOrAbove": "Class {class} or above",
+        "noFee": "No fee",
+        "paidBy": "paid by {date}",
+        "exemption": "exemption allowed",
+        "noExemption": "no exemption",
+        "years": "{n} years",
+        "inOneYear": "in one year",
+        "oneWork": "1 work ≥ {percent}%",
+        "works": "or {n} works ≥ {percent}% each",
+        "gstin": "GSTIN contains PAN",
+        "inName": "In the firm's name"
+      },
+      "moreTitle": "More requirements the AI found in the DTP",
+      "unclear": "Unclear",
+      "nothingMore": "The AI found no other requirement in the tender papers.",
+      "notRead": "The AI has not read the tender papers yet.",
+      "aiOffTender": "AI reading is switched off, so the tender papers were not read.",
+      "confirmTitle": "Confirm & verify",
+      "waiting": "{n} of {total} items ready. Answer {codes} to continue.",
+      "ready": "{n} of {total} items ready.",
+      "savedAs": "Saved as {version}",
+      "version": "checklist version {n}",
+      "rulesRun": "Exact rules run at once",
+      "aiCompares": "AI compares the whole bid file in the background",
+      "aiOff": "AI does not read bidder files: only the exact rules run",
+      "confirm": "Confirm checklist and verify",
+      "verifyWith": "Or verify with confirmed version {n}",
+      "evaluators": "Evaluators",
+      "evaluatorNote": "{evaluators} can view this step but cannot confirm. A tender officer must decide bids once a checklist is confirmed."
+    },
+    "signatures": {
+      "finished": "Signature search finished.",
+      "found": "{n} signatures found in {files} files",
+      "counts": {
+        "approved": "{n} approved",
+        "matched": "{n} matched",
+        "rejected": "{n} rejected",
+        "not_signature": "{n} not a signature"
+      },
+      "left": "{n} to review",
+      "filter": "Filter",
+      "show": {
+        "review": "To review ({n})",
+        "all": "All ({n})"
+      },
+      "page": "p. {n}",
+      "states": {
+        "review": "Review",
+        "approved": "✓ Approved",
+        "matched": "✓ Matched",
+        "rejected": "✕ Rejected",
+        "not_signature": "Not a signature"
+      },
+      "label": "Label near box: “{label}”",
+      "side": "Side: {side}",
+      "sides": {
+        "department": "Department",
+        "bidder": "Bidder",
+        "other": "Other"
+      },
+      "likeApproved": "Looks like the approved signature on p. {n} ({percent}%)",
+      "likeRejected": "Looks like the rejected signature on p. {n} ({percent}%)",
+      "likeOthers": "Looks like {n} other signatures ({percent}%)",
+      "likeNone": "Looks like 0 other signatures",
+      "approveMore": "Approve + {n} alike",
+      "reject": "Reject",
+      "by": "by {name}, {date}",
+      "change": "Change decision",
+      "note": "Decide each signature the AI found. Look-alike signatures can be decided together; every decision is recorded with your name and time.",
+      "toResults": "Continue to results"
+    },
+    "results": {
+      "passAll": "Pass all ({n})",
+      "passAllText": "The system could not decide the items below. Say why they pass: the reason is saved in the audit log. The items the system passed are accepted with them.",
+      "inReview": "{n} review",
+      "notApplicable": "{n} not applicable",
+      "noItems": "Nothing asked for on this checklist",
+      "changed": "System answer changed since your decision",
+      "pageOf": "Page {n} of {total}",
+      "otherAnswer": "Choosing anything other than the system's answer asks for a reason, saved in the audit log.",
+      "allDecided": "Every item is decided. You can finalise the bid.",
+      "compared": {
+        "average": "Average turnover",
+        "highest": "Highest turnover in one year",
+        "capacity": "Bid capacity",
+        "valid": "Valid up to"
+      }
+    },
+    "shortfall": {
+      "title": "Shortfall letter — {firm}",
+      "intro": "Ask the bidder for missing or unclear documents. While a shortfall is open the bid cannot be finalised.",
+      "notNow": "A shortfall can be raised after the bid is verified and before it is finalised.",
+      "step1": "1. Documents to ask for",
+      "step2": "2. How to send",
+      "step3": "3. After the reply",
+      "fromResult": "From result {code}",
+      "locked": "Uploaded file is password-protected",
+      "unlocked": "unlocked copy (the uploaded file is protected by a password)",
+      "addedByYou": "Added by you",
+      "reasonHint": "reason",
+      "add": "Add",
+      "delivery": "Delivery",
+      "byEmail": "By email",
+      "byHand": "By hand (download letter)",
+      "email": "Bidder email",
+      "replyBy": "Reply by",
+      "required": "{name} *",
+      "send": "Send shortfall",
+      "given": "Save as given by hand",
+      "after": "Upload each received document against its item, then {verify}. The bid returns to {state}; verify it again with the new files.",
+      "verify": "Verify and close",
+      "stateAfter": "Under evaluation",
+      "preview": "Letter preview",
+      "making": "Preparing the letter…",
+      "noLetter": "No letter yet."
+    },
+    "viewer": {
+      "backToResults": "Back to results",
+      "pageCount": "{n} pages",
+      "scanned": "Scanned",
+      "pages": "Pages",
+      "pageOf": "Page {n} of {total}",
+      "page": "p. {n}",
+      "find": "Find on page",
+      "findLabel": "Find words on page",
+      "download": "Download",
+      "notOnPage": "These words are not on this page.",
+      "type": "Document type",
+      "values": "Values read by AI",
+      "confidence": "Confidence {n}",
+      "readTwice": "read twice",
+      "notReadable": "Not fully readable",
+      "correct": "Correct value (officer)",
+      "typeIt": "Type {name} if readable on paper copy",
+      "cannotCorrect": "This value can't be corrected here yet",
+      "save": "Save correction",
+      "typedByOfficer": "Corrected by an officer. The AI read: {value}",
+      "recorded": "Corrections are kept separately from the AI reading and recorded with your name. Viewing this page is also recorded.",
+      "viewed": "Viewing this page is recorded with your name.",
+      "onePage": "1 page"
+    }
+  },
+  "crumbs": {
+    "label": "Breadcrumb",
+    "home": "Home",
+    "back": "Back"
+  },
+  "register": {
+    "states": {
+      "draft": "Draft",
+      "published": "Published",
+      "bid_closed": "Bids closed",
+      "under_evaluation": "Under evaluation",
+      "evaluated": "Evaluated",
+      "awarded": "Awarded",
+      "cancelled": "Cancelled"
+    },
+    "shortUnderEvaluation": "Under eval.",
+    "made": "Made with AI",
+    "uploaded": "Uploaded",
+    "text": "Tender register — all tenders of {office}.",
+    "textAll": "Tender register — all tenders of every division.",
+    "search": "Search",
+    "searchHint": "Tender ID or name of work",
+    "status": "Status",
+    "source": "Source",
+    "region": "Region",
+    "created": "Created",
+    "all": "All",
+    "allTime": "All time",
+    "last30": "Last 30 days",
+    "thisFy": "This financial year",
+    "custom": "Custom range…",
+    "from": "From",
+    "to": "To",
+    "apply": "Apply",
+    "clear": "Clear",
+    "showing": "Showing {from}–{to} of {total} tenders",
+    "showingNone": "No tenders to show",
+    "sorted": "Sorted by: Bid submission end (newest)",
+    "columns": {
+      "no": "Sr.",
+      "id": "Tender ID",
+      "work": "Name of work",
+      "source": "Source",
+      "cost": "Est. cost (₹)",
+      "end": "Bid sub. end",
+      "bids": "Bids",
+      "status": "Status"
+    },
+    "notSet": "Not set",
+    "empty": "No tenders yet. Upload one, or create one with AI.",
+    "noMatch": "No tender matches. Change the filters or clear them.",
+    "previous": "Previous",
+    "next": "Next",
+    "pages": "Pages",
+    "uploadNote": "Tender IDs starting with UPLOAD- were given by the system because the uploaded papers had no reference number."
+  },
+  "tenderHead": {
+    "madeWith": "Made with Create tender with AI · v{n} approved",
+    "madeWithPreview": "Made with Create tender with AI · v{n}, not approved yet",
+    "uploaded": "Uploaded",
+    "cost": "Estimated cost",
+    "emd": "EMD",
+    "ends": "Bid submission ends",
+    "ended": "Bid submission ended",
+    "completion": "Completion",
+    "months": "{n} months",
+    "region": "Region",
+    "notSet": "Not set",
+    "report": "Technical report",
+    "sections": "Tender sections",
+    "tabs": {
+      "overview": "Overview",
+      "criteria": "Eligibility checklist",
+      "evaluation": "Evaluation matrix",
+      "bidders": "Bidders ({n})",
+      "documents": "Tender documents"
+    }
+  },
+  "bidders": {
+    "search": "Search bidders",
+    "searchHint": "Search bidder name, bid ID or file",
+    "filter": "Filter by status",
+    "status": "Status",
+    "allStatuses": "All statuses ({n})",
+    "showing": "Showing {n} of {total} bidders",
+    "met": "Met",
+    "unclear": "Unclear / to decide",
+    "notMet": "Not met",
+    "unchecked": "Not checked yet",
+    "files": "{n} files",
+    "file": "1 file",
+    "noBidId": "No bid ID",
+    "checklist": "Checklist {range}",
+    "checklistOnly": "Checklist",
+    "allMet": "{met} of {n} met",
+    "nMet": "{n} met",
+    "nNotMet": "{n} not met",
+    "nUnclear": "{n} unclear",
+    "mandatoryNotMet": "{n} mandatory not met",
+    "waiting": "Waiting for re-check",
+    "steps": {
+      "upload": "Upload",
+      "checklist": "Checklist",
+      "signatures": "Signatures",
+      "results": "Results"
+    },
+    "stepNow": "Step {n} · {name}",
+    "filesChanged": "Files changed",
+    "filesRead": "Files being read",
+    "allDone": "Final · all steps done",
+    "state": {
+      "qualified": "Qualified",
+      "disqualified": "Disqualified",
+      "shortfall": "Shortfall sent",
+      "clarification_requested": "Clarification asked",
+      "under_evaluation": "Under evaluation",
+      "withdrawn": "Withdrawn"
+    },
+    "viewReport": "View report",
+    "continue": "Continue",
+    "rerun": "Re-run check",
+    "open": "Open",
+    "none": "No bidders yet.",
+    "noMatch": "No bidder matches.",
+    "add": "Add a bidder",
+    "firm": "Firm name",
+    "pan": "PAN",
+    "gstin": "GSTIN",
+    "bidId": "Official bid ID",
+    "addButton": "Add bidder"
+  },
+  "tenderDocs": {
+    "title": "Tender documents",
+    "columns": {
+      "file": "File",
+      "type": "Type",
+      "pages": "Pages",
+      "state": "State",
+      "added": "Added"
+    },
+    "none": "No documents yet.",
+    "publish": "Publish tender",
+    "states": {
+      "checking": "Checking the file",
+      "reading": "Being read by AI",
+      "read": "Read by AI",
+      "stored": "Stored",
+      "problem": "Problem"
+    },
+    "add": "Add a document"
+  },
+  "checklist": {
+    "confirmed": "Version {n} · confirmed",
+    "draft": "Version {n} · not confirmed",
+    "frozen": "Frozen by {name} on {when} from: {files}.",
+    "frozenNoName": "Frozen on {when} from: {files}.",
+    "unchanged": "✓ Sources unchanged.",
+    "changed": "The tender papers changed since. Prepare a new version.",
+    "history": "Version history",
+    "prepare": "Prepare version {n}",
+    "start": "Prepare the checklist",
+    "cancel": "Keep version {n}",
+    "draftText": "Check every line against the tender papers, correct what is wrong, then confirm. Bidders are verified against the confirmed version only.",
+    "none": "No checklist yet. It is prepared from the tender papers and the PWD Electrical template; you check and confirm it.",
+    "noneRead": "No checklist yet. A tender officer prepares and confirms it.",
+    "title": "Eligibility checklist",
+    "readOnly": "Read-only while confirmed",
+    "locked": "Read-only: evaluation has started",
+    "viewer": "Only tender officers can change it",
+    "columns": {
+      "code": "Code",
+      "criterion": "Criterion",
+      "limit": "Limit used",
+      "by": "Checked by",
+      "source": "Source in NIT"
+    },
+    "verify": "Verify",
+    "optional": "Optional",
+    "by": {
+      "rule": "Rule",
+      "llm": "AI",
+      "llm+rule": "AI + rule",
+      "manual": "Officer"
+    },
+    "template": "Template",
+    "officer": "Added by officer",
+    "page": "{name} p. {n}",
+    "paper": {
+      "nit": "Notice",
+      "dtp": "DTP",
+      "corrigendum": "Corrigendum",
+      "boq": "BOQ"
+    },
+    "limits": {
+      "validOn": "Valid on or after {date}",
+      "class": "Class {value} or above",
+      "turnover": "≥ {amount}",
+      "turnoverPercent": "≥ {amount} ({n}%)",
+      "one": "1 × {amount}",
+      "two": "2 × {amount}",
+      "three": "3 × {amount}",
+      "mn": "M = {m} · N = {n} yr",
+      "none": "Valid and in the firm's name",
+      "since": "completed on or after {date}"
+    },
+    "edit": "Edit",
+    "close": "Close",
+    "add": "Add a requirement",
+    "useTemplate": "Use the template again",
+    "closing": "Bid closing date and time",
+    "confirm": "Confirm checklist",
+    "versionsTitle": "Version history",
+    "versionLine": "Version {n}",
+    "by2": "Confirmed by {name} on {when}",
+    "by2NoName": "Confirmed on {when}",
+    "inForce": "In force",
+    "ai": "Read by AI, no page given"
+  },
+  "reading": {
+    "title": "AI reading of tender papers",
+    "off": "AI is switched off on this system. Fill in the checklist from the papers yourself.",
+    "noFiles": "Add the tender's notice or DTP first.",
+    "notYet": "The papers have not been read yet.",
+    "running": "AI is reading the tender papers: {n}%",
+    "failed": "AI could not read the papers. Try again, or fill in the checklist yourself.",
+    "read": "Read all {n} pages of {files}.",
+    "changed": "The papers changed after this reading. Read them again.",
+    "added": "Suggestions added",
+    "aside": "Set aside (not required)",
+    "conflicts": "Conflicts to resolve",
+    "unread": "Pages not readable",
+    "conflict": "Conflict:",
+    "start": "Read the papers",
+    "again": "Read the papers again",
+    "openTitle": "Suggestions that need you",
+    "submit": "Documents bidders must submit",
+    "submitNone": "None listed yet.",
+    "unavailable": "The reading can't be shown right now. The checklist itself is not affected."
+  },
+  "matrix": {
+    "title": "Evaluation matrix",
+    "text": "Each bidder against each checklist item (version {n}). Open a bidder to see evidence and decide.",
+    "textNoVersion": "Each bidder against each checklist item. Open a bidder to see evidence and decide.",
+    "decided": "Decided by officer",
+    "suggested": "AI suggestion, not yet decided",
+    "bidder": "Bidder",
+    "overall": "Overall",
+    "short": {
+      "pwd_registration": "PWD reg.",
+      "average_turnover": "Turnover",
+      "verified_experience": "Similar",
+      "bid_capacity": "Capacity",
+      "gst_registration": "GST",
+      "pan": "PAN",
+      "supervisor_certificate": "Supervisor",
+      "tender_fee": "Fee",
+      "earnest_money": "EMD",
+      "required_documents": "Papers",
+      "licence_valid": "Licence",
+      "similar_works": "Similar",
+      "maximum_turnover": "Turnover"
+    },
+    "overallOf": {
+      "QUALIFIED": "Qualified",
+      "DISQUALIFIED": "Disqualified",
+      "CLARIFICATION_NEEDED": "Clarification needed",
+      "NOT_EVALUATED": "Not evaluated"
+    },
+    "final": "final",
+    "suggestedOnly": "to be decided",
+    "shortfallOpen": "shortfall open",
+    "filesChanged": "files changed, run verification",
+    "noFiles": "no files yet",
+    "verify": "run verification",
+    "withdrawn": "Withdrawn",
+    "key": "✓ Met · ✕ Not met · ! Unclear · ○ Not checked yet",
+    "none": "No bidders yet.",
+    "noCriteria": "The checklist has no items yet.",
+    "finals": "{done} of {n} bidders final.",
+    "opens": "Price evaluation opens when every bidder is qualified or disqualified.",
+    "allFinal": "Price evaluation is open.",
+    "go": "Go to price evaluation",
+    "rerun": "Check again"
   }
 }

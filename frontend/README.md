@@ -70,21 +70,23 @@ backend/.venv/bin/python tools/load_sample_tender.py
 | Who | Page | URL (`/en` or `/mr` first) |
 |---|---|---|
 | Everyone | Welcome (officer card only while the bidder side is off) | `/` |
-| Officer | Home: numbers, tenders under evaluation, what needs attention | `/officer` |
-| Officer | All tenders, with search and status filters | `/officer/tenders` |
-| Officer | Tender overview: key facts, files with AI readings, bidders, uploads | `/officer/tenders/{id}` |
-| Officer | Criteria tab: template, rupee limits, edit, add custom, locked after start | `/officer/tenders/{id}/criteria` |
-| Officer | **Evaluation tab**: start/rerun, bids × criteria matrix | `/officer/tenders/{id}/evaluation` |
-| Officer | One bid: system answer, reason, numbers, evidence; accept/change, finalize | `/officer/tenders/{id}/bids/{bidId}` |
-| Officer | Price analysis (sample): ranking, unusually low bids, item-wise rates | `/officer/tenders/{id}/price` |
-| Officer | Create tender with AI: choose the template, earlier drafts | `/officer/drafts` |
-| Officer | Fill in steps: the template's fields a few at a time (Back / Save and next), then review every value and Generate | `/officer/drafts/{id}/form` (`?step=`, `&check=1`) |
-| Officer | One draft: form with AI/You/Template badges, questions, conflicts; versions with preview, values inserted, checks, approve, final files | `/officer/drafts/{id}` (`?v=`, `&doc=`) |
-| Officer | Draft history: every change, who and when | `/officer/drafts/{id}/history` |
-| Officer | Evaluations in progress | `/officer/evaluations` |
-| Officer | Reports: technical summary and comparative statement, printable | `/officer/reports` |
-| Officer | Draft a new NIT: criteria calculated, clause checker | `/officer/nit` |
-| Both | Help chat (English/Marathi) | `/officer/help`, `/bidder/help` |
+| Public | Front page: what the system is, how a tender moves through it | `/` |
+| Public | Officer sign-in | `/login` |
+| Officer | Home: totals, coming dates, where every tender stands, what waits, results so far, latest steps | `/officer` |
+| Officer | Tender register: filters, pages | `/officer/tenders` (`?q=`, `&status=`, `&source=`, `&region=`, `&created=`, `&page=`) |
+| Officer | Upload an existing tender: papers, check what was read, save | `/officer/tenders/upload` |
+| Officer | One tender: its bidders, with the checks and the step of each; add a bidder | `/officer/tenders/{id}` |
+| Officer | Eligibility checklist: the confirmed version, its history; prepare the next one | `/officer/tenders/{id}/criteria` (`?edit=1`, `&item=`, `?history=1`) |
+| Officer | Evaluation matrix: every bidder against every item | `/officer/tenders/{id}/evaluation` |
+| Officer | The tender's own documents | `/officer/tenders/{id}?view=documents` |
+| Officer | One bidder in four steps: upload, checklist, signatures, results | `/officer/tenders/{id}/bids/{bidId}` (`?step=`) |
+| Officer | Ask a bidder for missing documents, and follow it up | `/officer/tenders/{id}/bids/{bidId}/shortfall` |
+| Officer | A document beside the values read from it; a page with the proof marked | `.../bids/{bidId}/documents/{docId}`, `/officer/tenders/{id}/view/{docId}` |
+| Officer | Price evaluation: list; upload BOQs and rank, or the ranking; one bidder | `/officer/evaluations`, `/{id}`, `/{id}/{bidId}` |
+| Officer | Reports: the figures of a financial year, and the reports to sign | `/officer/reports` (`?year=`) |
+| Officer | Create tender with AI: template, form in steps, versions, history | `/officer/drafts`, `/{id}/form`, `/{id}`, `/{id}/history` |
+| Admin | Users: add, change the role, switch off | `/officer/users` |
+| Officer | Help: fixed answers, search | `/officer/help` |
 | Bidder | Home (with the firm's name) | `/bidder` |
 | Bidder | Register the firm; start a check; earlier checks | `/bidder/check` |
 | Bidder | One pre-check: upload files, checklist, what to fix (re-checks by itself while reading) | `/bidder/check/{id}` |
@@ -106,14 +108,16 @@ src/
       **/loading.tsx        skeleton shown while a page that reads the URL loads
   components/
     ui/                     shadcn/ui components (our own copies, safe to edit)
-    evaluation/             live matrix (server) + decision form (client)
-    criteria/               edit / add criterion forms (client)
-    tender-header.tsx, tender-tabs.tsx   the top of every tender tab
+    paper.tsx, register.tsx   the design's shared parts (look: app/paper.css, pk- and rg-)
+    app-shell.tsx, nav-links.tsx   the side panel and the page area
+    portal/                 the public pages' strip and emblem
+    officer-home/           the officer's home
+    tenders/, tender-header.tsx   the register, a tender's head, its bidders, the AI reading
+    bid/, verification/, shortfall/   one bidder: head, steps, results, letters
+    drafts/                 Create tender with AI
+    criteria/               edit / add a requirement (client)
     action-button.tsx       one button that runs a Server Action, with confirm and errors
-    value-list.tsx          backend numbers as ₹ amounts and dates (limits, rule details)
-    app-shell.tsx           sidebar + top bar frame
-    status-badge.tsx        every coloured status pill (colour + icon + word)
-    tender-list.tsx, tender-search.tsx, precheck.tsx, nit-assistant.tsx, help-chat.tsx
+  features/pricing/, features/reports/   Price evaluation and Reports
   i18n/
     dictionaries/en.json    all English text
     dictionaries/mr.json    all Marathi text (have a native speaker review it)
@@ -129,12 +133,12 @@ src/
 
 ## Rules we follow
 
-- **Look: engineering drawing meets official paper.** Ink (navy) on warm paper, a faint drafting
-  grid, thin rules, small radii, one vermilion accent for the main action, focus and the current
-  step. Tokens in `app/globals.css`. Type: IBM Plex Sans (+ Devanagari) for text, Source Serif 4
-  (+ Noto Serif Devanagari) for titles, IBM Plex Mono for reference numbers; figures are tabular.
-  Statuses are stamps (`Pill`), the menu is a numbered index, skeletons are ruled paper.
-  No gradients, glass or sparkle icons.
+- **Look: "Paper & Ink".** The design is in `docs/design/` (one HTML file per screen, and a page map
+  in its README); pages follow it exactly and add nothing to it. Off-white cards on paper grey,
+  teal for actions, navy for reference numbers; green, amber and red only for results. Colours and
+  type are tokens in `app/globals.css`; parts that many screens share are in `app/paper.css` and
+  `components/paper.tsx`. Type: Noto Sans (+ Devanagari) and Noto Sans Mono for numbers.
+  Sizes are in rem: A− and A+ in the side panel change the size of everything.
 - **3D only where it means something.** `components/drafts/document-stack.tsx`: the DTP, notice
   and BOQ as sheets that assemble as steps are filled, then get stamped and sealed. Pure CSS 3D,
   no WebGL; all motion is 150–260 ms and off for `prefers-reduced-motion`.

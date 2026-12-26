@@ -13,6 +13,7 @@ export interface Signature {
   status: SignatureStatus;
   by_officer: boolean; // decided by an officer, not because it looks like another one
   decided_at: string | null;
+  decided_by: string | null; // the name of the officer who decided it
   like: { id: string; page: number; status: SignatureStatus; alike: number } | null; // the decided one it looks like
   would_pass: number; // how many others pass if this one is approved
   similar: { id: string; page: number; alike: number }[]; // others in review that look like it

@@ -11,7 +11,7 @@ export type CreateUserState = {
   ok?: boolean;
   error?: "duplicate" | "invalid" | "offline" | "forbidden";
   detail?: string;
-  values?: { full_name: string; email: string }; // never the password
+  values?: { full_name: string; email: string; role: string; department_id: string }; // never the password
 };
 
 const ROLES: Role[] = ["admin", "tender_officer", "evaluator", "bidder"];
@@ -20,9 +20,10 @@ const ROLES: Role[] = ["admin", "tender_officer", "evaluator", "bidder"];
 export async function createUser(_prev: CreateUserState, formData: FormData): Promise<CreateUserState> {
   const lang = String(formData.get("locale") ?? "en");
   // Re-check on the server: a hidden button is not security, this is.
-  const admin = await requireUser(["admin"], isLocale(lang) ? lang : "en");
+  await requireUser(["admin"], isLocale(lang) ? lang : "en");
 
-  const values = { full_name: String(formData.get("full_name") ?? ""), email: String(formData.get("email") ?? "") };
+  const text = (key: string) => String(formData.get(key) ?? "");
+  const values = { full_name: text("full_name"), email: text("email"), role: text("role"), department_id: text("department_id") };
   const role = String(formData.get("role")) as Role;
   if (!ROLES.includes(role)) return { error: "invalid", values };
 
@@ -35,10 +36,9 @@ export async function createUser(_prev: CreateUserState, formData: FormData): Pr
         full_name: String(formData.get("full_name") ?? "").trim(),
         role,
         password: String(formData.get("password") ?? ""),
-        // Department staff see only their department's tenders (backend rule), so officers and
-        // evaluators join the admin's department. The pilot has one: PWD Electrical.
+        // Department staff see only their department's tenders (backend rule).
         // Bidders belong to a company instead (linked in a later backend step).
-        department_id: role === "bidder" ? null : admin.departmentId,
+        department_id: role === "bidder" ? null : String(formData.get("department_id") ?? "") || null,
       },
     });
   } catch (err) {
@@ -55,12 +55,18 @@ export async function createUser(_prev: CreateUserState, formData: FormData): Pr
 
 /** Admin activates or deactivates a user. */
 export async function setUserActive(formData: FormData): Promise<void> {
+  await changeUser(formData, { is_active: formData.get("active") === "true" });
+}
+
+/** Admin gives a user another role. */
+export async function setUserRole(formData: FormData): Promise<void> {
+  const role = String(formData.get("role")) as Role;
+  if (ROLES.includes(role)) await changeUser(formData, { role });
+}
+
+async function changeUser(formData: FormData, json: { is_active?: boolean; role?: Role }): Promise<void> {
   const lang = String(formData.get("locale") ?? "en");
   await requireUser(["admin"], isLocale(lang) ? lang : "en");
-  await apiFetch(`/users/${String(formData.get("id"))}`, {
-    method: "PATCH",
-    token: await getToken(),
-    json: { is_active: formData.get("active") === "true" },
-  });
+  await apiFetch(`/users/${String(formData.get("id"))}`, { method: "PATCH", token: await getToken(), json });
   refresh();
 }

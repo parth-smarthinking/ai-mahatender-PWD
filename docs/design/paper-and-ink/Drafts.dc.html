@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Create tender with AI — start and drafts</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;600&family=Noto+Sans+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2C6E68}a:hover{color:#1F4F4B}
+.card{background:#F7F6F3;border:1px solid #D9D7D1;border-radius:16px;box-shadow:0 1px 2px rgba(15,23,42,.04),0 16px 32px -18px rgba(15,23,42,.18)}
+.ch{display:flex;align-items:center;gap:10px;padding:13px 18px;border-bottom:1px solid #E4E2DD}
+.ch h2{margin:0;font-size:14px;font-weight:700;color:#1E1E1C;flex:1}
+.ic{width:34px;height:34px;flex:none;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;color:#fff}
+.ic svg{width:18px;height:18px}
+.i-teal{background:linear-gradient(140deg,#3A8A82,#1F4F4B)}
+.i-navy{background:linear-gradient(140deg,#4A6A96,#1F3A5F)}
+.i-gold{background:linear-gradient(140deg,#D2AE5E,#9A7425)}
+.i-violet{background:linear-gradient(140deg,#7A6BDA,#4A3BA8)}
+.i-green{background:linear-gradient(140deg,#2F9A5C,#155C33)}
+.i-amber{background:linear-gradient(140deg,#DDA238,#9A6510)}
+.chip{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 9px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.02em;white-space:nowrap}
+.c-teal{background:#E6EFEB;color:#1F4F4B;border:1px solid #CFE0D9}
+.c-navy{background:#E8EDF4;color:#1F3A5F;border:1px solid #C9D4E3}
+.c-gold{background:#F6EFDD;color:#7A5A16;border:1px solid #E5D3A6}
+.c-violet{background:#EEEBFA;color:#4A3BA8;border:1px solid #D3CCF2}
+.c-green{background:#E6F4EC;color:#155C33;border:1px solid #A8D5B9}
+.c-amber{background:#FFF3DC;color:#7A4D00;border:1px solid #EBCB8B}
+.c-red{background:#FBE9E8;color:#9A1F18;border:1px solid #EDB4B0}
+.c-grey{background:#EDECE9;color:#4A4844;border:1px solid #D3D0CA}
+.mono{font-family:'Noto Sans Mono',monospace}
+.idt{font-family:'Noto Sans Mono',monospace;font-size:11.5px;padding:2px 8px;border-radius:6px;background:#E8EDF4;color:#1F3A5F;border:1px solid #C9D4E3}
+.btn{height:40px;padding:0 18px;border:0;border-radius:999px;background:#2C6E68;color:#fff;font:600 13px 'Noto Sans',sans-serif;display:inline-flex;align-items:center;gap:8px;text-decoration:none;box-shadow:0 6px 14px -8px rgba(31,79,75,.7)}
+.btn:hover{background:#1F4F4B;color:#fff}
+.btn2{height:40px;padding:0 16px;border:1px solid #CFCCC5;border-radius:999px;background:#F7F6F3;color:#1E1E1C;font:600 13px 'Noto Sans',sans-serif;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+.btn2:hover{border-color:#2C6E68;color:#1F4F4B}
+.inp{height:40px;padding:0 12px;border:1px solid #CFCCC5;border-radius:10px;font:400 14px 'Noto Sans',sans-serif;box-sizing:border-box;width:100%;background:#FBFAF8;color:#1E1E1C}
+.lb{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:#1E1E1C}
+.hint{font-size:12px;font-weight:400;color:#64625D}
+.t{border-collapse:separate;border-spacing:0;width:100%}
+.t th{background:#E9F0ED;text-align:left;font-size:11px;font-weight:700;color:#1F4F4B;padding:10px 14px;border-bottom:1px solid #CFE0D9;text-transform:uppercase;letter-spacing:.04em}
+.t td{padding:12px 14px;border-bottom:1px solid #E4E2DD;font-size:13px;vertical-align:middle}
+.t tbody tr:last-child td{border-bottom:0}
+.t tbody tr:hover td{background:#F2F1EE}
+.eyebrow{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#2C6E68}
+.hdr{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end}
+.hdr h1{margin:0;font-size:28px;font-weight:800;letter-spacing:-.015em;color:#1E1E1C;line-height:1.2}
+.hdr p{margin:6px 0 0;font-size:14px;color:#64625D;max-width:760px;line-height:1.5}
+.bk{width:36px;height:36px;flex:none;border-radius:50%;background:#F7F6F3;box-shadow:0 0 0 1px #D9D7D1,0 2px 6px -3px rgba(15,23,42,.25);display:inline-flex;align-items:center;justify-content:center;color:#64625D;text-decoration:none}
+.vr{width:1px;height:20px;background:#D3D0CA}
+.tabs{display:inline-flex;gap:2px;padding:4px;border-radius:999px;background:#E2E0DA;box-shadow:inset 0 1px 2px rgba(15,23,42,.08)}
+.tabs a{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 14px;border-radius:999px;font-size:13px;font-weight:600;color:#64625D;text-decoration:none}
+.tabs a.on{background:#F7F6F3;color:#1F4F4B;box-shadow:0 1px 3px rgba(15,23,42,.15)}
+.ds{position:relative;height:250px;perspective:1000px;display:flex;align-items:center;justify-content:center}
+.ds-in{position:relative;width:150px;height:200px;transform:rotateX(44deg) rotateZ(-28deg);transform-style:preserve-3d}
+.sh{position:absolute;inset:0;background:#FDFCFA;border:1px solid #D3D0CA;border-radius:4px;box-shadow:0 12px 20px -12px rgba(15,23,42,.4);padding:10px;box-sizing:border-box;display:flex;flex-direction:column;gap:5px}
+.sh .hd{display:flex;align-items:center;gap:5px;font:700 7.5px 'Noto Sans Mono',monospace;text-transform:uppercase;color:#1F3A5F;letter-spacing:.06em;border-bottom:1px solid #E4E2DD;padding-bottom:4px}
+.sh .hd i{width:6px;height:6px;background:#C19A45;display:block;flex:none}
+.sh .ln{height:3px;border-radius:2px;background:#E7E5E0}
+.sh .tv{font:700 7.5px 'Noto Sans Mono',monospace;color:#1F4F4B}
+.ds-shadow{position:absolute;left:50%;top:62%;width:220px;height:60px;margin-left:-110px;border-radius:50%;background:rgba(44,110,104,.22);filter:blur(18px)}
+.stamp{position:absolute;right:8%;top:10%;width:78px;height:78px;border-radius:50%;border:3px double currentColor;display:flex;align-items:center;justify-content:center;text-align:center;font:800 10px 'Noto Sans',sans-serif;letter-spacing:.08em;text-transform:uppercase;transform:rotate(-16deg)}
+.note{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:12px;font-size:13px;line-height:1.5}
+.note svg{flex:none;margin-top:1px}
+.n-info{background:#E8EDF4;color:#1F3A5F;border:1px solid #C9D4E3}
+.n-warn{background:#FFF3DC;color:#6E4500;border:1px solid #EBCB8B}
+.n-red{background:#FBE9E8;color:#8A1C16;border:1px solid #EDB4B0}
+.n-ok{background:#E6F4EC;color:#155C33;border:1px solid #A8D5B9}
+.n-ai{background:#EEEBFA;color:#3E3192;border:1px solid #D3CCF2}
+.n-mute{background:#E9E8E4;color:#4A4844;border:1px solid #D9D7D1}
+.tp{display:flex;align-items:center;gap:14px;padding:14px 16px;border-bottom:1px solid #E4E2DD;position:relative;text-decoration:none;color:#1E1E1C}
+.tp:last-child{border-bottom:0}
+.tp:hover{background:#F2F1EE}
+.rd{width:20px;height:20px;flex:none;border-radius:50%;border:2px solid #BDBAB3;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;background:#FBFAF8}
+.fig{display:flex;flex-direction:column;align-items:flex-end;line-height:1}
+.fig b{font-size:20px;font-weight:800;color:#1F3A5F;font-variant-numeric:tabular-nums}
+.fig span{font-size:9.5px;font-weight:700;letter-spacing:.08em;color:#8A877F;margin-top:3px}
+.dr{display:flex;align-items:center;gap:16px;padding:16px 18px;border-bottom:1px solid #E4E2DD;text-decoration:none;color:#1E1E1C}
+.dr:last-child{border-bottom:0}
+.dr:hover{background:#F2F1EE}
+.nt{width:64px;flex:none;display:flex;flex-direction:column;line-height:1}
+.nt span{font-size:9.5px;font-weight:700;letter-spacing:.1em;color:#8A877F}
+.nt b{font-size:28px;font-weight:800;color:#1F3A5F;margin-top:4px;font-variant-numeric:tabular-nums}
+</style>
+</helmet>
+<div style="min-height: 1120px; display: flex; flex-direction: column; background: #EDECE9; color: #1E1E1C; font-family: 'Noto Sans', 'Noto Sans Devanagari', system-ui, sans-serif">
+<div style="flex: 1; display: flex; flex-wrap: wrap">
+<div style="flex: 0 0 280px; align-self: stretch; background: #EDECE9"><dc-import name="Sidebar" active="drafts" role="admin" user="officer" hint-size="280px,900px"></dc-import></div>
+<main id="main" style="flex: 999 1 560px; min-width: 0; padding: 24px 28px 40px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px">
+<div class="hdr">
+<div style="flex: 1; min-width: 420px">
+<span class="eyebrow"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 3v4M17 5h4"/></svg> Tender drafting</span>
+<h1 style="margin-top: 8px">Create tender with AI</h1>
+<p>Choose the division's template and fill its form in short steps. The DTP, notice and BOQ are then made from the approved template.</p>
+</div>
+<a href="UploadTender.dc.html" class="btn2"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg> Upload a tender instead</a>
+</div>
+
+<div style="display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 20px; align-items: start">
+
+<section class="card" style="overflow: hidden">
+<div style="padding: 20px 22px 6px; display: flex; gap: 14px; align-items: flex-start">
+<span class="ic i-teal" style="width: 42px; height: 42px; border-radius: 12px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M12 18v-6M9 15h6"/></svg></span>
+<div><h2 style="margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.01em">Start a new tender</h2><p style="margin: 4px 0 0; font-size: 13.5px; color: #64625D; line-height: 1.5">Choose the template. Its form opens in short steps; the standard entries are already filled in.</p></div>
+</div>
+<div style="padding: 16px 22px 22px; display: flex; flex-direction: column; gap: 14px">
+<label style="position: relative; display: block"><span style="position: absolute; left: 14px; top: 13px; color: #8A877F"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span><input class="inp" style="height: 44px; padding-left: 42px" placeholder="Find your division, e.g. Nashik"></label>
+<div style="display: flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #64625D">Division's template <span style="flex: 1; height: 1px; background: #E4E2DD"></span><span class="chip c-navy">7 templates</span></div>
+<div role="radiogroup" style="border: 1px solid #D9D7D1; border-radius: 14px; background: #FBFAF8; overflow: hidden">
+<a href="#" class="tp"><span class="rd"></span><span style="flex: 1; min-width: 0"><span style="display: block; font-size: 14px">Amravati Electrical Division - B-1 percentage rate tender</span><span style="display: block; font-size: 12px; color: #64625D; margin-top: 2px">Amravati Electrical Division, P.W.D., Amravati</span></span><span class="fig"><b>05</b><span>STEPS</span></span><span class="fig"><b>17</b><span>VALUES</span></span></a>
+<a href="#" class="tp"><span class="rd"></span><span style="flex: 1; min-width: 0"><span style="display: block; font-size: 14px">Chandrapur Electrical Division - B-1 percentage rate tender</span><span style="display: block; font-size: 12px; color: #64625D; margin-top: 2px">Chandrapur Electrical Division, P.W.D., Chandrapur</span></span><span class="fig"><b>05</b><span>STEPS</span></span><span class="fig"><b>17</b><span>VALUES</span></span></a>
+<a href="#" class="tp"><span class="rd"></span><span style="flex: 1; min-width: 0"><span style="display: block; font-size: 14px">Dhule Electrical Division - B-1 percentage rate tender</span><span style="display: block; font-size: 12px; color: #64625D; margin-top: 2px">Dhule Electrical Division, P.W.D., Dhule</span></span><span class="fig"><b>05</b><span>STEPS</span></span><span class="fig"><b>16</b><span>VALUES</span></span></a>
+<a href="#" class="tp"><span class="rd"></span><span style="flex: 1; min-width: 0"><span style="display: block; font-size: 14px">Kolhapur Electrical Division - B-1 percentage rate tender</span><span style="display: block; font-size: 12px; color: #64625D; margin-top: 2px">Kolhapur Electrical Division, P.W.D., Kolhapur</span></span><span class="fig"><b>05</b><span>STEPS</span></span><span class="fig"><b>17</b><span>VALUES</span></span></a>
+<a href="#" class="tp"><span class="rd"></span><span style="flex: 1; min-width: 0"><span style="display: block; font-size: 14px">Nanded Electrical Division - B-1 percentage rate tender</span><span style="display: block; font-size: 12px; color: #64625D; margin-top: 2px">Nanded Electrical Division, P.W.D., Nanded</span></span><span class="fig"><b>05</b><span>STEPS</span></span><span class="fig"><b>17</b><span>VALUES</span></span></a>
+<a href="#" class="tp"><span class="rd"></span><span style="flex: 1; min-width: 0"><span style="display: block; font-size: 14px">Nashik Electrical Division - B-1 percentage rate tender</span><span style="display: block; font-size: 12px; color: #64625D; margin-top: 2px">Nashik Electrical Division, P.W.D., Nashik</span></span><span class="fig"><b>05</b><span>STEPS</span></span><span class="fig"><b>17</b><span>VALUES</span></span></a>
+<a href="DraftForm.dc.html" class="tp" aria-checked="true" style="background: #E9F0ED; box-shadow: inset 4px 0 0 #C19A45"><span class="rd" style="border: 0; background: #2C6E68; color: #FFFFFF"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><span style="flex: 1; min-width: 0"><span style="display: block; font-size: 14px; font-weight: 700">South Mumbai Electrical Division - B-1 percentage rate tender</span><span style="display: block; font-size: 12px; color: #1F4F4B; margin-top: 2px">South Mumbai Electrical Division, P.W.D., Mumbai · your division</span></span><span class="fig"><b style="color: #1F4F4B">05</b><span>STEPS</span></span><span class="fig"><b style="color: #1F4F4B">18</b><span>VALUES</span></span></a>
+</div>
+<div style="display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding-top: 4px">
+<a href="DraftForm.dc.html" class="btn" style="height: 46px; padding: 0 22px; font-size: 14px">Open the form <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
+<span style="font-size: 13px; color: #64625D">Chosen: <b style="color: #1E1E1C">South Mumbai Electrical Division - B-1 percentage rate tender</b></span>
+</div>
+</div>
+</section>
+
+<div style="display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; align-items: baseline; gap: 10px"><h2 style="margin: 0; font-size: 18px; font-weight: 800; flex: 1">Your drafts</h2><span class="mono" style="font-size: 13px; font-weight: 700; color: #1F3A5F">03</span></div>
+<div class="card" style="overflow: hidden">
+<a href="DraftForm.dc.html" class="dr"><span class="nt"><span>NOTICE</span><b>24</b></span><span class="vr" style="height: 44px"></span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px"><b style="font-size: 14px; line-height: 1.35">LT panel replacement, Mantralaya annexe</b><span style="font-size: 12px; color: #64625D">South Mumbai Electrical Division - B-1</span><span style="display: flex; gap: 8px; align-items: center; margin-top: 2px"><span class="chip c-navy">EDITING</span><span style="font-size: 11.5px; color: #8A877F">25-12-2026 11:20</span></span></span><span style="color: #8A877F"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></a>
+<a href="DraftVersion.dc.html" class="dr"><span class="nt"><span>NOTICE</span><b>19</b></span><span class="vr" style="height: 44px"></span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px"><b style="font-size: 14px; line-height: 1.35">Solar rooftop 50 kWp, Govt. Polytechnic</b><span style="font-size: 12px; color: #64625D">South Mumbai Electrical Division - B-1</span><span style="display: flex; gap: 8px; align-items: center; margin-top: 2px"><span class="chip c-amber">DOCUMENTS MADE</span><span style="font-size: 11.5px; color: #8A877F">23-12-2026 16:05</span></span></span><span style="color: #8A877F"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></a>
+<a href="DraftHistory.dc.html" class="dr"><span class="nt"><span>NOTICE</span><b>12</b></span><span class="vr" style="height: 44px"></span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px"><b style="font-size: 14px; line-height: 1.35">Electrification of new SDO building</b><span style="font-size: 12px; color: #64625D">South Mumbai Electrical Division - B-1</span><span style="display: flex; gap: 8px; align-items: center; margin-top: 2px"><span class="chip c-green"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> APPROVED</span><span style="font-size: 11.5px; color: #8A877F">02-11-2026 16:42</span></span></span><span style="color: #8A877F"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></a>
+</div>
+
+<section class="card" style="padding: 18px; background: linear-gradient(160deg, #F3F1FB 0%, #F7F6F3 70%); border-color: #DDD7F3; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; gap: 12px; align-items: center"><span class="ic i-violet"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 3v4M17 5h4"/></svg></span><div style="flex: 1"><b style="font-size: 14px">Describe the work instead</b><div style="font-size: 12px; color: #5B4BC4; font-weight: 600">Proposed · backend ready</div></div><span class="chip c-violet">AI</span></div>
+<p style="margin: 0; font-size: 13px; color: #4A4844; line-height: 1.55">Type or speak the tender details in English or मराठी. The AI fills the form; every value it reads is marked so you can check it.</p>
+<div style="border: 1px solid #DDD7F3; border-radius: 12px; background: #FBFAF8; padding: 12px; font-size: 12.5px; color: #8A877F; line-height: 1.5">For example: e-Tender Notice 33 of 2026-27, replacement of LT panel at Mantralaya annexe, estimate ₹18,45,000, 4 months…</div>
+<div style="display: flex; gap: 8px"><span class="btn2" style="height: 36px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M19 10a7 7 0 0 1-14 0M12 19v3"/></svg> Speak</span><span class="btn" style="height: 36px; background: #5B4BC4; box-shadow: 0 6px 14px -8px rgba(74,59,168,.7)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 3v4M17 5h4"/></svg> Read details</span></div>
+</section>
+
+<div class="note n-info"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><span>Files from the old e-Tender system? <a href="UploadTender.dc.html" style="color: #1F3A5F; font-weight: 700">Upload them</a> and the details are read for you.</span></div>
+</div>
+</div>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1120}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

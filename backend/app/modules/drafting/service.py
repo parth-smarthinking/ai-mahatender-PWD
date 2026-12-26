@@ -414,12 +414,19 @@ async def download(
 async def history(draft_id: uuid.UUID, session: AsyncSession, user: User) -> list[HistoryItem]:
     draft = await _draft(session, user, draft_id)
     rows = await session.execute(
-        select(AuditLog, User.email)
+        select(AuditLog, User.email, User.full_name)
         .outerjoin(User, User.id == AuditLog.actor_user_id)
         .where(AuditLog.entity_type == "tender_draft", AuditLog.entity_id == draft.id)
         .order_by(AuditLog.created_at)
     )
     return [
-        HistoryItem(at=a.created_at, by=email, action=a.action, before=a.before, after=a.after)
-        for a, email in rows
+        HistoryItem(
+            at=a.created_at,
+            by=email,
+            by_name=name,
+            action=a.action,
+            before=a.before,
+            after=a.after,
+        )
+        for a, email, name in rows
     ]

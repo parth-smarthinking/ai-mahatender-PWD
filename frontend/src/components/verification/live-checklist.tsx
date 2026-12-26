@@ -15,7 +15,7 @@ const STOP_AFTER_MS = 20 * 60_000;
 
 type Labels = Record<
   | "title" | "finished" | "opened" | "openedPages" | "finding" | "findingEnd" | "findingWait" | "percent" | "found" | "findingFailed" | "reading" | "readingWait"
-  | "seenOn" | "requirements",
+  | "seenOn",
   string
 > & { states: Record<StepState, string> };
 
@@ -29,20 +29,17 @@ const count = (steps: { state: StepState }[]) => steps.filter((s) => ended(s.sta
 const outline = (p: BidProgress) => p.files.map((f) => `${f.id}${f.opened}${f.finding}${count(f.documents)}`).join();
 
 /**
- * The work on a bidder's files as a checklist that ticks itself: the steps of every file
- * (part "files"), or the tender's requirements while the AI compares them (part
- * "requirements"). Asks the server every 1.5 seconds while work is going on; `first` is what
- * the page was made with.
+ * The work on a bidder's files as a checklist that ticks itself: the steps of every file.
+ * Asks the server every 1.5 seconds while work is going on; `first` is what the page was made
+ * with.
  */
 export function LiveChecklist({
-  part,
   tenderId,
   bidId,
   first,
   labels,
   docTypes,
 }: {
-  part: "files" | "requirements";
   tenderId: string;
   bidId: string;
   first: BidProgress;
@@ -92,17 +89,6 @@ export function LiveChecklist({
   // After the last tick the finished list stays until the officer leaves the page.
   const progress = latest ?? (running ? first : null);
   if (!progress) return null;
-  if (part === "requirements") {
-    const items = progress.requirements;
-    if (items.length === 0) return null;
-    return (
-      <Panel title={labels.title} summary={fill(labels.requirements, { n: count(items), total: items.length })} value={(100 * count(items)) / items.length}>
-        <ul className="grid gap-x-6 gap-y-2 lg:grid-cols-2">
-          {items.map((r) => <Step key={r.id} state={r.state} labels={labels}>{r.title}</Step>)}
-        </ul>
-      </Panel>
-    );
-  }
   if (progress.files.length === 0) return null;
   const typeName = (type: string | null) => (type ? (docTypes[type] ?? type) : "");
   return (
@@ -154,15 +140,12 @@ export function LiveChecklist({
   );
 }
 
-function Panel({ title, summary, value, children }: { title: string; summary?: string; value?: number; children: ReactNode }) {
+function Panel({ title, summary, children }: { title: string; summary?: string; children: ReactNode }) {
   return (
     <section aria-label={title} className="space-y-4 rounded-2xl border border-info/30 bg-info-soft/40 p-4">
-      <div className="space-y-2">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h3 className="font-semibold">{title}</h3>
-          {summary && <p role="status" className="text-sm text-muted-foreground">{summary}</p>}
-        </div>
-        {value !== undefined && <Progress value={value} aria-label={title} />}
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h3 className="font-semibold">{title}</h3>
+        {summary && <p role="status" className="text-sm text-muted-foreground">{summary}</p>}
       </div>
       {children}
     </section>

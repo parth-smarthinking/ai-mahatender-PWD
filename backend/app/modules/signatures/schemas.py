@@ -36,6 +36,7 @@ class SignatureRead(BaseModel):
     status: SignatureStatus
     by_officer: bool  # decided by an officer, not because it looks like another one
     decided_at: datetime | None
+    decided_by: str | None = None  # the name of the officer who decided it
     like: LooksLike | None
     would_pass: int = 0  # in review: how many others would pass if this one is approved
     similar: list[SimilarOne] = []

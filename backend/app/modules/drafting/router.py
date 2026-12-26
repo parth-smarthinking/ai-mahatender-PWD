@@ -1,6 +1,7 @@
 """Create tender with AI: describe the tender, answer what's missing, review, approve.
 
 GET    /api/v1/tender-drafts/templates                         formats officers can use
+GET    /api/v1/tender-drafts/ai                                is the AI switched on?
 POST   /api/v1/tender-drafts/transcribe                        speech -> editable text
 POST   /api/v1/tender-drafts                                   start (optionally with text)
 GET    /api/v1/tender-drafts                                   my department's drafts
@@ -33,6 +34,7 @@ from app.models import User, UserRole
 from app.modules.drafting import service
 from app.modules.drafting.documents.generate import CONTENT_TYPES
 from app.modules.drafting.schemas import (
+    AiState,
     Approve,
     DraftCreate,
     DraftRead,
@@ -74,6 +76,11 @@ def _stream(file: service.StoredFile) -> StreamingResponse:
 @router.get("/templates", response_model=list[TemplateRead])
 async def templates(_user: Officer) -> list[TemplateRead]:
     return await service.templates(_user)
+
+
+@router.get("/ai", response_model=AiState)
+async def ai_state(_user: Officer, llm: LLMDep) -> AiState:
+    return AiState(ai_on=llm is not None)
 
 
 @router.post("/transcribe", response_model=TranscriptRead)

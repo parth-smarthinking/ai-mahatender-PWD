@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Users (administration)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;600&family=Noto+Sans+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2C6E68}a:hover{color:#1E1E1C}
+.t{border-collapse:separate;border-spacing:0;overflow:clip}
+.t th{background:#E9F0ED;text-align:left;font-size:11px;font-weight:700;color:#1F4F4B;padding:10px 12px;border-bottom:1px solid #CFE0D9;text-transform:uppercase;letter-spacing:0.04em}
+.t td{padding:11px 12px;border-bottom:1px solid #E4E2DD;font-size:13px;vertical-align:middle}
+.t tbody tr:last-child td{border-bottom:0}
+.inp{height:36px;padding:0 10px;border:1px solid #BDBAB3;border-radius:4px;font:400 13px 'Noto Sans',sans-serif;box-sizing:border-box;width:100%;background:#F7F6F3}
+.lb{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700;color:#3A3935}
+</style>
+</helmet>
+<div style="min-height: 1200px; display: flex; flex-direction: column; background: #EDECE9; color: #1E1E1C; font-family: 'Noto Sans', 'Noto Sans Devanagari', system-ui, sans-serif">
+<div style="flex: 1; display: flex; flex-wrap: wrap">
+<div style="flex: 0 0 280px; align-self: stretch; background: #EDECE9"><dc-import name="Sidebar" active="users" role="admin" user="admin" hint-size="280px,900px"></dc-import></div>
+<main id="main" style="flex: 999 1 560px; min-width: 0; padding: 24px 28px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px">
+<div style="border-bottom: 1px solid #D9D7D1; padding-bottom: 12px"><h1 style="margin: 0; font-size: 28px; font-weight: 800; letter-spacing: -0.015em; color: #1E1E1C">Users</h1><p style="margin: 4px 0 0; font-size: 13px; color: #64625D">Administrators only. People see tenders of their own department; administrators see all.</p></div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+<section style="flex: 2 1 600px; min-width: 0; background: #F7F6F3; border: 1px solid #D9D7D1; border-radius: 6px; overflow: hidden">
+<div style="overflow-x: auto">
+<table class="t" style="width: 100%; min-width: 760px">
+<thead><tr><th scope="col" style="width: 22%">Name</th><th scope="col" style="width: 28%">Email</th><th scope="col" style="width: 16%">Role</th><th scope="col" style="width: 16%">Department</th><th scope="col" style="width: 9%">Status</th><th scope="col" style="width: 9%">Action</th></tr></thead>
+<tbody>
+<tr><td><b>S. Apte</b></td><td>s.apte@mahatender.local</td><td>Administrator</td><td>All</td><td style="color: #155C33; font-weight: 600">Active</td><td>—</td></tr>
+<tr><td><b>A. Kulkarni</b><br><span style="font-size: 12px; color: #64625D">Executive Engineer</span></td><td>a.kulkarni@mahatender.local</td><td>Tender officer</td><td>PWD Electrical</td><td style="color: #155C33; font-weight: 600">Active</td><td><a href="#">Deactivate</a></td></tr>
+<tr><td><b>R. Deshmukh</b><br><span style="font-size: 12px; color: #64625D">Deputy Engineer</span></td><td>r.deshmukh@mahatender.local</td><td>Evaluator</td><td>PWD Electrical</td><td style="color: #155C33; font-weight: 600">Active</td><td><a href="#">Deactivate</a></td></tr>
+<tr><td><b>M. Patil</b><br><span style="font-size: 12px; color: #64625D">Sectional Engineer</span></td><td>m.patil@mahatender.local</td><td>Evaluator</td><td>PWD Electrical</td><td style="color: #64625D; font-weight: 600">Inactive</td><td><a href="#">Activate</a></td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<form style="flex: 1 1 300px; min-width: 0; background: #F7F6F3; border: 1px solid #D9D7D1; border-top: 4px solid #2C6E68; border-radius: 6px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 16px; color: #1E1E1C">Add user</h2>
+<label class="lb">Full name *<input class="inp"></label>
+<label class="lb">Email *<input class="inp" placeholder="name@mahatender.local"></label>
+<label class="lb">Role *<select class="inp"><option>Tender officer</option><option>Evaluator (view, cannot decide)</option><option>Administrator</option></select></label>
+<label class="lb">Department *<select class="inp"><option>PWD Electrical</option></select></label>
+<label class="lb">First password *<input class="inp" type="password"><span style="font-size: 11px; font-weight: 500; color: #64625D">At least 12 characters. The user should change it after first sign-in.</span></label>
+<button type="button" style="height: 40px; border: 0; border-radius: 999px; background: #2C6E68; color: #FFFFFF; font: 600 13px 'Noto Sans', sans-serif">Create user</button>
+</form>
+</div>
+<p style="margin: 0; font-size: 12px; color: #64625D">Sign-in is locked for 15 minutes after 10 wrong passwords. Bidder accounts are switched off in this pilot.</p>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1200}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

@@ -37,8 +37,8 @@ export function PageHeader({
       )}
       <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
         <div className="min-w-0 space-y-1">
-          <h1 className="font-display text-[1.6rem] leading-tight font-extrabold tracking-tight text-balance sm:text-[1.9rem]">{title}</h1>
-          {description && <p className="max-w-3xl text-[15px] text-muted-foreground">{description}</p>}
+          <h1 className="text-[1.5rem] leading-[1.2] font-extrabold text-balance sm:text-[1.75rem]">{title}</h1>
+          {description && <p className="max-w-[47.5rem] text-sm text-muted-foreground">{description}</p>}
         </div>
         {actions && <div className="flex flex-wrap gap-2 print:hidden">{actions}</div>}
       </div>
@@ -49,7 +49,7 @@ export function PageHeader({
 /** A reference number as a soft chip in figures-style mono: "PWDE-2026-001", "Notice 97". */
 export function IdTag({ children }: { children: ReactNode }) {
   return (
-    <span className="figures inline-block w-fit rounded-md border border-primary/15 bg-accent px-2 py-0.5 font-mono text-[12px] font-medium tracking-wide text-accent-foreground">
+    <span className="figures inline-block w-fit rounded-md border border-info-line bg-info-soft px-2 py-0.5 font-mono text-[0.71875rem] font-medium text-info">
       {children}
     </span>
   );

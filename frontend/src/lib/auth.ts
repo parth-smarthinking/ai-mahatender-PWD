@@ -2,6 +2,7 @@ import "server-only";
 
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { cache } from "react";
 
 import type { Locale } from "@/i18n/config";
 
@@ -75,8 +76,11 @@ export async function clearToken(): Promise<void> {
   (await cookies()).delete(TOKEN_COOKIE);
 }
 
-/** The signed-in user, or null if there is no valid token. Asks the backend every time. */
-export async function getCurrentUser(): Promise<SessionUser | null> {
+/**
+ * The signed-in user, or null if there is no valid token. Asks the backend for every page, but
+ * once per page: the frame, the role check and the page itself share the answer.
+ */
+export const getCurrentUser = cache(async (): Promise<SessionUser | null> => {
   const token = await getToken();
   if (!token) return null;
   try {
@@ -87,7 +91,7 @@ export async function getCurrentUser(): Promise<SessionUser | null> {
     if (err instanceof ApiError && err.status === 401) return null; // expired or invalid
     throw err; // backend down etc.: let the error page show it
   }
-}
+});
 
 /** Where each role starts after signing in. */
 export function homeFor(role: Role, locale: Locale): string {

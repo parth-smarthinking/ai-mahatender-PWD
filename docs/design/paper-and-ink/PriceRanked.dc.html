@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Price Evaluation — ranked results</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;600&family=Noto+Sans+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2C6E68}a:hover{color:#1F4F4B}
+.card{background:#F7F6F3;border:1px solid #D9D7D1;border-radius:16px;box-shadow:0 1px 2px rgba(15,23,42,.04),0 16px 32px -18px rgba(15,23,42,.18)}
+.ch{display:flex;align-items:center;gap:10px;padding:13px 18px;border-bottom:1px solid #E4E2DD}
+.ch h2{margin:0;font-size:14px;font-weight:700;color:#1E1E1C;flex:1}
+.ic{width:34px;height:34px;flex:none;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;color:#fff}
+.ic svg{width:18px;height:18px}
+.i-teal{background:linear-gradient(140deg,#3A8A82,#1F4F4B)}
+.i-navy{background:linear-gradient(140deg,#4A6A96,#1F3A5F)}
+.i-gold{background:linear-gradient(140deg,#D2AE5E,#9A7425)}
+.i-violet{background:linear-gradient(140deg,#7A6BDA,#4A3BA8)}
+.i-green{background:linear-gradient(140deg,#2F9A5C,#155C33)}
+.i-amber{background:linear-gradient(140deg,#DDA238,#9A6510)}
+.chip{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 9px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.02em;white-space:nowrap}
+.c-teal{background:#E6EFEB;color:#1F4F4B;border:1px solid #CFE0D9}
+.c-navy{background:#E8EDF4;color:#1F3A5F;border:1px solid #C9D4E3}
+.c-gold{background:#F6EFDD;color:#7A5A16;border:1px solid #E5D3A6}
+.c-violet{background:#EEEBFA;color:#4A3BA8;border:1px solid #D3CCF2}
+.c-green{background:#E6F4EC;color:#155C33;border:1px solid #A8D5B9}
+.c-amber{background:#FFF3DC;color:#7A4D00;border:1px solid #EBCB8B}
+.c-red{background:#FBE9E8;color:#9A1F18;border:1px solid #EDB4B0}
+.c-grey{background:#EDECE9;color:#4A4844;border:1px solid #D3D0CA}
+.mono{font-family:'Noto Sans Mono',monospace}
+.idt{font-family:'Noto Sans Mono',monospace;font-size:11.5px;padding:2px 8px;border-radius:6px;background:#E8EDF4;color:#1F3A5F;border:1px solid #C9D4E3}
+.btn{height:40px;padding:0 18px;border:0;border-radius:999px;background:#2C6E68;color:#fff;font:600 13px 'Noto Sans',sans-serif;display:inline-flex;align-items:center;gap:8px;text-decoration:none;box-shadow:0 6px 14px -8px rgba(31,79,75,.7)}
+.btn:hover{background:#1F4F4B;color:#fff}
+.btn2{height:40px;padding:0 16px;border:1px solid #CFCCC5;border-radius:999px;background:#F7F6F3;color:#1E1E1C;font:600 13px 'Noto Sans',sans-serif;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+.btn2:hover{border-color:#2C6E68;color:#1F4F4B}
+.inp{height:40px;padding:0 12px;border:1px solid #CFCCC5;border-radius:10px;font:400 14px 'Noto Sans',sans-serif;box-sizing:border-box;width:100%;background:#FBFAF8;color:#1E1E1C}
+.lb{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:#1E1E1C}
+.hint{font-size:12px;font-weight:400;color:#64625D}
+.t{border-collapse:separate;border-spacing:0;width:100%}
+.t th{background:#E9F0ED;text-align:left;font-size:11px;font-weight:700;color:#1F4F4B;padding:10px 14px;border-bottom:1px solid #CFE0D9;text-transform:uppercase;letter-spacing:.04em}
+.t td{padding:12px 14px;border-bottom:1px solid #E4E2DD;font-size:13px;vertical-align:middle}
+.t tbody tr:last-child td{border-bottom:0}
+.t tbody tr:hover td{background:#F2F1EE}
+.eyebrow{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#2C6E68}
+.hdr{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end}
+.hdr h1{margin:0;font-size:28px;font-weight:800;letter-spacing:-.015em;color:#1E1E1C;line-height:1.2}
+.hdr p{margin:6px 0 0;font-size:14px;color:#64625D;max-width:760px;line-height:1.5}
+.bk{width:36px;height:36px;flex:none;border-radius:50%;background:#F7F6F3;box-shadow:0 0 0 1px #D9D7D1,0 2px 6px -3px rgba(15,23,42,.25);display:inline-flex;align-items:center;justify-content:center;color:#64625D;text-decoration:none}
+.vr{width:1px;height:20px;background:#D3D0CA}
+.tabs{display:inline-flex;gap:2px;padding:4px;border-radius:999px;background:#E2E0DA;box-shadow:inset 0 1px 2px rgba(15,23,42,.08)}
+.tabs a{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 14px;border-radius:999px;font-size:13px;font-weight:600;color:#64625D;text-decoration:none}
+.tabs a.on{background:#F7F6F3;color:#1F4F4B;box-shadow:0 1px 3px rgba(15,23,42,.15)}
+.ds{position:relative;height:250px;perspective:1000px;display:flex;align-items:center;justify-content:center}
+.ds-in{position:relative;width:150px;height:200px;transform:rotateX(44deg) rotateZ(-28deg);transform-style:preserve-3d}
+.sh{position:absolute;inset:0;background:#FDFCFA;border:1px solid #D3D0CA;border-radius:4px;box-shadow:0 12px 20px -12px rgba(15,23,42,.4);padding:10px;box-sizing:border-box;display:flex;flex-direction:column;gap:5px}
+.sh .hd{display:flex;align-items:center;gap:5px;font:700 7.5px 'Noto Sans Mono',monospace;text-transform:uppercase;color:#1F3A5F;letter-spacing:.06em;border-bottom:1px solid #E4E2DD;padding-bottom:4px}
+.sh .hd i{width:6px;height:6px;background:#C19A45;display:block;flex:none}
+.sh .ln{height:3px;border-radius:2px;background:#E7E5E0}
+.sh .tv{font:700 7.5px 'Noto Sans Mono',monospace;color:#1F4F4B}
+.ds-shadow{position:absolute;left:50%;top:62%;width:220px;height:60px;margin-left:-110px;border-radius:50%;background:rgba(44,110,104,.22);filter:blur(18px)}
+.stamp{position:absolute;right:8%;top:10%;width:78px;height:78px;border-radius:50%;border:3px double currentColor;display:flex;align-items:center;justify-content:center;text-align:center;font:800 10px 'Noto Sans',sans-serif;letter-spacing:.08em;text-transform:uppercase;transform:rotate(-16deg)}
+.note{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:12px;font-size:13px;line-height:1.5}
+.note svg{flex:none;margin-top:1px}
+.n-info{background:#E8EDF4;color:#1F3A5F;border:1px solid #C9D4E3}
+.n-warn{background:#FFF3DC;color:#6E4500;border:1px solid #EBCB8B}
+.n-red{background:#FBE9E8;color:#8A1C16;border:1px solid #EDB4B0}
+.n-ok{background:#E6F4EC;color:#155C33;border:1px solid #A8D5B9}
+.n-ai{background:#EEEBFA;color:#3E3192;border:1px solid #D3CCF2}
+.n-mute{background:#E9E8E4;color:#4A4844;border:1px solid #D9D7D1}
+.stg{display:flex;align-items:center;gap:10px;padding:12px 18px;flex-wrap:wrap}
+.stg .s{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:#8A877F;white-space:nowrap}
+.stg .d{width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;background:#E4E2DD;color:#8A877F}
+.stg .s.ok{color:#1E1E1C}.stg .s.ok .d{background:#1E7B45;color:#fff}
+.stg .s.now{color:#1F3A5F}.stg .s.now .d{background:#1F3A5F;color:#fff;box-shadow:0 0 0 4px #DCE4EF}
+.stg .ln{flex:1;min-width:24px;height:2px;background:#D9D7D1;border-radius:2px}
+.stg .ln.ok{background:#1E7B45}
+.lv{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600}
+.lv i{width:9px;height:9px;border-radius:50%;display:block}
+.sm{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.sm div{padding:14px 16px;border-radius:14px;display:flex;flex-direction:column;gap:4px}
+.sm span{font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase}
+.sm b{font-size:22px;font-weight:800;font-family:'Noto Sans Mono',monospace;letter-spacing:-.02em}
+.sm small{font-size:12px}
+.rk{display:flex;align-items:center;gap:16px;padding:16px 18px;text-decoration:none;color:#1E1E1C}
+.rk .md{width:52px;height:52px;flex:none;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:800}
+.trk{position:relative;height:10px;border-radius:999px;background:#E4E2DD;margin-top:8px}
+.trk span{position:absolute;left:0;top:0;bottom:0;border-radius:999px}
+.trk i{position:absolute;top:-5px;bottom:-5px;width:2px;background:#1E1E1C;border-radius:2px}
+.cmp th[scope=row]{text-align:left;font-size:12.5px;font-weight:600;color:#64625D;padding:12px 16px;border-bottom:1px solid #E4E2DD;background:#F1F0EC;width:170px}
+.cmp td{padding:12px 16px;border-bottom:1px solid #E4E2DD;font-size:13.5px}
+.cmp tr:last-child th,.cmp tr:last-child td{border-bottom:0}
+.it td,.it th{text-align:right}
+.it td:nth-child(2),.it th:nth-child(2){text-align:left}
+.pct{display:block;font-size:11.5px;color:#64625D}
+</style>
+</helmet>
+<div style="min-height: 1940px; display: flex; flex-direction: column; background: #EDECE9; color: #1E1E1C; font-family: 'Noto Sans', 'Noto Sans Devanagari', system-ui, sans-serif">
+<div style="flex: 1; display: flex; flex-wrap: wrap">
+<div style="flex: 0 0 280px; align-self: stretch; background: #EDECE9"><dc-import name="Sidebar" active="price" role="admin" user="officer" hint-size="280px,900px"></dc-import></div>
+<main id="main" style="flex: 999 1 560px; min-width: 0; padding: 24px 28px 40px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px">
+<div class="hdr">
+<div style="flex: 1; min-width: 460px">
+<div style="display: flex; align-items: center; gap: 12px"><a href="PriceEvaluation.dc.html" class="bk" title="Price Evaluation"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></a><span class="vr"></span><span class="idt">PWDE-2025-014</span><span class="chip c-navy"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 2H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V6z"/><path d="M4 7v13a2 2 0 0 0 2 2h10M10 9h6M10 13h6"/></svg> PRICES OPENED</span></div>
+<h1 style="margin-top: 12px">Street-light retrofit, Kolhapur city roads</h1>
+<p>Estimate ₹28,40,000 · Pune · 4 bidders</p>
+</div>
+<div style="align-self: flex-start; display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end"><a href="PriceDialogs.dc.html" class="btn2" title="Remove the ranking so a priced BOQ can be changed"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 1-15 6.7L3 16M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M3 21v-5h5"/></svg> Re-open prices</a><a href="PriceDialogs.dc.html" class="btn" title="Excel, made fresh each time and not stored"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg> Download comparative statement</a></div>
+</div>
+
+<div class="card stg">
+<span class="s ok"><span class="d"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>Technical result</span><span class="ln ok"></span>
+<span class="s ok"><span class="d"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>Upload priced BOQs</span><span class="ln ok"></span>
+<span class="s ok"><span class="d"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>Rank bids</span><span class="ln ok"></span>
+<span class="s now"><span class="d">4</span>Comparative statement</span><span class="ln"></span>
+<span class="s"><span class="d">5</span>Officer's decision</span>
+</div>
+
+<div class="sm">
+<div style="background: #E8EDF4; color: #1F3A5F"><span>Estimated cost</span><b>₹28,40,000</b><small>from the tender papers</small></div>
+<div style="background: #E6F4EC; color: #155C33"><span>Lowest bid (L1)</span><b>₹24,96,310</b><small>Shivam Electricals · 12.1% below</small></div>
+<div style="background: #F6EFDD; color: #7A5A16"><span>Spread L1 → L3</span><b>₹4,09,090</b><small>16.4% between lowest and highest</small></div>
+<div style="background: #E6EFEB; color: #1F4F4B"><span>Qualified bidders</span><b>3</b><small>1 disqualified, not ranked</small></div>
+</div>
+
+<div>
+<div style="display: flex; flex-direction: column; gap: 22px">
+
+<section style="display: flex; flex-direction: column; gap: 12px">
+<div><h2 style="margin: 0; font-size: 20px; font-weight: 800">Ranking of qualified bidders</h2><p style="margin: 4px 0 0; font-size: 13.5px; color: #64625D">Ordered by quoted price, lowest first.</p><p style="margin: 4px 0 0; font-size: 12.5px; color: #8A877F">Ranked by A. Kulkarni on 22-12-2026, 11:40.</p></div>
+<ol style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px">
+<li><a href="PriceBidder.dc.html" class="card rk" style="border-color: #9CC3BD; box-shadow: 0 0 0 1px #CFE0D9, 0 18px 32px -20px rgba(31,79,75,.55)"><span class="md" style="background: linear-gradient(150deg, #3A8A82, #1F4F4B); color: #FFFFFF">L1</span><span style="flex: 1; min-width: 0"><span style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap"><b style="font-size: 16px">Shivam Electricals</b><span class="chip c-green"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> RECOMMENDED</span><span class="chip c-amber"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg> UNUSUALLY LOW</span></span><span style="font-size: 12.5px; color: #64625D">Kolhapur</span><div class="trk"><span style="width: 85.9%; background: #1E7B45"></span><i style="left: 97.7%"></i></div></span><span style="text-align: right; min-width: 170px"><b class="mono" style="font-size: 18px; display: block">₹24,96,310</b><span style="font-size: 12.5px; color: #7A4D00">12.1% below estimate</span></span><span class="chip c-teal">STRONG</span><span style="color: #8A877F"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></a>
+<p class="note n-warn" style="margin: 8px 0 0"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg><span>Unusually low: 12% below the estimate. Ask for additional performance security as per the government order.</span></p></li>
+<li><a href="#" class="card rk"><span class="md" style="background: #E8EDF4; color: #1F3A5F">L2</span><span style="flex: 1; min-width: 0"><b style="font-size: 16px">Kolhapur Power Systems</b><span style="display: block; font-size: 12.5px; color: #64625D">Ichalkaranji</span><div class="trk"><span style="width: 93.4%; background: #36557F"></span><i style="left: 97.7%"></i></div></span><span style="text-align: right; min-width: 170px"><b class="mono" style="font-size: 18px; display: block">₹27,12,880</b><span style="font-size: 12.5px; color: #64625D">4.5% below estimate · +₹2,16,570</span></span><span class="chip c-teal">STRONG</span><span style="color: #8A877F"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></a></li>
+<li><a href="#" class="card rk"><span class="md" style="background: #EDECE9; color: #4A4844">L3</span><span style="flex: 1; min-width: 0"><b style="font-size: 16px">Ganesh Electro Works</b><span style="display: block; font-size: 12.5px; color: #64625D">Sangli</span><div class="trk"><span style="width: 100%; background: #8A877F"></span><i style="left: 97.7%"></i></div></span><span style="text-align: right; min-width: 170px"><b class="mono" style="font-size: 18px; display: block">₹29,05,400</b><span style="font-size: 12.5px; color: #64625D">2.3% above estimate · +₹4,09,090</span></span><span class="chip c-amber">NEEDS A LOOK</span><span style="color: #8A877F"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></a></li>
+</ol>
+<span style="font-size: 12px; color: #8A877F; display: flex; gap: 6px; align-items: center"><span style="width: 2px; height: 12px; background: #1E1E1C"></span>Black line on each bar = estimated cost (₹28,40,000)</span>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 20px; font-weight: 800">Side-by-side comparison</h2>
+<div class="card" style="overflow: hidden">
+<table class="cmp" style="width: 100%; border-collapse: separate; border-spacing: 0">
+<thead><tr><th style="background: #E9F0ED; border-bottom: 1px solid #CFE0D9"></th><th style="text-align: left; padding: 12px 16px; background: #E9F0ED; border-bottom: 1px solid #CFE0D9"><span class="mono" style="font-size: 11px; color: #1F4F4B; display: block">L1</span><a href="PriceBidder.dc.html" style="font-size: 13.5px">Shivam Electricals</a></th><th style="text-align: left; padding: 12px 16px; background: #E9F0ED; border-bottom: 1px solid #CFE0D9"><span class="mono" style="font-size: 11px; color: #1F4F4B; display: block">L2</span><a href="#" style="font-size: 13.5px">Kolhapur Power Systems</a></th><th style="text-align: left; padding: 12px 16px; background: #E9F0ED; border-bottom: 1px solid #CFE0D9"><span class="mono" style="font-size: 11px; color: #1F4F4B; display: block">L3</span><a href="#" style="font-size: 13.5px">Ganesh Electro Works</a></th></tr></thead>
+<tbody>
+<tr><th scope="row">Quoted amount</th><td class="mono" style="font-weight: 700">₹24,96,310</td><td class="mono" style="font-weight: 700">₹27,12,880</td><td class="mono" style="font-weight: 700">₹29,05,400</td></tr>
+<tr><th scope="row">vs estimate</th><td style="color: #7A4D00">12.1% below</td><td>4.5% below</td><td>2.3% above</td></tr>
+<tr><th scope="row">More than L1</th><td>—</td><td class="mono">+₹2,16,570</td><td class="mono">+₹4,09,090</td></tr>
+<tr><th scope="row">Requirements met</th><td>8 of 8 met</td><td>8 of 8 met</td><td>8 of 8 met</td></tr>
+<tr><th scope="row">Similar work</th><td><span class="lv"><i style="background: #1E7B45"></i>Good</span></td><td><span class="lv"><i style="background: #1E7B45"></i>Good</span></td><td><span class="lv"><i style="background: #C98A12"></i>Fair</span></td></tr>
+<tr><th scope="row">Bid capacity</th><td><span class="lv"><i style="background: #1E7B45"></i>Good</span></td><td><span class="lv"><i style="background: #C98A12"></i>Fair</span></td><td><span class="lv"><i style="background: #1E7B45"></i>Good</span></td></tr>
+<tr><th scope="row">Price check</th><td><span class="lv"><i style="background: #B3261E"></i>Check</span></td><td><span class="lv"><i style="background: #1E7B45"></i>Good</span></td><td><span class="lv"><i style="background: #1E7B45"></i>Good</span></td></tr>
+<tr><th scope="row">AI assessment</th><td><span class="chip c-teal">STRONG</span></td><td><span class="chip c-teal">STRONG</span></td><td><span class="chip c-amber">NEEDS A LOOK</span></td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: baseline; gap: 10px"><h2 style="margin: 0; font-size: 20px; font-weight: 800; flex: 1">Item-wise comparison</h2><span style="font-size: 12.5px; color: #64625D">5 of 64 items · rates in ₹</span></div>
+<div class="card" style="overflow: hidden">
+<table class="t it">
+<thead><tr><th style="width: 36px">#</th><th>Item</th><th>Qty</th><th>Estimated rate</th><th>Shivam</th><th>Kolhapur Power</th><th>Ganesh Electro</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>LED street-light fitting 120 W <span style="color: #8A877F">(No.)</span></td><td class="mono">420</td><td class="mono">4,150</td><td class="mono" style="color: #7A4D00">3,390<span class="pct" style="color: #7A4D00">−18%</span></td><td class="mono">3,980<span class="pct">−4%</span></td><td class="mono">4,260<span class="pct">+3%</span></td></tr>
+<tr><td>2</td><td>GI octagonal pole 9 m with bracket <span style="color: #8A877F">(No.)</span></td><td class="mono">160</td><td class="mono">7,800</td><td class="mono">7,120<span class="pct">−9%</span></td><td class="mono">7,540<span class="pct">−3%</span></td><td class="mono">8,010<span class="pct">+3%</span></td></tr>
+<tr><td>3</td><td>Armoured cable 4C × 16 sq mm <span style="color: #8A877F">(m)</span></td><td class="mono">3,800</td><td class="mono">186</td><td class="mono">171<span class="pct">−8%</span></td><td class="mono">179<span class="pct">−4%</span></td><td class="mono">190<span class="pct">+2%</span></td></tr>
+<tr><td>4</td><td>Feeder pillar with timer <span style="color: #8A877F">(No.)</span></td><td class="mono">12</td><td class="mono">38,500</td><td class="mono">35,900<span class="pct">−7%</span></td><td class="mono">37,200<span class="pct">−3%</span></td><td class="mono">39,800<span class="pct">+3%</span></td></tr>
+<tr><td>5</td><td>Earthing with GI pipe electrode <span style="color: #8A877F">(Set)</span></td><td class="mono">160</td><td class="mono">2,450</td><td class="mono">2,210<span class="pct">−10%</span></td><td class="mono">2,380<span class="pct">−3%</span></td><td class="mono">2,520<span class="pct">+3%</span></td></tr>
+<tr style="background: #F1F0EC"><td></td><td><b>Total</b></td><td></td><td class="mono"><b>28,40,000</b></td><td class="mono"><b>24,96,310</b></td><td class="mono"><b>27,12,880</b></td><td class="mono"><b>29,05,400</b></td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 10px">
+<div><h2 style="margin: 0; font-size: 17px; font-weight: 800">Not ranked</h2><p style="margin: 4px 0 0; font-size: 13px; color: #64625D">These bidders didn't pass the document check, or their result is not final yet. Their prices are not opened.</p></div>
+<a href="#" class="card" style="display: flex; align-items: center; gap: 12px; padding: 14px 18px; text-decoration: none; color: #1E1E1C"><span class="chip c-red">DISQUALIFIED</span><b style="font-size: 14px">Mahalaxmi Lighting</b><span style="flex: 1; font-size: 13px; color: #64625D">No completion certificate for a similar street-lighting work.</span><span style="color: #8A877F"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span></a>
+</section>
+</div>
+
+</div>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1940}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

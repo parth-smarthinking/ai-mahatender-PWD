@@ -1,0 +1,30 @@
+/* Help (docs/design/paper-and-ink/Help.dc.html). The classes start with hp-. */
+@layer components {
+  .hp-page { display: flex; flex-direction: column; gap: 1rem; }
+  .hp-page .rg-title { padding-bottom: 0.75rem; }
+  .hp-search { display: flex; gap: 0.5rem; max-width: 45rem; }
+  .hp-search > input {
+    flex: 1;
+    min-width: 0;
+    height: 2.875rem;
+    padding: 0 0.875rem;
+    border: 1px solid #bdbab3;
+    border-radius: 0.25rem;
+    background: #fff;
+    font-size: 0.875rem;
+  }
+  .hp-search > button { height: 2.75rem; padding: 0 1.125rem; font-size: 0.875rem; }
+  .hp-topics { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13.75rem), 1fr)); gap: 0.75rem; }
+  .hp-topic { display: block; height: 100%; padding: 0.875rem; }
+  .hp-topic:hover, .hp-topic[aria-current] { border-color: #2c6e68; }
+  .hp-topic > b { display: block; font-size: 0.875rem; }
+  .hp-topic > span { display: block; margin-top: 0.25rem; color: #64625d; font-size: 0.75rem; }
+  .hp-questions { max-width: 60rem; }
+  .hp-questions details { border-bottom: 1px solid #e4e2dd; }
+  .hp-questions details:last-child { border-bottom: 0; }
+  .hp-questions summary { padding: 0.8125rem 1rem; font-size: 0.875rem; font-weight: 600; cursor: pointer; }
+  .hp-questions p { padding: 0 1rem 0.875rem; color: #3a3935; font-size: 0.8125rem; line-height: 1.6; white-space: pre-line; }
+  .hp-questions > p { padding-top: 0.8125rem; }
+  .hp-desk { display: flex; flex-wrap: wrap; gap: 1.25rem; max-width: 61.875rem; padding: 0.875rem 1rem; font-size: 0.8125rem; }
+  .hp-desk > h2 { flex: 1 1 100%; font-weight: 700; letter-spacing: 0; }
+}

@@ -1,122 +1,108 @@
 "use client";
 
-import {
-  BarChart3,
-  ClipboardCheck,
-  FilePenLine,
-  FileSearch,
-  FileText,
-  FolderOpen,
-  House,
-  LifeBuoy,
-  FilePlus2,
-  type LucideIcon,
-} from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import { cn } from "@/lib/utils";
 
-// Icons are looked up by name here because a server component cannot pass
-// a component (a function) to a client component, only plain data.
+// The design's own line drawings. They are looked up by name because a server component
+// can only hand plain data to a client component.
 const icons = {
-  home: House,
-  tenders: FolderOpen,
-  evaluations: ClipboardCheck,
-  reports: BarChart3,
-  nit: FilePenLine,
-  drafts: FilePlus2,
-  help: LifeBuoy,
-  checkBid: FileSearch,
-  myDocuments: FileText,
-} satisfies Record<string, LucideIcon>;
-
-export type IconName = keyof typeof icons;
+  home: "M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6h-6v6H4a1 1 0 01-1-1z",
+  tenders: "M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z",
+  evaluations: "M9 11l3 3 8-8M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V5a2 2 0 012-2h9",
+  reports: "M4 20V10M10 20V4M16 20v-7M22 20H2",
+  drafts: "M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8zM14 3v5h5M12 12v6M9 15h6",
+  help: "M12 21a9 9 0 100-18 9 9 0 000 18zM12 8a4 4 0 100 8 4 4 0 000-8zM5.6 5.6l3.6 3.6M14.8 14.8l3.6 3.6M18.4 5.6l-3.6 3.6M9.2 14.8l-3.6 3.6",
+  users: "M9 11a4 4 0 100-8 4 4 0 000 8zM2 21c.8-3.5 3.6-5.5 7-5.5s6.2 2 7 5.5M17 4a4 4 0 010 7M22 21c-.5-2.5-2-4.2-4-5",
+  checkBid: "M11 18a7 7 0 100-14 7 7 0 000 14zM21 21l-5-5M8 11h6",
+  myDocuments: "M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8zM14 3v5h5M9 13h6M9 17h4",
+} satisfies Record<string, string>;
 
 export interface NavItem {
   href: string;
   label: string;
-  icon: IconName;
-  disabled?: boolean;
-  disabledHint?: string;
+  icon: keyof typeof icons;
+  /** How many wait there. Not shown when it is 0. */
+  badge?: number;
+}
+
+export interface NavGroup {
+  title: string;
+  items: NavItem[];
 }
 
 /**
- * Each entry is a rounded row with its icon in a small tile. The current page becomes a
- * raised maroon pill with white text (never colour alone: aria-current tells screen
- * readers, the raised pill shows the eye). When the side panel is closed only the icon
- * shows; the name stays for screen readers and as a hover tooltip.
+ * A row with its icon in a small tile. The current page has a tinted row and a filled tile
+ * (never colour alone: aria-current tells screen readers). When the side panel is closed only
+ * the icon shows; the name stays for screen readers and as a tooltip.
  */
-const itemClass = (active: boolean) =>
-  cn(
-    "group relative mx-3 flex items-center gap-3 rounded-xl py-2 pr-3 pl-2 text-[15px] font-semibold transition-[background-color,color,transform] duration-150 group-data-[collapsed=true]/sb:justify-center group-data-[collapsed=true]/sb:p-1.5",
-    active
-      ? "bg-[#f3e3e6] text-[#7a1a2a] shadow-[inset_0_0_0_1px_rgb(142_31_50/14%)]"
-      : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
-  );
-
-function Entry({ Icon, label }: { n: number; Icon: LucideIcon; label: string }) {
+function Entry({ item: { href, label, icon, badge }, active }: { item: NavItem; active: boolean }) {
   return (
-    <>
+    <Link
+      href={href}
+      title={label}
+      aria-current={active ? "page" : undefined}
+      className={cn(
+        "mx-3 flex items-center gap-3 rounded-xl py-[0.4375rem] pr-2.5 pl-[0.4375rem] text-sm transition-colors group-data-[collapsed=true]/sb:justify-center group-data-[collapsed=true]/sb:p-[0.4375rem] focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none",
+        active
+          ? "bg-[#e2e6e1] font-bold text-accent-foreground shadow-[inset_0_0_0_1px_rgb(44_110_104/18%)]"
+          : "font-semibold text-sidebar-foreground hover:bg-sidebar-accent",
+      )}
+    >
       <span
-        className="grid size-8 shrink-0 place-items-center rounded-lg bg-card text-primary shadow-[0_4px_10px_-6px_rgb(30_64_175/45%),inset_0_1px_1px_white] group-aria-[current=page]:bg-[linear-gradient(160deg,#a02a3e,#8e1f32)] group-aria-[current=page]:text-white group-aria-[current=page]:shadow-[0_4px_10px_-5px_rgb(122_24_41/55%),inset_0_1px_0_rgb(255_255_255/22%)]"
         aria-hidden
+        className={cn(
+          "grid size-8 shrink-0 place-items-center rounded-[0.5625rem]",
+          active
+            ? "bg-[linear-gradient(160deg,#37847c,#2c6e68)] text-white shadow-[0_4px_10px_-5px_rgb(31_79_75/60%),inset_0_1px_0_rgb(255_255_255/22%)]"
+            : "bg-white text-primary shadow-[0_4px_10px_-7px_rgb(31_79_75/55%),inset_0_0_0_1px_#e4e2dd]",
+        )}
       >
-        <Icon className="size-[17px]" />
+        <svg viewBox="0 0 24 24" className="size-[1.0625rem]" fill="none" stroke="currentColor" strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round">
+          <path d={icons[icon]} />
+        </svg>
       </span>
-      <span className="min-w-0 group-data-[collapsed=true]/sb:sr-only">{label}</span>
-    </>
+      <span className="min-w-0 flex-1 group-data-[collapsed=true]/sb:sr-only">{label}</span>
+      {badge ? (
+        <span className="figures inline-flex h-5 min-w-[1.375rem] items-center justify-center rounded-full bg-primary px-[0.4375rem] text-[0.6875rem] font-bold text-white group-data-[collapsed=true]/sb:hidden">
+          {badge}
+        </span>
+      ) : null}
+    </Link>
   );
 }
 
-/**
- * Same links without the "you are here" highlight, and without reading the URL.
- * Shown inside <Suspense> while pages whose URL isn't known at build time (real tender
- * IDs) load; Next.js requires that for any component calling usePathname() there.
- */
-export function NavLinksStatic({ items }: { items: NavItem[] }) {
+function Groups({ groups, label, isActive }: { groups: NavGroup[]; label: string; isActive: (href: string) => boolean }) {
   return (
-    <nav className="flex flex-col gap-1">
-      {items.map(({ href, label, icon }, i) => (
-        <Link key={href} href={href} title={label} className={itemClass(false)}>
-          <Entry n={i + 1} Icon={icons[icon]} label={label} />
-        </Link>
+    <nav aria-label={label} className="flex flex-col gap-0.5">
+      {groups.map((group) => (
+        <div key={group.title} className="flex flex-col gap-0.5">
+          <p className="px-6 pt-2.5 pb-1.5 text-[0.625rem] font-bold tracking-[0.14em] text-[#73706a] uppercase group-data-[collapsed=true]/sb:sr-only">
+            {group.title}
+          </p>
+          {group.items.map((item) => (
+            <Entry key={item.href} item={item} active={isActive(item.href)} />
+          ))}
+        </div>
       ))}
     </nav>
   );
 }
 
-export function NavLinks({ items, onNavigate }: { items: NavItem[]; onNavigate?: () => void }) {
-  const pathname = usePathname();
+/**
+ * The same links without the "you are here" mark, and without reading the URL. Shown inside
+ * <Suspense> while pages whose URL isn't known at build time (real tender IDs) load; Next.js
+ * requires that for any component calling usePathname() there.
+ */
+export function NavLinksStatic({ groups, label }: { groups: NavGroup[]; label: string }) {
+  return <Groups groups={groups} label={label} isActive={() => false} />;
+}
 
-  return (
-    <nav className="flex flex-col gap-1">
-      {items.map(({ href, label, icon, disabled, disabledHint }, i) => {
-        const Icon = icons[icon];
-        // "Home" is active only on its exact page; other items also on their sub-pages
-        const isHome = /^\/(en|mr)\/(officer|bidder)$/.test(href);
-        const active = isHome ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
-        const classes = cn(itemClass(active), disabled && "pointer-events-none opacity-45");
-        if (disabled) {
-          return (
-            <span key={href} className={classes} title={disabledHint} aria-disabled="true">
-              <Entry n={i + 1} Icon={Icon} label={label} />
-            </span>
-          );
-        }
-        return (
-          <Link
-            key={href}
-            href={href}
-            onClick={onNavigate}
-            title={label}
-            aria-current={active ? "page" : undefined}
-            className={classes}
-          >
-            <Entry n={i + 1} Icon={Icon} label={label} />
-          </Link>
-        );
-      })}
-    </nav>
-  );
+export function NavLinks({ groups, label }: { groups: NavGroup[]; label: string }) {
+  const pathname = usePathname();
+  // "Home" is active only on its exact page; the others also on their sub-pages
+  const isActive = (href: string) =>
+    pathname === href || (!/^\/(en|mr)\/(officer|bidder)$/.test(href) && pathname.startsWith(`${href}/`));
+  return <Groups groups={groups} label={label} isActive={isActive} />;
 }

@@ -1,6 +1,6 @@
-import { AlertCircle } from "lucide-react";
-
 import type { ActionState } from "@/lib/evaluation-actions";
+
+import { DraftIcon } from "./icons";
 
 /** The red message under a form when the backend refused (its own words in bold). */
 export function FormError({
@@ -12,11 +12,10 @@ export function FormError({
 }) {
   if (!state.error) return null;
   return (
-    <p role="alert" className="flex max-w-2xl items-start gap-2 rounded-xl bg-danger-soft p-3 text-sm text-danger">
-      <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden />
-      <span>
-        {errors[state.error]}
-        {state.detail && <span className="block font-medium">{state.detail}</span>}
+    <p role="alert" className="pk-note pk-note-red">
+      <DraftIcon name="warning" />
+      <span className="min-w-0 break-words">
+        {errors[state.error]} {state.detail && <b>{state.detail}</b>}
       </span>
     </p>
   );

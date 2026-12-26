@@ -1,22 +1,13 @@
 "use client";
 
-import { AlertCircle, Check, Loader2, PenLine } from "lucide-react";
 import { useActionState, useState } from "react";
 
-import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
+import { Refused, type ActionErrors } from "@/components/bid/bid-action";
 import { decideCriterion, type ActionState } from "@/lib/evaluation-actions";
 import { cn } from "@/lib/utils";
 
 type ResultStatus = "MET" | "NOT_MET" | "UNCLEAR" | "NOT_APPLICABLE";
-
-const chosenColour: Record<ResultStatus, string> = {
-  MET: "border-success bg-success-soft text-success",
-  NOT_MET: "border-danger bg-danger-soft text-danger",
-  UNCLEAR: "border-warning bg-warning-soft text-warning",
-  NOT_APPLICABLE: "border-muted bg-muted text-muted-foreground",
-};
+const STATUSES: ResultStatus[] = ["MET", "NOT_MET", "UNCLEAR"];
 
 /**
  * The officer's answer for one criterion of one bid.
@@ -30,8 +21,6 @@ export function DecisionForm({
   systemStatus,
   officerStatus,
   officerNote,
-  requiresReview = false,
-  allowNotApplicable = false,
   labels,
   statusLabels,
   errors,
@@ -40,22 +29,9 @@ export function DecisionForm({
   systemStatus: ResultStatus;
   officerStatus: ResultStatus | null;
   officerNote: string | null;
-  requiresReview?: boolean;
-  allowNotApplicable?: boolean;
-  labels: {
-    accept: string;
-    acceptUnclear: string;
-    change: string;
-    changeTo: string;
-    noteRequired: string;
-    noteOptional: string;
-    notePlaceholder: string;
-    save: string;
-    tooShort: string;
-    cancel: string;
-  };
+  labels: Record<"accept" | "acceptUnclear" | "change" | "changeTo" | "noteRequired" | "noteOptional" | "notePlaceholder" | "save" | "tooShort" | "cancel", string>;
   statusLabels: Record<ResultStatus, string>;
-  errors: Record<NonNullable<ActionState["error"]>, string>;
+  errors: ActionErrors;
 }) {
   const [editing, setEditing] = useState(false);
   const [choice, setChoice] = useState<ResultStatus>(officerStatus ?? systemStatus);
@@ -67,47 +43,29 @@ export function DecisionForm({
     return result;
   }, {});
   const overriding = choice !== systemStatus;
-  const statuses: ResultStatus[] = allowNotApplicable
-    ? ["MET", "NOT_MET", "UNCLEAR", "NOT_APPLICABLE"] : ["MET", "NOT_MET", "UNCLEAR"];
-
   const hidden = Object.entries(fields).map(([name, value]) => <input key={name} type="hidden" name={name} value={value} />);
-  const error = state.error && (
-    <p role="alert" className="flex items-start gap-2 rounded-xl bg-danger-soft p-3 text-sm text-danger">
-      <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden />
-      <span>
-        {errors[state.error]}
-        {state.detail && <span className="block font-medium">{state.detail}</span>}
-      </span>
-    </p>
-  );
 
   if (!editing) {
     return (
-      <div className="space-y-3">
-        {systemStatus === "UNCLEAR" && officerStatus === null && <p className="text-sm text-warning">{labels.acceptUnclear}</p>}
+      <div className="flex flex-col gap-2">
+        {systemStatus === "UNCLEAR" && officerStatus === null && <p className="text-[0.75rem] text-[#7a4d00]">{labels.acceptUnclear}</p>}
         <div className="flex flex-wrap gap-2">
-          {(officerStatus !== systemStatus || requiresReview) && (
+          {officerStatus !== systemStatus && (
             <form action={action}>
               {hidden}
               <input type="hidden" name="status" value={systemStatus} />
-              <Button type="submit" disabled={pending}>
-                {pending ? <Loader2 className="size-5 animate-spin" aria-hidden /> : <Check className="size-5" aria-hidden />}
-                {labels.accept}: {statusLabels[systemStatus]}
-              </Button>
+              <button type="submit" disabled={pending} aria-busy={pending} className="rg-btn bd-decide">{labels.accept}: {statusLabels[systemStatus]}</button>
             </form>
           )}
-          <Button type="button" variant="outline" onClick={() => setEditing(true)}>
-            <PenLine className="size-5" aria-hidden />
-            {labels.change}
-          </Button>
+          <button type="button" className="rg-btn2 bd-decide" onClick={() => setEditing(true)}>{labels.change}</button>
         </div>
-        {error}
+        <Refused state={state} errors={errors} />
       </div>
     );
   }
 
   return (
-    <form action={action} className="space-y-4 rounded-xl border p-4">
+    <form action={action} className="flex flex-col gap-3">
       {hidden}
       {/*
         The choice lives in React state and is sent through this hidden field. (Radio inputs
@@ -115,49 +73,24 @@ export function DecisionForm({
         highlighted button still showed the officer's choice: the wrong answer got saved.)
       */}
       <input type="hidden" name="status" value={choice} />
-      <div role="radiogroup" aria-label={labels.changeTo}>
-        <p className="mb-2 text-sm font-medium">{labels.changeTo}</p>
-        <div className="flex flex-wrap gap-2">
-        {statuses.map((s) => (
-            <button suppressHydrationWarning
-              key={s}
-              type="button"
-              role="radio"
-              aria-checked={choice === s}
-              onClick={() => setChoice(s)}
-              className={cn(
-                "rounded-lg border-2 px-4 py-2 text-[15px] font-medium transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none",
-                choice === s ? chosenColour[s] : "border-border hover:bg-accent",
-              )}
-            >
-              {statusLabels[s]}
-            </button>
-          ))}
-        </div>
+      <div role="radiogroup" aria-label={labels.changeTo} className="flex flex-wrap items-center gap-2">
+        <span className="bd-over">{labels.changeTo}</span>
+        {STATUSES.map((s) => (
+          <button suppressHydrationWarning key={s} type="button" role="radio" aria-checked={choice === s} onClick={() => setChoice(s)}
+            className={cn(choice === s ? "rg-btn3" : "rg-btn2", "bd-decide")}>
+            {statusLabels[s]}
+          </button>
+        ))}
       </div>
-      <div className="space-y-2">
-        <Label htmlFor={`note-${fields.criterion_id}`}>{overriding ? labels.noteRequired : labels.noteOptional}</Label>
-        <Textarea
-          id={`note-${fields.criterion_id}`}
-          name="note"
-          required={overriding}
-          minLength={overriding ? 10 : undefined}
-          maxLength={4000}
-          title={overriding ? labels.tooShort : undefined}
-          defaultValue={state.error ? state.values?.note : (officerNote ?? "")}
-          placeholder={labels.notePlaceholder}
-          className="min-h-24 text-[15px]"
-        />
-      </div>
-      {error}
-      <div className="flex flex-wrap gap-2">
-        <Button type="submit" disabled={pending}>
-          {pending ? <Loader2 className="size-5 animate-spin" aria-hidden /> : <Check className="size-5" aria-hidden />}
-          {labels.save}
-        </Button>
-        <Button type="button" variant="ghost" onClick={() => setEditing(false)}>
-          {labels.cancel}
-        </Button>
+      <label className="rg-field" data-plain="true">
+        {overriding ? labels.noteRequired : labels.noteOptional}
+        <textarea name="note" rows={3} required={overriding} minLength={overriding ? 10 : undefined} maxLength={4000} title={overriding ? labels.tooShort : undefined}
+          defaultValue={state.error ? state.values?.note : (officerNote ?? "")} placeholder={labels.notePlaceholder} className="rg-input" />
+      </label>
+      <Refused state={state} errors={errors} />
+      <div className="flex gap-2">
+        <button type="submit" disabled={pending} aria-busy={pending} className="rg-btn bd-decide">{labels.save}</button>
+        <button type="button" className="rg-btn2 bd-decide" onClick={() => setEditing(false)}>{labels.cancel}</button>
       </div>
     </form>
   );

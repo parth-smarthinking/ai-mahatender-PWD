@@ -7,7 +7,7 @@ import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import { getMyCompany } from "@/lib/bidder-api";
 
 export async function generateMetadata() {
-  return { title: (await getDictionary()).welcome.bidder.title };
+  return { title: (await getDictionary()).nav.groups.bidder };
 }
 
 export default async function BidderHome() {

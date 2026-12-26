@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Price Evaluation — tender register</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;600&family=Noto+Sans+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2C6E68}a:hover{color:#1F4F4B}
+.card{background:#F7F6F3;border:1px solid #D9D7D1;border-radius:16px;box-shadow:0 1px 2px rgba(15,23,42,.04),0 16px 32px -18px rgba(15,23,42,.18)}
+.ch{display:flex;align-items:center;gap:10px;padding:13px 18px;border-bottom:1px solid #E4E2DD}
+.ch h2{margin:0;font-size:14px;font-weight:700;color:#1E1E1C;flex:1}
+.ic{width:34px;height:34px;flex:none;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;color:#fff}
+.ic svg{width:18px;height:18px}
+.i-teal{background:linear-gradient(140deg,#3A8A82,#1F4F4B)}
+.i-navy{background:linear-gradient(140deg,#4A6A96,#1F3A5F)}
+.i-gold{background:linear-gradient(140deg,#D2AE5E,#9A7425)}
+.i-violet{background:linear-gradient(140deg,#7A6BDA,#4A3BA8)}
+.i-green{background:linear-gradient(140deg,#2F9A5C,#155C33)}
+.i-amber{background:linear-gradient(140deg,#DDA238,#9A6510)}
+.chip{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 9px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.02em;white-space:nowrap}
+.c-teal{background:#E6EFEB;color:#1F4F4B;border:1px solid #CFE0D9}
+.c-navy{background:#E8EDF4;color:#1F3A5F;border:1px solid #C9D4E3}
+.c-gold{background:#F6EFDD;color:#7A5A16;border:1px solid #E5D3A6}
+.c-violet{background:#EEEBFA;color:#4A3BA8;border:1px solid #D3CCF2}
+.c-green{background:#E6F4EC;color:#155C33;border:1px solid #A8D5B9}
+.c-amber{background:#FFF3DC;color:#7A4D00;border:1px solid #EBCB8B}
+.c-red{background:#FBE9E8;color:#9A1F18;border:1px solid #EDB4B0}
+.c-grey{background:#EDECE9;color:#4A4844;border:1px solid #D3D0CA}
+.mono{font-family:'Noto Sans Mono',monospace}
+.idt{font-family:'Noto Sans Mono',monospace;font-size:11.5px;padding:2px 8px;border-radius:6px;background:#E8EDF4;color:#1F3A5F;border:1px solid #C9D4E3}
+.btn{height:40px;padding:0 18px;border:0;border-radius:999px;background:#2C6E68;color:#fff;font:600 13px 'Noto Sans',sans-serif;display:inline-flex;align-items:center;gap:8px;text-decoration:none;box-shadow:0 6px 14px -8px rgba(31,79,75,.7)}
+.btn:hover{background:#1F4F4B;color:#fff}
+.btn2{height:40px;padding:0 16px;border:1px solid #CFCCC5;border-radius:999px;background:#F7F6F3;color:#1E1E1C;font:600 13px 'Noto Sans',sans-serif;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+.btn2:hover{border-color:#2C6E68;color:#1F4F4B}
+.inp{height:40px;padding:0 12px;border:1px solid #CFCCC5;border-radius:10px;font:400 14px 'Noto Sans',sans-serif;box-sizing:border-box;width:100%;background:#FBFAF8;color:#1E1E1C}
+.lb{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:#1E1E1C}
+.hint{font-size:12px;font-weight:400;color:#64625D}
+.t{border-collapse:separate;border-spacing:0;width:100%}
+.t th{background:#E9F0ED;text-align:left;font-size:11px;font-weight:700;color:#1F4F4B;padding:10px 14px;border-bottom:1px solid #CFE0D9;text-transform:uppercase;letter-spacing:.04em}
+.t td{padding:12px 14px;border-bottom:1px solid #E4E2DD;font-size:13px;vertical-align:middle}
+.t tbody tr:last-child td{border-bottom:0}
+.t tbody tr:hover td{background:#F2F1EE}
+.eyebrow{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#2C6E68}
+.hdr{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end}
+.hdr h1{margin:0;font-size:28px;font-weight:800;letter-spacing:-.015em;color:#1E1E1C;line-height:1.2}
+.hdr p{margin:6px 0 0;font-size:14px;color:#64625D;max-width:760px;line-height:1.5}
+.bk{width:36px;height:36px;flex:none;border-radius:50%;background:#F7F6F3;box-shadow:0 0 0 1px #D9D7D1,0 2px 6px -3px rgba(15,23,42,.25);display:inline-flex;align-items:center;justify-content:center;color:#64625D;text-decoration:none}
+.vr{width:1px;height:20px;background:#D3D0CA}
+.tabs{display:inline-flex;gap:2px;padding:4px;border-radius:999px;background:#E2E0DA;box-shadow:inset 0 1px 2px rgba(15,23,42,.08)}
+.tabs a{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 14px;border-radius:999px;font-size:13px;font-weight:600;color:#64625D;text-decoration:none}
+.tabs a.on{background:#F7F6F3;color:#1F4F4B;box-shadow:0 1px 3px rgba(15,23,42,.15)}
+.ds{position:relative;height:250px;perspective:1000px;display:flex;align-items:center;justify-content:center}
+.ds-in{position:relative;width:150px;height:200px;transform:rotateX(44deg) rotateZ(-28deg);transform-style:preserve-3d}
+.sh{position:absolute;inset:0;background:#FDFCFA;border:1px solid #D3D0CA;border-radius:4px;box-shadow:0 12px 20px -12px rgba(15,23,42,.4);padding:10px;box-sizing:border-box;display:flex;flex-direction:column;gap:5px}
+.sh .hd{display:flex;align-items:center;gap:5px;font:700 7.5px 'Noto Sans Mono',monospace;text-transform:uppercase;color:#1F3A5F;letter-spacing:.06em;border-bottom:1px solid #E4E2DD;padding-bottom:4px}
+.sh .hd i{width:6px;height:6px;background:#C19A45;display:block;flex:none}
+.sh .ln{height:3px;border-radius:2px;background:#E7E5E0}
+.sh .tv{font:700 7.5px 'Noto Sans Mono',monospace;color:#1F4F4B}
+.ds-shadow{position:absolute;left:50%;top:62%;width:220px;height:60px;margin-left:-110px;border-radius:50%;background:rgba(44,110,104,.22);filter:blur(18px)}
+.stamp{position:absolute;right:8%;top:10%;width:78px;height:78px;border-radius:50%;border:3px double currentColor;display:flex;align-items:center;justify-content:center;text-align:center;font:800 10px 'Noto Sans',sans-serif;letter-spacing:.08em;text-transform:uppercase;transform:rotate(-16deg)}
+.note{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:12px;font-size:13px;line-height:1.5}
+.note svg{flex:none;margin-top:1px}
+.n-info{background:#E8EDF4;color:#1F3A5F;border:1px solid #C9D4E3}
+.n-warn{background:#FFF3DC;color:#6E4500;border:1px solid #EBCB8B}
+.n-red{background:#FBE9E8;color:#8A1C16;border:1px solid #EDB4B0}
+.n-ok{background:#E6F4EC;color:#155C33;border:1px solid #A8D5B9}
+.n-ai{background:#EEEBFA;color:#3E3192;border:1px solid #D3CCF2}
+.n-mute{background:#E9E8E4;color:#4A4844;border:1px solid #D9D7D1}
+.stg{display:flex;align-items:center;gap:10px;padding:12px 18px;flex-wrap:wrap}
+.stg .s{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:#8A877F;white-space:nowrap}
+.stg .d{width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;background:#E4E2DD;color:#8A877F}
+.stg .s.ok{color:#1E1E1C}.stg .s.ok .d{background:#1E7B45;color:#fff}
+.stg .s.now{color:#1F3A5F}.stg .s.now .d{background:#1F3A5F;color:#fff;box-shadow:0 0 0 4px #DCE4EF}
+.stg .ln{flex:1;min-width:24px;height:2px;background:#D9D7D1;border-radius:2px}
+.stg .ln.ok{background:#1E7B45}
+.lv{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600}
+.lv i{width:9px;height:9px;border-radius:50%;display:block}
+.rg{border-collapse:separate;border-spacing:0;width:100%;min-width:1000px}
+.rg th{background:#E9F0ED;text-align:left;font-size:11px;font-weight:700;color:#1F4F4B;padding:10px 12px;border-bottom:1px solid #CFE0D9;text-transform:uppercase;letter-spacing:.04em}
+.rg td{padding:11px 12px;border-bottom:1px solid #E4E2DD;font-size:13px;vertical-align:middle}
+.rg tbody tr:last-child td{border-bottom:0}
+.rg tbody tr:nth-child(even) td{background:#F2F1EE}
+.fl{display:flex;flex-direction:column;gap:4px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:#4A4844}
+.fl input,.fl select{height:36px;padding:0 10px;border:1px solid #BDBAB3;border-radius:4px;font:400 13px 'Noto Sans',sans-serif;text-transform:none;letter-spacing:0;background:#F7F6F3}
+.sp{padding:2px 6px;border-radius:3px;font-size:11px;font-weight:700;white-space:nowrap}
+.pg{height:32px;min-width:32px;padding:0 10px;border:1px solid #BDBAB3;border-radius:999px;background:#F7F6F3;font:600 12px 'Noto Sans',sans-serif}
+</style>
+</helmet>
+<div style="min-height: 900px; display: flex; flex-direction: column; background: #EDECE9; color: #1E1E1C; font-family: 'Noto Sans', 'Noto Sans Devanagari', system-ui, sans-serif">
+<div style="flex: 1; display: flex; flex-wrap: wrap">
+<div style="flex: 0 0 280px; align-self: stretch; background: #EDECE9"><dc-import name="Sidebar" active="price" role="admin" user="officer" hint-size="280px,900px"></dc-import></div>
+<main id="main" style="flex: 999 1 560px; min-width: 0; padding: 24px 28px 40px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px">
+<nav aria-label="Breadcrumb" style="font-size: 12px; color: #64625D; display: flex; align-items: center; gap: 10px"><a href="Dashboard.dc.html" aria-label="Back" title="Back" class="bk" style="width: 32px; height: 32px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></a><span><a href="Dashboard.dc.html">Home</a> › Price Evaluation</span></nav>
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; border-bottom: 1px solid #D9D7D1; padding-bottom: 14px; margin-top: -4px">
+<div style="flex: 1; min-width: 300px"><h1 style="margin: 0; font-size: 28px; font-weight: 800; letter-spacing: -0.015em">Price Evaluation</h1><p style="margin: 4px 0 0; font-size: 13px; color: #64625D">Bidders who passed the document check in Technical Evaluation, ranked by quoted price. The officer decides.</p></div>
+</div>
+
+<form role="search" style="background: #F7F6F3; border: 1px solid #D9D7D1; border-radius: 6px; padding: 14px 16px; display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; margin-top: -4px">
+<label class="fl" style="flex: 2 1 260px">Search<input placeholder="Tender ID, name of work or bidder"></label>
+<label class="fl" style="flex: 1 1 150px">Stage<select><option>All</option><option>Technical result</option><option>Prices opened</option><option>Awarded</option></select></label>
+<label class="fl" style="flex: 1 1 150px">Region<select><option>All</option><option>Mumbai</option><option>Pune</option><option>Nagpur</option></select></label>
+<label class="fl" style="flex: 1 1 150px">Date<select><option>All time</option><option>Last 30 days</option></select></label>
+<button type="button" style="height: 36px; padding: 0 14px; border: 0; border-radius: 999px; background: #2C6E68; color: #FFFFFF; font: 600 13px 'Noto Sans', sans-serif">Apply</button>
+<button type="button" style="height: 36px; padding: 0 10px; border: 0; background: transparent; color: #2C6E68; font: 600 13px 'Noto Sans', sans-serif; text-decoration: underline">Clear</button>
+</form>
+
+<section style="background: #F7F6F3; border: 1px solid #D9D7D1; border-radius: 6px; overflow: hidden; margin-top: -4px">
+<div style="padding: 10px 14px; font-size: 12px; color: #64625D; border-bottom: 1px solid #D9D7D1; display: flex; justify-content: space-between"><span>Showing 1–5 of 5 tenders</span><span>Sorted by: Stage, then bid submission end</span></div>
+<div style="overflow-x: auto">
+<table class="rg">
+<thead><tr><th style="width: 4%">Sr.</th><th style="width: 13%">Tender ID</th><th style="width: 25%">Name of work</th><th style="width: 11%">Est. cost (₹)</th><th style="width: 11%">Qualified</th><th style="width: 12%">Stage</th><th style="width: 24%">Lowest qualified (L1)</th></tr></thead>
+<tbody>
+<tr><td>1</td><td class="mono"><a href="PriceRanked.dc.html">PWDE-2025-014</a></td><td><a href="PriceRanked.dc.html" style="color: #1E1E1C; font-weight: 600">Street-light retrofit, Kolhapur city roads</a></td><td class="mono">28,40,000</td><td>3 of 4</td><td><span class="sp" style="background: #E8EDF4; color: #1F3A5F; border: 1px solid #C9D4E3">PRICES OPENED</span></td><td>Shivam Electricals · <span class="mono">24,96,310</span> <span style="color: #7A4D00; font-size: 12px">(12.1% below)</span></td></tr>
+<tr><td>2</td><td class="mono"><a href="PriceUpload.dc.html">PWDE-2026-004</a></td><td><a href="PriceUpload.dc.html" style="color: #1E1E1C; font-weight: 600">Street lighting, Colaba ward</a></td><td class="mono">28,40,000</td><td>3 of 4</td><td><span class="sp" style="background: #E8EDF4; color: #1F3A5F; border: 1px solid #C9D4E3">PRICES OPENED</span></td><td style="color: #64625D">Not ranked · 2 of 3 BOQs uploaded</td></tr>
+<tr><td>3</td><td class="mono"><a href="TenderDetail.dc.html">PWDE-2026-001</a></td><td><a href="TenderDetail.dc.html" style="color: #1E1E1C; font-weight: 600">Electrification of new Sub-Divisional Office building</a></td><td class="mono">45,00,000</td><td>2 of 4</td><td><span class="sp" style="background: #FFF3DC; color: #7A4D00; border: 1px solid #EBCB8B">TECHNICAL RESULT</span></td><td style="color: #64625D"><span style="display: inline-flex; gap: 5px; align-items: center"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Prices sealed</span></td></tr>
+<tr><td>4</td><td class="mono"><a href="TenderDetail.dc.html">PWDE-2026-006</a></td><td><a href="TenderDetail.dc.html" style="color: #1E1E1C; font-weight: 600">Fire alarm system, Govt. Hostel, Worli</a></td><td class="mono">36,75,000</td><td>1 of 5</td><td><span class="sp" style="background: #FFF3DC; color: #7A4D00; border: 1px solid #EBCB8B">TECHNICAL RESULT</span></td><td style="color: #64625D"><span style="display: inline-flex; gap: 5px; align-items: center"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Prices sealed</span></td></tr>
+<tr><td>5</td><td class="mono"><a href="#">PWDE-2025-009</a></td><td><a href="#" style="color: #1E1E1C; font-weight: 600">DG set 250 kVA, Collector office Nagpur</a></td><td class="mono">22,74,000</td><td>3 of 3</td><td><span class="sp" style="background: #E6F4EC; color: #155C33; border: 1px solid #A8D5B9">AWARDED</span></td><td>Vidarbha Power Gen · <span class="mono">21,88,000</span> <span style="color: #155C33; font-size: 12px">(awarded 18-12-2026)</span></td></tr>
+</tbody>
+</table>
+</div>
+<div style="padding: 10px 14px; border-top: 1px solid #D9D7D1; display: flex; justify-content: flex-end; gap: 6px"><button class="pg">‹ Previous</button><button class="pg" style="border: 0; background: #2C6E68; color: #FFFFFF; font-weight: 700">1</button><button class="pg">Next ›</button></div>
+</section>
+<p style="margin: -4px 0 0; font-size: 12px; color: #64625D">Prices stay sealed until the technical result is final. Financial bids are opened only for qualified bidders.</p>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

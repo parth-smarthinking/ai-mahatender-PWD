@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bid step 2 — confirm checklist</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&amp;family=Noto+Sans+Devanagari:wght@400;600&amp;family=Noto+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2C6E68}a:hover{color:#1E1E1C}
+.t{border-collapse:separate;border-spacing:0;overflow:clip}
+.t th{background:#E9F0ED;text-align:left;font-size:11px;font-weight:700;color:#1F4F4B;padding:10px 12px;border-bottom:1px solid #CFE0D9;text-transform:uppercase;letter-spacing:0.04em}
+.t td{padding:10px 12px;border-bottom:1px solid #E4E2DD;font-size:13px;vertical-align:top;line-height:1.45}
+.t tbody tr:last-child td{border-bottom:0}
+</style>
+</helmet>
+<div style="min-height: 1200px; display: flex; flex-direction: column; background: #EDECE9; color: #1E1E1C; font-family: 'Noto Sans', 'Noto Sans Devanagari', system-ui, sans-serif">
+<div style="flex: 1; display: flex; flex-wrap: wrap">
+<div style="flex: 0 0 280px; align-self: stretch; background: #EDECE9"><dc-import name="Sidebar" active="tenders" role="admin" user="officer" hint-size="280px,900px"></dc-import></div>
+<main id="main" style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+<dc-import name="BidHeader" step="2" hint-size="100%,210px"></dc-import>
+<div style="padding: 20px 28px; display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+
+<div style="flex: 2 1 620px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+<div style="padding: 14px 16px; background: #F7F6F3; border: 1px solid #D9D7D1; border-left: 4px solid #2C6E68; border-radius: 6px; display: flex; flex-direction: column; gap: 6px">
+<b style="font-size: 14px; color: #1E1E1C">Prepare the checklist this bid is verified against</b>
+<span style="font-size: 13px; line-height: 1.55; color: #3A3935">Built from the e-Tender notice, the PWD Electrical template (C1–C8) and the AI reading of the DTP. Clear items are ticked for you; fill the items marked <b>Needs your input</b>. Confirming freezes the checklist as a new version for every bidder of this tender.</span>
+</div>
+
+<section style="background: #F7F6F3; border: 1px solid #D9D7D1; border-radius: 6px; overflow: hidden">
+<div style="overflow-x: auto">
+<table class="t" style="width: 100%; min-width: 760px">
+<thead><tr><th scope="col" style="width: 6%">Use</th><th scope="col" style="width: 30%">Item</th><th scope="col" style="width: 30%">Limit</th><th scope="col" style="width: 18%">From</th><th scope="col" style="width: 16%">State</th></tr></thead>
+<tbody>
+<tr><td><input type="checkbox" checked="" aria-label="Use C1" style="width: 16px; height: 16px; accent-color: #2C6E68"></td><td><b>C1</b> Electrical Contractor Licence</td><td>Class A · valid on 12-12-2026</td><td><a href="DocViewer.dc.html">Notice p. 1</a></td><td style="color: #155C33; font-weight: 600">Ticked · clear</td></tr>
+<tr><td><input type="checkbox" checked="" aria-label="Use C2" style="width: 16px; height: 16px; accent-color: #2C6E68"></td><td><b>C2</b> PWD registration</td><td>Class III-A or above</td><td><a href="DocViewer.dc.html">Notice p. 1</a></td><td style="color: #155C33; font-weight: 600">Ticked · clear</td></tr>
+<tr><td><input type="checkbox" checked="" aria-label="Use C3" style="width: 16px; height: 16px; accent-color: #2C6E68"></td><td><b>C3</b> Average turnover</td><td style="font-family: 'Noto Sans Mono', monospace">≥ 13,50,000 · 3 years</td><td><a href="DocViewer.dc.html">DTP p. 6</a></td><td style="color: #155C33; font-weight: 600">Ticked · clear</td></tr>
+<tr><td style="background: #FFFBF2"><input type="checkbox" aria-label="Use C4" style="width: 16px; height: 16px; accent-color: #2C6E68"></td><td style="background: #FFFBF2"><b>C4</b> Similar works</td><td style="background: #FFFBF2"><label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600">What counts as similar?<input placeholder="e.g. internal electrification of buildings" style="height: 32px; padding: 0 8px; border: 2px solid #A86A00; border-radius: 4px; font: 400 12px 'Noto Sans', sans-serif"></label></td><td style="background: #FFFBF2"><a href="DocViewer.dc.html">DTP p. 6</a></td><td style="background: #FFFBF2; color: #7A4D00; font-weight: 700">Needs your input</td></tr>
+<tr><td><input type="checkbox" checked="" aria-label="Use C5" style="width: 16px; height: 16px; accent-color: #2C6E68"></td><td><b>C5</b> Bid capacity</td><td>M = 2 · N = 0.5</td><td><a href="DocViewer.dc.html">DTP p. 7</a></td><td style="color: #155C33; font-weight: 600">Ticked · clear</td></tr>
+<tr><td><input type="checkbox" checked="" aria-label="Use C6 and C7" style="width: 16px; height: 16px; accent-color: #2C6E68"></td><td><b>C6–C7</b> GST and PAN</td><td>GSTIN contains PAN</td><td>Template</td><td style="color: #155C33; font-weight: 600">Ticked · clear</td></tr>
+<tr><td><input type="checkbox" checked="" aria-label="Use C8" style="width: 16px; height: 16px; accent-color: #2C6E68"></td><td><b>C8</b> Supervisor competency</td><td>Valid, in firm's name</td><td><a href="DocViewer.dc.html">Notice p. 2</a></td><td style="color: #155C33; font-weight: 600">Ticked · clear</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section style="background: #F7F6F3; border: 1px solid #D9D7D1; border-radius: 6px">
+<h2 style="margin: 0; padding: 12px 16px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em; color: #1F4F4B; border-bottom: 1px solid #CFE0D9; background: #E6EFEB">More requirements the AI found in the DTP</h2>
+<label style="display: flex; gap: 12px; padding: 12px 16px; border-bottom: 1px solid #E4E2DD; font-size: 13px; line-height: 1.5"><input type="checkbox" style="width: 16px; height: 16px; margin-top: 2px; accent-color: #2C6E68"><span><b>Site visit report with geo-tagged photos</b><br><span style="color: #64625D">DTP p. 11 — “bidder shall submit site visit certificate along with geo-tagged photographs”</span></span></label>
+<label style="display: flex; gap: 12px; padding: 12px 16px; font-size: 13px; line-height: 1.5"><input type="checkbox" style="width: 16px; height: 16px; margin-top: 2px; accent-color: #2C6E68"><span><b>Non-blacklisting undertaking</b> <span style="padding: 1px 5px; border-radius: 2px; background: #FFF3DC; color: #7A4D00; font-size: 10px; font-weight: 700">UNCLEAR</span><br><span style="color: #64625D">DTP p. 14 — wording suggests it may apply only to joint ventures</span></span></label>
+</section>
+</div>
+
+<aside style="flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+<section style="background: #F7F6F3; border: 1px solid #D9D7D1; border-radius: 6px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em; color: #1F4F4B">Confirm &amp; verify</h2>
+<span style="font-size: 13px; line-height: 1.55">7 of 8 items ready. Answer C4 to continue.</span>
+<ul style="margin: 0; padding-left: 18px; font-size: 12px; line-height: 1.7; color: #4A4844"><li>Saved as <b>checklist version 3</b></li><li>Exact rules run at once</li><li>AI compares the whole bid file in the background</li></ul>
+<button disabled="" style="height: 40px; border: 0; border-radius: 999px; background: #D3D0CA; color: #64625D; font: 600 13px 'Noto Sans', sans-serif">Confirm checklist and verify</button>
+<a href="#" style="font-size: 12px; font-weight: 600">Or verify with confirmed version 2</a>
+</section>
+<section style="background: #FFF8EA; border: 1px solid #EBCB8B; border-radius: 6px; padding: 14px 16px; font-size: 12px; line-height: 1.6; color: #5E3C00"><b>Evaluators</b> can view this step but cannot confirm. A tender officer must decide bids once a checklist is confirmed.</section>
+</aside>
+</div>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1200}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

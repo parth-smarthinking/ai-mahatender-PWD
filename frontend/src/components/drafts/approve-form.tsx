@@ -1,13 +1,12 @@
 "use client";
 
-import { BadgeCheck, Loader2 } from "lucide-react";
 import { useActionState, useState } from "react";
 
-import { Button } from "@/components/ui/button";
 import type { Locale } from "@/i18n/config";
 import { approveDraftVersion, type DraftState } from "@/lib/draft-actions";
 
 import { FormError } from "./form-error";
+import { DraftIcon } from "./icons";
 import { submitWithoutReset } from "./submit";
 
 /**
@@ -31,18 +30,17 @@ export function ApproveForm({
   const [state, action, pending] = useActionState(approveDraftVersion, {});
   const [reviewed, setReviewed] = useState(false);
   return (
-    <form onSubmit={submitWithoutReset(action)} className="space-y-3">
+    <form onSubmit={submitWithoutReset(action)} className="flex flex-col gap-3">
       <input type="hidden" name="locale" value={locale} />
       <input type="hidden" name="draft_id" value={draftId} />
       <input type="hidden" name="version" value={version} />
-      <label className="flex items-start gap-3 text-[15px]">
-        <input suppressHydrationWarning type="checkbox" checked={reviewed} onChange={(e) => setReviewed(e.target.checked)} className="mt-1 size-5 accent-primary" />
+      <label className="flex items-center gap-2.5 text-[0.84375rem]">
+        <input suppressHydrationWarning type="checkbox" checked={reviewed} onChange={(e) => setReviewed(e.target.checked)} className="my-[3px] mr-[3px] ml-1 size-[1.125rem] flex-none accent-primary" />
         {labels.approveCheck}
       </label>
-      <Button type="submit" size="lg" disabled={!reviewed || pending}>
-        {pending ? <Loader2 className="size-5 animate-spin" aria-hidden /> : <BadgeCheck className="size-5" aria-hidden />}
-        {labels.approve}
-      </Button>
+      <button type="submit" disabled={!reviewed || pending} className="pk-btn dr-approve">
+        <DraftIcon name="shield" /> {labels.approve}
+      </button>
       <FormError state={state} errors={errors} />
     </form>
   );

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Upload existing tender</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;600&family=Noto+Sans+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2C6E68}a:hover{color:#1E1E1C}
+.inp{height:36px;padding:0 10px;border:1px solid #BDBAB3;border-radius:4px;font:400 13px 'Noto Sans',sans-serif;box-sizing:border-box;width:100%;background:#F7F6F3}
+.ai{border:1px dashed #2C6E68;background:#F7F6F3}
+.lb{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700;color:#3A3935}
+.pg{font-size:11px;font-weight:500;color:#1F4F4B}
+</style>
+</helmet>
+<div style="min-height: 1200px; display: flex; flex-direction: column; background: #EDECE9; color: #1E1E1C; font-family: 'Noto Sans', 'Noto Sans Devanagari', system-ui, sans-serif">
+<div style="flex: 1; display: flex; flex-wrap: wrap">
+<div style="flex: 0 0 280px; align-self: stretch; background: #EDECE9"><dc-import name="Sidebar" active="drafts" role="admin" user="officer" hint-size="280px,900px"></dc-import></div>
+<main id="main" style="flex: 999 1 560px; min-width: 0; padding: 24px 28px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px">
+<nav aria-label="Breadcrumb" style="font-size: 12px; color: #64625D; display: flex; align-items: center; gap: 10px"><a href="Drafts.dc.html" aria-label="Back" title="Back" style="width: 32px; height: 32px; flex: none; border-radius: 50%; background: #F7F6F3; box-shadow: 0 0 0 1px #D9D7D1, 0 2px 6px -3px rgba(15,23,42,.25); display: inline-flex; align-items: center; justify-content: center; color: #64625D; text-decoration: none"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"></path></svg></a><span><a href="Drafts.dc.html">Create tender with AI</a> › Upload existing tender</span></nav>
+<div style="border-bottom: 1px solid #D9D7D1; padding-bottom: 12px"><h1 style="margin: 0; font-size: 28px; font-weight: 800; letter-spacing: -0.015em; color: #1E1E1C">Upload an existing tender</h1><p style="margin: 4px 0 0; font-size: 13px; color: #64625D">For tenders made outside this system. AI reads the papers and fills the details; you check and save.</p></div>
+
+<ol style="margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); background: #F7F6F3; border: 1px solid #D9D7D1; border-radius: 6px; overflow: hidden">
+<li style="padding: 10px 14px; border-right: 1px solid #E4E2DD; font-size: 13px"><b style="color: #155C33">✓ 1</b> Add tender papers</li>
+<li aria-current="step" style="padding: 10px 14px; border-right: 1px solid #E4E2DD; font-size: 13px; background: #E2E6E1; color: #1E1E1C; box-shadow: inset 0 -3px 0 #2C6E68; font-weight: 700">2 Check details found</li>
+<li style="padding: 10px 14px; font-size: 13px; color: #64625D">3 Save tender</li>
+</ol>
+
+<div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+<form style="flex: 2 1 560px; min-width: 0; background: #F7F6F3; border: 1px solid #D9D7D1; border-radius: 6px; padding: 20px; display: flex; flex-direction: column; gap: 16px">
+<div style="padding: 10px 12px; border: 1px solid #A9CBC7; background: #E2E6E1; border-radius: 4px; font-size: 13px; color: #1F4F4B">AI read <b>3 files (47 pages)</b>. Values with a dashed border came from AI — page shown under each. Check every one.</div>
+<label class="lb">Name of work *<input class="inp ai" value="Augmentation of HT/LT electrical installation at District Hospital, Nashik"><span class="pg">Notice p. 1</span></label>
+<div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px">
+<label class="lb">Tender ID<input class="inp" value="UPLOAD-20261225-K4PX" style="font-family: 'Noto Sans Mono', monospace; background: #EDECE9" readonly><span style="font-size: 11px; font-weight: 500; color: #7A4D00">No ID found in papers — system reference given</span></label>
+<label class="lb">Estimated cost (₹) *<input class="inp ai" value="62,15,800" style="font-family: 'Noto Sans Mono', monospace"><span class="pg">Notice p. 1 · DTP p. 4</span></label>
+<label class="lb">EMD (₹)<input class="inp ai" value="62,200" style="font-family: 'Noto Sans Mono', monospace"><span class="pg">Notice p. 1</span></label>
+<label class="lb">Bid submission end *<input class="inp ai" value="08-01-2027 17:00"><span class="pg">Notice p. 2</span></label>
+<label class="lb">Completion period<input class="inp ai" value="9 months"><span class="pg">DTP p. 4</span></label>
+<label class="lb">Region *<select class="inp ai"><option>Nashik (guessed from office name)</option></select><span class="pg">Notice header</span></label>
+</div>
+<label class="lb">Division / office<input class="inp ai" value="Nashik (Elec.) Division, PWD"><span class="pg">Notice header</span></label>
+<div style="display: flex; justify-content: space-between; gap: 8px"><button type="button" style="height: 40px; padding: 0 16px; border: 1px solid #BDBAB3; border-radius: 999px; background: #F7F6F3; font: 600 13px 'Noto Sans', sans-serif">‹ Back</button><button type="button" style="height: 40px; padding: 0 18px; border: 0; border-radius: 999px; background: #2C6E68; color: #FFFFFF; font: 600 13px 'Noto Sans', sans-serif">Save tender</button></div>
+</form>
+
+<aside style="flex: 1 1 300px; min-width: 0; background: #F7F6F3; border: 1px solid #D9D7D1; border-radius: 6px">
+<h2 style="margin: 0; padding: 12px 16px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em; color: #1F4F4B; border-bottom: 1px solid #CFE0D9; background: #E6EFEB">Papers added</h2>
+<div style="padding: 11px 16px; border-bottom: 1px solid #E4E2DD; font-size: 13px"><b>e-Tender notice.pdf</b><br><span style="color: #64625D; font-size: 12px">3 pages · type: Notice</span></div>
+<div style="padding: 11px 16px; border-bottom: 1px solid #E4E2DD; font-size: 13px"><b>DTP_hospital.pdf</b><br><span style="color: #64625D; font-size: 12px">44 pages · type: DTP</span></div>
+<div style="padding: 11px 16px; font-size: 13px"><b>BOQ.xlsx</b><br><span style="color: #64625D; font-size: 12px">118 items · type: BOQ</span></div>
+</aside>
+</div>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1200}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

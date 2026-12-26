@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Document page viewer</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&amp;family=Noto+Sans+Devanagari:wght@400;600&amp;family=Noto+Sans+Mono:wght@500&amp;family=Noto+Serif:wght@400;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2C6E68}a:hover{color:#1E1E1C}
+</style>
+</helmet>
+<div style="min-height: 1200px; display: flex; flex-direction: column; background: #EDECE9; color: #1E1E1C; font-family: 'Noto Sans', 'Noto Sans Devanagari', system-ui, sans-serif">
+<div style="flex: 1; display: flex; flex-wrap: wrap">
+<div style="flex: 0 0 280px; align-self: stretch; background: #EDECE9"><dc-import name="Sidebar" active="tenders" role="admin" user="officer" hint-size="280px,900px"></dc-import></div>
+<main id="main" style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+<div style="background: #F7F6F3; border-bottom: 1px solid #D9D7D1; padding: 12px 24px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center">
+<a href="BidResults.dc.html" style="font-size: 13px; font-weight: 600">‹ Back to results</a>
+<span style="color: #BDBAB3">|</span>
+<b style="font-size: 14px">ca_certificate.pdf</b><span style="font-size: 12px; color: #64625D">CA turnover certificate · Sahyadri Power Works · 3 pages · Scanned</span>
+<div style="margin-left: auto; display: flex; gap: 6px; align-items: center">
+<button aria-label="Previous page" style="width: 32px; height: 32px; border: 1px solid #BDBAB3; border-radius: 999px; background: #F7F6F3">‹</button>
+<span style="font-size: 13px">Page <b>3</b> of 3</span>
+<button aria-label="Next page" style="width: 32px; height: 32px; border: 1px solid #BDBAB3; border-radius: 999px; background: #F7F6F3">›</button>
+<input aria-label="Find words on page" placeholder="Find on page" style="height: 32px; width: 160px; padding: 0 8px; border: 1px solid #BDBAB3; border-radius: 4px; font: 400 12px 'Noto Sans', sans-serif">
+<button style="height: 32px; padding: 0 10px; border: 1px solid #BDBAB3; border-radius: 999px; background: #F7F6F3; font: 600 12px 'Noto Sans', sans-serif">Download</button>
+</div>
+</div>
+
+<div style="flex: 1; display: flex; flex-wrap: wrap; gap: 0; align-items: stretch">
+<nav aria-label="Pages" style="flex: 0 0 120px; background: #E4E2DD; padding: 16px 12px; display: flex; flex-direction: column; gap: 12px; align-items: center">
+<a href="#" style="width: 80px; height: 104px; background: #F7F6F3; border: 1px solid #C9C6BF; display: flex; align-items: flex-end; justify-content: center; font-size: 11px; color: #64625D; text-decoration: none; padding-bottom: 4px; box-sizing: border-box">1</a>
+<a href="#" style="width: 80px; height: 104px; background: #F7F6F3; border: 1px solid #C9C6BF; display: flex; align-items: flex-end; justify-content: center; font-size: 11px; color: #64625D; text-decoration: none; padding-bottom: 4px; box-sizing: border-box">2</a>
+<a href="#" aria-current="page" style="width: 80px; height: 104px; background: #F7F6F3; border: 3px solid #1E1E1C; display: flex; align-items: flex-end; justify-content: center; font-size: 11px; font-weight: 700; color: #1E1E1C; text-decoration: none; padding-bottom: 4px; box-sizing: border-box">3</a>
+</nav>
+
+<section style="flex: 2 1 480px; min-width: 0; background: #CBC8C1; padding: 28px; display: flex; justify-content: center">
+<article style="width: 100%; max-width: 560px; background: #F7F6F3; padding: 48px 52px; box-shadow: 0 2px 10px rgba(11,33,64,0.25); font-family: 'Noto Serif', Georgia, serif; font-size: 13px; line-height: 1.8; color: #1E1E1C; display: flex; flex-direction: column; gap: 14px">
+<b style="text-align: center; letter-spacing: 0.06em">CERTIFICATE OF TURNOVER</b>
+<span>This is to certify that M/s Sahyadri Power Works, having PAN AAKFS2231L, has achieved the following turnover as per audited accounts:</span>
+<span style="background: rgba(255,214,0,0.45); outline: 2px solid #D9A400; padding: 2px 4px">Turnover for FY 2023-24: Rs. 15,80,000/-</span>
+<span style="background: rgba(255,214,0,0.45); outline: 2px solid #D9A400; padding: 2px 4px">Turnover for FY 2024-25: Rs. 11,20,000/-</span>
+<span style="background: rgba(255,214,0,0.45); outline: 2px solid #D9A400; padding: 2px 4px">Turnover for FY 2025-26: Rs. 12,40,000/-</span>
+<span>For [CA firm name], Chartered Accountants</span>
+<span style="align-self: flex-start; position: relative; padding: 2px 4px; background: rgba(255,214,0,0.45); outline: 2px dashed #B3261E">UDIN: 26118842BKCX████</span>
+<span style="font-size: 11px; color: #7A1A14; font-family: 'Noto Sans', sans-serif">▲ Partly covered by stamp</span>
+</article>
+</section>
+
+<aside style="flex: 1 1 300px; min-width: 0; background: #F7F6F3; border-left: 1px solid #D9D7D1; padding: 18px; display: flex; flex-direction: column; gap: 14px">
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 700; color: #3A3935">Document type<select style="height: 34px; padding: 0 8px; border: 1px solid #BDBAB3; border-radius: 4px; font: 400 13px 'Noto Sans', sans-serif; background: #F7F6F3"><option>CA turnover certificate</option></select></label>
+<h2 style="margin: 4px 0 0; font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em; color: #1F4F4B">Values read by AI</h2>
+<div style="border: 1px solid #E4E2DD; border-radius: 4px">
+<div style="padding: 10px 12px; border-bottom: 1px solid #E4E2DD; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 11px; color: #64625D">Firm name · p. 3</span><b style="font-size: 13px">Sahyadri Power Works</b></div>
+<div style="padding: 10px 12px; border-bottom: 1px solid #E4E2DD; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 11px; color: #64625D">Turnover by FY · p. 3</span><b style="font-size: 13px; font-family: 'Noto Sans Mono', monospace">15,80,000 · 11,20,000 · 12,40,000</b><span style="font-size: 11px; color: #7A4D00">Confidence 0.52 · read twice</span></div>
+<div style="padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; background: #FFFBF2"><span style="font-size: 11px; color: #64625D">UDIN · p. 3</span><b style="font-size: 13px; color: #7A4D00">Not fully readable</b><label style="display: flex; flex-direction: column; gap: 4px; font-size: 11px; font-weight: 700; color: #3A3935">Correct value (officer)<input placeholder="Type UDIN if readable on paper copy" style="height: 32px; padding: 0 8px; border: 1px solid #BDBAB3; border-radius: 4px; font: 400 12px 'Noto Sans', sans-serif"></label><button style="align-self: flex-start; height: 30px; padding: 0 10px; border: 0; border-radius: 999px; background: #2C6E68; color: #FFFFFF; font: 600 12px 'Noto Sans', sans-serif">Save correction</button></div>
+</div>
+<p style="margin: 0; font-size: 12px; color: #64625D; line-height: 1.5">Corrections are kept separately from the AI reading and recorded with your name. Viewing this page is also recorded.</p>
+</aside>
+</div>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1200}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

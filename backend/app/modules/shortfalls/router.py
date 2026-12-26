@@ -6,6 +6,7 @@ GET  /api/v1/tenders/{id}/bids/{bid_id}/shortfall/items       what is missing no
 POST /api/v1/tenders/{id}/bids/{bid_id}/shortfall/letter      the letter as Word or PDF, before
                                                               it is saved (changes nothing)
 GET  /api/v1/tenders/{id}/bids/{bid_id}/shortfall/letter      the letter of the saved shortfall
+GET  /api/v1/tenders/{id}/bids/{bid_id}/shortfall/letter/text what that letter says
 POST /api/v1/tenders/{id}/bids/{bid_id}/shortfall             send it, or without an email only
                                                               save it: bid -> 'shortfall'
 POST /api/v1/tenders/{id}/bids/{bid_id}/shortfall/resend      only after a failed email
@@ -38,6 +39,7 @@ from app.modules.identity.dependencies import require_roles
 from app.modules.jobs.service import JobQueue
 from app.modules.shortfalls import service
 from app.modules.shortfalls.schemas import (
+    LetterPreview,
     ShortfallCreate,
     ShortfallPreview,
     ShortfallPreviewIn,
@@ -124,6 +126,14 @@ async def saved_letter(
 ) -> Response:
     """The letter of the bid's shortfall, again."""
     return _file(format, *await service.saved_letter(tender_id, bid_id, session, user, format))
+
+
+@router.get(f"{PATH}/letter/text", response_model=LetterPreview)
+async def saved_letter_text(
+    tender_id: uuid.UUID, bid_id: uuid.UUID, session: SessionDep, user: Staff
+) -> LetterPreview:
+    """What the letter of the bid's shortfall says, to show it on the screen."""
+    return await service.saved_letter_text(tender_id, bid_id, session, user)
 
 
 @router.post(PATH, response_model=ShortfallRead, status_code=status.HTTP_201_CREATED)

@@ -27,7 +27,7 @@ from app.modules.documents.schemas import DocumentRead, DocumentUploaded
 from app.modules.documents.upload import store_upload
 from app.modules.jobs.service import JobQueue, new_job
 from app.modules.shortfalls import letter as shortfall_letter
-from app.modules.shortfalls.email import build_message
+from app.modules.shortfalls.email import ShortfallLetter, build_message
 from app.modules.shortfalls.items import (
     EMAIL_KIND,
     letter_for,
@@ -37,6 +37,7 @@ from app.modules.shortfalls.items import (
     suggested_items,
 )
 from app.modules.shortfalls.schemas import (
+    LetterPreview,
     ShortfallCreate,
     ShortfallPreview,
     ShortfallPreviewIn,
@@ -108,8 +109,26 @@ async def preview_shortfall(
     message = build_message(get_settings(), "bidder@example.com", letter)
     text = message.get_body(("plain",))
     return ShortfallPreview(
-        subject=str(message["Subject"]), text=text.get_content() if text is not None else ""
+        subject=str(message["Subject"]),
+        text=text.get_content() if text is not None else "",
+        letter=_letter_text(letter),
     )
+
+
+def _letter_text(letter: ShortfallLetter) -> LetterPreview:
+    says = shortfall_letter.content(letter, datetime.now(IST).date())
+    return LetterPreview.model_validate(says, from_attributes=True)
+
+
+async def saved_letter_text(
+    tender_id: uuid.UUID, bid_id: uuid.UUID, session: AsyncSession, user: User
+) -> LetterPreview:
+    """What the letter of the bid's shortfall says, to show it on the screen."""
+    bid = await get_bid_for(session, user, tender_id, bid_id)
+    shortfall = await shortfall_of(session, bid.id)
+    if shortfall is None:
+        raise NotFound("This bid has no shortfall")
+    return _letter_text(await letter_for(session, bid, shortfall.missing, shortfall.reply_by))
 
 
 async def get_items(

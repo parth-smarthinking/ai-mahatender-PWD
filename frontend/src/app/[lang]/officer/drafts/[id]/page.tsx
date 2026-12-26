@@ -1,23 +1,20 @@
-import { AlertTriangle, FileStack, HelpCircle, Landmark } from "lucide-react";
 import Link from "next/link";
-import { notFound } from "next/navigation";
 
-import { ActionButton } from "@/components/action-button";
+import { ChooseValue } from "@/components/drafts/choose-value";
 import { DocumentStack } from "@/components/drafts/document-stack";
-import { draftName, draftTone, stackFor, toFormFields, textOf } from "@/components/drafts/draft-meta";
 import { DraftFieldsForm } from "@/components/drafts/draft-fields-form";
-import { DraftTabs } from "@/components/drafts/draft-tabs";
+import { DraftHeader } from "@/components/drafts/draft-header";
+import { stackFor, stepOf, toFormFields, when } from "@/components/drafts/draft-meta";
 import { GenerateForm } from "@/components/drafts/generate-form";
+import { DraftIcon } from "@/components/drafts/icons";
+import { loadDraft } from "@/components/drafts/load-draft";
 import { VersionPanel } from "@/components/drafts/version-panel";
-import { IdTag, PageHeader } from "@/components/page-header";
-import { Pill } from "@/components/status-badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { rich } from "@/components/paper";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
-import { chooseDraftValue } from "@/lib/draft-actions";
-import { DOC_KEYS, getDraft, getDraftVersion, listDraftTemplates, type DocKey } from "@/lib/drafts-api";
-import { fill, formatDateTime } from "@/lib/format";
-import { isUuid } from "@/lib/tenders-api";
-import { cn } from "@/lib/utils";
+import { DOC_KEYS, getDraftVersion, type DocKey, type Draft } from "@/lib/drafts-api";
+import { fill } from "@/lib/format";
+
+import "@/components/drafts/drafts.css";
 
 export async function generateMetadata() {
   return { title: (await getDictionary()).drafts.title };
@@ -26,224 +23,193 @@ export async function generateMetadata() {
 /**
  * One tender draft (feature D).
  * Left: the open questions, any disagreement between a typed value and an earlier AI reading,
- * and the whole form with a source badge on every value. (No text or speech input on Create
- * tender for now: components/drafts/read-again-form.tsx is kept for it, unused.)
- * Right: Generate, the versions, and for the chosen version (?v=) each document (?doc=) with
- * its preview, the values inserted and the checks, then Approve and the final downloads.
+ * and the whole form with a source mark on every value (the items of work are edited in their
+ * own step). Right: Generate and the versions. Below, for the chosen version (?v=), each
+ * document (?doc=) with its preview, the values inserted and the checks, then Approve and the
+ * final downloads.
  */
 export default async function DraftPage({ params, searchParams }: PageProps<"/[lang]/officer/drafts/[id]">) {
-  const { id } = await params;
-  if (!isUuid(id)) notFound();
-  const [dict, locale, query] = await Promise.all([getDictionary(), getLocale(), searchParams]);
+  const [{ id }, dict, locale, query] = await Promise.all([params, getDictionary(), getLocale(), searchParams]);
+  const { draft, template } = await loadDraft(id, locale);
   const d = dict.drafts;
-  const [draft, templates] = await Promise.all([getDraft(id), listDraftTemplates()]);
-  if (!draft) notFound();
-  const template = templates.find((t) => t.key === draft.template_key);
-  const labelOf = (name: string) => template?.fields.find((f) => f.name === name)?.label ?? name;
   const base = `/${locale}/officer/drafts/${id}`;
+  const fields = template?.fields ?? [];
+  const labelOf = (name: string) => fields.find((f) => f.name === name)?.label ?? name;
+  // Where each value is edited: on this page, and the items of work in their own step
+  const fieldLinks = Object.fromEntries(
+    fields.map((f) => [f.name, `${f.type === "items" ? `${base}/form?step=${stepOf(template, f.name)}` : ""}#field-${f.name}`]),
+  );
+  const groups = (template?.steps ?? [])
+    .map((step, i) => ({ title: `${i + 1} · ${step.title}`, fields: toFormFields(template, draft, step.fields).filter((f) => f.type !== "items") }))
+    .filter((g) => g.fields.length > 0);
 
   // Which version and document to show: the URL's, else the current version, else the newest
   const wanted = Number(query.v);
-  const summary =
-    draft.versions.find((v) => v.number === wanted) ?? draft.versions.find((v) => v.current) ?? draft.versions.at(-1);
-  const version = summary ? await getDraftVersion(id, summary.number) : undefined;
-  const doc: DocKey = DOC_KEYS.includes(query.doc as DocKey) ? (query.doc as DocKey) : "dtp";
   const current = draft.versions.find((v) => v.current);
-
-  const fields = toFormFields(template, draft);
+  const summary = draft.versions.find((v) => v.number === wanted) ?? current ?? draft.versions.at(-1);
+  const version = summary && (await getDraftVersion(id, summary.number));
+  const doc: DocKey = DOC_KEYS.includes(query.doc as DocKey) ? (query.doc as DocKey) : "dtp";
+  const stack = stackFor(draft, template, { ...d.stack, status: d.status });
 
   return (
-    <>
-      <PageHeader
-        back={{ href: `/${locale}/officer/drafts`, label: d.title }}
-        eyebrow={
-          <>
-            {textOf(draft, "notice_no") && <IdTag>{fill(d.noticeNo, { n: textOf(draft, "notice_no") })}</IdTag>}
-            <Pill tone={draftTone[draft.status]} label={d.status[draft.status]} />
-          </>
-        }
-        title={draftName(draft, d.untitled)}
-        description={draft.template_title}
-        actions={<DraftTabs base={base} active="draft" labels={d.tabs} />}
-      />
+    <div className="dr-page">
+      <DraftHeader draft={draft} active="draft" d={d} locale={locale} />
 
-      <div className="grid items-start gap-6 xl:grid-cols-2">
-        {/* ------------------------------------------------ left: the officer's input */}
-        <div className="min-w-0 space-y-6">
-          {draft.questions.length > 0 && (
-            <section aria-labelledby="questions" className="space-y-2 rounded-2xl border border-warning/40 bg-warning-soft/60 p-4">
-              <h2 id="questions" className="flex items-center gap-2 font-semibold">
-                <HelpCircle className="size-5 text-warning" aria-hidden />
-                {d.questionsTitle} ({draft.questions.length})
-              </h2>
-              <p className="text-sm text-muted-foreground">{d.questionsHint}</p>
-              <ul className="space-y-0.5">
-                {draft.questions.map((q) => (
-                  <li key={`${q.field}-${q.kind}`}>
-                    <a href={`#field-${q.field}`} className="group flex items-start gap-2 rounded-lg px-1.5 py-1 text-[15px] hover:bg-card/70">
-                      <Pill tone={q.kind === "invalid" || q.kind === "conflict" ? "danger" : "warning"} label={d.questionKind[q.kind]} />
-                      <span className="group-hover:underline">{q.question}</span>
-                    </a>
+      {draft.questions.length > 0 && (
+        <section aria-labelledby="questions" className="pk-note pk-note-warn">
+          <DraftIcon name="warning" />
+          <div>
+            <h2 id="questions" className="font-bold tracking-normal">
+              {d.questionsTitle} ({draft.questions.length})
+            </h2>
+            <p>{d.questionsHint}</p>
+            <ul>
+              {draft.questions.map((q) => (
+                <li key={`${q.field}-${q.kind}`}>
+                  <b>{d.questionKind[q.kind]}:</b>{" "}
+                  <Link href={fieldLinks[q.field] ?? base} className="underline">
+                    {q.question}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
+      {draft.conflicts.length > 0 && (
+        <section aria-labelledby="conflicts" className="pk-note pk-note-red">
+          <DraftIcon name="warning" />
+          <div className="flex min-w-0 flex-col gap-3">
+            <div>
+              <h2 id="conflicts" className="font-bold tracking-normal">{d.conflictsTitle}</h2>
+              <p>{d.conflictHint}</p>
+            </div>
+            {draft.conflicts.map((c) => (
+              <div key={c.field} className="flex flex-col gap-2">
+                <p>
+                  <b>{labelOf(c.field)}</b>. {d.conflictYours}: <b>{c.yours}</b>. {d.conflictText}: <b>{c.text_says}</b>
+                  {c.quote && <i> “{c.quote}”</i>}
+                </p>
+                <ChooseValue
+                  locale={locale}
+                  draftId={id}
+                  revision={draft.revision}
+                  field={c.field}
+                  yours={c.yours}
+                  text={c.text_says}
+                  labels={{ keepMine: d.keepMine, useText: d.useText }}
+                  errors={dict.actionErrors}
+                />
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <div className="dr-two">
+        <section aria-labelledby="values" className="pk-card">
+          <div className="px-[1.375rem] pt-5 pb-1">
+            <h2 id="values" className="dr-tileTitle">
+              <span className="pk-icon dr-iconSmall pk-icon-navy">
+                <DraftIcon name="editPaper" />
+              </span>
+              {d.formTitle}
+            </h2>
+            <p>{d.formHint}</p>
+          </div>
+          <DraftFieldsForm
+            key={draft.revision}
+            locale={locale}
+            draftId={id}
+            revision={draft.revision}
+            groups={groups}
+            labels={d}
+            errors={dict.actionErrors}
+          />
+        </section>
+
+        <section aria-labelledby="documents" className="pk-card">
+          <div className="px-[1.375rem] pt-5 pb-1">
+            <h2 id="documents" className="dr-tileTitle">
+              <span className="pk-icon dr-iconSmall pk-icon-gold">
+                <DraftIcon name="papers" />
+              </span>
+              {d.docsTitle}
+            </h2>
+            <p>{d.docsHint}</p>
+          </div>
+          <div className="flex flex-col gap-3.5 px-[1.375rem] pt-1.5 pb-[1.375rem]">
+            <DocumentStack small sheets={stack.sheets} state={stack.state} stamp={stack.stamp} summary={stack.summary} />
+            <GenerateForm
+              locale={locale}
+              draftId={id}
+              label={draft.versions.length ? d.regenerate : d.generate}
+              goToField={d.goToField}
+              disabled={!draft.ready_to_generate}
+              main={!current}
+              fieldLinks={fieldLinks}
+              errors={dict.actionErrors}
+              className="flex flex-wrap items-center gap-3"
+            >
+              <span className="text-[0.8125rem] text-muted-foreground">
+                {!draft.ready_to_generate ? d.notReady : current ? fill(d.upToDate, { n: current.number }) : null}
+              </span>
+            </GenerateForm>
+            <InTenders draft={draft} d={d} href={`/${locale}/officer/tenders`} />
+            <div className="dr-eyebrow">{d.versions}</div>
+            {draft.versions.length === 0 ? (
+              <p className="text-[0.8125rem] text-muted-foreground">{d.noVersion}</p>
+            ) : (
+              <ul className="dr-versions">
+                {[...draft.versions].reverse().map((v) => (
+                  <li key={v.number}>
+                    <Link href={`${base}?v=${v.number}&doc=${doc}`} scroll={false} aria-current={v.number === summary?.number ? "true" : undefined} className="dr-versionCard">
+                      <span className="flex items-center justify-between gap-2">
+                        <b className="text-[0.875rem]">{fill(d.version, { n: v.number })}</b>
+                        {v.approved_at ? (
+                          <span className="pk-chip pk-green">{d.status.approved}</span>
+                        ) : v.current ? (
+                          <span className="pk-chip pk-navy">{d.current}</span>
+                        ) : (
+                          <span className="pk-chip pk-grey">{d.outdated}</span>
+                        )}
+                      </span>
+                      <span className="text-muted-foreground">{when(v.created_at)}</span>
+                      <span className={v.checks_ok ? "font-semibold text-[#1e7b45]" : "font-semibold text-danger"}>{v.checks_ok ? d.checksOk : d.checksFailed}</span>
+                    </Link>
                   </li>
                 ))}
               </ul>
-            </section>
-          )}
-
-          {draft.conflicts.length > 0 && (
-            <section aria-labelledby="conflicts" className="space-y-3 rounded-2xl border border-danger/40 bg-danger-soft/60 p-5">
-              <h2 id="conflicts" className="flex items-center gap-2 font-semibold text-danger">
-                <AlertTriangle className="size-5" aria-hidden />
-                {d.conflictsTitle}
-              </h2>
-              <p className="text-sm">{d.conflictHint}</p>
-              <ul className="space-y-4">
-                {draft.conflicts.map((c) => {
-                  const choose = (value: string) => ({ locale, draft_id: id, revision: String(draft.revision), field: c.field, value });
-                  return (
-                    <li key={c.field} className="space-y-2 rounded-xl bg-card p-4">
-                      <p className="font-medium">{labelOf(c.field)}</p>
-                      <dl className="grid gap-2 text-[15px] sm:grid-cols-2">
-                        <div>
-                          <dt className="text-sm text-muted-foreground">{d.conflictYours}</dt>
-                          <dd className="font-semibold">{c.yours}</dd>
-                        </div>
-                        <div>
-                          <dt className="text-sm text-muted-foreground">{d.conflictText}</dt>
-                          <dd className="font-semibold">{c.text_says}</dd>
-                          {c.quote && <dd className="text-sm text-muted-foreground italic">“{c.quote}”</dd>}
-                        </div>
-                      </dl>
-                      <div className="flex flex-wrap gap-2">
-                        <ActionButton action={chooseDraftValue} fields={choose(c.yours)} label={d.keepMine} size="default" variant="outline" errors={dict.actionErrors} />
-                        <ActionButton action={chooseDraftValue} fields={choose(c.text_says)} label={d.useText} size="default" errors={dict.actionErrors} />
-                      </div>
-                    </li>
-                  );
-                })}
-              </ul>
-            </section>
-          )}
-
-          <Card>
-            <CardHeader>
-              <CardTitle className="font-display text-2xl font-extrabold tracking-tight">{d.formTitle}</CardTitle>
-              <p className="text-[15px] text-muted-foreground">{d.formHint}</p>
-            </CardHeader>
-            <CardContent>
-              <DraftFieldsForm
-                key={draft.revision}
-                locale={locale}
-                draftId={id}
-                revision={draft.revision}
-                fields={fields}
-                labels={d}
-                errors={dict.actionErrors}
-              />
-            </CardContent>
-          </Card>
-        </div>
-
-        {/* ------------------------------------------------ right: documents */}
-        <div className="min-w-0 space-y-6">
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2 font-display text-2xl font-extrabold tracking-tight">
-                <FileStack className="size-5 text-brand-accent" aria-hidden />
-                {d.docsTitle}
-              </CardTitle>
-              <p className="text-[15px] text-muted-foreground">{d.docsHint}</p>
-            </CardHeader>
-            <CardContent className="space-y-6">
-              <DocumentStack {...stackFor(draft, template, { ...d.stack, status: d.status })} size="sm" />
-              <div className="space-y-2">
-                <GenerateForm
-                  locale={locale}
-                  draftId={id}
-                  label={draft.versions.length ? d.regenerate : d.generate}
-                  goToField={d.goToField}
-                  disabled={!draft.ready_to_generate}
-                  variant={current ? "outline" : "default"}
-                  errors={dict.actionErrors}
-                />
-                {!draft.ready_to_generate && <p className="text-sm text-warning">{d.notReady}</p>}
-                {draft.ready_to_generate && current && (
-                  <p className="text-sm text-muted-foreground">{fill(d.upToDate, { n: current.number })}</p>
-                )}
-              </div>
-
-              {/* The first Generate puts this tender in the Tenders section */}
-              {draft.tender ? (
-                <p className="flex flex-wrap items-center gap-2 rounded-xl bg-success-soft p-3 text-[15px] text-success">
-                  <Landmark className="size-5 shrink-0" aria-hidden />
-                  <span>{fill(d.inTenders, { ref: draft.tender.reference_no })}</span>
-                  <Link className="font-semibold underline" href={`/${locale}/officer/tenders/${draft.tender.id}`}>
-                    {d.openTender}
-                  </Link>
-                </p>
-              ) : (
-                draft.tender_problem && (
-                  <p className="flex items-start gap-2 rounded-xl bg-warning-soft p-3 text-[15px] text-warning">
-                    <AlertTriangle className="mt-0.5 size-5 shrink-0" aria-hidden />
-                    <span>
-                      {d.notInTenders} {draft.tender_problem}
-                    </span>
-                  </p>
-                )
-              )}
-
-              {draft.versions.length === 0 ? (
-                <p className="rounded-xl border border-dashed p-6 text-center text-muted-foreground">{d.noVersion}</p>
-              ) : (
-                <>
-                  <nav aria-label={d.versions} className="space-y-2">
-                    <h3 className="font-semibold">{d.versions}</h3>
-                    <ul className="flex flex-wrap gap-2">
-                      {[...draft.versions].reverse().map((v) => (
-                        <li key={v.number}>
-                          <Link
-                            href={`${base}?v=${v.number}&doc=${doc}`}
-                            scroll={false}
-                            aria-current={v.number === summary?.number ? "true" : undefined}
-                            className={cn(
-                              "flex flex-col rounded-xl border px-3 py-2 text-sm transition-colors hover:border-primary/40",
-                              v.number === summary?.number && "border-primary bg-primary/5",
-                            )}
-                          >
-                            <span className="flex items-center gap-1.5 font-semibold">
-                              {fill(d.version, { n: v.number })}
-                              {v.approved_at ? (
-                                <Pill tone="success" label={d.status.approved} />
-                              ) : v.current ? (
-                                <Pill tone="info" label={d.current} />
-                              ) : (
-                                <Pill tone="neutral" label={d.outdated} />
-                              )}
-                            </span>
-                            <span className="text-muted-foreground">{formatDateTime(v.created_at, locale)}</span>
-                            <span className={v.checks_ok ? "text-success" : "text-danger"}>{v.checks_ok ? d.checksOk : d.checksFailed}</span>
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
-                  </nav>
-                  {version && (
-                    <VersionPanel
-                      locale={locale}
-                      draftId={id}
-                      version={version}
-                      doc={doc}
-                      base={base}
-                      labels={{ ...d, version: d.version }}
-                      errors={dict.actionErrors}
-                    />
-                  )}
-                </>
-              )}
-            </CardContent>
-          </Card>
-        </div>
+            )}
+          </div>
+        </section>
       </div>
-    </>
+
+      {version && <VersionPanel locale={locale} draftId={id} version={version} doc={doc} base={base} dict={dict} />}
+    </div>
+  );
+}
+
+/** The first Generate puts the tender in the Tenders section; or why it is not there yet. */
+function InTenders({ draft, d, href }: { draft: Draft; d: Awaited<ReturnType<typeof getDictionary>>["drafts"]; href: string }) {
+  if (draft.tender) {
+    return (
+      <div className="pk-note pk-note-ok">
+        <DraftIcon name="office" />
+        <span className="flex-1">{rich(d.inTenders, { ref: <b className="font-mono">{draft.tender.reference_no}</b> })}</span>
+        <Link href={`${href}/${draft.tender.id}`} className="font-bold underline">
+          {d.openTender}
+        </Link>
+      </div>
+    );
+  }
+  if (!draft.tender_problem) return null;
+  return (
+    <div className="pk-note pk-note-warn">
+      <DraftIcon name="warning" />
+      <span>
+        {d.notInTenders} {draft.tender_problem}
+      </span>
+    </div>
   );
 }

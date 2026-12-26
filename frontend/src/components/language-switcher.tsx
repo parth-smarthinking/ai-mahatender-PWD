@@ -10,7 +10,14 @@ const names: Record<Locale, string> = { en: "English", mr: "मराठी" };
 // In the closed side panel the pill stands upright with short names.
 const shortNames: Record<Locale, string> = { en: "EN", mr: "मरा" };
 const pill =
-  "inline-flex rounded-full bg-foreground/5 p-[3px] shadow-[inset_0_1px_2px_rgb(15_23_42/8%)] group-data-[collapsed=true]/sb:flex-col";
+  "inline-flex rounded-full border bg-background p-[3px] group-data-[collapsed=true]/sb:flex-col";
+// Each language in its own script: the Latin name in small bold, the Marathi one a little larger
+const name = (locale: Locale, on: boolean) =>
+  cn(
+    "inline-flex h-[1.625rem] items-center justify-center rounded-full px-2.5 whitespace-nowrap transition-colors group-data-[collapsed=true]/sb:px-2",
+    locale === "mr" ? "text-xs" : "text-[0.6875rem]",
+    on ? "bg-primary font-bold text-white" : "font-semibold text-sidebar-foreground hover:text-accent-foreground",
+  );
 
 function Name({ locale }: { locale: Locale }) {
   return (
@@ -36,10 +43,7 @@ export function LanguageSwitcherStatic({ current, label }: { current: Locale; la
         <span
           key={locale}
           lang={locale}
-          className={cn(
-            "rounded-full px-3 py-1 text-center text-sm font-semibold group-data-[collapsed=true]/sb:px-2 group-data-[collapsed=true]/sb:text-xs",
-            locale === current ? "bg-card text-foreground shadow-[0_2px_6px_-2px_rgb(15_23_42/25%)]" : "text-muted-foreground",
-          )}
+          className={name(locale, locale === current)}
         >
           <Name locale={locale} />
         </span>
@@ -60,12 +64,7 @@ export function LanguageSwitcher({ current, label }: { current: Locale; label: s
           href={`/${locale}${rest}`}
           lang={locale}
           aria-current={locale === current ? "true" : undefined}
-          className={cn(
-            "rounded-full px-3 py-1 text-center text-sm font-semibold transition-colors duration-150 group-data-[collapsed=true]/sb:px-2 group-data-[collapsed=true]/sb:text-xs",
-            locale === current
-              ? "bg-card text-foreground shadow-[0_2px_6px_-2px_rgb(15_23_42/25%)]"
-              : "text-muted-foreground hover:text-foreground",
-          )}
+          className={name(locale, locale === current)}
         >
           <Name locale={locale} />
         </Link>

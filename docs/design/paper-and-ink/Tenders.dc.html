@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Technical Evaluation — tender register</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&amp;family=Noto+Sans+Devanagari:wght@400;600&amp;family=Noto+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2C6E68}a:hover{color:#1E1E1C}
+.t{border-collapse:separate;border-spacing:0;overflow:clip}
+.t th{background:#E9F0ED;text-align:left;font-size:11px;font-weight:700;color:#1F4F4B;padding:10px 12px;border-bottom:1px solid #CFE0D9;text-transform:uppercase;letter-spacing:0.04em}
+.t td{padding:11px 12px;border-bottom:1px solid #E4E2DD;font-size:13px;vertical-align:middle}
+.t tbody tr:last-child td{border-bottom:0}
+.t tbody tr:nth-child(even) td{background:#F7F6F3}
+</style>
+</helmet>
+<div style="min-height: 1200px; display: flex; flex-direction: column; background: #EDECE9; color: #1E1E1C; font-family: 'Noto Sans', 'Noto Sans Devanagari', system-ui, sans-serif">
+<div style="flex: 1; display: flex; flex-wrap: wrap">
+<div style="flex: 0 0 280px; align-self: stretch; background: #EDECE9"><dc-import name="Sidebar" active="tenders" role="admin" user="officer" hint-size="280px,900px"></dc-import></div>
+<main id="main" style="flex: 999 1 560px; min-width: 0; padding: 24px 28px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px">
+<nav aria-label="Breadcrumb" style="font-size: 12px; color: #64625D; display: flex; align-items: center; gap: 10px"><a href="Dashboard.dc.html" aria-label="Back" title="Back" style="width: 32px; height: 32px; flex: none; border-radius: 50%; background: #F7F6F3; box-shadow: 0 0 0 1px #D9D7D1, 0 2px 6px -3px rgba(15,23,42,.25); display: inline-flex; align-items: center; justify-content: center; color: #64625D; text-decoration: none"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"></path></svg></a><span><a href="Dashboard.dc.html">Home</a> › Technical Evaluation</span></nav>
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; border-bottom: 1px solid #D9D7D1; padding-bottom: 14px">
+<div style="flex: 1; min-width: 300px"><h1 style="margin: 0; font-size: 28px; font-weight: 800; letter-spacing: -0.015em; color: #1E1E1C">Technical Evaluation</h1><p style="margin: 4px 0 0; font-size: 13px; color: #64625D">Tender register — all tenders of South Mumbai B-1 (Elec.) Division.</p></div>
+<a href="UploadTender.dc.html" style="height: 38px; padding: 0 14px; display: inline-flex; align-items: center; border-radius: 999px; border: 1px solid #BDBAB3; color: #1E1E1C; font-weight: 600; font-size: 13px; text-decoration: none">Upload tender</a>
+<a href="Drafts.dc.html" style="height: 38px; padding: 0 14px; display: inline-flex; align-items: center; border-radius: 999px; background: #2C6E68; color: #FFFFFF; font-weight: 600; font-size: 13px; text-decoration: none">Create tender with AI</a>
+</div>
+
+<form role="search" style="background: #F7F6F3; border: 1px solid #D9D7D1; border-radius: 6px; padding: 14px 16px; display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end">
+<label style="flex: 2 1 260px; display: flex; flex-direction: column; gap: 4px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: #4A4844">Search<input placeholder="Tender ID or name of work" style="height: 36px; padding: 0 10px; border: 1px solid #BDBAB3; border-radius: 4px; font: 400 13px 'Noto Sans', sans-serif; text-transform: none; letter-spacing: 0"></label>
+<label style="flex: 1 1 150px; display: flex; flex-direction: column; gap: 4px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: #4A4844">Status<select style="height: 36px; padding: 0 8px; border: 1px solid #BDBAB3; border-radius: 4px; font: 400 13px 'Noto Sans', sans-serif; background: #F7F6F3"><option>All</option><option>Draft</option><option>Published</option><option>Under evaluation</option><option>Evaluated</option></select></label>
+<label style="flex: 1 1 150px; display: flex; flex-direction: column; gap: 4px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: #4A4844">Source<select style="height: 36px; padding: 0 8px; border: 1px solid #BDBAB3; border-radius: 4px; font: 400 13px 'Noto Sans', sans-serif; background: #F7F6F3"><option>All</option><option>Made with AI</option><option>Uploaded</option></select></label>
+<label style="flex: 1 1 150px; display: flex; flex-direction: column; gap: 4px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: #4A4844">Region<select style="height: 36px; padding: 0 8px; border: 1px solid #BDBAB3; border-radius: 4px; font: 400 13px 'Noto Sans', sans-serif; background: #F7F6F3"><option>Mumbai</option><option>Konkan</option><option>Pune</option><option>Nashik</option><option>Chhatrapati Sambhajinagar</option><option>Amravati</option><option>Nagpur</option></select></label>
+<label style="flex: 1 1 150px; display: flex; flex-direction: column; gap: 4px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: #4A4844">Created<select style="height: 36px; padding: 0 8px; border: 1px solid #BDBAB3; border-radius: 4px; font: 400 13px 'Noto Sans', sans-serif; background: #F7F6F3"><option>All time</option><option>Last 30 days</option><option>This financial year</option><option>Custom range…</option></select></label>
+<button type="button" style="height: 36px; padding: 0 14px; border: 0; border-radius: 999px; background: #2C6E68; color: #FFFFFF; font: 600 13px 'Noto Sans', sans-serif">Apply</button>
+<button type="button" style="height: 36px; padding: 0 10px; border: 0; background: transparent; color: #2C6E68; font: 600 13px 'Noto Sans', sans-serif; text-decoration: underline">Clear</button>
+</form>
+
+<section style="background: #F7F6F3; border: 1px solid #D9D7D1; border-radius: 6px; overflow: hidden">
+<div style="padding: 10px 14px; font-size: 12px; color: #64625D; border-bottom: 1px solid #D9D7D1; display: flex; justify-content: space-between"><span>Showing 1–6 of 9 tenders</span><span>Sorted by: Bid submission end (newest)</span></div>
+<div style="overflow-x: auto">
+<table class="t" style="width: 100%; min-width: 1000px">
+<thead><tr><th scope="col" style="width: 5%">Sr.</th><th scope="col" style="width: 14%">Tender ID</th><th scope="col" style="width: 31%">Name of work</th><th scope="col" style="width: 10%">Source</th><th scope="col" style="width: 12%">Est. cost (₹)</th><th scope="col" style="width: 12%">Bid sub. end</th><th scope="col" style="width: 6%">Bids</th><th scope="col" style="width: 10%">Status</th></tr></thead>
+<tbody>
+<tr><td>1</td><td style="font-family: 'Noto Sans Mono', monospace">PWDE-2026-009</td><td>Solar rooftop 150 kWp, Govt. Polytechnic, Bandra</td><td>Made with AI</td><td style="font-family: 'Noto Sans Mono', monospace">62,00,000</td><td style="color: #64625D">Not set</td><td>—</td><td><span style="padding: 2px 6px; border-radius: 3px; background: #EDECE9; color: #3A3935; border: 1px solid #C9C6BF; font-size: 11px; font-weight: 700">DRAFT</span></td></tr>
+<tr><td>2</td><td style="font-family: 'Noto Sans Mono', monospace">PWDE-2026-007</td><td>HT substation upgrade, JJ Hospital annexe</td><td>Made with AI</td><td style="font-family: 'Noto Sans Mono', monospace">1,12,00,000</td><td>09-01-2027</td><td>—</td><td><span style="padding: 2px 6px; border-radius: 3px; background: #E2E6E1; color: #1F4F4B; border: 1px solid #A9CBC7; font-size: 11px; font-weight: 700">PUBLISHED</span></td></tr>
+<tr><td>3</td><td style="font-family: 'Noto Sans Mono', monospace">PWDE-2026-006</td><td>Fire alarm system, Govt. Hostel, Worli</td><td>Uploaded</td><td style="font-family: 'Noto Sans Mono', monospace">36,75,000</td><td>20-12-2026</td><td>5</td><td><span style="padding: 2px 6px; border-radius: 3px; background: #FFF3DC; color: #7A4D00; border: 1px solid #EBCB8B; font-size: 11px; font-weight: 700">UNDER EVAL.</span></td></tr>
+<tr><td>4</td><td style="font-family: 'Noto Sans Mono', monospace">PWDE-2026-004</td><td>Street lighting, Colaba ward</td><td>Uploaded</td><td style="font-family: 'Noto Sans Mono', monospace">28,40,000</td><td>18-12-2026</td><td>3</td><td><span style="padding: 2px 6px; border-radius: 3px; background: #E6F4EC; color: #155C33; border: 1px solid #A8D5B9; font-size: 11px; font-weight: 700">EVALUATED</span></td></tr>
+<tr><td>5</td><td style="font-family: 'Noto Sans Mono', monospace"><a href="TenderDetail.dc.html">PWDE-2026-001</a></td><td><a href="TenderDetail.dc.html" style="color: #1E1E1C; font-weight: 600">Electrification of new Sub-Divisional Office building</a></td><td>Made with AI</td><td style="font-family: 'Noto Sans Mono', monospace">45,00,000</td><td>12-12-2026</td><td>4</td><td><span style="padding: 2px 6px; border-radius: 3px; background: #FFF3DC; color: #7A4D00; border: 1px solid #EBCB8B; font-size: 11px; font-weight: 700">UNDER EVAL.</span></td></tr>
+<tr><td>6</td><td style="font-family: 'Noto Sans Mono', monospace">UPLOAD-20261128-7Q2D</td><td>Lift electrical works, Old Secretariat annexe</td><td>Uploaded</td><td style="font-family: 'Noto Sans Mono', monospace">18,90,000</td><td>28-11-2026</td><td>2</td><td><span style="padding: 2px 6px; border-radius: 3px; background: #E6F4EC; color: #155C33; border: 1px solid #A8D5B9; font-size: 11px; font-weight: 700">EVALUATED</span></td></tr>
+</tbody>
+</table>
+</div>
+<div style="padding: 10px 14px; border-top: 1px solid #D9D7D1; display: flex; justify-content: flex-end; gap: 6px"><button style="height: 32px; padding: 0 10px; border: 1px solid #BDBAB3; border-radius: 999px; background: #F7F6F3; font: 600 12px 'Noto Sans', sans-serif">‹ Previous</button><button style="height: 32px; min-width: 32px; border: 0; border-radius: 999px; background: #2C6E68; color: #FFFFFF; font: 700 12px 'Noto Sans', sans-serif">1</button><button style="height: 32px; min-width: 32px; border: 1px solid #BDBAB3; border-radius: 999px; background: #F7F6F3; font: 600 12px 'Noto Sans', sans-serif">2</button><button style="height: 32px; padding: 0 10px; border: 1px solid #BDBAB3; border-radius: 999px; background: #F7F6F3; font: 600 12px 'Noto Sans', sans-serif">Next ›</button></div>
+</section>
+<p style="margin: 0; font-size: 12px; color: #64625D">Tender IDs starting with UPLOAD- were given by the system because the uploaded papers had no reference number.</p>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1200}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

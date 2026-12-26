@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bid step 4 — results</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&amp;family=Noto+Sans+Devanagari:wght@400;600&amp;family=Noto+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2C6E68}a:hover{color:#1F4F4B}
+.tag{display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:3px;font-size:11.5px;font-weight:700;white-space:nowrap}
+.b1{height:36px;padding:0 14px;border:0;border-radius:999px;background:#2C6E68;color:#FFFFFF;font:600 13px 'Noto Sans',sans-serif;display:inline-flex;align-items:center;gap:6px}
+.b2{height:36px;padding:0 14px;border:1px solid #BDBAB3;border-radius:999px;background:#F7F6F3;color:#1E1E1C;font:600 13px 'Noto Sans',sans-serif;display:inline-flex;align-items:center;gap:6px}
+.area{all:unset;box-sizing:border-box;cursor:pointer;padding:14px 16px;display:flex;flex-direction:column;gap:6px;border-left:1px solid #D9D7D1}
+.area:first-child{border-left:0}
+summary{cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}
+details[open] .chev{transform:rotate(90deg)}
+</style>
+</helmet>
+<div style="min-height: 1400px; display: flex; flex-direction: column; background: #EDECE9; color: #1E1E1C; font-family: 'Noto Sans', 'Noto Sans Devanagari', system-ui, sans-serif">
+<div style="flex: 1; display: flex; flex-wrap: wrap">
+<div style="flex: 0 0 280px; align-self: stretch; background: #EDECE9"><dc-import name="Sidebar" active="tenders" role="admin" user="officer" hint-size="280px,900px"></dc-import></div>
+<main id="main" style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+<dc-import name="BidHeader" step="4" hint-size="100%,210px"></dc-import>
+<div style="padding: 20px 28px 40px; display: flex; flex-direction: column; gap: 20px">
+
+<div role="status" style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 10px 14px; border-radius: 6px; background: #FFF3DC; font-size: 13px; color: #6E4500">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"></path></svg>
+<span style="flex: 1; min-width: 220px">2 signatures still need review.</span>
+<a href="BidSignatures.dc.html" style="font-weight: 600; color: #6E4500">Review signatures ›</a>
+</div>
+
+<section aria-labelledby="res" style="display: flex; flex-direction: column; gap: 12px; padding-bottom: 18px; border-bottom: 1px solid #D9D7D1">
+<h2 id="res" style="margin: 0; font-size: 18px; font-weight: 700">Results</h2>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; font-size: 14px">
+<span style="color: #64625D">Suggested result:</span>
+<span class="tag" style="font-size: 12px; padding: 3px 9px; background: #FBE9E8; color: #9A1F18; border: 1px solid #E8B4B0">DISQUALIFIED</span>
+<b style="color: #9A1F18">1 Fail</b><b style="color: #7A4D00">2 Needs review</b><b style="color: #155C33">9 Pass</b><b style="color: #64625D; font-weight: 600">1 Not applicable</b>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px">
+<button class="b2"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 7 17l-5-5M22 10l-7.5 7.5L13 16"></path></svg>Accept 5 passed checks</button>
+<span style="font-size: 13px; color: #64625D">3 left to decide before you can finalize.</span>
+<span style="flex: 1"></span>
+<span style="font-size: 12.5px; color: #64625D">AI compared 41 pages with every requirement.</span>
+</div>
+</section>
+
+<div role="group" aria-label="The four checks" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); background: #F7F6F3; border: 1px solid #D9D7D1; border-radius: 8px; overflow: hidden">
+<button class="area" aria-pressed="false"><b style="font-size: 14px">Legal eligibility</b><span class="tag" style="align-self: flex-start; background: #E6F4EC; color: #155C33">✓ Pass</span><span style="font-size: 12px; color: #64625D">4 pass</span></button>
+<button class="area" aria-pressed="false"><b style="font-size: 14px">Work capability</b><span class="tag" style="align-self: flex-start; background: #FFF3DC; color: #7A4D00">! Needs review</span><span style="font-size: 12px; color: #64625D">1 review · 2 pass · <a href="#" style="font-weight: 600">Pass all (3)</a></span></button>
+<button class="area" aria-pressed="true" style="background: #E9F0ED; box-shadow: inset 0 -3px 0 #2C6E68"><b style="font-size: 14px; color: #1F4F4B">Financial standing</b><span class="tag" style="align-self: flex-start; background: #FBE9E8; color: #9A1F18">✕ Fail</span><span style="font-size: 12px; color: #64625D">1 fail · 1 review · 1 pass</span></button>
+<button class="area" aria-pressed="false"><b style="font-size: 14px">Resources</b><span class="tag" style="align-self: flex-start; background: #E6F4EC; color: #155C33">✓ Pass</span><span style="font-size: 12px; color: #64625D">2 pass · 1 not applicable</span></button>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: start">
+
+<div style="min-width: 0; display: flex; flex-direction: column; gap: 16px">
+<section aria-live="polite" style="display: flex; flex-direction: column; gap: 8px">
+<h3 style="margin: 0; font-size: 16px; font-weight: 700">Financial standing · To do (2)</h3>
+<p style="margin: 0; font-size: 12.5px; color: #64625D">Doubtful and failed items. The page opens beside each one.</p>
+<ol style="margin: 4px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px">
+
+<li style="background: #F7F6F3; border: 1.5px solid #2C6E68; border-radius: 8px; overflow: hidden">
+<button aria-expanded="true" style="all: unset; box-sizing: border-box; width: 100%; padding: 12px 14px; display: flex; gap: 10px; align-items: flex-start; cursor: pointer">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9A1F18" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-top: 1px; flex: none"><circle cx="12" cy="12" r="10"></circle><path d="m15 9-6 6M9 9l6 6"></path></svg>
+<b style="flex: 1; font-size: 14px">Average annual turnover of the last 3 years is at least ₹13,50,000</b>
+<span class="tag" style="background: #FBE9E8; color: #9A1F18">Fail</span>
+</button>
+<div style="padding: 12px 14px 14px; border-top: 1px solid #E4E2DD; display: flex; flex-direction: column; gap: 12px; font-size: 13px">
+<p style="margin: 0; line-height: 1.55">The average of the last 3 years is ₹13,13,333, below the required ₹13,50,000.</p>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 12px; font-weight: 600; color: #64625D">Conditions checked</span>
+<ul style="margin: 0; padding: 0; list-style: none; border: 1px solid #E4E2DD; border-radius: 6px">
+<li style="padding: 8px 10px; display: flex; gap: 10px; align-items: flex-start"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9A1F18" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Fail" style="margin-top: 1px; flex: none"><circle cx="12" cy="12" r="10"></circle><path d="m15 9-6 6M9 9l6 6"></path></svg><span><b style="font-weight: 600">Average turnover</b><span style="display: block; font-size: 12px; color: #64625D">Found: ₹13,13,333 · Needed: ₹13,50,000</span></span></li>
+</ul>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 12px; font-weight: 600; color: #64625D">What was checked in the bidder's file (click to see it on the page)</span>
+<button aria-pressed="true" style="all: unset; box-sizing: border-box; padding: 8px 10px; border: 1px solid #2C6E68; background: #E9F0ED; border-radius: 6px; display: flex; gap: 10px; align-items: flex-start; cursor: pointer">
+<span style="flex: 1; min-width: 0"><span style="font-size: 12px; color: #64625D">Turnover FY 2024-25 <span class="tag" style="margin-left: 4px; background: #FFF3DC; color: #7A4D00">Not clear: please check</span></span><span style="display: block; margin-top: 3px; font-weight: 600"><mark style="background: #FBE38E; padding: 0 3px; border-radius: 2px">Rs. 11,20,000/-</mark></span></span>
+<span style="font-size: 12.5px; color: #2C6E68; text-decoration: underline">Page 3</span>
+</button>
+<button aria-pressed="false" style="all: unset; box-sizing: border-box; padding: 8px 10px; border: 1px solid #E4E2DD; border-radius: 6px; display: flex; gap: 10px; align-items: flex-start; cursor: pointer">
+<span style="flex: 1; min-width: 0"><span style="font-size: 12px; color: #64625D">Turnover FY 2023-24 and 2025-26</span><span style="display: block; margin-top: 3px; font-weight: 600"><mark style="background: #FDF3C4; padding: 0 3px; border-radius: 2px">Rs. 15,80,000/- · Rs. 12,40,000/-</mark></span></span>
+<span style="font-size: 12.5px; color: #2C6E68; text-decoration: underline">Page 2</span>
+</button>
+<a href="#" style="align-self: flex-start; font-size: 12.5px; font-weight: 600">Tender page</a>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; padding-top: 2px">
+<button class="b1"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg>Fail</button>
+<button class="b2"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>Pass</button>
+<button class="b2"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.8 7L3 21l2-6.2A8 8 0 1 1 21 12z"></path></svg>Ask bidder</button>
+<button class="b2"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"></path></svg>Not applicable</button>
+</div>
+<span style="font-size: 12px; color: #64625D">Choosing anything other than the system's answer asks for a reason, saved in the audit log.</span>
+</div>
+</li>
+
+<li style="background: #F7F6F3; border: 1px solid #D9D7D1; border-radius: 8px">
+<button aria-expanded="false" style="all: unset; box-sizing: border-box; width: 100%; padding: 12px 14px; display: flex; gap: 10px; align-items: flex-start; cursor: pointer">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7A4D00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-top: 1px; flex: none"><circle cx="12" cy="12" r="10"></circle><path d="M12 8v4M12 16h.01"></path></svg>
+<span style="flex: 1"><b style="font-size: 14px; font-weight: 600">Bid capacity is more than the estimated cost</b><span style="display: block; margin-top: 2px; font-size: 12px; color: #7A4D00">System answer changed since your decision</span></span>
+<span class="tag" style="background: #FFF3DC; color: #7A4D00">Needs review</span>
+</button>
+</li>
+</ol>
+</section>
+
+<details style="border-top: 1px solid #D9D7D1; padding-top: 12px">
+<summary style="display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 700"><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>Passed (1)<span style="font-size: 12.5px; font-weight: 400; color: #155C33">1 pass</span></summary>
+<p style="margin: 6px 0 0 24px; font-size: 12.5px; color: #64625D">Accept these together with the button above, or open any of them.</p>
+</details>
+<details style="border-top: 1px solid #D9D7D1; padding-top: 12px">
+<summary style="display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 700"><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>Decided (0)</summary>
+</details>
+</div>
+
+<div style="min-width: 0; display: flex; flex-direction: column; gap: 8px; position: sticky; top: 16px">
+<div style="display: flex; align-items: center; gap: 8px; font-size: 13.5px">
+<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#64625D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><path d="M14 2v6h6"></path></svg>
+<b style="flex: 1; min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">ca_certificate.pdf · Page 3</b>
+<a href="DocViewer.dc.html" style="font-size: 12.5px">New tab</a>
+</div>
+<div style="background: #F7F6F3; border: 1px solid #D9D7D1; border-radius: 8px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+<div style="background: #FFFFFF; border: 1px solid #E4E2DD; box-shadow: 0 1px 3px rgba(30,30,28,.08); padding: 30px 34px; display: flex; flex-direction: column; gap: 10px; font-family: 'Noto Sans Mono', monospace; font-size: 11px; color: #3A3935; min-height: 520px; box-sizing: border-box">
+<b style="text-align: center; font-family: 'Noto Sans', sans-serif; font-size: 13px; letter-spacing: .04em">CERTIFICATE OF TURNOVER</b>
+<span style="text-align: center; color: #64625D">M/s Sahyadri Power Works · PAN AAKFS2231L</span>
+<span style="height: 6px; background: #ECEAE5; width: 92%"></span><span style="height: 6px; background: #ECEAE5; width: 86%"></span><span style="height: 6px; background: #ECEAE5; width: 74%"></span>
+<span style="margin-top: 6px">Turnover for FY 2023-24: Rs. 15,80,000/-</span>
+<span><mark style="background: #FBE38E; padding: 1px 3px">Turnover for FY 2024-25: Rs. 11,20,000/-</mark></span>
+<span>Turnover for FY 2025-26: Rs. 12,40,000/-</span>
+<span style="height: 6px; background: #ECEAE5; width: 90%; margin-top: 6px"></span><span style="height: 6px; background: #ECEAE5; width: 80%"></span><span style="height: 6px; background: #ECEAE5; width: 66%"></span>
+<span style="margin-top: auto; align-self: flex-end; text-align: right; color: #64625D">For K. Joshi &amp; Co.<br>Chartered Accountants<br>UDIN: 26104512BKCXYZ</span>
+</div>
+<div style="display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: #64625D">
+<button class="b2" style="height: 32px; padding: 0 10px" aria-label="Previous page">‹</button>
+<span>Page 3 of 3</span>
+<button class="b2" style="height: 32px; padding: 0 10px" aria-label="Next page" disabled="">›</button>
+<span style="flex: 1"></span>
+<button class="b2" style="height: 32px; padding: 0 10px">Smaller</button>
+<button class="b2" style="height: 32px; padding: 0 10px">Larger</button>
+</div>
+</div>
+</div>
+</div>
+
+<details style="border-top: 1px solid #D9D7D1; padding-top: 12px">
+<summary style="display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600"><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>For information only: not asked for by this checklist</summary>
+<ul style="margin: 8px 0 0 24px; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 24px; font-size: 13px">
+<li>Bank solvency certificate: <a href="#">Seen · Page 14</a></li><li>EPF registration: <span style="color: #64625D">Not seen</span></li><li>ESIC registration: <span style="color: #64625D">Not seen</span></li>
+<li>Labour licence: <a href="#">Seen · Page 18</a></li><li>Professional tax registration: <span style="color: #64625D">Not seen</span></li><li>Proof of owning or hiring machinery: <span style="color: #64625D">Not seen</span></li>
+</ul>
+</details>
+<p style="margin: 0; font-size: 12.5px; color: #64625D">AI can't prove that a GST number is active, that a certificate, UDIN or QR code is genuine, or that an original paper exists. Check those on the portal or on the original.</p>
+
+</div>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1400}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

@@ -1,12 +1,9 @@
 "use client";
 
-import { AlertCircle, Loader2 } from "lucide-react";
 import { startTransition, useActionState, useState, type FormEvent } from "react";
 
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { answerQuestions, type ActionState } from "@/lib/evaluation-actions";
+import { Refused, type ActionErrors } from "@/components/bid/bid-action";
+import { answerQuestions } from "@/lib/evaluation-actions";
 import type { Question } from "@/lib/evaluation-api";
 
 const inputTypes: Record<string, string> = {
@@ -30,7 +27,7 @@ export function QuestionForm({
   fields: Record<string, string>;
   questions: Question[];
   labels: { title: string; openFile: string; yes: string; no: string; save: string; fields: Record<string, string> };
-  errors: Record<NonNullable<ActionState["error"]>, string>;
+  errors: ActionErrors;
 }) {
   const [state, action, pending] = useActionState(answerQuestions, {});
   const [answers, setAnswers] = useState<Record<string, string>>({});
@@ -43,16 +40,17 @@ export function QuestionForm({
   }
 
   return (
-    <form onSubmit={submit} className="space-y-4 rounded-xl border-2 border-warning/50 p-4">
-      <p className="font-medium">{labels.title}</p>
+    <form onSubmit={submit} className="bd-questions">
+      <span className="bd-over">{labels.title}</span>
       {Object.entries(fields).map(([name, value]) => <input key={name} type="hidden" name={name} value={value} />)}
       {files.map(([documentId, filename]) => (
-        <fieldset key={documentId} className="space-y-3">
-          <legend className="text-sm text-muted-foreground">
+        <fieldset key={documentId} className="flex flex-col gap-2">
+          <legend className="mb-1 text-[0.75rem] text-[#64625d]">
             {filename}{" "}
-            <a href={/\.(pdf|jpe?g|png)$/i.test(filename)
+            <a className="rg-link font-semibold" target="_blank" rel="noopener"
+              href={/\.(pdf|jpe?g|png)$/i.test(filename)
                 ? `/${fields.locale}/officer/tenders/${fields.tender_id}/bids/${fields.bid_id}/documents/${documentId}`
-                : `/api/documents/${documentId}/download?view=1`} target="_blank" rel="noopener" className="font-medium text-primary underline">
+                : `/api/documents/${documentId}/download?view=1`}>
               {labels.openFile}
             </a>
           </legend>
@@ -62,39 +60,30 @@ export function QuestionForm({
             if (YES_NO.includes(field)) {
               return (
                 <div key={field} role="group" aria-label={labels.fields[field]} className="flex flex-wrap items-center gap-2">
-                  <span className="mr-2">{labels.fields[field]}</span>
+                  <span className="text-[0.75rem] font-bold text-[#3a3935]">{labels.fields[field]}</span>
                   <input type="hidden" name={key} value={answers[key] ?? ""} />
                   {(["true", "false"] as const).map((v) => (
-                    <Button key={v} type="button" size="sm" aria-pressed={answers[key] === v}
-                      variant={answers[key] === v ? "default" : "outline"} onClick={() => set(v)}>
+                    <button key={v} type="button" aria-pressed={answers[key] === v} className={`${answers[key] === v ? "rg-btn3" : "rg-btn2"} bd-mini`} onClick={() => set(v)}>
                       {v === "true" ? labels.yes : labels.no}
-                    </Button>
+                    </button>
                   ))}
                 </div>
               );
             }
             const type = inputTypes[field] ?? "text";
             return (
-              <div key={field} className="max-w-sm space-y-1">
-                <Label htmlFor={key}>{labels.fields[field] ?? field}</Label>
-                <Input id={key} name={key} type={type} value={answers[key] ?? ""} onChange={(e) => set(e.target.value)}
+              <label key={field} className="rg-field max-w-80" data-plain="true">
+                {labels.fields[field] ?? field}
+                <input name={key} type={type} value={answers[key] ?? ""} onChange={(e) => set(e.target.value)} className="rg-input"
                   min={type === "number" ? 0 : undefined} step={type === "number" ? "0.01" : undefined}
                   maxLength={type === "text" ? 300 : undefined} />
-              </div>
+              </label>
             );
           })}
         </fieldset>
       ))}
-      {state.error && (
-        <p role="alert" className="flex items-start gap-2 rounded-xl bg-danger-soft p-3 text-sm text-danger">
-          <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden />
-          <span>{errors[state.error]} {state.detail}</span>
-        </p>
-      )}
-      <Button type="submit" disabled={pending}>
-        {pending && <Loader2 className="size-5 animate-spin" aria-hidden />}
-        {labels.save}
-      </Button>
+      <Refused state={state} errors={errors} />
+      <button type="submit" disabled={pending} aria-busy={pending} className="rg-btn2 bd-decide self-start">{labels.save}</button>
     </form>
   );
 }

@@ -14,10 +14,9 @@ export async function UserMenu() {
       name={user.fullName}
       email={user.email}
       roleLabel={dict.roles[user.role]}
-      isAdmin={user.role === "admin"}
       online={health === "online"}
       statusLabel={health === "online" ? dict.status.online : dict.status.offline}
-      labels={{ signedInAs: dict.auth.signedInAs, signOut: dict.auth.signOut, manageUsers: dict.users.menuLink }}
+      labels={{ signedInAs: dict.auth.signedInAs, signOut: dict.auth.signOut }}
     />
   );
 }

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bid step 3 — signatures</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&amp;family=Noto+Sans+Devanagari:wght@400;600&amp;family=Noto+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2C6E68}a:hover{color:#1E1E1C}
+</style>
+</helmet>
+<div style="min-height: 1200px; display: flex; flex-direction: column; background: #EDECE9; color: #1E1E1C; font-family: 'Noto Sans', 'Noto Sans Devanagari', system-ui, sans-serif">
+<div style="flex: 1; display: flex; flex-wrap: wrap">
+<div style="flex: 0 0 280px; align-self: stretch; background: #EDECE9"><dc-import name="Sidebar" active="tenders" role="admin" user="officer" hint-size="280px,900px"></dc-import></div>
+<main id="main" style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+<dc-import name="BidHeader" step="3" hint-size="100%,210px"></dc-import>
+<div style="padding: 20px 28px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: 12px 16px; background: #F7F6F3; border: 1px solid #D9D7D1; border-radius: 6px">
+<span style="flex: 1; min-width: 260px; font-size: 13px"><b>Signature search finished.</b> 9 signatures found in 11 files · 6 approved · 1 matched · <b style="color: #7A4D00">2 to review</b></span>
+<div role="group" aria-label="Filter" style="display: flex; border: 1px solid #BDBAB3; border-radius: 4px; overflow: hidden">
+<button style="height: 32px; padding: 0 12px; border: 0; background: #2C6E68; color: #FFFFFF; font: 600 12px 'Noto Sans', sans-serif">To review (2)</button>
+<button style="height: 32px; padding: 0 12px; border: 0; border-left: 1px solid #BDBAB3; background: #F7F6F3; font: 600 12px 'Noto Sans', sans-serif">All (9)</button>
+</div>
+<button style="height: 32px; padding: 0 12px; border: 1px solid #BDBAB3; border-radius: 999px; background: #F7F6F3; font: 600 12px 'Noto Sans', sans-serif">Search again</button>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px">
+<article style="background: #F7F6F3; border: 2px solid #A86A00; border-radius: 6px; overflow: hidden; display: flex; flex-direction: column">
+<div style="height: 130px; background: #F7F6F3; border-bottom: 1px solid #E4E2DD; display: flex; align-items: center; justify-content: center"><svg width="200" height="70" viewBox="0 0 200 70" role="img" aria-label="Signature crop"><path d="M10 50 C30 10, 45 60, 60 30 S90 10, 100 45 C110 70, 130 15, 150 35 S180 50, 190 25" fill="none" stroke="#1F2A5A" stroke-width="2.4" stroke-linecap="round"></path><path d="M40 58 L170 58" stroke="#1F2A5A" stroke-width="1.2"></path></svg></div>
+<div style="padding: 12px 14px; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; justify-content: space-between; gap: 8px"><b style="font-size: 13px">Bid capacity statement · p. 2</b><span style="padding: 2px 6px; border-radius: 3px; background: #FFF3DC; color: #7A4D00; border: 1px solid #EBCB8B; font-size: 10px; font-weight: 700">REVIEW</span></div>
+<span style="font-size: 12px; color: #64625D">Label near box: “Signature of Chartered Accountant” · Side: <b>Other</b></span>
+<span style="font-size: 12px; color: #64625D">Looks like 0 other signatures</span>
+<div style="display: flex; gap: 6px; flex-wrap: wrap"><button style="height: 32px; padding: 0 10px; border: 0; border-radius: 999px; background: #1E7B45; color: #F7F6F3; font: 600 12px 'Noto Sans', sans-serif">Approve</button><button style="height: 32px; padding: 0 10px; border: 1px solid #B3261E; border-radius: 999px; background: #F7F6F3; color: #9A1F18; font: 600 12px 'Noto Sans', sans-serif">Reject</button><button style="height: 32px; padding: 0 10px; border: 1px solid #BDBAB3; border-radius: 999px; background: #F7F6F3; font: 600 12px 'Noto Sans', sans-serif">Not a signature</button></div>
+</div>
+</article>
+
+<article style="background: #F7F6F3; border: 2px solid #A86A00; border-radius: 6px; overflow: hidden; display: flex; flex-direction: column">
+<div style="height: 130px; background: #F7F6F3; border-bottom: 1px solid #E4E2DD; display: flex; align-items: center; justify-content: center"><svg width="200" height="70" viewBox="0 0 200 70" role="img" aria-label="Signature crop"><path d="M15 40 C25 20, 40 20, 45 40 S60 55, 75 30 C85 15, 95 50, 110 38 S140 20, 160 40" fill="none" stroke="#1F2A5A" stroke-width="2.4" stroke-linecap="round"></path><circle cx="175" cy="38" r="2" fill="#1F2A5A"></circle></svg></div>
+<div style="padding: 12px 14px; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; justify-content: space-between; gap: 8px"><b style="font-size: 13px">Contractor declaration · p. 1</b><span style="padding: 2px 6px; border-radius: 3px; background: #FFF3DC; color: #7A4D00; border: 1px solid #EBCB8B; font-size: 10px; font-weight: 700">REVIEW</span></div>
+<span style="font-size: 12px; color: #64625D">Label: “Signature of bidder with seal” · Side: <b>Bidder</b></span>
+<span style="font-size: 12px; color: #1F4F4B; font-weight: 600">Looks like 3 approved bidder signatures (91%)</span>
+<div style="display: flex; gap: 6px; flex-wrap: wrap"><button style="height: 32px; padding: 0 10px; border: 0; border-radius: 999px; background: #1E7B45; color: #F7F6F3; font: 600 12px 'Noto Sans', sans-serif">Approve + 3 alike</button><button style="height: 32px; padding: 0 10px; border: 1px solid #B3261E; border-radius: 999px; background: #F7F6F3; color: #9A1F18; font: 600 12px 'Noto Sans', sans-serif">Reject</button><button style="height: 32px; padding: 0 10px; border: 1px solid #BDBAB3; border-radius: 999px; background: #F7F6F3; font: 600 12px 'Noto Sans', sans-serif">Not a signature</button></div>
+</div>
+</article>
+
+<article style="background: #F7F6F3; border: 1px solid #D9D7D1; border-radius: 6px; overflow: hidden; display: flex; flex-direction: column; opacity: 0.92">
+<div style="height: 130px; background: #F7F6F3; border-bottom: 1px solid #E4E2DD; display: flex; align-items: center; justify-content: center"><svg width="200" height="70" viewBox="0 0 200 70" role="img" aria-label="Signature crop"><path d="M15 40 C25 20, 40 20, 45 40 S60 55, 75 30 C85 15, 95 50, 110 38 S140 20, 160 40" fill="none" stroke="#1F2A5A" stroke-width="2.4" stroke-linecap="round"></path></svg></div>
+<div style="padding: 12px 14px; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; justify-content: space-between; gap: 8px"><b style="font-size: 13px">Electrical Contractor Licence · p. 1</b><span style="padding: 2px 6px; border-radius: 3px; background: #E6F4EC; color: #155C33; border: 1px solid #A8D5B9; font-size: 10px; font-weight: 700">✓ APPROVED</span></div>
+<span style="font-size: 12px; color: #64625D">Side: Bidder · by A. Kulkarni, 24-12-2026</span>
+<a href="#" style="font-size: 12px; font-weight: 600">Change decision</a>
+</div>
+</article>
+</div>
+<p style="margin: 0; font-size: 12px; color: #64625D">Decide each signature the AI found. Look-alike signatures can be decided together; every decision is recorded with your name and time.</p>
+<div style="display: flex; justify-content: flex-end"><a href="BidResults.dc.html" style="height: 38px; padding: 0 16px; display: inline-flex; align-items: center; border-radius: 999px; background: #2C6E68; color: #FFFFFF; font-weight: 600; font-size: 13px; text-decoration: none">Continue to results ›</a></div>
+</div>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1200}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

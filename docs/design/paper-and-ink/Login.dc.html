@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Officer sign in</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2C6E68}a:hover{color:#1E1E1C}
+</style>
+</helmet>
+<div style="min-height: 900px; display: flex; flex-direction: column; background: #EDECE9; color: #1E1E1C; font-family: 'Noto Sans', 'Noto Sans Devanagari', system-ui, sans-serif">
+<div style="background: #EDECE9; color: #64625D; border-bottom: 1px solid #D9D7D1; font-size: 12px; padding: 0 24px; min-height: 34px; display: flex; flex-wrap: wrap; align-items: center; gap: 14px">
+<span style="font-weight: 600; color: #1E1E1C">Government of Maharashtra</span><span style="color: #8F8C86">|</span><span lang="mr">महाराष्ट्र शासन</span>
+<span style="margin-left: auto; display: flex; gap: 12px; align-items: center"><a href="#main" style="color: #64625D">Skip to main content</a><span style="color: #8F8C86">|</span><span>A− A A+</span><span style="color: #8F8C86">|</span><b style="color: #1E1E1C">English</b><span lang="mr">मराठी</span></span>
+</div>
+<div style="background: #F7F6F3; border-bottom: 1px solid #D9D7D1; padding: 14px 24px; display: flex; align-items: center; gap: 14px">
+<img src="/_blob/40a8aa25cd440d5a258cd106e6523f5e" alt="Public Works Department, Maharashtra" width="56" height="56" style="width: 56px; height: 56px; flex: none; border-radius: 50%; object-fit: cover; background: #FFFFFF; box-shadow: 0 0 0 1px #D9D7D1, 0 6px 14px -8px rgba(28,49,80,.45)">
+<div style="display: flex; flex-direction: column; line-height: 1.3"><span style="font-size: 13px; color: #64625D">Public Works Department, Government of Maharashtra</span><span style="font-size: 20px; font-weight: 700; color: #1E1E1C">MahaTender AI — e-Tender Scrutiny &amp; Evaluation System</span></div>
+</div>
+
+<main id="main" style="flex: 1; display: flex; flex-wrap: wrap; gap: 32px; justify-content: center; align-items: flex-start; padding: 48px 24px">
+<form style="flex: 0 1 440px; background: #F7F6F3; border: 1px solid #D9D7D1; border-top: 4px solid #2C6E68; border-radius: 6px; padding: 32px; box-sizing: border-box; display: flex; flex-direction: column; gap: 18px">
+<div><h1 style="margin: 0; font-size: 28px; font-weight: 800; letter-spacing: -0.015em; color: #1E1E1C">Officer sign in</h1><p style="margin: 6px 0 0; font-size: 13px; color: #64625D">For authorised PWD officers only. Accounts are issued by the division's system administrator.</p></div>
+<label style="display: flex; flex-direction: column; gap: 5px; font-size: 12px; font-weight: 700; color: #3A3935">Official email ID <span style="font-weight: 400; color: #64625D">as issued by your administrator</span>
+<input type="email" value="a.kulkarni@mahatender.local" style="height: 40px; padding: 0 10px; border: 1px solid #BDBAB3; border-radius: 4px; font: 400 14px 'Noto Sans', sans-serif"></label>
+<label style="display: flex; flex-direction: column; gap: 5px; font-size: 12px; font-weight: 700; color: #3A3935">Password
+<span style="display: flex; gap: 6px"><input type="password" value="password12" style="flex: 1; height: 40px; padding: 0 10px; border: 1px solid #BDBAB3; border-radius: 4px; font: 400 14px 'Noto Sans', sans-serif"><button type="button" style="height: 40px; padding: 0 12px; border: 1px solid #BDBAB3; border-radius: 999px; background: #F7F6F3; font: 600 12px 'Noto Sans', sans-serif">Show</button></span></label>
+<label style="display: flex; align-items: flex-start; gap: 8px; font-size: 13px; color: #3A3935"><input type="checkbox" style="width: 16px; height: 16px; margin-top: 2px; accent-color: #2C6E68">Keep me signed in on this office computer (do not use on shared machines)</label>
+<a href="Dashboard.dc.html" style="height: 42px; border-radius: 999px; background: #2C6E68; color: #FFFFFF; font-weight: 700; font-size: 14px; display: flex; align-items: center; justify-content: center; text-decoration: none">Sign in</a>
+<p style="margin: 0; font-size: 12px; color: #64625D">Forgot password or account locked? Contact your division's system administrator.</p>
+</form>
+
+<aside style="flex: 0 1 440px; display: flex; flex-direction: column; gap: 16px">
+<section style="background: #F7F6F3; border: 1px solid #D9D7D1; border-radius: 6px; padding: 22px; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 14px; text-transform: uppercase; letter-spacing: 0.05em; color: #1F4F4B">About this system</h2>
+<p style="margin: 0; font-size: 13px; line-height: 1.6; color: #3A3935">MahaTender AI assists tender officers and evaluation committees with document scrutiny, eligibility checks, price comparison and report preparation for PWD Electrical tenders.</p>
+<ul style="margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.8; color: #3A3935">
+<li>Every AI result cites the document page it was read from</li>
+<li>Officers take every final decision; changes are recorded</li>
+<li>Files are stored on the department's own server</li>
+</ul>
+</section>
+<section style="background: #FFF8EA; border: 1px solid #EBCB8B; border-radius: 6px; padding: 16px 18px; font-size: 12px; line-height: 1.6; color: #5E3C00"><b>Notice:</b> This is a Government computer system. Unauthorised access is an offence under the Information Technology Act, 2000. All activity is logged.</section>
+</aside>
+</main>
+
+<footer style="background: #EDECE9; color: #64625D; border-top: 1px solid #D9D7D1; font-size: 12px; padding: 14px 24px; display: flex; flex-wrap: wrap; gap: 16px">
+<span>© Public Works Department, Government of Maharashtra</span>
+<span style="margin-left: auto; display: flex; gap: 16px"><a href="#" style="color: #1E1E1C">Help</a><a href="#" style="color: #1E1E1C">Accessibility</a><a href="#" style="color: #1E1E1C">Privacy policy</a><a href="#" style="color: #1E1E1C">Terms of use</a></span>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

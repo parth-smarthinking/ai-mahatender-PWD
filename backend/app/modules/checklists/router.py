@@ -27,9 +27,10 @@ from app.models import (
     User,
     UserRole,
 )
-from app.modules.checklists import service
+from app.modules.checklists import history, service
 from app.modules.checklists.schemas import (
     ChecklistRead,
+    ChecklistVersion,
     ConfirmChecklist,
     CriterionCreate,
     CriterionRead,
@@ -58,6 +59,14 @@ async def get_checklist(
     user: Staff,
 ) -> ChecklistRead | None:
     return await service.get_checklist(tender_id, session, user)
+
+
+@router.get("/tenders/{tender_id}/criteria/versions", response_model=list[ChecklistVersion])
+async def checklist_versions(
+    tender_id: uuid.UUID, session: SessionDep, user: Staff
+) -> list[ChecklistVersion]:
+    """Every confirmed version, the newest first."""
+    return await history.versions(tender_id, session, user)
 
 
 @router.post("/tenders/{tender_id}/criteria/prepare", response_model=list[CriterionRead])
