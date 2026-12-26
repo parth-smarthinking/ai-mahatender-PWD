@@ -2,13 +2,23 @@
 
 import io
 import uuid
+from datetime import UTC, datetime
 from typing import Any
 
 import httpx
 import pytest
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models import Document, DocumentStatus, Precheck, UserRole
+from app.models import (
+    Criterion,
+    Document,
+    DocumentStatus,
+    Precheck,
+    TenderChecklist,
+    UserRole,
+)
+from app.modules.checklists.versions import snapshot
 from tests.conftest import RecordingQueue
 from tests.helpers import NIT_PDF, TENDER_BODY, auth, make_department, make_user
 from tests.test_evaluation import GOLDEN, golden_documents
@@ -138,6 +148,65 @@ async def test_missing_documents_are_listed(
     assert result["overall"] == "FIX_NEEDED"
     assert "electrical_contractor_licence" in result["missing_documents"]
     assert "bid_capacity_statement" in result["missing_documents"]
+
+
+async def test_each_requirement_is_shown_once_from_the_checklist_in_force(
+    api: httpx.AsyncClient, db_session: AsyncSession, setup: dict[str, Any]
+) -> None:
+    """A tender keeps the officer's draft and every confirmed version of its checklist. The
+    bidder is checked against the one that the officer uses: the version in force."""
+    tender_id = uuid.UUID(setup["tender"]["id"])
+    draft = list(
+        await db_session.scalars(
+            select(Criterion).where(Criterion.tender_id == tender_id).order_by(Criterion.code)
+        )
+    )
+    headers = await bidder_for(api, db_session, "B1")
+    precheck = await api.post(f"/api/v1/bidder/tenders/{tender_id}/prechecks", headers=headers)
+    run = f"/api/v1/bidder/prechecks/{precheck.json()['id']}/run"
+
+    async def titles() -> tuple[list[str], list[str]]:
+        tender = await api.get(f"/api/v1/bidder/tenders/{tender_id}", headers=headers)
+        checked = await api.post(run, headers=headers)
+        shown = tender.raise_for_status().json()
+        assert shown["criteria_source"] == "tender"
+        result = checked.raise_for_status().json()["result"]
+        return [c["title"] for c in shown["criteria"]], [c["title"] for c in result["criteria"]]
+
+    of_draft = [c.title for c in draft]
+    assert await titles() == (of_draft, of_draft)  # nothing is confirmed yet
+
+    now = datetime.now(UTC)
+    for version, superseded_at in ((1, now), (2, None)):
+        checklist = TenderChecklist(
+            tender_id=tender_id,
+            version=version,
+            sources=[],
+            tender_values={
+                "estimated_cost": setup["tender"]["estimated_cost"],
+                "bid_end": "2026-12-15",
+                "completion_months": 12,
+                "closing_at": "2026-12-15T11:30:00+00:00",
+            },
+            confirmed_at=now,
+            superseded_at=superseded_at,
+        )
+        db_session.add(checklist)
+        await db_session.flush()
+        for criterion in draft[: version + 1]:
+            values = {**snapshot(criterion), "title": f"{criterion.code} in version {version}"}
+            db_session.add(
+                Criterion(
+                    tender_id=tender_id,
+                    checklist_id=checklist.id,
+                    method=criterion.method,
+                    sort_order=criterion.sort_order,
+                    **values,
+                )
+            )
+    await db_session.commit()
+    in_force = [f"{c.code} in version 2" for c in draft[:3]]
+    assert await titles() == (in_force, in_force)
 
 
 async def test_upload_goes_through_the_normal_pipeline_and_waits(

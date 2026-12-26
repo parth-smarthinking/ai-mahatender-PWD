@@ -48,6 +48,11 @@ FACT_FIELDS: dict[str, tuple[str, ...]] = {
     "emd_receipt": ("payment_confirmed", "paid_amount_inr", "paid_at"),
     "emd_exemption": ("exemption_verified",),
 }
+# What only the officer can do about it. A bidder is told something else (prechecks/check.py).
+CORRECT_DATE = "correct it on the checklist"
+CORRECT_DATE_OR_PASS = f"{CORRECT_DATE}, or pass this item"
+CHECK_YOURSELF = "Check this requirement yourself"
+CHECK_EXEMPTION = "Check whether the exemption"
 READ_AS = {"registration_class": "class"}  # question name -> name the rules use
 
 RECEIPTS = ("tender_fee_receipt", "emd_receipt")
@@ -321,12 +326,12 @@ def _payment(
                     f"Paid {rupees(amount)} on {paid_at}, successfully and on the tender portal, "
                     f"but the closing date on the checklist is {last:%d-%m-%Y %H:%M}. The portal "
                     "takes payments only while a tender is open, so the date was probably "
-                    "extended: correct it on the checklist, or pass this item"
+                    f"extended: {CORRECT_DATE_OR_PASS}"
                 )
                 continue
             problems.append(
                 f"Paid on {paid_at}, after the deadline {last:%d-%m-%Y %H:%M}. If the closing date "
-                "was extended, correct it on the checklist"
+                f"was extended, {CORRECT_DATE}"
             )
         else:
             return Outcome(
@@ -340,7 +345,7 @@ def _payment(
                 return Outcome(ResultStatus.MET, "The officer confirmed the exemption", details)
             problems.append(f"{doc.filename}: the exemption is not valid for this tender")
         except Unclear:
-            pending.append(f"Check whether the exemption in {doc.filename} is valid")
+            pending.append(f"{CHECK_EXEMPTION} in {doc.filename} is valid")
     if pending or not complete:
         reason = "; ".join([*problems, *pending]) or "The documents are incomplete"
         return Outcome(ResultStatus.UNCLEAR, reason, details)
@@ -466,7 +471,7 @@ def _check(
     check = criterion.check
     try:
         if check is None:
-            result = Outcome(ResultStatus.UNCLEAR, "Check this requirement yourself")
+            result = Outcome(ResultStatus.UNCLEAR, CHECK_YOURSELF)
         elif check == "required_documents":
             result = _documents(criterion, bid, reader, complete)
         elif check in ("tender_fee", "earnest_money"):

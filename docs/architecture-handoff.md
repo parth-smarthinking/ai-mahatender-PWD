@@ -229,4 +229,6 @@ Start by reviewing the working tree and preserving the current implementation. I
 - The GitHub workflow and the Linux image have not been run.
 - Two pairs of features still use each other: checklists and documents, documents and tenders (`KNOWN_PAIRS` in `test_architecture.py`).
 - Prices are still in `Tender.details["price"]`. Own tables need a migration with a backfill.
-- `modules/prechecks/check.py::tender_criteria` takes the criteria of every checklist version and the draft together, so a bidder could see a requirement more than once. It was so before; fix it before bidders get access.
+- A bidder's pre-check has no AI comparison of the whole file. A requirement in the tender's own words, or an EMD exemption, stays CHECK_NEEDED there: only the officer settles it.
+
+Fixed after this list was written: the pre-check showed the criteria of every checklist version together (now only the version in force); it had no rule for `tender_fee`, `earnest_money`, `verified_experience` and `required_documents`, so nobody could be READY (now the officer's `criteria/verification.py::verify`, with a test that both get the same answer); and the Claude client used an answer that Claude 5.6 had marked `schema_enforcement_failed` (now asked once more, then refused).

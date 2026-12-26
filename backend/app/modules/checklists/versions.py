@@ -117,7 +117,7 @@ async def draft_criteria(session: AsyncSession, tender: Tender) -> list[Criterio
     return list(await session.scalars(query))
 
 
-def _incomplete(c: Criterion) -> bool:
+def is_incomplete(c: Criterion) -> bool:
     """A check that has a value the officer must still give."""
     p = c.params
     if c.check in ("tender_fee", "earnest_money") and p.get("required_amount") is None:
@@ -154,7 +154,7 @@ async def confirm_version(
                 f"{criterion.title}: the clause must point to a tender document",
             )
         problems = validate_params(criterion.check, criterion.params)
-        if problems or _incomplete(criterion):
+        if problems or is_incomplete(criterion):
             reason = "; ".join(problems) or "fill in the missing values"
             raise Invalid(f"{criterion.title}: {reason}")
     sources = source_manifest(documents)

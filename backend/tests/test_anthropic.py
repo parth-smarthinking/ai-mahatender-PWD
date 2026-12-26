@@ -68,14 +68,16 @@ def claude(monkeypatch: pytest.MonkeyPatch) -> Any:
 def recorded(
     llm: AnthropicClient, answer: Any
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
-    """Replace both create() calls; returns (plain calls, beta calls)."""
+    """Replace both create() calls; returns (plain calls, beta calls). A list of answers is
+    given one after the other."""
+    answers = iter(answer) if isinstance(answer, list) else None
     plain: list[dict[str, Any]] = []
     beta: list[dict[str, Any]] = []
 
     def recorder(into: list[dict[str, Any]]) -> Any:
         async def create(**kwargs: Any) -> Any:
             into.append(kwargs)
-            return answer
+            return answer if answers is None else next(answers)
 
         return create
 
@@ -201,6 +203,44 @@ async def test_unusable_answers_raise_llm_error(claude: Any, answer: Any, error:
     recorded(llm, answer)
     with pytest.raises(LLMError, match=error):
         await ask(llm)
+
+
+# Claude 5.6: the call succeeds and is charged, but the answer never fitted the shape. What is
+# there may look like a whole answer.
+MISFIT = "schema_enforcement_failed"
+
+
+async def test_an_answer_that_did_not_fit_the_shape_is_asked_for_once_more(claude: Any) -> None:
+    llm = AnthropicClient()
+    misfit = message(
+        text('{"ok": false}'), stop=MISFIT, input=100, output=30, cache_write=50, thinking=5
+    )
+    fits = message(input=10, output=20, cache_read=140, thinking=2)
+    plain, beta = recorded(llm, [misfit, fits])
+    result = await ask(llm, model="claude-opus-5-6")
+    assert result.data == {"ok": True}  # never the answer that was thrown away
+    assert not plain and len(beta) == 2 and beta[0] == beta[1]
+    # both calls were charged, so both are counted
+    assert (result.input_tokens, result.cached_tokens) == (100 + 50 + 10 + 140, 140)
+    assert (result.output_tokens, result.reasoning_tokens) == (50, 7)
+
+
+@pytest.mark.parametrize("left", [text('{"ok": true}'), text('{"ok": tr'), text("")])
+async def test_two_answers_that_do_not_fit_are_an_error(claude: Any, left: Any) -> None:
+    llm = AnthropicClient()
+    plain, _ = recorded(llm, message(left, stop=MISFIT))
+    with pytest.raises(LLMError, match="did not fit"):
+        await ask(llm, model="claude-haiku-5-5")
+    assert len(plain) == 2  # asked once more, not for ever
+
+
+async def test_a_cut_off_or_refused_answer_is_not_asked_for_again(claude: Any) -> None:
+    for stop in ("max_tokens", "refusal"):
+        llm = AnthropicClient()
+        plain, _ = recorded(llm, message(stop=stop))
+        with pytest.raises(LLMError):
+            await ask(llm, model="claude-haiku-5-5")
+        assert len(plain) == 1
 
 
 def test_a_page_picture_over_claudes_limit_is_sent_as_jpeg() -> None:

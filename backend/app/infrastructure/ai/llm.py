@@ -211,6 +211,11 @@ CLAUDE_IMAGE_LIMIT = 5 * 1024 * 1024
 CLAUDE_FALLBACK_MODELS = ("claude-opus-5", "claude-sonnet-5-5", "claude-fable-5")
 CLAUDE_FALLBACK_BETA = "server-side-fallback-2026-07-01"
 CLAUDE_MAX_TOKENS = 16_000  # thinking included; answers here are a few thousand at most
+# Claude 5.6 can end a call without ever fitting the answer to the shape. The call succeeds
+# and is charged, but what it wrote (nothing, half an answer, or one that looks whole) must
+# not be used. Asked again it often fits; if not, the shape has no place for this answer.
+CLAUDE_MISFIT = "schema_enforcement_failed"
+CLAUDE_TRIES = 2
 
 
 # Claude compiles an answer shape with at most this many fields that are "X or null" (OpenAI
@@ -371,13 +376,20 @@ class AnthropicClient:
             "output_config": output_config,
         }
         started = time.perf_counter()
-        response: Any
-        if model.startswith(CLAUDE_FALLBACK_MODELS):
-            response = await self._client.beta.messages.create(
-                **request, betas=[CLAUDE_FALLBACK_BETA], fallbacks="default"
-            )
-        else:
-            response = await self._client.messages.create(**request)
+        responses: list[Any] = []  # every one is charged, also those thrown away
+        while not responses or responses[-1].stop_reason == CLAUDE_MISFIT:
+            if len(responses) == CLAUDE_TRIES:
+                raise LLMError(f"the answer did not fit the shape of {schema_name}")
+            if responses:
+                log.warning("llm call %s: the answer did not fit its shape, again", schema_name)
+            if model.startswith(CLAUDE_FALLBACK_MODELS):
+                response = await self._client.beta.messages.create(
+                    **request, betas=[CLAUDE_FALLBACK_BETA], fallbacks="default"
+                )
+            else:
+                response = await self._client.messages.create(**request)
+            responses.append(response)
+        response = responses[-1]
 
         if response.stop_reason == "refusal":
             details = getattr(response, "stop_details", None)
@@ -397,19 +409,19 @@ class AnthropicClient:
         for path, stand_in in changed:
             _nulls_back(data, path, stand_in)
 
-        usage = response.usage
-        cache_read = usage.cache_read_input_tokens or 0
-        cache_write = usage.cache_creation_input_tokens or 0
-        details = getattr(usage, "output_tokens_details", None)
+        usages = [r.usage for r in responses]
+        cache_read = sum(u.cache_read_input_tokens or 0 for u in usages)
+        cache_write = sum(u.cache_creation_input_tokens or 0 for u in usages)
+        thinking = [getattr(u, "output_tokens_details", None) for u in usages]
         result = LLMResult(
             data=data,
             model=response.model,
             # Claude counts cached and newly cached input apart; here "input" is all of it,
             # as with OpenAI. (Writing to the cache costs 1.25x: not in the estimates.)
-            input_tokens=usage.input_tokens + cache_read + cache_write,
-            output_tokens=usage.output_tokens,
+            input_tokens=sum(u.input_tokens for u in usages) + cache_read + cache_write,
+            output_tokens=sum(u.output_tokens for u in usages),
             cached_tokens=cache_read,
-            reasoning_tokens=getattr(details, "thinking_tokens", None) or 0,
+            reasoning_tokens=sum(getattr(t, "thinking_tokens", None) or 0 for t in thinking),
         )
         log.info(
             "llm call %s model=%s in=%d (cached %d, cache write %d) out=%d (thinking %d) %.1fs",

@@ -30,6 +30,15 @@ from app.modules.evaluation.bid_check import all_pages_seen, answers_for, upload
 from app.modules.evaluation.facts import bid_facts, checklist_tender_facts
 from app.modules.tenders.facts import tender_facts
 
+# Checks that only `verify` knows, against a confirmed checklist
+SINGLE_BID_CHECKS = {"required_documents", "tender_fee", "earnest_money", "verified_experience"}
+
+
+def needs_checklist(criteria: list[Criterion]) -> bool:
+    """Were these criteria made for a checklist that is confirmed, and then checked bid by bid
+    with `verify`? The others are checked the old way, all bids together, with `evaluate`."""
+    return any(c.clause or c.check in SINGLE_BID_CHECKS for c in criteria)
+
 
 class Overall(StrEnum):
     QUALIFIED = "QUALIFIED"  # every criterion MET

@@ -16,14 +16,13 @@ from app.modules.bids.schemas import CompanyIn
 from app.modules.documents.schemas import DocumentUploaded
 from app.modules.documents.upload import store_upload
 from app.modules.jobs.service import JobQueue
-from app.modules.prechecks.check import run_precheck, tender_criteria
+from app.modules.prechecks.check import requirements_of, run_precheck
 from app.modules.prechecks.schemas import (
     BidderCriterion,
     BidderTender,
     BidderTenderDetail,
     PrecheckRead,
 )
-from app.modules.tenders.facts import tender_facts
 from app.services.audit import record_audit
 
 
@@ -120,14 +119,14 @@ async def published_tender(
     tender_id: uuid.UUID, session: AsyncSession, _user: User
 ) -> BidderTenderDetail:
     tender = await _published(session, tender_id)
-    criteria = await tender_criteria(session, tender)
-    values = tender_facts(tender)
+    asked = await requirements_of(session, tender)
+    criteria = asked.criteria
     view = [
         BidderCriterion(
             code=c.code,
             title=c.title,
             documents_needed=c.evidence_doc_types,
-            thresholds=CHECKS[c.check].thresholds(c.params, values).values
+            thresholds=CHECKS[c.check].thresholds(c.params, asked.values).values
             if c.check in CHECKS
             else {},
         )

@@ -20,9 +20,10 @@ CHECKING_CODE = {
     "pages.py": "pipelines/pages.py",
     "second_look.py": "modules/evaluation/second_look.py",
 }
-# Moved out of app/ai on 26 December 2026 without a change to what they do.
+# Since the readings of 26 December 2026 were made, the files only moved, and an answer that
+# Claude 5.6 could not fit to its shape is no longer used. No other answer is different.
 SAME_AS = {
-    "a4617e29292a968b850a985bb0a07f6a5ea221d934705ae7978606aad3733406": (
+    "4baff116827c45b6a3f085b443eede309c14662b90b970b1f26d8347063f87ef": (
         "8045811185c79b670dba021df174bc30e8f0c560e06a71e0be27556517e4dea2"
     ),
 }

@@ -33,7 +33,14 @@ from app.modules.evaluation import bid_check
 from app.modules.evaluation.facts import bid_facts
 from app.modules.evaluation.progress import bid_progress
 from app.modules.evaluation.progress_schemas import BidProgress
-from app.modules.evaluation.results import Overall, criteria_of, evaluate_bid, results_of, summarise
+from app.modules.evaluation.results import (
+    Overall,
+    criteria_of,
+    evaluate_bid,
+    needs_checklist,
+    results_of,
+    summarise,
+)
 from app.modules.evaluation.schemas import (
     AcceptAll,
     BidEvaluation,
@@ -65,7 +72,6 @@ OPEN_BID = {
     BidStatus.CLARIFICATION_REQUESTED,
     BidStatus.SHORTFALL,
 }
-SINGLE_BID_CHECKS = {"required_documents", "tender_fee", "earnest_money", "verified_experience"}
 FINAL_TO_BID = {
     Overall.QUALIFIED: BidStatus.QUALIFIED,
     Overall.DISQUALIFIED: BidStatus.DISQUALIFIED,
@@ -119,7 +125,7 @@ async def start(
     if tender.status not in STARTABLE:
         raise Conflict(f"Tender is already {tender.status.value}")
     criteria = await criteria_of(session, tender)
-    if any(c.clause or c.check in SINGLE_BID_CHECKS for c in criteria):
+    if needs_checklist(criteria):
         raise Conflict(
             "Confirm the checklist, then verify a single bidder",
         )

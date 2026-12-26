@@ -46,9 +46,10 @@ READING_CODE = {
     "pages.py": "pipelines/pages.py",
     "tender_requirements.py": "pipelines/tender_requirements.py",
 }
-# Moved out of app/ai on 26 December 2026 without a change to what they do.
+# Since the readings of 26 December 2026 were made, the files only moved, and an answer that
+# Claude 5.6 could not fit to its shape is no longer used. No other answer is different.
 SAME_AS = {
-    "7cdb98f3f18df2a3c5daaf03633c046f5c4a67a6903498c65c1c45e611b262b8": (
+    "5a087a3aed6b0a5d6ad9c647f29c2f88decb487e4f6d414b9bdaef3cadc33720": (
         "74a03f12b29c9cd5fc2f145de188ccbaca3ad605428a93d8b55a2c09d96cb781"
     ),
 }
