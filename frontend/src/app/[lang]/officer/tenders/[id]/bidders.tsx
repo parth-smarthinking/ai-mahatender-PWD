@@ -3,7 +3,7 @@ import Link from "next/link";
 
 import { AddBidForm } from "@/components/add-bid-form";
 import { BidderList } from "@/components/bidder-list";
-import { ReportCard } from "@/components/reports/report-card";
+import { ReportCard } from "@/features/reports/components/report-card";
 import { type Tone } from "@/components/status-badge";
 import { TenderHeader } from "@/components/tender-header";
 import { Button } from "@/components/ui/button";

@@ -17,15 +17,15 @@ import pytest
 from pydantic import ValidationError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.ai.doc_types import extraction_schema, load_document_types, value_schema
-from app.ai.extract import extract_document
-from app.ai.llm import FakeLLM, Image, Text
-from app.ai.pages import read_pages
 from app.core.config import Settings
-from app.jobs.runner import run_job
+from app.criteria.doc_types import extraction_schema, load_document_types, value_schema
+from app.infrastructure.ai.llm import FakeLLM, Image, Text
+from app.infrastructure.storage.s3 import Storage
 from app.models import Document, DocumentStatus, Job, JobStatus, Tender, UserRole
-from app.services.jobs import new_job
-from app.services.storage import Storage
+from app.modules.jobs.service import new_job
+from app.pipelines.extract import extract_document
+from app.pipelines.pages import read_pages
+from app.workers.runner import run_job
 from tests.conftest import RecordingQueue
 from tests.helpers import NIT_PDF, SAMPLE_TENDER, SCANNED_LICENCE, auth, make_department, make_user
 

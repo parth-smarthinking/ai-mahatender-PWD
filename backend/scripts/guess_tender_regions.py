@@ -13,13 +13,13 @@ import json
 
 from sqlalchemy import select
 
-from app.ai.pages import read_pages
 from app.core import db
+from app.infrastructure.storage.s3 import get_storage
 from app.models import Document, Tender
+from app.modules.documents.validation import PDF
+from app.modules.tenders.regions import guess_region
+from app.pipelines.pages import read_pages
 from app.services.audit import record_audit
-from app.services.regions import guess_region
-from app.services.storage import get_storage
-from app.services.uploads import PDF
 
 PAGES = 3  # the place of work is on the first pages
 

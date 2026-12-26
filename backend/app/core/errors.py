@@ -7,7 +7,28 @@ from fastapi import FastAPI, Request, status
 from fastapi.responses import JSONResponse
 from sqlalchemy.exc import DataError, OperationalError
 
+from app.core import problems
+
 logger = logging.getLogger(__name__)
+
+
+STATUS: dict[type[problems.Problem], int] = {
+    problems.BadRequest: status.HTTP_400_BAD_REQUEST,
+    problems.Forbidden: status.HTTP_403_FORBIDDEN,
+    problems.NotFound: status.HTTP_404_NOT_FOUND,
+    problems.Conflict: status.HTTP_409_CONFLICT,
+    problems.TooLarge: status.HTTP_413_CONTENT_TOO_LARGE,
+    problems.UnsupportedFile: status.HTTP_415_UNSUPPORTED_MEDIA_TYPE,
+    problems.Invalid: status.HTTP_422_UNPROCESSABLE_CONTENT,
+    problems.BadGateway: status.HTTP_502_BAD_GATEWAY,
+    problems.Unavailable: status.HTTP_503_SERVICE_UNAVAILABLE,
+}
+
+
+async def _refused(request: Request, exc: Exception) -> JSONResponse:
+    """A feature said no (app/core/problems.py): the same answer as an HTTPException gives."""
+    assert isinstance(exc, problems.Problem)
+    return JSONResponse({"detail": exc.detail}, STATUS[type(exc)])
 
 
 async def _bad_value(request: Request, exc: Exception) -> JSONResponse:
@@ -30,6 +51,7 @@ async def _unavailable(request: Request, exc: Exception) -> JSONResponse:
 
 
 def add_error_handlers(app: FastAPI) -> None:
+    app.add_exception_handler(problems.Problem, _refused)
     app.add_exception_handler(DataError, _bad_value)
     app.add_exception_handler(OperationalError, _unavailable)
     app.add_exception_handler(ConnectionRefusedError, _unavailable)  # PostgreSQL is down

@@ -10,12 +10,12 @@ import pytest
 from reportlab.lib.styles import ParagraphStyle
 from reportlab.pdfbase.ttfonts import ShapedStr
 
-from app.ai.pages import read_pages
+from app.infrastructure.pdf import fonts
+from app.infrastructure.pdf.fonts import NotPrintable, paragraph
 from app.models import BidStatus
-from app.reports import fonts
-from app.reports.fonts import NotPrintable, paragraph
-from app.reports.technical import NOT_QUALIFIED, QUALIFIED, ReportBid, ReportData, Signatory
-from app.reports.technical_pdf import render
+from app.modules.reports.technical import NOT_QUALIFIED, QUALIFIED, ReportBid, ReportData, Signatory
+from app.modules.reports.technical_pdf import render
+from app.pipelines.pages import read_pages
 
 needs_font = pytest.mark.skipif(
     not fonts.marathi_font(), reason="the Marathi font is only in the image (Dockerfile)"

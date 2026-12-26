@@ -13,14 +13,14 @@ import olefile
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.ai.llm import FakeLLM
-from app.ai.tender_intake import amount_from_words, read_tender_details
+from app.infrastructure.ai.llm import FakeLLM
 from app.models import UserRole
-from app.tender_docs.generate import PREVIEW_WATERMARK, generate
-from app.tender_docs.pdf_fill import pdf_text
-from app.tender_docs.template import load_tender_template
-from app.tender_docs.values import IST, check_values, in_words, indian
-from app.tender_docs.xls_fill import XlsFillError, fill_xls, has_macros, read_cells
+from app.modules.drafting.documents.generate import PREVIEW_WATERMARK, generate
+from app.modules.drafting.documents.pdf_fill import pdf_text
+from app.modules.drafting.documents.template import load_tender_template
+from app.modules.drafting.documents.values import IST, check_values, in_words, indian
+from app.modules.drafting.documents.xls_fill import XlsFillError, fill_xls, has_macros, read_cells
+from app.modules.drafting.intake import amount_from_words, read_tender_details
 from tests.conftest import AIBox
 from tests.helpers import auth, make_department, make_user
 
@@ -414,7 +414,7 @@ async def test_form_in_steps_without_ai(api: httpx.AsyncClient, officer: dict[st
 
 
 def test_steps_must_cover_every_field_once() -> None:
-    from app.tender_docs.template import _steps
+    from app.modules.drafting.documents.template import _steps
 
     names = ["a", "b", "c"]
     assert _steps({}, names, "t")[0].fields == names

@@ -3,8 +3,8 @@
     python -m app.correct_amounts            shows what would change
     python -m app.correct_amounts --apply    saves it
 
-New files are corrected while they are read (app/services/amounts.py). Each change is in the
-audit log, and a bidder whose amount changed must be verified again.
+New files are corrected as they are read. Each change is written to the audit log, and a bid
+whose amount changed must be verified again.
 """
 
 import argparse
@@ -15,7 +15,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.db import dispose_engine, get_session_factory
 from app.models import Bid, Document
-from app.services.amounts import CORRECTED, correct_amounts
+from app.modules.documents.amounts import CORRECTED, correct_amounts
 from app.services.audit import record_audit
 
 

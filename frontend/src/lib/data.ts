@@ -22,7 +22,7 @@ import {
 } from "@/dummy-data";
 
 import { getTenderEvaluation, type TenderEvaluation } from "./evaluation-api";
-import { getResultTenders, reportsOverview, type ReportsOverview } from "./price-evaluation";
+import { getResultTenders, reportsOverview, type ReportsOverview } from "@/features/pricing/server/price-evaluation";
 import { getTenderById, listBids, listTenders, type TenderView } from "./tenders-api";
 
 /** Quotes more than this % below the estimate are flagged (domain/criteria_template). */
@@ -87,7 +87,7 @@ export async function getReportTenders(): Promise<ReportTender[]> {
 }
 
 // ------------------------------------------------------------------ officer: Price Evaluation (LIVE)
-// A view of Technical Evaluation: see lib/price-evaluation.ts.
+// A view of Technical Evaluation: see features/pricing/server/price-evaluation.ts.
 
 export {
   bidOutcome,
@@ -99,7 +99,7 @@ export {
   type ReportsOverview,
   type ResultBidder,
   type ResultTender,
-} from "./price-evaluation";
+} from "@/features/pricing/server/price-evaluation";
 
 /** Numbers and chart data for the Reports page, from the live Price Evaluation results. */
 export async function getReportsOverview(): Promise<ReportsOverview> {

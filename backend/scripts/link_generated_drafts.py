@@ -4,7 +4,7 @@
 
 For every draft with a generated version and no tender yet: the newest version's files (the
 final ones if it is approved) become the tender's documents, exactly as a new Generate would
-do (app/services/draft_tender.py). Files are read from storage only to compute their
+do (app/modules/drafting/tender_link.py). Files are read from storage only to compute their
 fingerprints; nothing is stored again. Safe to run again: linked drafts are skipped.
 """
 
@@ -13,11 +13,11 @@ import asyncio
 from sqlalchemy import select
 
 from app.core import db
+from app.infrastructure.queue.celery_queue import CeleryJobQueue
+from app.infrastructure.storage.s3 import get_storage
 from app.models import TenderDraft, TenderDraftVersion, User
-from app.services.draft_tender import link_tender, tender_of, tender_problem
-from app.services.jobs import CeleryJobQueue
-from app.services.storage import get_storage
-from app.tender_docs.template import load_tender_template
+from app.modules.drafting.documents.template import load_tender_template
+from app.modules.drafting.tender_link import link_tender, tender_of, tender_problem
 
 
 async def main() -> None:

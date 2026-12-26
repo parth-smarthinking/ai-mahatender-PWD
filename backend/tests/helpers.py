@@ -5,8 +5,8 @@ from pathlib import Path
 import httpx
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.security import hash_password
 from app.models import Department, User, UserRole
+from app.modules.identity.security import hash_password
 
 PASSWORD = "correct-horse-battery"
 SAMPLE_TENDER = Path(__file__).resolve().parents[2] / "samples/synthetic/PWDE-2026-001"

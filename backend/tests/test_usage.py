@@ -1,4 +1,5 @@
-"""AI usage recording (app/ai/usage.py, the job runner) and its report (app/ai/usage_report.py)."""
+"""AI usage recording (app/infrastructure/ai/usage.py, the job runner) and its report
+(app/diagnostics/usage_report.py)."""
 
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
@@ -7,12 +8,12 @@ from typing import Any
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.ai.llm import Content, FakeLLM, LLMResult, Text, Transcript
-from app.ai.usage import UsageMeter, add_usage, estimate, price, step_of
-from app.ai.usage_report import add_up, collect, report
-from app.jobs.runner import run_job
+from app.diagnostics.usage_report import add_up, collect, report
+from app.infrastructure.ai.llm import Content, FakeLLM, LLMResult, Text, Transcript
+from app.infrastructure.ai.usage import UsageMeter, add_usage, estimate, price, step_of
+from app.infrastructure.storage.s3 import Storage
 from app.models import Job, JobStatus, Tender
-from app.services.storage import Storage
+from app.workers.runner import run_job
 from tests.conftest import RecordingQueue
 from tests.test_ai import B2_TURNOVER, Factory, stored, turnover_answers
 

@@ -6,10 +6,10 @@ from typing import Any
 
 from pypdf import PdfReader, PdfWriter
 
-from app.ai.find_parts import OWN_TEXT_CHARS, find_parts
-from app.ai.llm import Text
-from app.ai.match import NotedPage, checked
-from app.ai.pages import Page, read_pages
+from app.infrastructure.ai.llm import Text
+from app.modules.evaluation.match import NotedPage, checked
+from app.pipelines.find_parts import OWN_TEXT_CHARS, find_parts
+from app.pipelines.pages import Page, read_pages
 from tests.helpers import NIT_PDF, SCANNED_LICENCE
 from tests.test_skip_pages import TYPES, Labeller, picture
 

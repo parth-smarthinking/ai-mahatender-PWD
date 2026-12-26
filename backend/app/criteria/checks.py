@@ -58,7 +58,7 @@ class Check:
     params: dict[str, ParamKind]
     thresholds: Callable[[dict[str, Any], TenderFacts], Thresholds]
     default_keys: tuple[str, ...] = ()
-    # Also accepted; found by code (app/services/paper_values.py), never asked of the AI
+    # Also accepted; found by code (app/modules/checklists/paper_values.py), never asked of the AI
     by_code: dict[str, ParamKind] = field(default_factory=dict)
 
 

@@ -6,9 +6,9 @@ from typing import Any
 from PIL import Image as PILImage
 from PIL import ImageDraw, ImageFont
 
-from app.ai.find_parts import NOTHING, find_parts
-from app.ai.llm import Content, LLMError, LLMResult, Text, Transcript
-from app.ai.pages import Page, _to_png, is_blank, read_pages, set_aside
+from app.infrastructure.ai.llm import Content, LLMError, LLMResult, Text, Transcript
+from app.pipelines.find_parts import NOTHING, find_parts
+from app.pipelines.pages import Page, _to_png, is_blank, read_pages, set_aside
 from tests.helpers import SCANNED_LICENCE
 
 TYPES = {"pan_details": "PAN card", "emd_receipt": "EMD receipt"}

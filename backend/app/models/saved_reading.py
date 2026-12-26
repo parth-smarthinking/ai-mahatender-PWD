@@ -10,7 +10,7 @@ from app.models.base import Base, TimestampMixin
 
 
 class SavedReading(TimestampMixin, Base):
-    """One AI reading under its reading key (app/services/reuse.py), so that the same file
+    """One AI reading under its reading key (app/modules/documents/reuse.py), so that the same file
     uploaded again is not read again. Never what an officer answered or decided."""
 
     __tablename__ = "saved_readings"

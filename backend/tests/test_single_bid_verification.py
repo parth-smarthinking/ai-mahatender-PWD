@@ -10,9 +10,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.criteria.checks import TenderFacts
 from app.criteria.rules import BidFacts, DocFacts
 from app.criteria.verification import verify
-from app.jobs.runner import SessionFactory, run_job
+from app.infrastructure.storage.s3 import Storage
 from app.models import Criterion, JobStatus, ResultStatus, UserRole
-from app.services.storage import Storage
+from app.workers.runner import SessionFactory, run_job
 from tests.conftest import RecordingQueue
 from tests.helpers import NIT_PDF, TENDER_BODY, auth, make_department, make_user
 

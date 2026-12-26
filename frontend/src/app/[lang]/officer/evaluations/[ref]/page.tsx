@@ -3,8 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { IdTag, PageHeader } from "@/components/page-header";
-import { PricePanel } from "@/components/price/price-panel";
-import { RankedActions } from "@/components/price/ranked-actions";
+import { PricePanel } from "@/features/pricing/components/price-panel";
+import { RankedActions } from "@/features/pricing/components/ranked-actions";
 import { AiLabelPill, LevelMark, StagePill, vsEstimate } from "@/components/results/bits";
 import { Pill, StatusBadge } from "@/components/status-badge";
 import { Card, CardContent } from "@/components/ui/card";
@@ -12,7 +12,7 @@ import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import { getCurrentUser } from "@/lib/auth";
 import { getResultTender, rankBidders } from "@/lib/data";
 import { fill, formatDate, formatDateTime, formatINR, tr } from "@/lib/format";
-import { getPriceState } from "@/lib/price-api";
+import { getPriceState } from "@/features/pricing/server/queries";
 import { cn } from "@/lib/utils";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/officer/evaluations/[ref]">) {

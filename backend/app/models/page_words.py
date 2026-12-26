@@ -11,8 +11,8 @@ from app.models.base import Base
 
 
 class PageWords(Base):
-    """One page of an uploaded file as one text reader read it (app/services/page_words.py).
-    It is deleted with the file."""
+    """One page of an uploaded file as one text reader read it
+    (app/modules/documents/page_words.py). It is deleted with the file."""
 
     __tablename__ = "page_words"
 

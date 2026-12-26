@@ -13,8 +13,7 @@ from PIL import Image
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.jobs import find_signatures as job
-from app.jobs.runner import SessionFactory
+from app.infrastructure.storage.s3 import Storage
 from app.models import (
     AuditLog,
     Bid,
@@ -28,11 +27,13 @@ from app.models import (
     SignerSide,
     UserRole,
 )
-from app.services.highlights import Word
-from app.services.jobs import new_job
-from app.services.signature_review import SAME, SIMILAR, pass_on, side_of
-from app.services.signatures import Picture, find_signatures, likeness, strokes_of
-from app.services.storage import Storage
+from app.modules.documents.highlights import Word
+from app.modules.documents.jobs.follow_ups import SIGNATURES
+from app.modules.jobs.service import new_job
+from app.modules.signatures.detection import Picture, find_signatures, likeness, strokes_of
+from app.modules.signatures.jobs import find_signatures as job
+from app.modules.signatures.review import SAME, SIMILAR, pass_on, side_of
+from app.workers.runner import SessionFactory
 from tests.conftest import RecordingQueue
 from tests.helpers import auth, make_department, make_user
 from tests.test_officer_flow import Flow, officer_flow
@@ -298,7 +299,7 @@ async def test_an_officer_approves_one_and_the_same_ones_pass(
         raise ValueError("cannot draw")
 
     monkeypatch.setattr(job, "draw_page", broken)
-    failing = new_job(db_session, job.KIND, {"document_id": str(file_id)})
+    failing = new_job(db_session, SIGNATURES, {"document_id": str(file_id)})
     await db_session.commit()
     assert await flow.run(str(failing.id)) is JobStatus.FAILED
     await db_session.refresh(document)
@@ -388,5 +389,5 @@ async def test_the_search_starts_by_itself_once(
         words = new_job(db_session, "document.page_words", {"document_id": str(document.id)})
         await db_session.commit()
         assert await flow.run(str(words.id)) is JobStatus.SUCCEEDED
-    jobs = await db_session.scalars(select(Job).where(Job.kind == job.KIND))
+    jobs = await db_session.scalars(select(Job).where(Job.kind == SIGNATURES))
     assert len(list(jobs)) == 1

@@ -7,7 +7,7 @@ from typing import Any
 
 from app.criteria.money import with_rupees
 from app.criteria.rules import BidFacts, DocFacts
-from app.services.bid_check import requirements_for
+from app.modules.evaluation.bid_check import requirements_for
 from tests.test_requirement_limits import TENDER, criterion
 
 TURNOVER: dict[str, object] = {"percent_of_estimated_cost": 50, "turnover_years": 3}

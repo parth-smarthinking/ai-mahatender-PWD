@@ -3,11 +3,11 @@ of, only on the pages where they were found."""
 
 from typing import Any
 
-from app.ai.doc_types import load_document_types
-from app.ai.extract import extract_document
-from app.ai.llm import FakeLLM, Image, Text
-from app.ai.pages import Page
-from app.ai.usage import step_of
+from app.criteria.doc_types import load_document_types
+from app.infrastructure.ai.llm import FakeLLM, Image, Text
+from app.infrastructure.ai.usage import step_of
+from app.pipelines.extract import extract_document
+from app.pipelines.pages import Page
 from tests.test_skip_pages import picture
 
 TYPES = load_document_types()

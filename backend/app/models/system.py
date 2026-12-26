@@ -4,7 +4,17 @@ import uuid
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Integer, String, Text, func
+from sqlalchemy import (
+    CheckConstraint,
+    DateTime,
+    ForeignKey,
+    Index,
+    Integer,
+    String,
+    Text,
+    func,
+    text,
+)
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -16,7 +26,14 @@ class Job(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     """Slow work done in the background (OCR a file, evaluate a bid). Used from step 4."""
 
     __tablename__ = "jobs"
-    __table_args__ = (CheckConstraint("progress BETWEEN 0 AND 100", name="progress_range"),)
+    __table_args__ = (
+        CheckConstraint("progress BETWEEN 0 AND 100", name="progress_range"),
+        Index(
+            "ix_jobs_to_dispatch",
+            "next_dispatch_at",
+            postgresql_where=text("status IN ('queued', 'running')"),
+        ),
+    )
 
     kind: Mapped[str] = mapped_column(String(80), index=True)  # e.g. "document.ocr"
     status: Mapped[JobStatus] = mapped_column(
@@ -28,6 +45,12 @@ class Job(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     error: Mapped[str | None] = mapped_column(Text)
     started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Its message to the worker (app/modules/jobs/dispatch.py). The row is saved with the work
+    # it belongs to; if the job is not done by this time, its message is sent (again).
+    dispatch_attempts: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+    next_dispatch_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=text("now() + interval '30 seconds'")
+    )
 
 
 class AuditLog(UUIDPrimaryKeyMixin, Base):

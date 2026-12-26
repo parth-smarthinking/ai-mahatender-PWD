@@ -7,11 +7,11 @@ from typing import Any
 import httpx
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.ai.llm import FakeLLM
-from app.jobs.runner import SessionFactory, run_job
+from app.infrastructure.ai.llm import FakeLLM
+from app.infrastructure.storage.s3 import Storage
 from app.models import JobStatus
-from app.services.checklist_starter import combined, is_complete, notice_from_reading
-from app.services.storage import Storage
+from app.modules.checklists.starter import combined, is_complete, notice_from_reading
+from app.workers.runner import SessionFactory, run_job
 from tests.conftest import AIBox, RecordingQueue
 from tests.helpers import NIT_PDF
 from tests.test_officer_flow import Flow, officer_flow

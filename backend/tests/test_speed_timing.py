@@ -3,13 +3,13 @@
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
-from app.ai.evaluate_pipeline import _mean_usage
-from app.ai.llm import Content, LLMResult, Transcript
-from app.ai.pages import _to_png
-from app.ai.usage import UsageMeter, add_usage
-from app.jobs.speed_test import split_check
-from app.jobs.timing_report import FIND, INSPECT, READ, Timed, by_kind, report, uploads
+from app.diagnostics.evaluate_pipeline import _mean_usage
+from app.diagnostics.speed_test import split_check
+from app.diagnostics.timing_report import FIND, INSPECT, READ, Timed, by_kind, report, uploads
+from app.infrastructure.ai.llm import Content, LLMResult, Transcript
+from app.infrastructure.ai.usage import UsageMeter, add_usage
 from app.models import Document
+from app.pipelines.pages import _to_png
 
 T0 = datetime(2026, 12, 11, 10, 0, tzinfo=UTC)
 

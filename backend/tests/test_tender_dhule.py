@@ -8,12 +8,18 @@ import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import UserRole
-from app.tender_docs.generate import PREVIEW_WATERMARK, generate
-from app.tender_docs.items import parse_items, rate_words, rounded, total, total_words
-from app.tender_docs.pdf_fill import pdf_text
-from app.tender_docs.template import load_tender_template
-from app.tender_docs.values import check_values
-from app.tender_docs.xls_fill import has_macros, read_cells
+from app.modules.drafting.documents.generate import PREVIEW_WATERMARK, generate
+from app.modules.drafting.documents.items import (
+    parse_items,
+    rate_words,
+    rounded,
+    total,
+    total_words,
+)
+from app.modules.drafting.documents.pdf_fill import pdf_text
+from app.modules.drafting.documents.template import load_tender_template
+from app.modules.drafting.documents.values import check_values
+from app.modules.drafting.documents.xls_fill import has_macros, read_cells
 from tests.helpers import auth, make_department, make_user
 
 KEY = "dhule_b1_v1"

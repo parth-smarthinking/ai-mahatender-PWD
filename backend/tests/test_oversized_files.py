@@ -9,8 +9,8 @@ import pypdfium2 as pdfium
 import pytest
 from PIL import Image
 
-from app.ai import pages
-from app.jobs.inspect_document import inspect_bytes
+from app.modules.documents.jobs.inspect_document import inspect_bytes
+from app.pipelines import pages
 
 
 def one_page(width: float, height: float) -> bytes:

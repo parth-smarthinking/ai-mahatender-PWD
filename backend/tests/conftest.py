@@ -15,12 +15,12 @@ from sqlalchemy import URL, make_url
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 from sqlalchemy.pool import NullPool
 
-from app.ai.llm import LLMClient, get_bidder_llm, get_llm
 from app.core.config import get_settings
 from app.core.db import get_session
+from app.infrastructure.ai.llm import LLMClient, get_bidder_llm, get_llm
+from app.infrastructure.queue.celery_queue import get_job_queue
+from app.infrastructure.storage.s3 import Storage, get_storage
 from app.main import create_app
-from app.services.jobs import get_job_queue
-from app.services.storage import Storage, get_storage
 
 # Off by default (privacy); most tests need the fake AI to read bidder files.
 os.environ["AI_BIDDER_DOCUMENTS"] = "true"

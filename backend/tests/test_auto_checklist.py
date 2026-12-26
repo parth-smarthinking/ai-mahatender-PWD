@@ -8,11 +8,11 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.ai.pages import read_pages
-from app.jobs.runner import SessionFactory, run_job
+from app.infrastructure.storage.s3 import Storage
 from app.models import AuditLog, Criterion, Job, JobStatus
-from app.services.requirements import contested, is_unclear
-from app.services.storage import Storage
+from app.modules.checklists.requirements import contested, is_unclear
+from app.pipelines.pages import read_pages
+from app.workers.runner import SessionFactory, run_job
 from tests.conftest import AIBox, RecordingQueue
 from tests.helpers import NIT_PDF
 from tests.test_officer_flow import Flow, officer_flow

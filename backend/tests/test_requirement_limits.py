@@ -1,4 +1,5 @@
-"""The bid check tells the AI each criterion's limits for this tender (app/services/bid_check.py).
+"""The bid check tells the AI each criterion's limits for this tender
+(app/modules/evaluation/bid_check.py).
 
 Without them the AI saw only the formula ("estimated_cost * percent / 100"), guessed the
 percentage and called a bidder with enough turnover "not met" (found by make ai-eval-pipeline,
@@ -10,7 +11,7 @@ from decimal import Decimal
 
 from app.criteria.checks import TenderFacts
 from app.models import Criterion, CriterionMethod
-from app.services.bid_check import DETAIL_CHARS, limits, requirement_for
+from app.modules.evaluation.bid_check import DETAIL_CHARS, limits, requirement_for
 
 TENDER = TenderFacts(Decimal("13454500"), date(2026, 12, 15), 12)
 

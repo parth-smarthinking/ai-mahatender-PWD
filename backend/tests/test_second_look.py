@@ -1,15 +1,16 @@
-"""Before an officer is told "missing" or "doubtful", the AI looks again (app/ai/second_look.py)."""
+"""Before an officer is told "missing" or "doubtful", the AI looks again
+(app/modules/evaluation/second_look.py)."""
 
 import io
 from typing import Any, cast
 
 from PIL import Image as PILImage
 
-from app.ai.find_parts import read_empty
-from app.ai.llm import Content, Image, LLMClient, LLMError, LLMResult
-from app.ai.match import Matching, NotedPage, Requirement, checked
-from app.ai.second_look import second_look
-from app.services.requirements import ALL_PAPERS
+from app.infrastructure.ai.llm import Content, Image, LLMClient, LLMError, LLMResult
+from app.modules.checklists.requirements import ALL_PAPERS
+from app.modules.evaluation.match import Matching, NotedPage, Requirement, checked
+from app.modules.evaluation.second_look import second_look
+from app.pipelines.find_parts import read_empty
 
 NOTES = (
     "Affidavit on Rs. 100 non-judicial stamp paper 88AB 243783 of Asha Patil, director of Sample "

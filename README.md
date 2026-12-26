@@ -10,18 +10,20 @@ self-check, price analysis, reports, NIT drafting and a help desk.
 backend/            FastAPI application (Python 3.12)
   app/
     main.py         app factory, middleware, routers
-    core/           config, logging, request IDs, database engine + sessions, health checks
+    core/           config, logging, database sessions, health checks, problems.py (why a
+                    feature refuses something) and errors.py (its HTTP answer)
+    modules/        one package per feature: router.py (HTTP only), service.py (the work, its
+                    transaction, audit and jobs), schemas.py, jobs/ (its background jobs)
+      identity/ tenders/ bids/ documents/ jobs/ checklists/ evaluation/ pricing/ reports/
+      drafting/ signatures/ shortfalls/ prechecks/ dashboard/
+    pipelines/      reading documents with AI, shared by several features
+    infrastructure/ ai/ (Claude, OpenAI, fake), queue/ (Celery), storage/ (S3), ocr/, mail/, pdf/
+    workers/        job runner, the list of job kinds, dispatcher.py (lost messages)
+    criteria/       document types, criteria templates, the check catalogue and its rules
     models/         database tables (SQLAlchemy)
-    api/routes/     HTTP endpoints (health, auth, users)
-    api/deps.py     "who is calling" and role checks
-    schemas/        API request/response shapes
-    services/       shared logic: audit log, storage, upload checks, access rules, job queue
-    criteria/       criteria templates and the check catalogue (thresholds per tender)
-    ai/             AI wrapper (Claude/OpenAI/fake), page reader, schemas from YAML, extraction,
-                    speech-to-text, reading an officer's tender description
-    tender_docs/    fill approved DTP / notice / BOQ templates and check the result
-    jobs/           background job runner and job handlers (inspect, extract)
-    worker/         Celery app and tasks (the background worker process)
+    services/       access rules and the audit log, used by every feature
+    diagnostics/    AI quality tests, usage, timing and speed reports (run by hand)
+    worker/         old name of the Celery app, kept for existing start commands
     seed.py         starter data: pilot department + admin user
   migrations/       Alembic database migrations
   tests/            unit tests + database tests (use a separate <db>_test database)
@@ -100,6 +102,24 @@ unless `AI_EXTERNAL_PROVIDER_APPROVED=true`.
 
 PostgreSQL is available on **127.0.0.1:5433**.
 
+### Background jobs and recovery
+
+A job is saved in the `jobs` table together with the change it belongs to; Redis only carries
+a wake-up message. If Redis is down, or a process stops before the message is sent, nothing is
+lost: the API looks every `JOB_DISPATCH_SECONDS` (15; 0 switches it off) for jobs that are due
+and sends their message again, with growing pauses (up to an hour).
+
+- A job that is still running is left alone. One whose worker was stopped is started again, at
+  most twice.
+- A shortfall email that was cut off is never sent again by itself: it is marked failed, and
+  the officer decides with **Resend**.
+- A job older than one day is not started any more. Upload the file or press the button again.
+- If the worker must go on while the API is down, run `python -m app.workers.dispatcher` in
+  `backend/` (`--once` for a single check).
+
+Nothing is deleted on a schedule. The audit log can't be changed or deleted. AI readings of
+deleted files stay in `saved_readings`, so the same file is not paid for twice.
+
 Then open:
 
 - API docs: http://localhost:8000/docs
@@ -156,6 +176,27 @@ to one, is a new template folder, never an edit of a released one.
 | `make worker` | Run Celery locally. `WORKER_CONCURRENCY` jobs run at once (default 8). |
 | `make down` | Stop the stack (data is kept) |
 | `make samples` | Regenerate the synthetic test tender |
+
+### Checks on Windows
+
+Start Docker Desktop and run `.\backend.cmd infra` first; the tests use their own database.
+
+```powershell
+Set-Location backend
+.\.venv\Scripts\python.exe -m ruff check .
+.\.venv\Scripts\python.exe -m ruff format --check .
+.\.venv\Scripts\python.exe -m mypy app
+.\.venv\Scripts\python.exe -m pytest -q
+```
+
+The same checks run on GitHub (`.github/workflows/backend.yml`). Three tests guard the
+structure; each says in its own text what to do when it fails:
+
+| Test | Fails when |
+|---|---|
+| `test_architecture.py` | a part of the app uses one that it must not know |
+| `test_contracts.py` | an existing endpoint, field, job kind or message changes |
+| `test_code_version.py` | the AI reading code changes, so saved readings are read (and paid for) again |
 
 ## Build plan
 

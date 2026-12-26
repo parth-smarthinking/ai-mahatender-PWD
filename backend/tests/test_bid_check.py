@@ -11,17 +11,17 @@ import httpx
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.ai.boq import excel_text, read_boq
-from app.ai.llm import FakeLLM
-from app.ai.match import NotedPage, checked
-from app.ai.tender_requirements import Found, Reading, _suggest
 from app.criteria.areas import area_of
 from app.criteria.checks import TenderFacts
 from app.criteria.rules import BidFacts, DocFacts, evaluate, same_firm
 from app.criteria.verification import verify
-from app.jobs.runner import SessionFactory
+from app.infrastructure.ai.llm import FakeLLM
+from app.infrastructure.storage.s3 import Storage
 from app.models import Bid, Criterion, CriterionMethod, Document, JobStatus, ResultStatus
-from app.services.storage import Storage
+from app.modules.evaluation.match import NotedPage, checked
+from app.pipelines.boq import excel_text, read_boq
+from app.pipelines.tender_requirements import Found, Reading, _suggest
+from app.workers.runner import SessionFactory
 from tests.conftest import AIBox, RecordingQueue
 from tests.test_document_parts import upload
 from tests.test_officer_flow import officer_flow

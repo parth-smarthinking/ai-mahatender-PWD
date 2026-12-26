@@ -15,12 +15,13 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 from sqlalchemy.pool import NullPool
 
-from app.ai.llm import FakeLLM
-from app.jobs.inspect_document import inspect_bytes
-from app.jobs.runner import CUT_OFF, MAX_RESTARTS, RESTARTS, _lock_key, run_job
+from app.infrastructure.ai.llm import FakeLLM
+from app.infrastructure.storage.s3 import Storage
 from app.models import Document, DocumentStatus, Job, JobStatus, Tender
-from app.services.jobs import new_job, unfinished_jobs
-from app.services.storage import Storage
+from app.modules.documents.jobs.inspect_document import inspect_bytes
+from app.modules.jobs.locks import lock_key
+from app.modules.jobs.service import new_job, unfinished_jobs
+from app.workers.runner import CUT_OFF, MAX_RESTARTS, RESTARTS, run_job
 from tests.conftest import RecordingQueue
 from tests.helpers import NIT_PDF, SCANNED_LICENCE, make_department
 
@@ -162,7 +163,7 @@ async def test_a_job_that_another_process_does_is_left_alone(
     await db_session.commit()
     engine = create_async_engine(test_database_url, poolclass=NullPool)
     async with engine.connect() as other:
-        await other.execute(select(func.pg_advisory_xact_lock(_lock_key(job.id))))
+        await other.execute(select(func.pg_advisory_xact_lock(lock_key(job.id))))
         assert (
             await run_job(job.id, session_factory, test_storage, RecordingQueue())
             is JobStatus.RUNNING

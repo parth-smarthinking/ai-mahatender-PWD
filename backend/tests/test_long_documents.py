@@ -9,13 +9,13 @@ import httpx
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.ai.doc_types import load_document_types
-from app.ai.llm import FakeLLM
-from app.ai.pages import choose_pages, page_texts, read_pages
 from app.core.config import get_settings
-from app.jobs.runner import SessionFactory
+from app.criteria.doc_types import load_document_types
+from app.infrastructure.ai.llm import FakeLLM
+from app.infrastructure.storage.s3 import Storage
 from app.models import Document, JobStatus
-from app.services.storage import Storage
+from app.pipelines.pages import choose_pages, page_texts, read_pages
+from app.workers.runner import SessionFactory
 from tests.conftest import AIBox, RecordingQueue
 from tests.test_document_parts import merged_pdf, part, upload
 from tests.test_officer_flow import officer_flow

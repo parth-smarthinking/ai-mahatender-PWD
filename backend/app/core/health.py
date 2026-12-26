@@ -5,14 +5,13 @@ import time
 from collections.abc import Awaitable, Callable
 from typing import Literal
 
-import boto3
-from botocore.config import Config as BotoConfig
 from pydantic import BaseModel
 from redis.asyncio import Redis
 from sqlalchemy import text
 
 from app.core.config import get_settings
 from app.core.db import get_engine
+from app.infrastructure.storage.s3 import head_bucket
 
 
 class ComponentHealth(BaseModel):
@@ -58,22 +57,9 @@ async def check_redis() -> ComponentHealth:
     return await _timed(run)
 
 
-def _head_bucket() -> None:
-    s = get_settings()
-    client = boto3.client(
-        "s3",
-        endpoint_url=s.s3_endpoint_url,
-        aws_access_key_id=s.s3_access_key,
-        aws_secret_access_key=s.s3_secret_key.get_secret_value(),
-        region_name=s.s3_region,
-        config=BotoConfig(connect_timeout=2, read_timeout=2, retries={"max_attempts": 1}),
-    )
-    client.head_bucket(Bucket=s.s3_bucket)  # checks credentials AND that the bucket exists
-
-
 async def check_storage() -> ComponentHealth:
     async def run() -> None:
-        await asyncio.to_thread(_head_bucket)  # boto3 is blocking; keep it off the event loop
+        await asyncio.to_thread(head_bucket)  # boto3 is blocking; keep it off the event loop
 
     return await _timed(run)
 

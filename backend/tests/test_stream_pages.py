@@ -12,10 +12,10 @@ from typing import Any
 import pytest
 from pypdf import PdfReader, PdfWriter
 
-from app.ai.find_parts import PAGES_PER_CALL, find_parts
-from app.ai.llm import Content, LLMResult
-from app.ai.pages import Page, read_pages, stream_pages
 from app.core.pdfium import PDFIUM_LOCK
+from app.infrastructure.ai.llm import Content, LLMResult
+from app.pipelines.find_parts import PAGES_PER_CALL, find_parts
+from app.pipelines.pages import Page, read_pages, stream_pages
 from tests.helpers import NIT_PDF, SCANNED_LICENCE
 from tests.test_batch_boundary import EDGE, PAN_ONE, TYPES, Script, pages, spans
 

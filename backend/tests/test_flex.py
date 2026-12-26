@@ -16,9 +16,9 @@ from openai import (
 from openai.types.chat import ChatCompletion
 from pydantic import SecretStr
 
-from app.ai.llm import OpenAIClient, Text, get_background_llm, get_llm
-from app.ai.usage import UsageMeter, estimate, price
 from app.core.config import get_settings
+from app.infrastructure.ai.llm import OpenAIClient, Text, get_background_llm, get_llm
+from app.infrastructure.ai.usage import UsageMeter, estimate, price
 
 REQUEST = httpx.Request("POST", "https://api.openai.com/v1/chat/completions")
 

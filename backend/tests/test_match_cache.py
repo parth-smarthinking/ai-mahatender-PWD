@@ -10,8 +10,8 @@ from typing import Any
 
 import pytest
 
-from app.ai.llm import Content, LLMError, LLMResult, Text, Transcript
-from app.ai.match import PER_CALL, NotedPage, Requirement, match_requirements
+from app.infrastructure.ai.llm import Content, LLMError, LLMResult, Text, Transcript
+from app.modules.evaluation.match import PER_CALL, NotedPage, Requirement, match_requirements
 
 NOTES = "Electrical contractor licence No. EL-4521 issued to Suryaprakash Electricals valid upto"
 PAGES = [NotedPage(f"F1-P{n}", "d1", "bid.pdf", n, f"{NOTES} 31.03.2028 page {n}") for n in (1, 2)]

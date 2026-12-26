@@ -13,15 +13,17 @@ from sqlalchemy import func, select
 from sqlalchemy.exc import DataError, OperationalError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.routes.auth import MAX_WRONG_PASSWORDS
 from app.core.errors import add_error_handlers
 from app.models import AuditLog, UserRole
-from app.schemas.criteria import ConfirmChecklist
-from app.schemas.evaluation import ConfirmAndVerify
-from app.schemas.shortfall import ShortfallCreate
-from app.schemas.tender import BidCreate, CompanyIn, DocumentPart, DocumentParts, TenderCreate
-from app.schemas.verification import ReviewedFacts
-from app.tender_docs.template import load_tender_template
+from app.modules.bids.schemas import BidCreate, CompanyIn
+from app.modules.checklists.schemas import ConfirmChecklist
+from app.modules.documents.fact_schemas import ReviewedFacts
+from app.modules.documents.schemas import DocumentPart, DocumentParts
+from app.modules.drafting.documents.template import load_tender_template
+from app.modules.evaluation.schemas import ConfirmAndVerify
+from app.modules.identity.auth_router import MAX_WRONG_PASSWORDS
+from app.modules.shortfalls.schemas import ShortfallCreate
+from app.modules.tenders.schemas import TenderCreate
 from tests.test_auth import login, make_user, token_for
 
 TENDER: dict[str, Any] = {

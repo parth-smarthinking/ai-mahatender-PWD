@@ -7,13 +7,13 @@ import httpx
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.ai.llm import FakeLLM, bidder_ai_allowed, get_bidder_llm
-from app.ai.pages import Page, is_garbled, read_pages
-from app.ai.tender_requirements import PARAMS, Source, locate, read_requirements
 from app.core.config import Settings, get_settings
-from app.jobs.runner import SessionFactory, run_job
+from app.infrastructure.ai.llm import FakeLLM, bidder_ai_allowed, get_bidder_llm
+from app.infrastructure.storage.s3 import Storage
 from app.models import Document, Job, JobStatus
-from app.services.storage import Storage
+from app.pipelines.pages import Page, is_garbled, read_pages
+from app.pipelines.tender_requirements import PARAMS, Source, locate, read_requirements
+from app.workers.runner import SessionFactory, run_job
 from tests.conftest import AIBox, RecordingQueue
 from tests.helpers import NIT_PDF
 from tests.test_officer_flow import Flow, officer_flow

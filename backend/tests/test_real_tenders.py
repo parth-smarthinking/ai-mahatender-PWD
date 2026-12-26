@@ -11,22 +11,22 @@ from typing import Any
 
 import pytest
 
-from app.ai.llm import FakeLLM, LLMError, LLMResult
-from app.ai.match import NotedPage, Requirement, checked, match_requirements
-from app.ai.pages import Page
-from app.ai.tender_details import fill_missing
-from app.ai.tender_facts import TenderFacts as PaperFacts
-from app.ai.tender_facts import read_tender_facts
-from app.ai.tender_requirements import Source, read_requirements
 from app.criteria.checks import TenderFacts
 from app.criteria.money import with_rupees, wrong_comparison
 from app.criteria.rules import BidFacts, DocFacts, Outcome, other_name
 from app.criteria.verification import IST, verify
+from app.infrastructure.ai.llm import FakeLLM, LLMError, LLMResult
 from app.models import Criterion, Document, ResultStatus, Tender
-from app.services.amounts import corrected
-from app.services.bid_check import former_names
-from app.services.checklist_starter import not_asked, starter_criteria
-from app.services.paper_values import _Page, find_values
+from app.modules.checklists.paper_values import _Page, find_values
+from app.modules.checklists.starter import not_asked, starter_criteria
+from app.modules.documents.amounts import corrected
+from app.modules.evaluation.bid_check import former_names
+from app.modules.evaluation.match import NotedPage, Requirement, checked, match_requirements
+from app.modules.tenders.tender_details import fill_missing
+from app.modules.tenders.tender_facts import TenderFacts as PaperFacts
+from app.modules.tenders.tender_facts import read_tender_facts
+from app.pipelines.pages import Page
+from app.pipelines.tender_requirements import Source, read_requirements
 
 # --- the tender's own details, worded in other ways ---------------------------------------
 

@@ -8,15 +8,15 @@ import pytest
 from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.jobs.runner import SessionFactory
+from app.infrastructure.storage.s3 import Storage
 from app.models import Document, DocumentStatus, Job, JobStatus, PageWords
-from app.schemas.progress import DocumentProgress, StepState
-from app.services import highlights
-from app.services.highlights import Word
-from app.services.jobs import new_job
-from app.services.page_words import save_words, saved_words
-from app.services.progress import percent_done
-from app.services.storage import Storage
+from app.modules.documents import highlights
+from app.modules.documents.highlights import Word
+from app.modules.documents.page_words import save_words, saved_words
+from app.modules.evaluation.progress import percent_done
+from app.modules.evaluation.progress_schemas import DocumentProgress, StepState
+from app.modules.jobs.service import new_job
+from app.workers.runner import SessionFactory
 from tests.test_document_parts import upload
 from tests.test_officer_flow import Flow, officer_flow
 

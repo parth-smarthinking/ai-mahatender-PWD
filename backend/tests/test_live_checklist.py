@@ -8,10 +8,10 @@ from typing import Any
 import httpx
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.ai.llm import FakeLLM, LLMResult
-from app.jobs.runner import SessionFactory
+from app.infrastructure.ai.llm import FakeLLM, LLMResult
+from app.infrastructure.storage.s3 import Storage
 from app.models import Document, Job, JobStatus
-from app.services.storage import Storage
+from app.workers.runner import SessionFactory
 from tests.conftest import AIBox, RecordingQueue
 from tests.test_document_parts import upload
 from tests.test_officer_flow import Flow, officer_flow

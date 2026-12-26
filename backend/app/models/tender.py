@@ -69,7 +69,7 @@ class Tender(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     # Anything NIT-specific that we don't filter on yet. Promote to a column when we do.
     details: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict, server_default="{}")
     # Uploaded by an officer, or made by "Create tender" (then draft_id says which draft;
-    # one draft = one tender). See app/services/draft_tender.py.
+    # one draft = one tender). See app/modules/drafting/tender_link.py.
     source: Mapped[TenderSource] = mapped_column(
         str_enum(TenderSource, "tender_source"),
         default=TenderSource.UPLOADED,
@@ -180,7 +180,7 @@ class Bid(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     submitted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     official_bid_id: Mapped[str | None] = mapped_column(String(100))
     verification_dirty: Mapped[bool] = mapped_column(default=False, server_default="false")
-    # The AI's comparison of the files with the checklist (app/services/bid_check.py).
+    # The AI's comparison of the files with the checklist (app/modules/evaluation/bid_check.py).
     ai_check: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
     quoted_amount: Mapped[Decimal | None] = mapped_column(Money)  # known after financial opening
 
@@ -223,7 +223,7 @@ class Document(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     precheck_id: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey("prechecks.id", ondelete="CASCADE"), index=True
     )
-    # One document inside an uploaded PDF that holds many (app/services/document_parts.py).
+    # One document inside an uploaded PDF that holds many (app/modules/documents/parts.py).
     part_of: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey("documents.id", ondelete="CASCADE"), index=True
     )

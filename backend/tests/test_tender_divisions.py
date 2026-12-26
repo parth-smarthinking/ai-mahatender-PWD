@@ -4,11 +4,11 @@ every value of the sample tender gone and every check passing."""
 
 import pytest
 
-from app.tender_docs.generate import generate
-from app.tender_docs.pdf_fill import pdf_text
-from app.tender_docs.template import list_tender_templates, load_tender_template
-from app.tender_docs.values import check_values
-from app.tender_docs.xls_fill import has_macros
+from app.modules.drafting.documents.generate import generate
+from app.modules.drafting.documents.pdf_fill import pdf_text
+from app.modules.drafting.documents.template import list_tender_templates, load_tender_template
+from app.modules.drafting.documents.values import check_values
+from app.modules.drafting.documents.xls_fill import has_macros
 from tests.test_tender_dhule import ITEMS
 
 # 32256.00 + 71627.85 + 1292160.00 = 13,96,043.85 -> 13,96,044 (see test_tender_dhule)

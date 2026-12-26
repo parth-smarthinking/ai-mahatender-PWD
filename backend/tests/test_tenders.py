@@ -10,10 +10,10 @@ import pytest
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.infrastructure.storage.s3 import Storage
 from app.models import AuditLog, Company, Document, Job, UserRole
-from app.services.document_upload import clean_filename
-from app.services.storage import Storage
-from app.services.uploads import PDF, UploadRejected, check_upload
+from app.modules.documents.upload import clean_filename
+from app.modules.documents.validation import PDF, UploadRejected, check_upload
 from tests.conftest import RecordingQueue
 from tests.helpers import NIT_PDF, TENDER_BODY, auth, make_department, make_user
 

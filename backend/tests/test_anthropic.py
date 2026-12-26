@@ -11,7 +11,8 @@ import pytest
 from PIL import Image as PILImage
 from pydantic import SecretStr
 
-from app.ai.llm import (
+from app.core.config import Settings, get_settings
+from app.infrastructure.ai.llm import (
     CLAUDE_FALLBACK_BETA,
     CLAUDE_IMAGE_LIMIT,
     AnthropicClient,
@@ -22,8 +23,7 @@ from app.ai.llm import (
     get_llm,
     make_client,
 )
-from app.ai.usage import price
-from app.core.config import Settings, get_settings
+from app.infrastructure.ai.usage import price
 
 SCHEMA = {
     "type": "object",
@@ -204,7 +204,7 @@ async def test_unusable_answers_raise_llm_error(claude: Any, answer: Any, error:
 
 
 def test_a_page_picture_over_claudes_limit_is_sent_as_jpeg() -> None:
-    from app.ai.llm import _claude_image
+    from app.infrastructure.ai.llm import _claude_image
 
     small = _claude_image(b"\x89PNG small")
     assert small["source"]["media_type"] == "image/png"
@@ -377,14 +377,15 @@ async def test_a_shape_within_the_limit_is_sent_as_it_is(claude: Any) -> None:
 def test_every_answer_shape_of_the_app_fits_claude() -> None:
     from pathlib import Path as FilePath
 
-    from app.ai import find_parts, match, tender_requirements
-    from app.ai.doc_types import extraction_schema, load_document_types
-    from app.ai.llm import CLAUDE_MAX_UNIONS, _fewer_nulls, _unions
-    from app.ai.nit_criteria import nit_schema
-    from app.ai.tender_intake import intake_schema
     from app.core.config import REPO_ROOT
+    from app.criteria.doc_types import extraction_schema, load_document_types
     from app.criteria.template import load_template
-    from app.tender_docs.template import load_tender_template
+    from app.infrastructure.ai.llm import CLAUDE_MAX_UNIONS, _fewer_nulls, _unions
+    from app.modules.drafting.documents.template import load_tender_template
+    from app.modules.drafting.intake import intake_schema
+    from app.modules.evaluation import match
+    from app.pipelines import find_parts, tender_requirements
+    from app.pipelines.nit_criteria import nit_schema
 
     types = load_document_types()
     shapes = [extraction_schema(t) for t in (types.values() if isinstance(types, dict) else types)]

@@ -1,4 +1,4 @@
-"""The end-to-end AI quality test (app/ai/evaluate_pipeline.py), run without a real AI.
+"""The end-to-end AI quality test (app/diagnostics/evaluate_pipeline.py), run without a real AI.
 
 A scripted client answers like a perfect model for bidder B1, so the whole harness (merging,
 the production pipeline, scoring, the gate) is checked offline and for free."""
@@ -8,7 +8,7 @@ from typing import Any
 
 import yaml
 
-from app.ai.evaluate_pipeline import (
+from app.diagnostics.evaluate_pipeline import (
     GoldenPart,
     combine,
     evaluate,
@@ -19,9 +19,9 @@ from app.ai.evaluate_pipeline import (
     summarise,
     verdict_kind,
 )
-from app.ai.evaluate_samples import EXPECTED
-from app.ai.find_parts import Found
-from app.ai.llm import Content, LLMResult, Text, Transcript
+from app.diagnostics.evaluate_samples import EXPECTED
+from app.infrastructure.ai.llm import Content, LLMResult, Text, Transcript
+from app.pipelines.find_parts import Found
 
 B1 = "Suryaprakash Electricals Pvt. Ltd."
 B1_TYPES = [

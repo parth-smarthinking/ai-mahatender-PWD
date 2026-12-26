@@ -12,14 +12,20 @@ from pypdf import PdfReader, PdfWriter
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.ai.llm import FakeLLM, get_llm
-from app.ai.page_rows import page_rows
-from app.ai.pages import page_texts
-from app.ai.paper_facts import PaperFacts, PaperPage, likely_kinds, paper_kinds, read_paper_facts
+from app.infrastructure.ai.llm import FakeLLM, get_llm
 from app.main import app
 from app.models import Document, Tender, UserRole
-from app.tender_docs.generate import generate
-from app.tender_docs.template import load_tender_template
+from app.modules.drafting.documents.generate import generate
+from app.modules.drafting.documents.template import load_tender_template
+from app.modules.tenders.paper_facts import (
+    PaperFacts,
+    PaperPage,
+    likely_kinds,
+    paper_kinds,
+    read_paper_facts,
+)
+from app.pipelines.page_rows import page_rows
+from app.pipelines.pages import page_texts
 from tests.helpers import NIT_PDF, auth, make_department, make_user
 from tests.test_real_tenders import CITY, HOSPITAL
 from tests.test_tender_dhule import VALUES as DHULE

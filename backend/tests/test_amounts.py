@@ -9,7 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.correct_amounts import correct_stored
 from app.models import AuditLog, Bid, Document
-from app.services.amounts import CORRECTED, correct_amounts, corrected
+from app.modules.documents.amounts import CORRECTED, correct_amounts, corrected
 from tests.test_officer_flow import SessionFactory, Storage, httpx, officer_flow
 
 QUOTE = (

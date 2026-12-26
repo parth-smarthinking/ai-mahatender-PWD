@@ -6,10 +6,10 @@ the AI is asked again, with the page before given as text."""
 from dataclasses import dataclass, field
 from typing import Any
 
-from app.ai.find_parts import OTHER, PAGES_PER_CALL, find_parts
-from app.ai.llm import Content, LLMError, LLMResult, Text, Transcript
-from app.ai.pages import Page
-from app.ai.usage import step_of
+from app.infrastructure.ai.llm import Content, LLMError, LLMResult, Text, Transcript
+from app.infrastructure.ai.usage import step_of
+from app.pipelines.find_parts import OTHER, PAGES_PER_CALL, find_parts
+from app.pipelines.pages import Page
 from tests.test_skip_pages import picture
 
 TYPES = {"work_completion_certificate": "work completion", "pan_details": "PAN card"}

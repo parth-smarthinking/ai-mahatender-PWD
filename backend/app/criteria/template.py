@@ -12,9 +12,9 @@ from typing import Any
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from app.ai.doc_types import load_document_types
 from app.core.config import get_settings
 from app.criteria.checks import CHECKS, validate_params
+from app.criteria.doc_types import load_document_types
 from app.models import CriterionMethod
 
 PREFIX = "criteria_template_"

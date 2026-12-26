@@ -31,8 +31,8 @@ import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from app.tender_docs.pdf_fill import _drop_ops
-from app.tender_docs.xls_fill import (
+from app.modules.drafting.documents.pdf_fill import _drop_ops
+from app.modules.drafting.documents.xls_fill import (
     BOF,
     EOF,
     LABELSST,

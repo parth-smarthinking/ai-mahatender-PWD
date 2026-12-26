@@ -1,14 +1,23 @@
 """Priced BOQs: reading the Excel, the totals and the ranking L1, L2, ..."""
 
 import io
+from collections.abc import AsyncIterator
 from decimal import Decimal
 from typing import Any
+from unittest.mock import AsyncMock, Mock
+from uuid import UUID
 
+import httpx
 import openpyxl
 import pytest
+from fastapi import FastAPI
+from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.price.boq_sheet import BoqError, read_priced_boq
-from app.price.sheet import rank, state, take_boq
+from app.core.db import get_session
+from app.models import Bid, BidStatus, Company, Tender, User, UserRole
+from app.modules.identity.dependencies import get_current_user
+from app.modules.pricing.boq_sheet import BoqError, read_priced_boq
+from app.modules.pricing.sheet import rank, state, take_boq
 from tests.helpers import SAMPLE_TENDER
 
 HEAD = ["Sl. No.", "Item Description", "Quantity", "Units", "Estimated Rate", "Bid Rate", "Amount"]
@@ -100,3 +109,51 @@ def test_equal_prices_share_a_rank() -> None:
         ("c", "L1 (tie)"),
         ("a", "L2"),
     ]
+
+
+async def test_price_api_returns_the_saved_ranking(app: FastAPI, client: httpx.AsyncClient) -> None:
+    officer = User(id=UUID(int=10), full_name="Test Officer", role=UserRole.ADMIN)
+    tender = Tender(id=UUID(int=11), reference_no="PWD/11", title="Test tender", details={})
+    rows = [
+        (Bid(id=UUID(int=i), status=BidStatus.QUALIFIED), Company(name=f"Bidder {i}"))
+        for i in (1, 3, 2)
+    ]
+    session = AsyncMock(spec=AsyncSession)
+    session.get.return_value = tender
+    session.scalar.return_value = None  # A legacy tender without a versioned checklist.
+    session.execute.return_value = Mock(tuples=Mock(return_value=rows))
+
+    async def test_session() -> AsyncIterator[AsyncSession]:
+        yield session
+
+    app.dependency_overrides[get_session] = test_session
+    app.dependency_overrides[get_current_user] = lambda: officer
+
+    base = f"/api/v1/tenders/{tender.id}/price"
+    for (bid, _), rate in zip(rows, (5, 3, 3), strict=True):
+        boq = book([1, "Cable", 10, "m", 90, rate, None])
+        (
+            await client.post(f"{base}/bids/{bid.id}/boq", files={"file": ("quote.xlsx", boq)})
+        ).raise_for_status()
+
+    ranked = (await client.post(f"{base}/rank")).raise_for_status().json()["ranking"]
+    assert ranked["stale"] is False
+    assert [
+        (r["bid_id"], r["rank"], r["tie"], r["label"], r["total"]) for r in ranked["order"]
+    ] == [
+        (str(UUID(int=2)), 1, True, "L1 (tie)", "30.00"),
+        (str(UUID(int=3)), 1, True, "L1 (tie)", "30.00"),
+        (str(UUID(int=1)), 2, False, "L2", "50.00"),
+    ]
+    assert (await client.get(base)).raise_for_status().json()["ranking"] == ranked
+    assert (await client.post(f"{base}/rank")).status_code == 409
+
+    comparative = (
+        await client.post(f"{base}/comparative", json={"office": "Test Office"})
+    ).raise_for_status()
+    assert comparative.content.startswith(b"PK")
+    assert "Comparative-Statement-PWD-11.xlsx" in comparative.headers["content-disposition"]
+
+    reopened = await client.post(f"{base}/reopen", json={"reason": "Review prices"})
+    assert reopened.raise_for_status().json()["ranking"] is None
+    assert (await client.get(base)).raise_for_status().json()["ranking"] is None

@@ -1,8 +1,8 @@
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.security import verify_password
 from app.models import Department, User, UserRole
+from app.modules.identity.security import verify_password
 from app.seed import ADMIN_EMAIL, seed
 
 

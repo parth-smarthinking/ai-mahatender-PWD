@@ -9,10 +9,10 @@ from PIL import Image
 from reportlab.lib.pagesizes import A4
 from reportlab.pdfgen import canvas
 
-from app.ai.pages import page_picture
 from app.core.config import get_settings
-from app.services import highlights
-from app.services.highlights import (
+from app.infrastructure.ocr.page_reader import Line, read_lines, split_line, turn_back
+from app.modules.documents import highlights
+from app.modules.documents.highlights import (
     Wanted,
     Word,
     find_facts,
@@ -25,7 +25,7 @@ from app.services.highlights import (
     text_words,
     ways_to_say,
 )
-from app.services.page_reader import Line, read_lines, split_line, turn_back
+from app.pipelines.pages import page_picture
 
 WORK = "Providing electrical installation to the Court building at Bandra"
 

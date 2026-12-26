@@ -1,17 +1,19 @@
 """The officer's three steps for one bidder: upload, confirm the checklist, see the results."""
 
 import uuid
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 import httpx
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.ai.llm import FakeLLM
-from app.jobs.runner import SessionFactory, run_job
-from app.models import Document, DocumentStatus, JobStatus, UserRole
-from app.services.storage import Storage
+from app.infrastructure.ai.llm import FakeLLM
+from app.infrastructure.storage.s3 import Storage
+from app.models import AuditLog, Document, DocumentStatus, JobStatus, Tender, UserRole
+from app.workers.runner import SessionFactory, run_job
 from tests.conftest import AIBox, RecordingQueue
-from tests.helpers import NIT_PDF, TENDER_BODY, auth, make_department, make_user
+from tests.helpers import NIT_PDF, SAMPLE_TENDER, TENDER_BODY, auth, make_department, make_user
 
 CLOSING = "2026-11-27T15:00:00+05:30"
 
@@ -175,6 +177,122 @@ async def test_upload_confirm_results(
     assert (await flow.ok("GET", f"{first}/evaluation"))["results"] == []
     overview = await flow.ok("GET", f"{flow.tender}/evaluation")
     assert [len(b["results"]) for b in overview["bids"]] == [0, 5]
+
+    price = await flow.ok("GET", f"{flow.tender}/price")
+    assert price["can_rank"] is False
+    assert "Re-verify bids" in price["rank_blocker"]
+
+    blocked = await flow.call("POST", f"{flow.tender}/price/rank")
+    assert blocked.status_code == 409
+    assert "Re-verify bids" in blocked.json()["detail"]
+
+
+async def test_ranked_bid_needs_review_after_upload(
+    api: httpx.AsyncClient,
+    db_session: AsyncSession,
+    session_factory: SessionFactory,
+    test_storage: Storage,
+) -> None:
+    flow, _ = await officer_flow(api, db_session, session_factory, test_storage)
+    await flow.upload("electrical_contractor_licence")
+    draft = await flow.ok("POST", f"{flow.tender}/criteria/prepare")
+    body = flow.items(
+        draft,
+        FEE={"required_amount": 0},
+        EMD={"required_amount": 38100, "exemption_allowed": "no"},
+    )
+    verified = await flow.ok("POST", f"{flow.bid}/evaluation/confirm", body)
+    for result in verified["results"]:
+        if result["mandatory"]:
+            await flow.ok(
+                "PUT",
+                f"{flow.bid}/evaluation/{result['criterion_id']}",
+                {"status": "MET", "note": "Officer reviewed the synthetic evidence"},
+            )
+
+    final = await flow.ok("POST", f"{flow.bid}/evaluation/finalize")
+    assert final["bid_status"] == "qualified"
+
+    bid_id = flow.bid.rsplit("/", 1)[-1]
+    boq = SAMPLE_TENDER / "bidders/B1_suryaprakash/financial/boq_quoted.xlsx"
+    uploaded = await api.post(
+        f"{flow.tender}/price/bids/{bid_id}/boq",
+        headers=flow.headers,
+        files={"file": (boq.name, boq.read_bytes())},
+    )
+    uploaded.raise_for_status()
+    ranked = await flow.ok("POST", f"{flow.tender}/price/rank")
+    assert ranked["ranking"]["stale"] is False
+    assert ranked["ranking"]["order"][0]["bid_id"] == bid_id
+
+    comparative_url = f"{flow.tender}/price/comparative"
+    report_url = f"{flow.tender}/evaluation/report"
+    office = {"office": "Test Office"}
+    report_body = {**office, "signatories": [{"role": "Officer", "name": "Test Officer"}]}
+
+    (await flow.call("POST", comparative_url, office)).raise_for_status()
+    report = await flow.call("POST", report_url, report_body)
+    assert "DRAFT-" not in report.raise_for_status().headers["content-disposition"]
+
+    await flow.upload("technical_other")
+    stale = await flow.ok("GET", f"{flow.tender}/price")
+    assert stale["ranking"]["stale"] is True
+    comparative = await flow.call("POST", comparative_url, office)
+    assert comparative.status_code == 409
+
+    report = await flow.call("POST", report_url, report_body)
+    assert "DRAFT-" in report.raise_for_status().headers["content-disposition"]
+
+    # Verified and finalised again: the same bidder qualifies, but on other papers than the
+    # ranking was made from. The ranking stays stale until the officer ranks again.
+    await flow.ok("POST", f"{flow.bid}/evaluation/run", {"documents_complete": True})
+    evaluation = await flow.ok("GET", f"{flow.bid}/evaluation")
+    for result in evaluation["results"]:
+        if result["mandatory"] and result["system_changed_since_decision"]:
+            await flow.ok(
+                "PUT",
+                f"{flow.bid}/evaluation/{result['criterion_id']}",
+                {"status": "MET", "note": "Officer reviewed the added evidence"},
+            )
+    again = await flow.ok("POST", f"{flow.bid}/evaluation/finalize")
+    assert again["bid_status"] == "qualified"
+    price = await flow.ok("GET", f"{flow.tender}/price")
+    assert price["ranking"]["order"][0]["bid_id"] == bid_id
+    assert price["ranking"]["stale"] is True
+    assert (await flow.call("POST", comparative_url, office)).status_code == 409
+
+    reopen = {"reason": "The bidder's papers were verified again"}
+    assert (await flow.ok("POST", f"{flow.tender}/price/reopen", reopen))["can_rank"] is True
+    ranked = await flow.ok("POST", f"{flow.tender}/price/rank")
+    assert ranked["ranking"]["stale"] is False
+    (await flow.call("POST", comparative_url, office)).raise_for_status()
+
+    # A ranking saved before revisions were kept: current until a bid is finalised after it.
+    tender_row = await db_session.get(Tender, uuid.UUID(flow.tender.rsplit("/", 1)[-1]))
+    assert tender_row is not None
+
+    async def saved_at(at: datetime) -> bool:
+        saved = tender_row.details["price"]
+        old = {k: v for k, v in saved["ranked"].items() if k != "technical_revision"}
+        old["at"] = at.isoformat()
+        tender_row.details = {**tender_row.details, "price": {**saved, "ranked": old}}
+        await db_session.commit()
+        return bool((await flow.ok("GET", f"{flow.tender}/price"))["ranking"]["stale"])
+
+    assert await saved_at(datetime.now(UTC) + timedelta(minutes=1)) is False
+    assert await saved_at(datetime.now(UTC) - timedelta(days=1)) is True
+
+    history = await db_session.scalars(
+        select(AuditLog.action).where(AuditLog.action.like("price.%"))
+    )
+    assert sorted(history) == [
+        "price.boq_uploaded",
+        "price.comparative_downloaded",
+        "price.comparative_downloaded",
+        "price.ranked",
+        "price.ranked",
+        "price.reopened",
+    ]
 
 
 async def test_a_file_stays_usable_when_the_ai_fails(

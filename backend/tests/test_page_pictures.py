@@ -9,11 +9,11 @@ from reportlab.lib.pagesizes import A4
 from reportlab.lib.utils import ImageReader
 from reportlab.pdfgen.canvas import Canvas
 
-from app.ai.find_parts import QUESTION, SEEN_CHARS, find_parts
-from app.ai.llm import FakeLLM, Image, LLMError, LLMResult, Text
-from app.ai.match import NotedPage, Requirement, documents_of, match_requirements
-from app.ai.pages import Page, halves, read_pages, stream_pages, turned
-from app.services.bid_check import all_pages_seen
+from app.infrastructure.ai.llm import FakeLLM, Image, LLMError, LLMResult, Text
+from app.modules.evaluation.bid_check import all_pages_seen
+from app.modules.evaluation.match import NotedPage, Requirement, documents_of, match_requirements
+from app.pipelines.find_parts import QUESTION, SEEN_CHARS, find_parts
+from app.pipelines.pages import Page, halves, read_pages, stream_pages, turned
 from tests.test_skip_pages import TYPES, Labeller, picture
 
 PDF = "application/pdf"

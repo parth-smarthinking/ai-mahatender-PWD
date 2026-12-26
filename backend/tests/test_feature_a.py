@@ -12,15 +12,15 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.ai.llm import FakeLLM
-from app.ai.nit_criteria import nit_schema, plan_criteria
-from app.ai.similar_work import judge_similar_works
 from app.criteria.checks import TenderFacts
 from app.criteria.rules import BidFacts, DocFacts, evaluate
 from app.criteria.template import load_template
-from app.jobs.runner import run_job
+from app.infrastructure.ai.llm import FakeLLM
+from app.infrastructure.storage.s3 import Storage
 from app.models import Criterion, Document, JobStatus, ResultStatus, Tender, TenderStatus
-from app.services.storage import Storage
+from app.pipelines.nit_criteria import nit_schema, plan_criteria
+from app.pipelines.similar_work import judge_similar_works
+from app.workers.runner import run_job
 from tests.conftest import AIBox, RecordingQueue
 from tests.helpers import NIT_PDF, make_department
 

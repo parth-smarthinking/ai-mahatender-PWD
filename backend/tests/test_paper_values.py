@@ -1,4 +1,5 @@
-"""The checklist's values found in the tender papers by code (app/services/paper_values.py)."""
+"""The checklist's values found in the tender papers by code
+(app/modules/checklists/paper_values.py)."""
 
 import uuid
 from decimal import Decimal
@@ -9,13 +10,13 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.ai.tender_facts import bid_end, completion_days, plausible_emd
 from app.criteria.checks import CHECKS, TenderFacts, turnover_minimum, validate_params
-from app.jobs.runner import SessionFactory
+from app.infrastructure.storage.s3 import Storage
 from app.models import AuditLog, Criterion, Document, Job, Tender
-from app.services import paper_values
-from app.services.paper_values import _Page, fill_draft, find_values
-from app.services.storage import Storage
+from app.modules.checklists import paper_values
+from app.modules.checklists.paper_values import _Page, fill_draft, find_values
+from app.modules.tenders.tender_facts import bid_end, completion_days, plausible_emd
+from app.workers.runner import SessionFactory
 from tests.conftest import AIBox, RecordingQueue
 from tests.test_auto_checklist import TWO_FEES
 from tests.test_officer_flow import officer_flow

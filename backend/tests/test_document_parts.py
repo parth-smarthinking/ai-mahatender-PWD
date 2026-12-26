@@ -10,14 +10,14 @@ from botocore.exceptions import ClientError
 from pypdf import PdfReader, PdfWriter
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.ai.doc_types import load_document_types
-from app.ai.find_parts import ranges
-from app.ai.llm import FakeLLM
-from app.ai.pages import read_pages
 from app.core.config import Settings, get_settings
-from app.jobs.runner import SessionFactory, run_job
+from app.criteria.doc_types import load_document_types
+from app.infrastructure.ai.llm import FakeLLM
+from app.infrastructure.storage.s3 import Storage
 from app.models import Document, Job, JobStatus
-from app.services.storage import Storage
+from app.pipelines.find_parts import ranges
+from app.pipelines.pages import read_pages
+from app.workers.runner import SessionFactory, run_job
 from tests.conftest import AIBox, RecordingQueue
 from tests.helpers import NIT_PDF, SAMPLE_TENDER
 from tests.test_officer_flow import Flow, officer_flow
@@ -25,7 +25,7 @@ from tests.test_officer_flow import Flow, officer_flow
 
 def _typed_pages() -> list[Any]:
     """Distinct typed pages: the NIT's, then the synthetic bidders' typed papers. No page
-    twice: an exact copy of a page is not sent to the AI (app/ai/pages.py set_aside), so a
+    twice: an exact copy of a page is not sent to the AI (app/pipelines/pages.py set_aside), so a
     repeated page would take its original's label instead of the one a test scripts."""
     pages = list(PdfReader(io.BytesIO(NIT_PDF.read_bytes())).pages)
     for path in sorted((SAMPLE_TENDER / "bidders").glob("*/*.pdf")):
@@ -38,7 +38,7 @@ TYPED_PAGES = _typed_pages()
 
 def merged_pdf(pages: int, variant: int = 0) -> bytes:
     """`variant` makes another file with the same pages: the same bytes would reuse the
-    first file's AI reading (app/services/reuse.py)."""
+    first file's AI reading (app/modules/documents/reuse.py)."""
     assert pages <= len(TYPED_PAGES)
     writer = PdfWriter()
     for page in TYPED_PAGES[:pages]:

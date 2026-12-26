@@ -2,7 +2,7 @@
 
 import re
 from datetime import UTC, datetime
-from typing import Any
+from typing import Annotated, Any
 
 from pydantic import AfterValidator, BeforeValidator
 
@@ -33,3 +33,4 @@ def _possible_year(value: datetime) -> datetime:
 
 
 PossibleYear = AfterValidator(_possible_year)
+PossibleDate = Annotated[datetime, PossibleYear]

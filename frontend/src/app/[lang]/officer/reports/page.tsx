@@ -2,14 +2,14 @@ import { ArrowRight, BadgeIndianRupee, ClipboardList, FileText, FolderOpen, Scal
 import Link from "next/link";
 
 import { IdTag, PageHeader } from "@/components/page-header";
-import { OutcomeBars, PriceStrip, ReasonBars } from "@/components/reports/charts";
+import { OutcomeBars, PriceStrip, ReasonBars } from "@/features/reports/components/charts";
 import { StagePill } from "@/components/results/bits";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import { ABNORMALLY_LOW_PCT, getReportTenders, getResultTenders } from "@/lib/data";
 import { fill, formatShortINR } from "@/lib/format";
-import { reportsOverview } from "@/lib/price-evaluation";
+import { reportsOverview } from "@/features/pricing/server/price-evaluation";
 import { cn } from "@/lib/utils";
 
 export async function generateMetadata() {

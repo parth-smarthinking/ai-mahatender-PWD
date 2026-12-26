@@ -10,8 +10,8 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import Settings
-from app.core.security import create_access_token, hash_password
 from app.models import AuditLog, Department, User, UserRole
+from app.modules.identity.security import create_access_token, hash_password
 
 PASSWORD = "correct-horse-battery"
 

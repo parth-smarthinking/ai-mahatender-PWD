@@ -7,7 +7,7 @@ The golden rule of this file: a fact that is missing, unreadable, or read with l
 confidence never becomes a guess. `read()` stops the check with UNCLEAR instead, so a bad
 scan leads to a clarification request, not to a wrong disqualification.
 
-"Is this similar work?" comes from the AI (app/ai/similar_work.py) when it has judged the
+"Is this similar work?" comes from the AI (app/pipelines/similar_work.py) when it has judged the
 certificate against this tender's definition, with its reason kept as evidence. Without it
 (AI off or failed) a keyword rule is used: the work's name mentions electrification.
 """
@@ -41,7 +41,7 @@ class DocFacts:
     doc_type: str | None
     fields: dict[str, dict[str, Any]]  # from document.extracted["fields"]
     read: bool  # False: the AI hasn't read it (AI disabled, failed, or still running)
-    # AI's "is this similar work?" answer for work certificates (app/ai/similar_work.py):
+    # AI's "is this similar work?" answer for work certificates (app/pipelines/similar_work.py):
     # {similar, confidence, reason, definition, model}. None = not asked.
     similar_work: dict[str, Any] | None = None
 

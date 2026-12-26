@@ -46,6 +46,8 @@ class Settings(BaseSettings):
     # Redis (job queue, cache)
     redis_url: str = "redis://localhost:6379/0"
     worker_concurrency: int = 8
+    # How often the API looks for jobs whose message was lost; 0: never
+    job_dispatch_seconds: float = 15
 
     # Object storage (any S3-compatible server: SeaweedFS locally, govt cloud in production)
     s3_endpoint_url: str = "http://localhost:8333"

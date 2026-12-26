@@ -1,4 +1,4 @@
-"""A deleted file that is uploaded again is not read again (app/services/reuse.py)."""
+"""A deleted file that is uploaded again is not read again (app/modules/documents/reuse.py)."""
 
 import uuid
 from typing import Any
@@ -7,11 +7,11 @@ import httpx
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.ai.llm import FakeLLM
-from app.jobs.runner import SessionFactory
+from app.infrastructure.ai.llm import FakeLLM
+from app.infrastructure.storage.s3 import Storage
 from app.models import Document, JobStatus, SavedReading
-from app.services.reuse import KEY, REUSED, SAVED, extraction_key
-from app.services.storage import Storage
+from app.modules.documents.reuse import KEY, REUSED, SAVED, extraction_key
+from app.workers.runner import SessionFactory
 from tests.conftest import AIBox, RecordingQueue
 from tests.test_bid_check import reading
 from tests.test_document_parts import identify, labels, upload

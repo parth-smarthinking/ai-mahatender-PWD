@@ -10,9 +10,9 @@ A tender you may not see answers 404, not 403: we don't even confirm that it exi
 
 import uuid
 
-from fastapi import HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.problems import NotFound
 from app.models import Bid, Document, Tender, User, UserRole
 
 
@@ -20,8 +20,8 @@ def can_access_department(user: User, department_id: uuid.UUID) -> bool:
     return user.role is UserRole.ADMIN or user.department_id == department_id
 
 
-def _not_found(what: str) -> HTTPException:
-    return HTTPException(status.HTTP_404_NOT_FOUND, f"{what} not found")
+def _not_found(what: str) -> NotFound:
+    return NotFound(f"{what} not found")
 
 
 async def get_tender_for(session: AsyncSession, user: User, tender_id: uuid.UUID) -> Tender:

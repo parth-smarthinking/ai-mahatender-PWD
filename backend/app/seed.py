@@ -14,8 +14,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
 from app.core.db import dispose_engine, get_session_factory
-from app.core.security import hash_password
 from app.models import Department, User, UserRole
+from app.modules.identity.security import hash_password
 
 log = logging.getLogger(__name__)
 

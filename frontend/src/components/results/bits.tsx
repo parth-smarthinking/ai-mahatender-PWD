@@ -1,7 +1,7 @@
 import { CircleAlert, CircleCheck, CircleDot, ShieldCheck, TriangleAlert } from "lucide-react";
 
 import type { Locale } from "@/i18n/config";
-import type { AiLabel, AiNote, Level, ResultStage } from "@/lib/price-evaluation";
+import type { AiLabel, AiNote, Level, ResultStage } from "@/features/pricing/server/price-evaluation";
 import { fill, tr } from "@/lib/format";
 import { cn } from "@/lib/utils";
 

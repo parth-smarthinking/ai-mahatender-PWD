@@ -24,7 +24,7 @@ dependencies = [
     "anthropic>=2.20",
     "pypdfium2>=4.30",
     "pillow>=10.4",
-    "rapidocr>=3.10,<4",  # reads scans Tesseract can't (app/services/page_reader.py)
+    "rapidocr>=3.10,<4",  # reads scans Tesseract can't (app/infrastructure/ocr/page_reader.py)
     "onnxruntime>=1.20",  # runs its models
     "numpy>=2.0",
     "pyyaml>=6.0",
@@ -75,5 +75,5 @@ ignore_missing_imports = true
 
 [[tool.mypy.overrides]]
 # Celery's @task decorator has no type hints
-module = ["app.worker.*"]
+module = ["app.infrastructure.queue.tasks"]
 disallow_untyped_decorators = false

@@ -12,9 +12,9 @@ from app.models.enums import SignatureStatus, SignerSide, str_enum
 
 
 class BidSignature(UUIDPrimaryKeyMixin, TimestampMixin, Base):
-    """Found by app/jobs/find_signatures.py; deleted with its file. An officer's decision has
-    `decided_at`. `matched_id` without it: decided like that other signature, because the two
-    look almost the same (app/services/signature_review.py)."""
+    """Found by app/modules/signatures/jobs/find_signatures.py; deleted with its file. An
+    officer's decision has `decided_at`. `matched_id` without it: decided like that
+    other signature, because the two look almost the same (app/modules/signatures/review.py)."""
 
     __tablename__ = "bid_signatures"
 

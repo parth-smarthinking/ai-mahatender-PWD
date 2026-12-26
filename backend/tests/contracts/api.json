@@ -1,0 +1,10189 @@
+{
+ "paths": {
+  "/api/v1/auth/login": {
+   "post": {
+    "operationId": "login_api_v1_auth_login_post",
+    "requestBody": {
+     "content": {
+      "application/x-www-form-urlencoded": {
+       "schema": {
+        "$ref": "#/components/schemas/Body_login_api_v1_auth_login_post"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Token"
+        }
+       }
+      }
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "tags": [
+     "auth"
+    ]
+   }
+  },
+  "/api/v1/auth/me": {
+   "get": {
+    "operationId": "me_api_v1_auth_me_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MeRead"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "tags": [
+     "auth"
+    ]
+   }
+  },
+  "/api/v1/bidder/company": {
+   "get": {
+    "operationId": "my_company_api_v1_bidder_company_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CompanyRead"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "tags": [
+     "bidder"
+    ]
+   },
+   "post": {
+    "operationId": "register_company_api_v1_bidder_company_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CompanyIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CompanyRead"
+        }
+       }
+      }
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "tags": [
+     "bidder"
+    ]
+   }
+  },
+  "/api/v1/bidder/prechecks": {
+   "get": {
+    "operationId": "my_prechecks_api_v1_bidder_prechecks_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/PrecheckRead"
+         },
+         "type": "array"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "tags": [
+     "bidder"
+    ]
+   }
+  },
+  "/api/v1/bidder/prechecks/{precheck_id}": {
+   "get": {
+    "operationId": "get_precheck_api_v1_bidder_prechecks__precheck_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "precheck_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PrecheckRead"
+        }
+       }
+      }
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "tags": [
+     "bidder"
+    ]
+   }
+  },
+  "/api/v1/bidder/prechecks/{precheck_id}/documents": {
+   "post": {
+    "operationId": "upload_precheck_document_api_v1_bidder_prechecks__precheck_id__documents_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "precheck_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "$ref": "#/components/schemas/Body_upload_precheck_document_api_v1_bidder_prechecks__precheck_id__documents_post"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DocumentUploaded"
+        }
+       }
+      }
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "tags": [
+     "bidder"
+    ]
+   }
+  },
+  "/api/v1/bidder/prechecks/{precheck_id}/documents/{document_id}": {
+   "delete": {
+    "operationId": "delete_precheck_document_api_v1_bidder_prechecks__precheck_id__documents__document_id__delete",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "precheck_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "document_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "204": {},
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "tags": [
+     "bidder"
+    ]
+   }
+  },
+  "/api/v1/bidder/prechecks/{precheck_id}/run": {
+   "post": {
+    "operationId": "run_api_v1_bidder_prechecks__precheck_id__run_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "precheck_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PrecheckRead"
+        }
+       }
+      }
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "tags": [
+     "bidder"
+    ]
+   }
+  },
+  "/api/v1/bidder/tenders": {
+   "get": {
+    "operationId": "published_tenders_api_v1_bidder_tenders_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "work_category",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/BidderTender"
+         },
+         "type": "array"
+        }
+       }
+      }
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "tags": [
+     "bidder"
+    ]
+   }
+  },
+  "/api/v1/bidder/tenders/{tender_id}": {
+   "get": {
+    "operationId": "published_tender_api_v1_bidder_tenders__tender_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "tender_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BidderTenderDetail"
+        }
+       }
+      }
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "tags": [
+     "bidder"
+    ]
+   }
+  },
+  "/api/v1/bidder/tenders/{tender_id}/prechecks": {
+   "post": {
+    "operationId": "start_precheck_api_v1_bidder_tenders__tender_id__prechecks_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "tender_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PrecheckRead"
+        }
+       }
+      }
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "tags": [
+     "bidder"
+    ]
+   }
+  },
+  "/api/v1/criteria-templates": {
+   "get": {
+    "operationId": "list_templates_api_v1_criteria_templates_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/TemplateInfo"
+         },
+         "type": "array"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "tags": [
+     "criteria"
+    ]
+   }
+  },
+  "/api/v1/dashboard/attention": {
+   "get": {
+    "operationId": "dashboard_attention_api_v1_dashboard_attention_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 20,
+       "maximum": 50,
+       "minimum": 1,
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "offset",
+      "required": false,
+      "schema": {
+       "default": 0,
+       "maximum": 1000000,
+       "minimum": 0,
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AttentionPage"
+        }
+       }
+      }
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "tags": [
+     "dashboard"
+    ]
+   }
+  },
+  "/api/v1/dashboard/summary": {
+   "get": {
+    "operationId": "dashboard_summary_api_v1_dashboard_summary_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Summary"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "tags": [
+     "dashboard"
+    ]
+   }
+  },
+  "/api/v1/dashboard/tenders": {
+   "get": {
+    "operationId": "dashboard_tenders_api_v1_dashboard_tenders_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 20,
+       "maximum": 50,
+       "minimum": 1,
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "offset",
+      "required": false,
+      "schema": {
+       "default": 0,
+       "maximum": 1000000,
+       "minimum": 0,
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "status",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "$ref": "#/components/schemas/TenderStatus"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      }
+     },
+     {
+      "in": "query",
+      "name": "region",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maxLength": 40,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      }
+     },
+     {
+      "in": "query",
+      "name": "search",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maxLength": 200,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TenderPage"
+        }
+       }
+      }
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "tags": [
+     "dashboard"
+    ]
+   }
+  },
+  "/api/v1/dashboard/tenders/{tender_id}/bids": {
+   "get": {
+    "operationId": "dashboard_bids_api_v1_dashboard_tenders__tender_id__bids_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "tender_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 50,
+       "maximum": 50,
+       "minimum": 1,
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "offset",
+      "required": false,
+      "schema": {
+       "default": 0,
+       "maximum": 1000000,
+       "minimum": 0,
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BidPage"
+        }
+       }
+      }
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "tags": [
+     "dashboard"
+    ]
+   }
+  },
+  "/api/v1/documents/{document_id}": {
+   "get": {
+    "operationId": "get_document_api_v1_documents__document_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "document_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DocumentRead"
+        }
+       }
+      }
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "tags": [
+     "documents"
+    ]
+   }
+  },
+  "/api/v1/documents/{document_id}/download": {
+   "get": {
+    "operationId": "download_document_api_v1_documents__document_id__download_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "document_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "view",
+      "required": false,
+      "schema": {
+       "default": false,
+       "type": "boolean"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "tags": [
+     "documents"
+    ]
+   }
+  },
+  "/api/v1/documents/{document_id}/find": {
+   "get": {
+    "operationId": "find_api_v1_documents__document_id__find_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "document_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "page",
+      "required": true,
+      "schema": {
+       "minimum": 1,
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "words",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "items": {
+          "maxLength": 1000,
+          "minLength": 1,
+          "type": "string"
+         },
+         "maxItems": 10,
+         "type": "array"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      }
+     },
+     {
+      "in": "query",
+      "name": "value",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "items": {
+          "maxLength": 1000,
+          "minLength": 1,
+          "type": "string"
+         },
+         "maxItems": 10,
+         "type": "array"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/HighlightRead"
+         },
+         "type": "array"
+        }
+       }
+      }
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "tags": [
+     "documents"
+    ]
+   }
+  },
+  "/api/v1/documents/{document_id}/highlights": {
+   "get": {
+    "operationId": "highlights_api_v1_documents__document_id__highlights_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "document_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/HighlightRead"
+         },
+         "type": "array"
+        }
+       }
+      }
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "tags": [
+     "documents"
+    ]
+   }
+  },
+  "/api/v1/documents/{document_id}/pages/{number}": {
+   "get": {
+    "operationId": "view_page_api_v1_documents__document_id__pages__number__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "document_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "number",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "tags": [
+     "documents"
+    ]
+   }
+  },
+  "/api/v1/jobs/{job_id}": {
+   "get": {
+    "operationId": "get_job_api_v1_jobs__job_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "job_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/JobRead"
+        }
+       }
+      }
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "tags": [
+     "documents"
+    ]
+   }
+  },
+  "/api/v1/tender-drafts": {
+   "get": {
+    "operationId": "list_drafts_api_v1_tender_drafts_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/DraftRead"
+         },
+         "type": "array"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "tags": [
+     "create tender with AI"
+    ]
+   },
+   "post": {
+    "operationId": "create_draft_api_v1_tender_drafts_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DraftCreate"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DraftRead"
+        }
+       }
+      }
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "tags": [
+     "create tender with AI"
+    ]
+   }
+  },
+  "/api/v1/tender-drafts/templates": {
+   "get": {
+    "operationId": "templates_api_v1_tender_drafts_templates_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/TemplateRead"
+         },
+         "type": "array"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "tags": [
+     "create tender with AI"
+    ]
+   }
+  },
+  "/api/v1/tender-drafts/transcribe": {
+   "post": {
+    "operationId": "transcribe_api_v1_tender_drafts_transcribe_post",
+    "requestBody": {
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "$ref": "#/components/schemas/Body_transcribe_api_v1_tender_drafts_transcribe_post"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TranscriptRead"
+        }
+       }
+      }
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "tags": [
+     "create tender with AI"
+    ]
+   }
+  },
+  "/api/v1/tender-drafts/{draft_id}": {
+   "get": {
+    "operationId": "get_draft_api_v1_tender_drafts__draft_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "draft_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DraftRead"
+        }
+       }
+      }
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "tags": [
+     "create tender with AI"
+    ]
+   }
+  },
+  "/api/v1/tender-drafts/{draft_id}/fields": {
+   "patch": {
+    "operationId": "update_fields_api_v1_tender_drafts__draft_id__fields_patch",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "draft_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/FieldsUpdate"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DraftRead"
+        }
+       }
+      }
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "tags": [
+     "create tender with AI"
+    ]
+   }
+  },
+  "/api/v1/tender-drafts/{draft_id}/generate": {
+   "post": {
+    "operationId": "generate_documents_api_v1_tender_drafts__draft_id__generate_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "draft_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/VersionRead"
+        }
+       }
+      }
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "tags": [
+     "create tender with AI"
+    ]
+   }
+  },
+  "/api/v1/tender-drafts/{draft_id}/history": {
+   "get": {
+    "operationId": "history_api_v1_tender_drafts__draft_id__history_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "draft_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/HistoryItem"
+         },
+         "type": "array"
+        }
+       }
+      }
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "tags": [
+     "create tender with AI"
+    ]
+   }
+  },
+  "/api/v1/tender-drafts/{draft_id}/read": {
+   "post": {
+    "operationId": "read_more_api_v1_tender_drafts__draft_id__read_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "draft_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ReadText"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DraftRead"
+        }
+       }
+      }
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "tags": [
+     "create tender with AI"
+    ]
+   }
+  },
+  "/api/v1/tender-drafts/{draft_id}/versions/{number}": {
+   "get": {
+    "operationId": "get_version_api_v1_tender_drafts__draft_id__versions__number__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "draft_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "number",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/VersionRead"
+        }
+       }
+      }
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "tags": [
+     "create tender with AI"
+    ]
+   }
+  },
+  "/api/v1/tender-drafts/{draft_id}/versions/{number}/approve": {
+   "post": {
+    "operationId": "approve_api_v1_tender_drafts__draft_id__versions__number__approve_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "draft_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "number",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Approve"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/VersionRead"
+        }
+       }
+      }
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "tags": [
+     "create tender with AI"
+    ]
+   }
+  },
+  "/api/v1/tender-drafts/{draft_id}/versions/{number}/download/{doc}": {
+   "get": {
+    "operationId": "download_api_v1_tender_drafts__draft_id__versions__number__download__doc__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "draft_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "number",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "in": "path",
+      "name": "doc",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "tags": [
+     "create tender with AI"
+    ]
+   }
+  },
+  "/api/v1/tender-drafts/{draft_id}/versions/{number}/preview/{doc}": {
+   "get": {
+    "operationId": "preview_api_v1_tender_drafts__draft_id__versions__number__preview__doc__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "draft_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "number",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "in": "path",
+      "name": "doc",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "tags": [
+     "create tender with AI"
+    ]
+   }
+  },
+  "/api/v1/tenders": {
+   "get": {
+    "operationId": "list_tenders_api_v1_tenders_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "work_category",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      }
+     },
+     {
+      "in": "query",
+      "name": "status",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "$ref": "#/components/schemas/TenderStatus"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/TenderRead"
+         },
+         "type": "array"
+        }
+       }
+      }
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "tags": [
+     "tenders"
+    ]
+   },
+   "post": {
+    "operationId": "create_tender_api_v1_tenders_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/TenderCreate"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TenderRead"
+        }
+       }
+      }
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "tags": [
+     "tenders"
+    ]
+   }
+  },
+  "/api/v1/tenders/read-papers": {
+   "post": {
+    "operationId": "read_tender_papers_api_v1_tenders_read_papers_post",
+    "requestBody": {
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "$ref": "#/components/schemas/Body_read_tender_papers_api_v1_tenders_read_papers_post"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PapersRead"
+        }
+       }
+      }
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "tags": [
+     "tenders"
+    ]
+   }
+  },
+  "/api/v1/tenders/upload": {
+   "post": {
+    "operationId": "upload_tender_api_v1_tenders_upload_post",
+    "requestBody": {
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "$ref": "#/components/schemas/Body_upload_tender_api_v1_tenders_upload_post"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TenderRead"
+        }
+       }
+      }
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "tags": [
+     "tenders"
+    ]
+   }
+  },
+  "/api/v1/tenders/{tender_id}": {
+   "get": {
+    "operationId": "get_tender_api_v1_tenders__tender_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "tender_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TenderRead"
+        }
+       }
+      }
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "tags": [
+     "tenders"
+    ]
+   }
+  },
+  "/api/v1/tenders/{tender_id}/bids": {
+   "get": {
+    "operationId": "list_bids_api_v1_tenders__tender_id__bids_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "tender_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/BidRead"
+         },
+         "type": "array"
+        }
+       }
+      }
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "tags": [
+     "tenders"
+    ]
+   },
+   "post": {
+    "operationId": "create_bid_api_v1_tenders__tender_id__bids_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "tender_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/BidCreate"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BidRead"
+        }
+       }
+      }
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "tags": [
+     "tenders"
+    ]
+   }
+  },
+  "/api/v1/tenders/{tender_id}/bids/{bid_id}/documents": {
+   "post": {
+    "operationId": "upload_bid_document_api_v1_tenders__tender_id__bids__bid_id__documents_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "tender_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "bid_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "$ref": "#/components/schemas/Body_upload_bid_document_api_v1_tenders__tender_id__bids__bid_id__documents_post"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DocumentUploaded"
+        }
+       }
+      }
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "tags": [
+     "tenders"
+    ]
+   }
+  },
+  "/api/v1/tenders/{tender_id}/bids/{bid_id}/documents/{document_id}": {
+   "delete": {
+    "operationId": "delete_bid_document_api_v1_tenders__tender_id__bids__bid_id__documents__document_id__delete",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "tender_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "bid_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "document_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "204": {},
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "tags": [
+     "tenders"
+    ]
+   }
+  },
+  "/api/v1/tenders/{tender_id}/bids/{bid_id}/documents/{document_id}/facts": {
+   "put": {
+    "operationId": "review_document_api_v1_tenders__tender_id__bids__bid_id__documents__document_id__facts_put",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "tender_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "bid_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "document_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ReviewedFacts"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DocumentRead"
+        }
+       }
+      }
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "tags": [
+     "tenders"
+    ]
+   }
+  },
+  "/api/v1/tenders/{tender_id}/bids/{bid_id}/documents/{document_id}/parts": {
+   "put": {
+    "operationId": "set_document_parts_api_v1_tenders__tender_id__bids__bid_id__documents__document_id__parts_put",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "tender_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "bid_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "document_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DocumentParts"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/DocumentRead"
+         },
+         "type": "array"
+        }
+       }
+      }
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "tags": [
+     "tenders"
+    ]
+   }
+  },
+  "/api/v1/tenders/{tender_id}/bids/{bid_id}/documents/{document_id}/parts/find": {
+   "post": {
+    "operationId": "find_document_parts_api_v1_tenders__tender_id__bids__bid_id__documents__document_id__parts_find_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "tender_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "bid_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "document_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DocumentRead"
+        }
+       }
+      }
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "tags": [
+     "tenders"
+    ]
+   }
+  },
+  "/api/v1/tenders/{tender_id}/bids/{bid_id}/documents/{document_id}/type": {
+   "put": {
+    "operationId": "set_document_type_api_v1_tenders__tender_id__bids__bid_id__documents__document_id__type_put",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "tender_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "bid_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "document_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DocumentType"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DocumentRead"
+        }
+       }
+      }
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "tags": [
+     "tenders"
+    ]
+   }
+  },
+  "/api/v1/tenders/{tender_id}/bids/{bid_id}/evaluation": {
+   "get": {
+    "operationId": "bid_evaluation_api_v1_tenders__tender_id__bids__bid_id__evaluation_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "tender_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "bid_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BidEvaluation"
+        }
+       }
+      }
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "tags": [
+     "evaluation"
+    ]
+   }
+  },
+  "/api/v1/tenders/{tender_id}/bids/{bid_id}/evaluation/accept-all": {
+   "post": {
+    "operationId": "accept_all_api_v1_tenders__tender_id__bids__bid_id__evaluation_accept_all_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "tender_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "bid_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AcceptAll"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BidEvaluation"
+        }
+       }
+      }
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "tags": [
+     "evaluation"
+    ]
+   }
+  },
+  "/api/v1/tenders/{tender_id}/bids/{bid_id}/evaluation/confirm": {
+   "post": {
+    "operationId": "confirm_and_verify_api_v1_tenders__tender_id__bids__bid_id__evaluation_confirm_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "tender_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "bid_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ConfirmAndVerify"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BidEvaluation"
+        }
+       }
+      }
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "tags": [
+     "evaluation"
+    ]
+   }
+  },
+  "/api/v1/tenders/{tender_id}/bids/{bid_id}/evaluation/finalize": {
+   "post": {
+    "operationId": "finalize_api_v1_tenders__tender_id__bids__bid_id__evaluation_finalize_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "tender_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "bid_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BidEvaluation"
+        }
+       }
+      }
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "tags": [
+     "evaluation"
+    ]
+   }
+  },
+  "/api/v1/tenders/{tender_id}/bids/{bid_id}/evaluation/run": {
+   "post": {
+    "operationId": "run_verification_api_v1_tenders__tender_id__bids__bid_id__evaluation_run_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "tender_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "bid_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/VerificationRun"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BidEvaluation"
+        }
+       }
+      }
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "tags": [
+     "evaluation"
+    ]
+   }
+  },
+  "/api/v1/tenders/{tender_id}/bids/{bid_id}/evaluation/{criterion_id}": {
+   "put": {
+    "operationId": "decide_api_v1_tenders__tender_id__bids__bid_id__evaluation__criterion_id__put",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "tender_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "bid_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "criterion_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Decision"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ResultRead"
+        }
+       }
+      }
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "tags": [
+     "evaluation"
+    ]
+   }
+  },
+  "/api/v1/tenders/{tender_id}/bids/{bid_id}/official-id": {
+   "put": {
+    "operationId": "identify_bid_api_v1_tenders__tender_id__bids__bid_id__official_id_put",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "tender_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "bid_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/BidIdentification"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BidRead"
+        }
+       }
+      }
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "tags": [
+     "tenders"
+    ]
+   }
+  },
+  "/api/v1/tenders/{tender_id}/bids/{bid_id}/progress": {
+   "get": {
+    "operationId": "progress_api_v1_tenders__tender_id__bids__bid_id__progress_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "tender_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "bid_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BidProgress"
+        }
+       }
+      }
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "tags": [
+     "evaluation"
+    ]
+   }
+  },
+  "/api/v1/tenders/{tender_id}/bids/{bid_id}/shortfall": {
+   "get": {
+    "operationId": "get_shortfall_api_v1_tenders__tender_id__bids__bid_id__shortfall_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "tender_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "bid_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "anyOf": [
+          {
+           "$ref": "#/components/schemas/ShortfallRead"
+          },
+          {
+           "type": "null"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "tags": [
+     "shortfall"
+    ]
+   },
+   "post": {
+    "operationId": "raise_shortfall_api_v1_tenders__tender_id__bids__bid_id__shortfall_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "tender_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "bid_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ShortfallCreate"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ShortfallRead"
+        }
+       }
+      }
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "tags": [
+     "shortfall"
+    ]
+   }
+  },
+  "/api/v1/tenders/{tender_id}/bids/{bid_id}/shortfall/documents": {
+   "post": {
+    "operationId": "upload_remaining_api_v1_tenders__tender_id__bids__bid_id__shortfall_documents_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "tender_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "bid_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "$ref": "#/components/schemas/Body_upload_remaining_api_v1_tenders__tender_id__bids__bid_id__shortfall_documents_post"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DocumentUploaded"
+        }
+       }
+      }
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "tags": [
+     "shortfall"
+    ]
+   }
+  },
+  "/api/v1/tenders/{tender_id}/bids/{bid_id}/shortfall/items": {
+   "get": {
+    "operationId": "get_items_api_v1_tenders__tender_id__bids__bid_id__shortfall_items_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "tender_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "bid_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/SuggestedItem"
+         },
+         "type": "array"
+        }
+       }
+      }
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "tags": [
+     "shortfall"
+    ]
+   }
+  },
+  "/api/v1/tenders/{tender_id}/bids/{bid_id}/shortfall/letter": {
+   "get": {
+    "operationId": "saved_letter_api_v1_tenders__tender_id__bids__bid_id__shortfall_letter_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "tender_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "bid_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "format",
+      "required": false,
+      "schema": {
+       "default": "docx",
+       "enum": [
+        "docx",
+        "pdf"
+       ],
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {},
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "tags": [
+     "shortfall"
+    ]
+   },
+   "post": {
+    "operationId": "make_letter_api_v1_tenders__tender_id__bids__bid_id__shortfall_letter_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "tender_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "bid_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "format",
+      "required": false,
+      "schema": {
+       "default": "docx",
+       "enum": [
+        "docx",
+        "pdf"
+       ],
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ShortfallPreviewIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {},
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "tags": [
+     "shortfall"
+    ]
+   }
+  },
+  "/api/v1/tenders/{tender_id}/bids/{bid_id}/shortfall/preview": {
+   "post": {
+    "operationId": "preview_shortfall_api_v1_tenders__tender_id__bids__bid_id__shortfall_preview_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "tender_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "bid_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ShortfallPreviewIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ShortfallPreview"
+        }
+       }
+      }
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "tags": [
+     "shortfall"
+    ]
+   }
+  },
+  "/api/v1/tenders/{tender_id}/bids/{bid_id}/shortfall/resend": {
+   "post": {
+    "operationId": "resend_shortfall_api_v1_tenders__tender_id__bids__bid_id__shortfall_resend_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "tender_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "bid_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "anyOf": [
+         {
+          "$ref": "#/components/schemas/ShortfallResend"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ShortfallRead"
+        }
+       }
+      }
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "tags": [
+     "shortfall"
+    ]
+   }
+  },
+  "/api/v1/tenders/{tender_id}/bids/{bid_id}/shortfall/verify": {
+   "post": {
+    "operationId": "verify_remaining_api_v1_tenders__tender_id__bids__bid_id__shortfall_verify_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "tender_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "bid_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ShortfallRead"
+        }
+       }
+      }
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "tags": [
+     "shortfall"
+    ]
+   }
+  },
+  "/api/v1/tenders/{tender_id}/bids/{bid_id}/signatures": {
+   "get": {
+    "operationId": "list_signatures_api_v1_tenders__tender_id__bids__bid_id__signatures_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "tender_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "bid_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SignatureList"
+        }
+       }
+      }
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "tags": [
+     "signatures"
+    ]
+   }
+  },
+  "/api/v1/tenders/{tender_id}/bids/{bid_id}/signatures/find": {
+   "post": {
+    "operationId": "find_api_v1_tenders__tender_id__bids__bid_id__signatures_find_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "tender_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "bid_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SignatureList"
+        }
+       }
+      }
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "tags": [
+     "signatures"
+    ]
+   }
+  },
+  "/api/v1/tenders/{tender_id}/bids/{bid_id}/signatures/{signature_id}": {
+   "put": {
+    "operationId": "decide_api_v1_tenders__tender_id__bids__bid_id__signatures__signature_id__put",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "tender_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "bid_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "signature_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SignatureDecision"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SignatureList"
+        }
+       }
+      }
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "tags": [
+     "signatures"
+    ]
+   }
+  },
+  "/api/v1/tenders/{tender_id}/bids/{bid_id}/signatures/{signature_id}/picture": {
+   "get": {
+    "operationId": "picture_api_v1_tenders__tender_id__bids__bid_id__signatures__signature_id__picture_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "tender_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "bid_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "signature_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "tags": [
+     "signatures"
+    ]
+   }
+  },
+  "/api/v1/tenders/{tender_id}/criteria": {
+   "get": {
+    "operationId": "list_criteria_api_v1_tenders__tender_id__criteria_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "tender_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/CriterionRead"
+         },
+         "type": "array"
+        }
+       }
+      }
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "tags": [
+     "criteria"
+    ]
+   },
+   "post": {
+    "operationId": "add_criterion_api_v1_tenders__tender_id__criteria_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "tender_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CriterionCreate"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CriterionRead"
+        }
+       }
+      }
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "tags": [
+     "criteria"
+    ]
+   }
+  },
+  "/api/v1/tenders/{tender_id}/criteria/checklist": {
+   "get": {
+    "operationId": "get_checklist_api_v1_tenders__tender_id__criteria_checklist_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "tender_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "anyOf": [
+          {
+           "$ref": "#/components/schemas/ChecklistRead"
+          },
+          {
+           "type": "null"
+          }
+         ]
+        }
+       }
+      }
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "tags": [
+     "criteria"
+    ]
+   }
+  },
+  "/api/v1/tenders/{tender_id}/criteria/confirm": {
+   "post": {
+    "operationId": "confirm_checklist_api_v1_tenders__tender_id__criteria_confirm_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "tender_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "anyOf": [
+         {
+          "$ref": "#/components/schemas/ConfirmChecklist"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChecklistRead"
+        }
+       }
+      }
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "tags": [
+     "criteria"
+    ]
+   }
+  },
+  "/api/v1/tenders/{tender_id}/criteria/from-nit": {
+   "post": {
+    "operationId": "criteria_from_nit_api_v1_tenders__tender_id__criteria_from_nit_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "tender_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "document_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "format": "uuid",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      }
+     }
+    ],
+    "responses": {
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/NitReadStarted"
+        }
+       }
+      }
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "tags": [
+     "criteria"
+    ]
+   }
+  },
+  "/api/v1/tenders/{tender_id}/criteria/from-template": {
+   "post": {
+    "operationId": "apply_template_api_v1_tenders__tender_id__criteria_from_template_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "tender_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "replace",
+      "required": false,
+      "schema": {
+       "default": false,
+       "type": "boolean"
+      }
+     }
+    ],
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/CriterionRead"
+         },
+         "type": "array"
+        }
+       }
+      }
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "tags": [
+     "criteria"
+    ]
+   }
+  },
+  "/api/v1/tenders/{tender_id}/criteria/prepare": {
+   "post": {
+    "operationId": "prepare_checklist_api_v1_tenders__tender_id__criteria_prepare_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "tender_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/CriterionRead"
+         },
+         "type": "array"
+        }
+       }
+      }
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "tags": [
+     "criteria"
+    ]
+   }
+  },
+  "/api/v1/tenders/{tender_id}/criteria/{criterion_id}": {
+   "delete": {
+    "operationId": "delete_criterion_api_v1_tenders__tender_id__criteria__criterion_id__delete",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "tender_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "criterion_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "204": {},
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "tags": [
+     "criteria"
+    ]
+   },
+   "patch": {
+    "operationId": "update_criterion_api_v1_tenders__tender_id__criteria__criterion_id__patch",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "tender_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "criterion_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CriterionUpdate"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CriterionRead"
+        }
+       }
+      }
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "tags": [
+     "criteria"
+    ]
+   }
+  },
+  "/api/v1/tenders/{tender_id}/documents": {
+   "get": {
+    "operationId": "list_documents_api_v1_tenders__tender_id__documents_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "tender_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "bid_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "format": "uuid",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/DocumentRead"
+         },
+         "type": "array"
+        }
+       }
+      }
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "tags": [
+     "tenders"
+    ]
+   },
+   "post": {
+    "operationId": "upload_tender_document_api_v1_tenders__tender_id__documents_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "tender_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "$ref": "#/components/schemas/Body_upload_tender_document_api_v1_tenders__tender_id__documents_post"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DocumentUploaded"
+        }
+       }
+      }
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "tags": [
+     "tenders"
+    ]
+   }
+  },
+  "/api/v1/tenders/{tender_id}/evaluation": {
+   "get": {
+    "operationId": "tender_evaluation_api_v1_tenders__tender_id__evaluation_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "tender_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TenderEvaluation"
+        }
+       }
+      }
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "tags": [
+     "evaluation"
+    ]
+   }
+  },
+  "/api/v1/tenders/{tender_id}/evaluation/report": {
+   "post": {
+    "operationId": "make_report_api_v1_tenders__tender_id__evaluation_report_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "tender_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ReportCreate"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/pdf": {}
+      }
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "tags": [
+     "evaluation report"
+    ]
+   }
+  },
+  "/api/v1/tenders/{tender_id}/evaluation/rerun": {
+   "post": {
+    "operationId": "rerun_api_v1_tenders__tender_id__evaluation_rerun_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "tender_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TenderEvaluation"
+        }
+       }
+      }
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "tags": [
+     "evaluation"
+    ]
+   }
+  },
+  "/api/v1/tenders/{tender_id}/evaluation/start": {
+   "post": {
+    "operationId": "start_api_v1_tenders__tender_id__evaluation_start_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "tender_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TenderEvaluation"
+        }
+       }
+      }
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "tags": [
+     "evaluation"
+    ]
+   }
+  },
+  "/api/v1/tenders/{tender_id}/price": {
+   "get": {
+    "operationId": "get_price_api_v1_tenders__tender_id__price_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "tender_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PriceState"
+        }
+       }
+      }
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "tags": [
+     "price evaluation"
+    ]
+   }
+  },
+  "/api/v1/tenders/{tender_id}/price/bids/{bid_id}/boq": {
+   "delete": {
+    "operationId": "remove_boq_api_v1_tenders__tender_id__price_bids__bid_id__boq_delete",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "tender_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "bid_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PriceState"
+        }
+       }
+      }
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "tags": [
+     "price evaluation"
+    ]
+   },
+   "post": {
+    "operationId": "upload_boq_api_v1_tenders__tender_id__price_bids__bid_id__boq_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "tender_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "bid_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "$ref": "#/components/schemas/Body_upload_boq_api_v1_tenders__tender_id__price_bids__bid_id__boq_post"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PriceState"
+        }
+       }
+      }
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "tags": [
+     "price evaluation"
+    ]
+   }
+  },
+  "/api/v1/tenders/{tender_id}/price/comparative": {
+   "post": {
+    "operationId": "comparative_statement_api_v1_tenders__tender_id__price_comparative_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "tender_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ComparativeCreate"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {}
+      }
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "tags": [
+     "price evaluation"
+    ]
+   }
+  },
+  "/api/v1/tenders/{tender_id}/price/rank": {
+   "post": {
+    "operationId": "rank_bids_api_v1_tenders__tender_id__price_rank_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "tender_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PriceState"
+        }
+       }
+      }
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "tags": [
+     "price evaluation"
+    ]
+   }
+  },
+  "/api/v1/tenders/{tender_id}/price/reopen": {
+   "post": {
+    "operationId": "reopen_prices_api_v1_tenders__tender_id__price_reopen_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "tender_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PriceReopen"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PriceState"
+        }
+       }
+      }
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "tags": [
+     "price evaluation"
+    ]
+   }
+  },
+  "/api/v1/tenders/{tender_id}/publish": {
+   "post": {
+    "operationId": "publish_tender_api_v1_tenders__tender_id__publish_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "tender_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TenderRead"
+        }
+       }
+      }
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "tags": [
+     "tenders"
+    ]
+   }
+  },
+  "/api/v1/tenders/{tender_id}/region": {
+   "put": {
+    "operationId": "set_tender_region_api_v1_tenders__tender_id__region_put",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "tender_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/TenderRegion"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TenderRead"
+        }
+       }
+      }
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "tags": [
+     "tenders"
+    ]
+   }
+  },
+  "/api/v1/tenders/{tender_id}/requirements": {
+   "get": {
+    "operationId": "get_requirements_api_v1_tenders__tender_id__requirements_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "tender_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RequirementsRead"
+        }
+       }
+      }
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "tags": [
+     "criteria"
+    ]
+   }
+  },
+  "/api/v1/tenders/{tender_id}/requirements/add": {
+   "post": {
+    "operationId": "add_requirements_api_v1_tenders__tender_id__requirements_add_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "tender_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PickSuggestions"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/CriterionRead"
+         },
+         "type": "array"
+        }
+       }
+      }
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "tags": [
+     "criteria"
+    ]
+   }
+  },
+  "/api/v1/tenders/{tender_id}/requirements/read": {
+   "post": {
+    "operationId": "start_reading_api_v1_tenders__tender_id__requirements_read_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "tender_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RequirementsRead"
+        }
+       }
+      }
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "tags": [
+     "criteria"
+    ]
+   }
+  },
+  "/api/v1/users": {
+   "get": {
+    "operationId": "list_users_api_v1_users_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/UserRead"
+         },
+         "type": "array"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "tags": [
+     "users"
+    ]
+   },
+   "post": {
+    "operationId": "create_user_api_v1_users_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/UserCreate"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/UserRead"
+        }
+       }
+      }
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "tags": [
+     "users"
+    ]
+   }
+  },
+  "/api/v1/users/{user_id}": {
+   "patch": {
+    "operationId": "update_user_api_v1_users__user_id__patch",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "user_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/UserUpdate"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/UserRead"
+        }
+       }
+      }
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "tags": [
+     "users"
+    ]
+   }
+  },
+  "/health": {
+   "get": {
+    "operationId": "liveness_health_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LivenessResponse"
+        }
+       }
+      }
+     }
+    },
+    "tags": [
+     "health"
+    ]
+   }
+  },
+  "/health/ready": {
+   "get": {
+    "operationId": "readiness_health_ready_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ReadinessResponse"
+        }
+       }
+      }
+     },
+     "503": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ReadinessResponse"
+        }
+       }
+      }
+     }
+    },
+    "tags": [
+     "health"
+    ]
+   }
+  }
+ },
+ "schemas": {
+  "AICheck": {
+   "properties": {
+    "information": {
+     "additionalProperties": {
+      "additionalProperties": true,
+      "type": "object"
+     },
+     "default": {},
+     "type": "object"
+    },
+    "pages": {
+     "default": 0,
+     "type": "integer"
+    },
+    "progress": {
+     "default": 0,
+     "type": "integer"
+    },
+    "running": {
+     "default": false,
+     "type": "boolean"
+    },
+    "status": {
+     "type": "string"
+    },
+    "to_read": {
+     "default": 0,
+     "type": "integer"
+    },
+    "unread": {
+     "default": [],
+     "items": {
+      "additionalProperties": true,
+      "type": "object"
+     },
+     "type": "array"
+    }
+   },
+   "required": [
+    "status"
+   ],
+   "type": "object"
+  },
+  "AcceptAll": {
+   "properties": {
+    "note": {
+     "anyOf": [
+      {
+       "maxLength": 4000,
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    }
+   },
+   "type": "object"
+  },
+  "Approve": {
+   "properties": {
+    "confirm": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "confirm"
+   ],
+   "type": "object"
+  },
+  "AttentionItem": {
+   "properties": {
+    "bid_id": {
+     "format": "uuid",
+     "type": "string"
+    },
+    "company": {
+     "type": "string"
+    },
+    "kind": {
+     "enum": [
+      "verify_again",
+      "decide",
+      "low_price"
+     ],
+     "type": "string"
+    },
+    "percent_below": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "reference_no": {
+     "type": "string"
+    },
+    "tender_id": {
+     "format": "uuid",
+     "type": "string"
+    },
+    "undecided": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    }
+   },
+   "required": [
+    "kind",
+    "tender_id",
+    "reference_no",
+    "bid_id",
+    "company"
+   ],
+   "type": "object"
+  },
+  "AttentionPage": {
+   "properties": {
+    "items": {
+     "items": {
+      "$ref": "#/components/schemas/AttentionItem"
+     },
+     "type": "array"
+    },
+    "limit": {
+     "type": "integer"
+    },
+    "offset": {
+     "type": "integer"
+    },
+    "total": {
+     "type": "integer"
+    }
+   },
+   "required": [
+    "items",
+    "total",
+    "limit",
+    "offset"
+   ],
+   "type": "object"
+  },
+  "BidCounts": {
+   "properties": {
+    "disqualified": {
+     "default": 0,
+     "type": "integer"
+    },
+    "needs_review": {
+     "default": 0,
+     "type": "integer"
+    },
+    "pending": {
+     "default": 0,
+     "type": "integer"
+    },
+    "qualified": {
+     "default": 0,
+     "type": "integer"
+    },
+    "total": {
+     "default": 0,
+     "type": "integer"
+    },
+    "waiting": {
+     "default": 0,
+     "type": "integer"
+    }
+   },
+   "type": "object"
+  },
+  "BidCreate": {
+   "properties": {
+    "company": {
+     "$ref": "#/components/schemas/CompanyIn"
+    },
+    "official_bid_id": {
+     "anyOf": [
+      {
+       "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,99}$",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "submitted_at": {
+     "anyOf": [
+      {
+       "format": "date-time",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    }
+   },
+   "required": [
+    "company"
+   ],
+   "type": "object"
+  },
+  "BidEvaluation": {
+   "properties": {
+    "ai_check": {
+     "anyOf": [
+      {
+       "$ref": "#/components/schemas/AICheck"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "bid_id": {
+     "format": "uuid",
+     "type": "string"
+    },
+    "bid_status": {
+     "$ref": "#/components/schemas/BidStatus"
+    },
+    "bidder_ai": {
+     "default": false,
+     "type": "boolean"
+    },
+    "checklist_version": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "company": {
+     "type": "string"
+    },
+    "failing": {
+     "items": {
+      "type": "string"
+     },
+     "type": "array"
+    },
+    "official_bid_id": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "results": {
+     "items": {
+      "$ref": "#/components/schemas/ResultRead"
+     },
+     "type": "array"
+    },
+    "suggested": {
+     "$ref": "#/components/schemas/Overall"
+    },
+    "unclear": {
+     "items": {
+      "type": "string"
+     },
+     "type": "array"
+    },
+    "undecided": {
+     "items": {
+      "type": "string"
+     },
+     "type": "array"
+    },
+    "verification_dirty": {
+     "default": false,
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "bid_id",
+    "company",
+    "bid_status",
+    "suggested",
+    "failing",
+    "unclear",
+    "undecided",
+    "results"
+   ],
+   "type": "object"
+  },
+  "BidIdentification": {
+   "properties": {
+    "official_bid_id": {
+     "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,99}$",
+     "type": "string"
+    }
+   },
+   "required": [
+    "official_bid_id"
+   ],
+   "type": "object"
+  },
+  "BidOverview": {
+   "properties": {
+    "company": {
+     "type": "string"
+    },
+    "documents": {
+     "type": "integer"
+    },
+    "documents_pending": {
+     "type": "integer"
+    },
+    "id": {
+     "format": "uuid",
+     "type": "string"
+    },
+    "needs_review": {
+     "type": "boolean"
+    },
+    "official_bid_id": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "quoted_amount": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "status": {
+     "$ref": "#/components/schemas/BidStatus"
+    },
+    "undecided": {
+     "type": "integer"
+    }
+   },
+   "required": [
+    "id",
+    "company",
+    "official_bid_id",
+    "status",
+    "needs_review",
+    "undecided",
+    "documents",
+    "documents_pending",
+    "quoted_amount"
+   ],
+   "type": "object"
+  },
+  "BidPage": {
+   "properties": {
+    "items": {
+     "items": {
+      "$ref": "#/components/schemas/BidOverview"
+     },
+     "type": "array"
+    },
+    "limit": {
+     "type": "integer"
+    },
+    "offset": {
+     "type": "integer"
+    },
+    "total": {
+     "type": "integer"
+    }
+   },
+   "required": [
+    "items",
+    "total",
+    "limit",
+    "offset"
+   ],
+   "type": "object"
+  },
+  "BidProgress": {
+   "properties": {
+    "files": {
+     "items": {
+      "$ref": "#/components/schemas/FileProgress"
+     },
+     "type": "array"
+    },
+    "requirements": {
+     "items": {
+      "$ref": "#/components/schemas/RequirementProgress"
+     },
+     "type": "array"
+    },
+    "running": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "running",
+    "files",
+    "requirements"
+   ],
+   "type": "object"
+  },
+  "BidRead": {
+   "properties": {
+    "company": {
+     "$ref": "#/components/schemas/CompanyRead"
+    },
+    "id": {
+     "format": "uuid",
+     "type": "string"
+    },
+    "official_bid_id": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "quoted_amount": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "status": {
+     "$ref": "#/components/schemas/BidStatus"
+    },
+    "submitted_at": {
+     "anyOf": [
+      {
+       "format": "date-time",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "tender_id": {
+     "format": "uuid",
+     "type": "string"
+    }
+   },
+   "required": [
+    "id",
+    "tender_id",
+    "company",
+    "official_bid_id",
+    "status",
+    "submitted_at",
+    "quoted_amount"
+   ],
+   "type": "object"
+  },
+  "BidStatus": {
+   "enum": [
+    "submitted",
+    "under_evaluation",
+    "clarification_requested",
+    "shortfall",
+    "qualified",
+    "disqualified",
+    "withdrawn"
+   ],
+   "type": "string"
+  },
+  "BidderCriterion": {
+   "properties": {
+    "code": {
+     "type": "string"
+    },
+    "documents_needed": {
+     "items": {
+      "type": "string"
+     },
+     "type": "array"
+    },
+    "thresholds": {
+     "additionalProperties": true,
+     "type": "object"
+    },
+    "title": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "code",
+    "title",
+    "thresholds",
+    "documents_needed"
+   ],
+   "type": "object"
+  },
+  "BidderTender": {
+   "properties": {
+    "bid_submission_end": {
+     "anyOf": [
+      {
+       "format": "date-time",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "completion_months": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "emd_amount": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "estimated_cost": {
+     "type": "string"
+    },
+    "id": {
+     "format": "uuid",
+     "type": "string"
+    },
+    "reference_no": {
+     "type": "string"
+    },
+    "title": {
+     "type": "string"
+    },
+    "work_category": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "id",
+    "reference_no",
+    "title",
+    "work_category",
+    "estimated_cost",
+    "emd_amount",
+    "bid_submission_end",
+    "completion_months"
+   ],
+   "type": "object"
+  },
+  "BidderTenderDetail": {
+   "properties": {
+    "bid_submission_end": {
+     "anyOf": [
+      {
+       "format": "date-time",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "completion_months": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "criteria": {
+     "items": {
+      "$ref": "#/components/schemas/BidderCriterion"
+     },
+     "type": "array"
+    },
+    "criteria_source": {
+     "type": "string"
+    },
+    "emd_amount": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "estimated_cost": {
+     "type": "string"
+    },
+    "id": {
+     "format": "uuid",
+     "type": "string"
+    },
+    "reference_no": {
+     "type": "string"
+    },
+    "title": {
+     "type": "string"
+    },
+    "work_category": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "id",
+    "reference_no",
+    "title",
+    "work_category",
+    "estimated_cost",
+    "emd_amount",
+    "bid_submission_end",
+    "completion_months",
+    "criteria",
+    "criteria_source"
+   ],
+   "type": "object"
+  },
+  "Body_login_api_v1_auth_login_post": {
+   "properties": {
+    "client_id": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "client_secret": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "format": "password"
+    },
+    "grant_type": {
+     "anyOf": [
+      {
+       "pattern": "^password$",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "password": {
+     "format": "password",
+     "type": "string"
+    },
+    "scope": {
+     "default": "",
+     "type": "string"
+    },
+    "username": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "username",
+    "password"
+   ],
+   "type": "object"
+  },
+  "Body_read_tender_papers_api_v1_tenders_read_papers_post": {
+   "properties": {
+    "files": {
+     "items": {
+      "contentMediaType": "application/octet-stream",
+      "type": "string"
+     },
+     "type": "array"
+    }
+   },
+   "required": [
+    "files"
+   ],
+   "type": "object"
+  },
+  "Body_transcribe_api_v1_tender_drafts_transcribe_post": {
+   "properties": {
+    "audio": {
+     "contentMediaType": "application/octet-stream",
+     "type": "string"
+    }
+   },
+   "required": [
+    "audio"
+   ],
+   "type": "object"
+  },
+  "Body_upload_bid_document_api_v1_tenders__tender_id__bids__bid_id__documents_post": {
+   "properties": {
+    "doc_type": {
+     "anyOf": [
+      {
+       "pattern": "^[a-z][a-z0-9_]{2,79}$",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "file": {
+     "contentMediaType": "application/octet-stream",
+     "type": "string"
+    }
+   },
+   "required": [
+    "file"
+   ],
+   "type": "object"
+  },
+  "Body_upload_boq_api_v1_tenders__tender_id__price_bids__bid_id__boq_post": {
+   "properties": {
+    "file": {
+     "contentMediaType": "application/octet-stream",
+     "type": "string"
+    }
+   },
+   "required": [
+    "file"
+   ],
+   "type": "object"
+  },
+  "Body_upload_precheck_document_api_v1_bidder_prechecks__precheck_id__documents_post": {
+   "properties": {
+    "doc_type": {
+     "anyOf": [
+      {
+       "pattern": "^[a-z][a-z0-9_]{2,79}$",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "file": {
+     "contentMediaType": "application/octet-stream",
+     "type": "string"
+    }
+   },
+   "required": [
+    "file"
+   ],
+   "type": "object"
+  },
+  "Body_upload_remaining_api_v1_tenders__tender_id__bids__bid_id__shortfall_documents_post": {
+   "properties": {
+    "doc_type": {
+     "anyOf": [
+      {
+       "pattern": "^[a-z][a-z0-9_]{2,79}$",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "file": {
+     "contentMediaType": "application/octet-stream",
+     "type": "string"
+    },
+    "item": {
+     "anyOf": [
+      {
+       "exclusiveMaximum": 50.0,
+       "minimum": 0.0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    }
+   },
+   "required": [
+    "file"
+   ],
+   "type": "object"
+  },
+  "Body_upload_tender_api_v1_tenders_upload_post": {
+   "properties": {
+    "bid_submission_end": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "completion_months": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "department_id": {
+     "anyOf": [
+      {
+       "format": "uuid",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "emd_amount": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "estimated_cost": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "files": {
+     "items": {
+      "contentMediaType": "application/octet-stream",
+      "type": "string"
+     },
+     "type": "array"
+    },
+    "kinds": {
+     "anyOf": [
+      {
+       "items": {
+        "type": "string"
+       },
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "reference_no": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "region": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "reviewed": {
+     "default": false,
+     "type": "boolean"
+    },
+    "title": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    }
+   },
+   "required": [
+    "files"
+   ],
+   "type": "object"
+  },
+  "Body_upload_tender_document_api_v1_tenders__tender_id__documents_post": {
+   "properties": {
+    "doc_type": {
+     "anyOf": [
+      {
+       "pattern": "^[a-z][a-z0-9_]{2,79}$",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "file": {
+     "contentMediaType": "application/octet-stream",
+     "type": "string"
+    }
+   },
+   "required": [
+    "file"
+   ],
+   "type": "object"
+  },
+  "ChecklistItem": {
+   "properties": {
+    "id": {
+     "format": "uuid",
+     "type": "string"
+    },
+    "params": {
+     "additionalProperties": true,
+     "type": "object"
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "type": "object"
+  },
+  "ChecklistRead": {
+   "properties": {
+    "id": {
+     "format": "uuid",
+     "type": "string"
+    },
+    "sources": {
+     "items": {
+      "additionalProperties": true,
+      "type": "object"
+     },
+     "type": "array"
+    },
+    "sources_current": {
+     "default": true,
+     "type": "boolean"
+    },
+    "version": {
+     "type": "integer"
+    }
+   },
+   "required": [
+    "id",
+    "version",
+    "sources"
+   ],
+   "type": "object"
+  },
+  "ClauseReference": {
+   "properties": {
+    "document_id": {
+     "format": "uuid",
+     "type": "string"
+    },
+    "page": {
+     "minimum": 1.0,
+     "type": "integer"
+    },
+    "reference": {
+     "maxLength": 200,
+     "minLength": 1,
+     "type": "string"
+    }
+   },
+   "required": [
+    "document_id",
+    "page",
+    "reference"
+   ],
+   "type": "object"
+  },
+  "CompanyIn": {
+   "properties": {
+    "gstin": {
+     "anyOf": [
+      {
+       "pattern": "^[0-9]{2}[A-Z0-9]{13}$",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "name": {
+     "maxLength": 300,
+     "minLength": 2,
+     "type": "string"
+    },
+    "pan": {
+     "anyOf": [
+      {
+       "pattern": "^[A-Z]{5}[0-9]{4}[A-Z]$",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    }
+   },
+   "required": [
+    "name"
+   ],
+   "type": "object"
+  },
+  "CompanyRead": {
+   "properties": {
+    "gstin": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "id": {
+     "format": "uuid",
+     "type": "string"
+    },
+    "name": {
+     "type": "string"
+    },
+    "pan": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    }
+   },
+   "required": [
+    "id",
+    "name",
+    "pan",
+    "gstin"
+   ],
+   "type": "object"
+  },
+  "ComparativeCreate": {
+   "properties": {
+    "authority": {
+     "default": "",
+     "maxLength": 200,
+     "type": "string"
+    },
+    "office": {
+     "maxLength": 200,
+     "minLength": 1,
+     "type": "string"
+    }
+   },
+   "required": [
+    "office"
+   ],
+   "type": "object"
+  },
+  "ComponentHealth": {
+   "properties": {
+    "detail": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "latency_ms": {
+     "type": "number"
+    },
+    "status": {
+     "enum": [
+      "ok",
+      "error"
+     ],
+     "type": "string"
+    }
+   },
+   "required": [
+    "status",
+    "latency_ms"
+   ],
+   "type": "object"
+  },
+  "ConfirmAndVerify": {
+   "properties": {
+    "bid_submission_end": {
+     "format": "date-time",
+     "type": "string"
+    },
+    "items": {
+     "items": {
+      "$ref": "#/components/schemas/ChecklistItem"
+     },
+     "minItems": 1,
+     "type": "array"
+    }
+   },
+   "required": [
+    "bid_submission_end",
+    "items"
+   ],
+   "type": "object"
+  },
+  "ConfirmChecklist": {
+   "properties": {
+    "bid_submission_end": {
+     "anyOf": [
+      {
+       "format": "date-time",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    }
+   },
+   "type": "object"
+  },
+  "CriterionCreate": {
+   "properties": {
+    "check": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "clause": {
+     "anyOf": [
+      {
+       "$ref": "#/components/schemas/ClauseReference"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "code": {
+     "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,19}$",
+     "type": "string"
+    },
+    "evidence_doc_types": {
+     "items": {
+      "type": "string"
+     },
+     "type": "array"
+    },
+    "mandatory": {
+     "default": true,
+     "type": "boolean"
+    },
+    "method": {
+     "anyOf": [
+      {
+       "$ref": "#/components/schemas/CriterionMethod"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "params": {
+     "additionalProperties": true,
+     "type": "object"
+    },
+    "rule_text": {
+     "anyOf": [
+      {
+       "maxLength": 4000,
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "title": {
+     "maxLength": 500,
+     "minLength": 3,
+     "type": "string"
+    }
+   },
+   "required": [
+    "code",
+    "title"
+   ],
+   "type": "object"
+  },
+  "CriterionMethod": {
+   "enum": [
+    "rule",
+    "llm",
+    "llm+rule",
+    "manual"
+   ],
+   "type": "string"
+  },
+  "CriterionRead": {
+   "properties": {
+    "check": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "clause": {
+     "anyOf": [
+      {
+       "$ref": "#/components/schemas/ClauseReference"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "code": {
+     "type": "string"
+    },
+    "evidence_doc_types": {
+     "items": {
+      "type": "string"
+     },
+     "type": "array"
+    },
+    "id": {
+     "format": "uuid",
+     "type": "string"
+    },
+    "mandatory": {
+     "type": "boolean"
+    },
+    "method": {
+     "$ref": "#/components/schemas/CriterionMethod"
+    },
+    "needs_verification": {
+     "type": "boolean"
+    },
+    "nit_evidence": {
+     "anyOf": [
+      {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "params": {
+     "additionalProperties": true,
+     "type": "object"
+    },
+    "rule_text": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "sort_order": {
+     "type": "integer"
+    },
+    "source": {
+     "type": "string"
+    },
+    "thresholds": {
+     "additionalProperties": true,
+     "type": "object"
+    },
+    "title": {
+     "type": "string"
+    },
+    "warnings": {
+     "items": {
+      "type": "string"
+     },
+     "type": "array"
+    }
+   },
+   "required": [
+    "id",
+    "code",
+    "title",
+    "check",
+    "method",
+    "params",
+    "evidence_doc_types",
+    "rule_text",
+    "source",
+    "needs_verification",
+    "nit_evidence",
+    "clause",
+    "mandatory",
+    "sort_order",
+    "thresholds",
+    "warnings"
+   ],
+   "type": "object"
+  },
+  "CriterionUpdate": {
+   "properties": {
+    "clause": {
+     "anyOf": [
+      {
+       "$ref": "#/components/schemas/ClauseReference"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "evidence_doc_types": {
+     "anyOf": [
+      {
+       "items": {
+        "type": "string"
+       },
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "mandatory": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "params": {
+     "anyOf": [
+      {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "rule_text": {
+     "anyOf": [
+      {
+       "maxLength": 4000,
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "title": {
+     "anyOf": [
+      {
+       "maxLength": 500,
+       "minLength": 3,
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    }
+   },
+   "type": "object"
+  },
+  "Decision": {
+   "properties": {
+    "note": {
+     "anyOf": [
+      {
+       "maxLength": 4000,
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "status": {
+     "$ref": "#/components/schemas/ResultStatus"
+    }
+   },
+   "required": [
+    "status"
+   ],
+   "type": "object"
+  },
+  "DocumentPart": {
+   "properties": {
+    "doc_type": {
+     "pattern": "^[a-z][a-z0-9_]{2,79}$",
+     "type": "string"
+    },
+    "page_from": {
+     "minimum": 1.0,
+     "type": "integer"
+    },
+    "page_to": {
+     "minimum": 1.0,
+     "type": "integer"
+    }
+   },
+   "required": [
+    "doc_type",
+    "page_from",
+    "page_to"
+   ],
+   "type": "object"
+  },
+  "DocumentParts": {
+   "properties": {
+    "parts": {
+     "items": {
+      "$ref": "#/components/schemas/DocumentPart"
+     },
+     "maxItems": 1000,
+     "type": "array"
+    }
+   },
+   "required": [
+    "parts"
+   ],
+   "type": "object"
+  },
+  "DocumentProgress": {
+   "properties": {
+    "doc_type": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "id": {
+     "format": "uuid",
+     "type": "string"
+    },
+    "page": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "state": {
+     "enum": [
+      "waiting",
+      "running",
+      "done",
+      "failed"
+     ],
+     "type": "string"
+    }
+   },
+   "required": [
+    "id",
+    "doc_type",
+    "page",
+    "state"
+   ],
+   "type": "object"
+  },
+  "DocumentRead": {
+   "properties": {
+    "bid_id": {
+     "anyOf": [
+      {
+       "format": "uuid",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "content_type": {
+     "type": "string"
+    },
+    "created_at": {
+     "format": "date-time",
+     "type": "string"
+    },
+    "doc_type": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "extracted": {
+     "additionalProperties": true,
+     "type": "object"
+    },
+    "id": {
+     "format": "uuid",
+     "type": "string"
+    },
+    "original_filename": {
+     "type": "string"
+    },
+    "page_from": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "page_to": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "part_of": {
+     "anyOf": [
+      {
+       "format": "uuid",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "quality": {
+     "additionalProperties": true,
+     "type": "object"
+    },
+    "reviewed_facts": {
+     "additionalProperties": true,
+     "type": "object"
+    },
+    "sha256": {
+     "type": "string"
+    },
+    "size_bytes": {
+     "type": "integer"
+    },
+    "status": {
+     "$ref": "#/components/schemas/DocumentStatus"
+    },
+    "tender_id": {
+     "format": "uuid",
+     "type": "string"
+    }
+   },
+   "required": [
+    "id",
+    "tender_id",
+    "bid_id",
+    "doc_type",
+    "original_filename",
+    "content_type",
+    "size_bytes",
+    "sha256",
+    "status",
+    "quality",
+    "extracted",
+    "reviewed_facts",
+    "created_at"
+   ],
+   "type": "object"
+  },
+  "DocumentStatus": {
+   "enum": [
+    "uploaded",
+    "processing",
+    "processed",
+    "failed"
+   ],
+   "type": "string"
+  },
+  "DocumentType": {
+   "properties": {
+    "doc_type": {
+     "pattern": "^[a-z][a-z0-9_]{2,79}$",
+     "type": "string"
+    }
+   },
+   "required": [
+    "doc_type"
+   ],
+   "type": "object"
+  },
+  "DocumentUploaded": {
+   "properties": {
+    "document": {
+     "$ref": "#/components/schemas/DocumentRead"
+    },
+    "job_id": {
+     "format": "uuid",
+     "type": "string"
+    }
+   },
+   "required": [
+    "document",
+    "job_id"
+   ],
+   "type": "object"
+  },
+  "DraftCreate": {
+   "properties": {
+    "department_id": {
+     "anyOf": [
+      {
+       "format": "uuid",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "template_key": {
+     "type": "string"
+    },
+    "text": {
+     "anyOf": [
+      {
+       "maxLength": 20000,
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    }
+   },
+   "required": [
+    "template_key"
+   ],
+   "type": "object"
+  },
+  "DraftRead": {
+   "properties": {
+    "approved_version": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "conflicts": {
+     "items": {
+      "additionalProperties": true,
+      "type": "object"
+     },
+     "type": "array"
+    },
+    "created_at": {
+     "format": "date-time",
+     "type": "string"
+    },
+    "errors": {
+     "additionalProperties": {
+      "type": "string"
+     },
+     "type": "object"
+    },
+    "fields": {
+     "additionalProperties": true,
+     "type": "object"
+    },
+    "id": {
+     "format": "uuid",
+     "type": "string"
+    },
+    "input_text": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "questions": {
+     "items": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "type": "object"
+     },
+     "type": "array"
+    },
+    "ready_to_generate": {
+     "type": "boolean"
+    },
+    "revision": {
+     "type": "integer"
+    },
+    "status": {
+     "$ref": "#/components/schemas/DraftStatus"
+    },
+    "template_key": {
+     "type": "string"
+    },
+    "template_title": {
+     "type": "string"
+    },
+    "tender": {
+     "anyOf": [
+      {
+       "$ref": "#/components/schemas/DraftTender"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "tender_problem": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "updated_at": {
+     "format": "date-time",
+     "type": "string"
+    },
+    "versions": {
+     "items": {
+      "$ref": "#/components/schemas/VersionSummary"
+     },
+     "type": "array"
+    },
+    "warnings": {
+     "items": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "type": "object"
+     },
+     "type": "array"
+    }
+   },
+   "required": [
+    "id",
+    "template_key",
+    "template_title",
+    "status",
+    "revision",
+    "input_text",
+    "fields",
+    "questions",
+    "errors",
+    "warnings",
+    "conflicts",
+    "ready_to_generate",
+    "versions",
+    "approved_version",
+    "created_at",
+    "updated_at"
+   ],
+   "type": "object"
+  },
+  "DraftStatus": {
+   "enum": [
+    "editing",
+    "generated",
+    "approved"
+   ],
+   "type": "string"
+  },
+  "DraftTender": {
+   "properties": {
+    "id": {
+     "format": "uuid",
+     "type": "string"
+    },
+    "reference_no": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "id",
+    "reference_no"
+   ],
+   "type": "object"
+  },
+  "EmailStatus": {
+   "enum": [
+    "queued",
+    "sent",
+    "failed",
+    "by_hand"
+   ],
+   "type": "string"
+  },
+  "FieldsUpdate": {
+   "properties": {
+    "revision": {
+     "type": "integer"
+    },
+    "values": {
+     "additionalProperties": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "items": {
+         "additionalProperties": true,
+         "type": "object"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "type": "object"
+    }
+   },
+   "required": [
+    "values",
+    "revision"
+   ],
+   "type": "object"
+  },
+  "FileProgress": {
+   "properties": {
+    "documents": {
+     "items": {
+      "$ref": "#/components/schemas/DocumentProgress"
+     },
+     "type": "array"
+    },
+    "filename": {
+     "type": "string"
+    },
+    "finding": {
+     "anyOf": [
+      {
+       "enum": [
+        "waiting",
+        "running",
+        "done",
+        "failed"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "found": {
+     "items": {
+      "$ref": "#/components/schemas/FoundKind"
+     },
+     "type": "array"
+    },
+    "id": {
+     "format": "uuid",
+     "type": "string"
+    },
+    "opened": {
+     "enum": [
+      "waiting",
+      "running",
+      "done",
+      "failed"
+     ],
+     "type": "string"
+    },
+    "pages": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "pages_read": {
+     "type": "integer"
+    },
+    "percent": {
+     "type": "integer"
+    }
+   },
+   "required": [
+    "id",
+    "filename",
+    "pages",
+    "opened",
+    "finding",
+    "pages_read",
+    "found",
+    "documents",
+    "percent"
+   ],
+   "type": "object"
+  },
+  "FoundKind": {
+   "properties": {
+    "doc_type": {
+     "type": "string"
+    },
+    "page": {
+     "type": "integer"
+    }
+   },
+   "required": [
+    "doc_type",
+    "page"
+   ],
+   "type": "object"
+  },
+  "FoundValue": {
+   "properties": {
+    "file": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "page": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "quote": {
+     "type": "string"
+    },
+    "value": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "value",
+    "quote",
+    "file",
+    "page"
+   ],
+   "type": "object"
+  },
+  "HTTPValidationError": {
+   "properties": {
+    "detail": {
+     "items": {
+      "$ref": "#/components/schemas/ValidationError"
+     },
+     "type": "array"
+    }
+   },
+   "type": "object"
+  },
+  "HighlightRead": {
+   "properties": {
+    "boxes": {
+     "items": {
+      "maxItems": 4,
+      "minItems": 4,
+      "prefixItems": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "number"
+       },
+       {
+        "type": "number"
+       },
+       {
+        "type": "number"
+       }
+      ],
+      "type": "array"
+     },
+     "type": "array"
+    },
+    "name": {
+     "type": "string"
+    },
+    "page": {
+     "type": "integer"
+    },
+    "value": {}
+   },
+   "required": [
+    "name",
+    "value",
+    "page",
+    "boxes"
+   ],
+   "type": "object"
+  },
+  "HistoryItem": {
+   "properties": {
+    "action": {
+     "type": "string"
+    },
+    "after": {
+     "anyOf": [
+      {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "at": {
+     "format": "date-time",
+     "type": "string"
+    },
+    "before": {
+     "anyOf": [
+      {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "by": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    }
+   },
+   "required": [
+    "at",
+    "by",
+    "action",
+    "before",
+    "after"
+   ],
+   "type": "object"
+  },
+  "JobRead": {
+   "properties": {
+    "created_at": {
+     "format": "date-time",
+     "type": "string"
+    },
+    "error": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "finished_at": {
+     "anyOf": [
+      {
+       "format": "date-time",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "id": {
+     "format": "uuid",
+     "type": "string"
+    },
+    "kind": {
+     "type": "string"
+    },
+    "progress": {
+     "type": "integer"
+    },
+    "result": {
+     "anyOf": [
+      {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "started_at": {
+     "anyOf": [
+      {
+       "format": "date-time",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "status": {
+     "$ref": "#/components/schemas/JobStatus"
+    }
+   },
+   "required": [
+    "id",
+    "kind",
+    "status",
+    "progress",
+    "result",
+    "error",
+    "created_at",
+    "started_at",
+    "finished_at"
+   ],
+   "type": "object"
+  },
+  "JobStatus": {
+   "enum": [
+    "queued",
+    "running",
+    "succeeded",
+    "failed"
+   ],
+   "type": "string"
+  },
+  "LivenessResponse": {
+   "properties": {
+    "app": {
+     "type": "string"
+    },
+    "environment": {
+     "type": "string"
+    },
+    "status": {
+     "const": "ok",
+     "type": "string"
+    },
+    "version": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "status",
+    "app",
+    "version",
+    "environment"
+   ],
+   "type": "object"
+  },
+  "LooksLike": {
+   "properties": {
+    "alike": {
+     "maximum": 1.0,
+     "minimum": 0.0,
+     "type": "number"
+    },
+    "id": {
+     "format": "uuid",
+     "type": "string"
+    },
+    "page": {
+     "type": "integer"
+    },
+    "status": {
+     "$ref": "#/components/schemas/SignatureStatus"
+    }
+   },
+   "required": [
+    "id",
+    "page",
+    "status",
+    "alike"
+   ],
+   "type": "object"
+  },
+  "Lowest": {
+   "properties": {
+    "bid_id": {
+     "format": "uuid",
+     "type": "string"
+    },
+    "company": {
+     "type": "string"
+    },
+    "label": {
+     "type": "string"
+    },
+    "total": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "bid_id",
+    "company",
+    "label",
+    "total"
+   ],
+   "type": "object"
+  },
+  "MeRead": {
+   "properties": {
+    "company_id": {
+     "anyOf": [
+      {
+       "format": "uuid",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "created_at": {
+     "format": "date-time",
+     "type": "string"
+    },
+    "department_id": {
+     "anyOf": [
+      {
+       "format": "uuid",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "department_name": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "department_name_mr": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "email": {
+     "type": "string"
+    },
+    "full_name": {
+     "type": "string"
+    },
+    "id": {
+     "format": "uuid",
+     "type": "string"
+    },
+    "is_active": {
+     "type": "boolean"
+    },
+    "role": {
+     "$ref": "#/components/schemas/UserRole"
+    }
+   },
+   "required": [
+    "id",
+    "email",
+    "full_name",
+    "role",
+    "is_active",
+    "department_id",
+    "company_id",
+    "created_at"
+   ],
+   "type": "object"
+  },
+  "MissingItem": {
+   "properties": {
+    "criterion_id": {
+     "anyOf": [
+      {
+       "format": "uuid",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "name": {
+     "maxLength": 300,
+     "minLength": 2,
+     "type": "string"
+    },
+    "reason": {
+     "default": "",
+     "maxLength": 600,
+     "type": "string"
+    }
+   },
+   "required": [
+    "name"
+   ],
+   "type": "object"
+  },
+  "MissingRead": {
+   "properties": {
+    "criterion_id": {
+     "anyOf": [
+      {
+       "format": "uuid",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "documents": {
+     "items": {
+      "format": "uuid",
+      "type": "string"
+     },
+     "type": "array"
+    },
+    "name": {
+     "maxLength": 300,
+     "minLength": 2,
+     "type": "string"
+    },
+    "reason": {
+     "default": "",
+     "maxLength": 600,
+     "type": "string"
+    },
+    "received": {
+     "default": false,
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "name"
+   ],
+   "type": "object"
+  },
+  "NitReadStarted": {
+   "properties": {
+    "job_id": {
+     "format": "uuid",
+     "type": "string"
+    },
+    "nit_document_id": {
+     "format": "uuid",
+     "type": "string"
+    }
+   },
+   "required": [
+    "job_id",
+    "nit_document_id"
+   ],
+   "type": "object"
+  },
+  "Overall": {
+   "enum": [
+    "QUALIFIED",
+    "DISQUALIFIED",
+    "CLARIFICATION_NEEDED",
+    "NOT_EVALUATED"
+   ],
+   "type": "string"
+  },
+  "PaperRead": {
+   "properties": {
+    "kinds": {
+     "items": {
+      "type": "string"
+     },
+     "type": "array"
+    },
+    "kinds_found": {
+     "type": "boolean"
+    },
+    "name": {
+     "type": "string"
+    },
+    "pages": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "position": {
+     "type": "integer"
+    },
+    "readable": {
+     "type": "boolean"
+    },
+    "scanned_pages": {
+     "type": "integer"
+    }
+   },
+   "required": [
+    "name",
+    "position",
+    "kinds",
+    "kinds_found",
+    "pages",
+    "scanned_pages",
+    "readable"
+   ],
+   "type": "object"
+  },
+  "PapersRead": {
+   "properties": {
+    "duplicate": {
+     "anyOf": [
+      {
+       "additionalProperties": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "type": "object"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "files": {
+     "items": {
+      "$ref": "#/components/schemas/PaperRead"
+     },
+     "type": "array"
+    },
+    "region": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "same_files": {
+     "anyOf": [
+      {
+       "additionalProperties": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "type": "object"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "several_works": {
+     "type": "boolean"
+    },
+    "values": {
+     "additionalProperties": {
+      "$ref": "#/components/schemas/FoundValue"
+     },
+     "type": "object"
+    }
+   },
+   "required": [
+    "files",
+    "values",
+    "region",
+    "several_works",
+    "duplicate",
+    "same_files"
+   ],
+   "type": "object"
+  },
+  "PickSuggestions": {
+   "properties": {
+    "job_id": {
+     "format": "uuid",
+     "type": "string"
+    },
+    "keys": {
+     "items": {
+      "type": "string"
+     },
+     "maxItems": 300,
+     "minItems": 1,
+     "type": "array"
+    }
+   },
+   "required": [
+    "job_id",
+    "keys"
+   ],
+   "type": "object"
+  },
+  "PrecheckRead": {
+   "properties": {
+    "checked_at": {
+     "anyOf": [
+      {
+       "format": "date-time",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "files": {
+     "items": {
+      "additionalProperties": true,
+      "type": "object"
+     },
+     "type": "array"
+    },
+    "id": {
+     "format": "uuid",
+     "type": "string"
+    },
+    "result": {
+     "additionalProperties": true,
+     "type": "object"
+    },
+    "tender_id": {
+     "format": "uuid",
+     "type": "string"
+    },
+    "tender_reference": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "id",
+    "tender_id",
+    "tender_reference",
+    "checked_at",
+    "result",
+    "files"
+   ],
+   "type": "object"
+  },
+  "PriceBidder": {
+   "properties": {
+    "bid_id": {
+     "format": "uuid",
+     "type": "string"
+    },
+    "company": {
+     "type": "string"
+    },
+    "file": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "gstin": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "official_bid_id": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "total": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "uploaded_at": {
+     "anyOf": [
+      {
+       "format": "date-time",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "uploaded_by": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    }
+   },
+   "required": [
+    "bid_id",
+    "company",
+    "official_bid_id",
+    "gstin",
+    "total",
+    "file",
+    "uploaded_by",
+    "uploaded_at"
+   ],
+   "type": "object"
+  },
+  "PriceItem": {
+   "properties": {
+    "description": {
+     "type": "string"
+    },
+    "estimated_rate": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "qty": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "sl": {
+     "type": "string"
+    },
+    "unit": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "sl",
+    "description",
+    "qty",
+    "unit",
+    "estimated_rate"
+   ],
+   "type": "object"
+  },
+  "PriceRank": {
+   "properties": {
+    "bid_id": {
+     "format": "uuid",
+     "type": "string"
+    },
+    "company": {
+     "type": "string"
+    },
+    "label": {
+     "type": "string"
+    },
+    "rank": {
+     "type": "integer"
+    },
+    "tie": {
+     "type": "boolean"
+    },
+    "total": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "bid_id",
+    "company",
+    "rank",
+    "tie",
+    "label",
+    "total"
+   ],
+   "type": "object"
+  },
+  "PriceRanking": {
+   "properties": {
+    "at": {
+     "format": "date-time",
+     "type": "string"
+    },
+    "by": {
+     "type": "string"
+    },
+    "order": {
+     "items": {
+      "$ref": "#/components/schemas/PriceRank"
+     },
+     "type": "array"
+    },
+    "stale": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "at",
+    "by",
+    "stale",
+    "order"
+   ],
+   "type": "object"
+  },
+  "PriceReopen": {
+   "properties": {
+    "reason": {
+     "maxLength": 500,
+     "minLength": 3,
+     "type": "string"
+    }
+   },
+   "required": [
+    "reason"
+   ],
+   "type": "object"
+  },
+  "PriceState": {
+   "properties": {
+    "bidders": {
+     "items": {
+      "$ref": "#/components/schemas/PriceBidder"
+     },
+     "type": "array"
+    },
+    "can_rank": {
+     "type": "boolean"
+    },
+    "estimated_total": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "items": {
+     "items": {
+      "$ref": "#/components/schemas/PriceItem"
+     },
+     "type": "array"
+    },
+    "rank_blocker": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "ranking": {
+     "anyOf": [
+      {
+       "$ref": "#/components/schemas/PriceRanking"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    }
+   },
+   "required": [
+    "items",
+    "estimated_total",
+    "bidders",
+    "can_rank",
+    "rank_blocker",
+    "ranking"
+   ],
+   "type": "object"
+  },
+  "RankingState": {
+   "properties": {
+    "at": {
+     "format": "date-time",
+     "type": "string"
+    },
+    "lowest": {
+     "items": {
+      "$ref": "#/components/schemas/Lowest"
+     },
+     "type": "array"
+    },
+    "stale": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "at",
+    "stale",
+    "lowest"
+   ],
+   "type": "object"
+  },
+  "ReadText": {
+   "properties": {
+    "text": {
+     "maxLength": 20000,
+     "minLength": 3,
+     "type": "string"
+    }
+   },
+   "required": [
+    "text"
+   ],
+   "type": "object"
+  },
+  "ReadinessResponse": {
+   "properties": {
+    "components": {
+     "additionalProperties": {
+      "$ref": "#/components/schemas/ComponentHealth"
+     },
+     "type": "object"
+    },
+    "status": {
+     "enum": [
+      "ok",
+      "degraded"
+     ],
+     "type": "string"
+    }
+   },
+   "required": [
+    "status",
+    "components"
+   ],
+   "type": "object"
+  },
+  "ReportCreate": {
+   "properties": {
+    "envelope_opened_on": {
+     "anyOf": [
+      {
+       "format": "date",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "office": {
+     "maxLength": 200,
+     "minLength": 1,
+     "type": "string"
+    },
+    "place": {
+     "anyOf": [
+      {
+       "maxLength": 100,
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "signatories": {
+     "items": {
+      "$ref": "#/components/schemas/SignatoryIn"
+     },
+     "maxItems": 10,
+     "minItems": 1,
+     "type": "array"
+    }
+   },
+   "required": [
+    "office",
+    "signatories"
+   ],
+   "type": "object"
+  },
+  "RequirementProgress": {
+   "properties": {
+    "id": {
+     "format": "uuid",
+     "type": "string"
+    },
+    "state": {
+     "enum": [
+      "waiting",
+      "running",
+      "done",
+      "failed"
+     ],
+     "type": "string"
+    },
+    "title": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "id",
+    "title",
+    "state"
+   ],
+   "type": "object"
+  },
+  "RequirementsRead": {
+   "properties": {
+    "ai_on": {
+     "type": "boolean"
+    },
+    "boq": {
+     "items": {
+      "additionalProperties": true,
+      "type": "object"
+     },
+     "type": "array"
+    },
+    "conflicts": {
+     "items": {
+      "type": "string"
+     },
+     "type": "array"
+    },
+    "current": {
+     "default": true,
+     "type": "boolean"
+    },
+    "documents": {
+     "items": {
+      "additionalProperties": true,
+      "type": "object"
+     },
+     "type": "array"
+    },
+    "error": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "has_files": {
+     "type": "boolean"
+    },
+    "job_id": {
+     "anyOf": [
+      {
+       "format": "uuid",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "not_required": {
+     "items": {
+      "additionalProperties": true,
+      "type": "object"
+     },
+     "type": "array"
+    },
+    "papers": {
+     "additionalProperties": true,
+     "type": "object"
+    },
+    "progress": {
+     "default": 0,
+     "type": "integer"
+    },
+    "running": {
+     "default": false,
+     "type": "boolean"
+    },
+    "set_aside": {
+     "items": {
+      "additionalProperties": true,
+      "type": "object"
+     },
+     "type": "array"
+    },
+    "status": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "suggestions": {
+     "items": {
+      "$ref": "#/components/schemas/Suggestion"
+     },
+     "type": "array"
+    },
+    "ticked": {
+     "default": false,
+     "type": "boolean"
+    },
+    "unread": {
+     "items": {
+      "type": "string"
+     },
+     "type": "array"
+    }
+   },
+   "required": [
+    "ai_on",
+    "has_files"
+   ],
+   "type": "object"
+  },
+  "ResultRead": {
+   "properties": {
+    "area": {
+     "default": "legal",
+     "type": "string"
+    },
+    "check": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "clause": {
+     "anyOf": [
+      {
+       "$ref": "#/components/schemas/ClauseReference"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "clause_quote": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "code": {
+     "type": "string"
+    },
+    "criterion_id": {
+     "format": "uuid",
+     "type": "string"
+    },
+    "decided_at": {
+     "anyOf": [
+      {
+       "format": "date-time",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "decided_by_id": {
+     "anyOf": [
+      {
+       "format": "uuid",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "details": {
+     "additionalProperties": true,
+     "type": "object"
+    },
+    "evaluated_at": {
+     "format": "date-time",
+     "type": "string"
+    },
+    "evidence": {
+     "items": {
+      "additionalProperties": true,
+      "type": "object"
+     },
+     "type": "array"
+    },
+    "final_status": {
+     "$ref": "#/components/schemas/ResultStatus"
+    },
+    "mandatory": {
+     "default": true,
+     "type": "boolean"
+    },
+    "officer_note": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "officer_status": {
+     "anyOf": [
+      {
+       "$ref": "#/components/schemas/ResultStatus"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "system_changed_since_decision": {
+     "type": "boolean"
+    },
+    "system_reason": {
+     "type": "string"
+    },
+    "system_status": {
+     "$ref": "#/components/schemas/ResultStatus"
+    },
+    "title": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "criterion_id",
+    "code",
+    "title",
+    "final_status",
+    "system_status",
+    "system_reason",
+    "details",
+    "evidence",
+    "officer_status",
+    "officer_note",
+    "decided_by_id",
+    "decided_at",
+    "system_changed_since_decision",
+    "evaluated_at"
+   ],
+   "type": "object"
+  },
+  "ResultStatus": {
+   "enum": [
+    "MET",
+    "NOT_MET",
+    "UNCLEAR",
+    "NOT_APPLICABLE"
+   ],
+   "type": "string"
+  },
+  "ReviewedFacts": {
+   "additionalProperties": false,
+   "properties": {
+    "category": {
+     "anyOf": [
+      {
+       "maxLength": 300,
+       "minLength": 1,
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "completed_value_inr": {
+     "anyOf": [
+      {
+       "minimum": 0.0,
+       "type": "number"
+      },
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "completion_date": {
+     "anyOf": [
+      {
+       "format": "date",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "exemption_verified": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "gstin": {
+     "anyOf": [
+      {
+       "maxLength": 300,
+       "minLength": 1,
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "max_turnover_inr": {
+     "anyOf": [
+      {
+       "minimum": 0.0,
+       "type": "number"
+      },
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "name": {
+     "anyOf": [
+      {
+       "maxLength": 300,
+       "minLength": 1,
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "name_of_work": {
+     "anyOf": [
+      {
+       "maxLength": 300,
+       "minLength": 1,
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "page": {
+     "anyOf": [
+      {
+       "minimum": 1.0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "paid_amount_inr": {
+     "anyOf": [
+      {
+       "minimum": 0.0,
+       "type": "number"
+      },
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "paid_at": {
+     "anyOf": [
+      {
+       "format": "date-time",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "pan": {
+     "anyOf": [
+      {
+       "maxLength": 300,
+       "minLength": 1,
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "payment_confirmed": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "qualifying_work": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "registration_class": {
+     "anyOf": [
+      {
+       "maxLength": 300,
+       "minLength": 1,
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "total_commitments_inr": {
+     "anyOf": [
+      {
+       "minimum": 0.0,
+       "type": "number"
+      },
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "valid_upto": {
+     "anyOf": [
+      {
+       "format": "date",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "work_reference": {
+     "anyOf": [
+      {
+       "maxLength": 300,
+       "minLength": 1,
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    }
+   },
+   "type": "object"
+  },
+  "ShortfallCreate": {
+   "properties": {
+    "email": {
+     "anyOf": [
+      {
+       "maxLength": 320,
+       "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "missing": {
+     "items": {
+      "$ref": "#/components/schemas/MissingItem"
+     },
+     "maxItems": 50,
+     "minItems": 1,
+     "type": "array"
+    },
+    "reply_by": {
+     "anyOf": [
+      {
+       "format": "date",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    }
+   },
+   "required": [
+    "missing"
+   ],
+   "type": "object"
+  },
+  "ShortfallPreview": {
+   "properties": {
+    "subject": {
+     "type": "string"
+    },
+    "text": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "subject",
+    "text"
+   ],
+   "type": "object"
+  },
+  "ShortfallPreviewIn": {
+   "properties": {
+    "missing": {
+     "items": {
+      "$ref": "#/components/schemas/MissingItem"
+     },
+     "maxItems": 50,
+     "type": "array"
+    },
+    "reply_by": {
+     "anyOf": [
+      {
+       "format": "date",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    }
+   },
+   "type": "object"
+  },
+  "ShortfallRead": {
+   "properties": {
+    "bid_id": {
+     "format": "uuid",
+     "type": "string"
+    },
+    "created_at": {
+     "format": "date-time",
+     "type": "string"
+    },
+    "documents": {
+     "items": {
+      "$ref": "#/components/schemas/DocumentRead"
+     },
+     "type": "array"
+    },
+    "email": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "email_error": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "email_status": {
+     "$ref": "#/components/schemas/EmailStatus"
+    },
+    "id": {
+     "format": "uuid",
+     "type": "string"
+    },
+    "missing": {
+     "items": {
+      "$ref": "#/components/schemas/MissingRead"
+     },
+     "type": "array"
+    },
+    "reply_by": {
+     "anyOf": [
+      {
+       "format": "date",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "resolved_at": {
+     "anyOf": [
+      {
+       "format": "date-time",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "sent_at": {
+     "anyOf": [
+      {
+       "format": "date-time",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    }
+   },
+   "required": [
+    "id",
+    "bid_id",
+    "missing",
+    "email",
+    "reply_by",
+    "email_status",
+    "email_error",
+    "sent_at",
+    "created_at",
+    "resolved_at"
+   ],
+   "type": "object"
+  },
+  "ShortfallResend": {
+   "properties": {
+    "email": {
+     "anyOf": [
+      {
+       "maxLength": 320,
+       "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    }
+   },
+   "type": "object"
+  },
+  "SignatoryIn": {
+   "properties": {
+    "designation": {
+     "default": "",
+     "maxLength": 120,
+     "type": "string"
+    },
+    "name": {
+     "maxLength": 120,
+     "minLength": 1,
+     "type": "string"
+    },
+    "role": {
+     "maxLength": 120,
+     "minLength": 1,
+     "type": "string"
+    }
+   },
+   "required": [
+    "role",
+    "name"
+   ],
+   "type": "object"
+  },
+  "SignatureDecision": {
+   "properties": {
+    "also": {
+     "default": [],
+     "items": {
+      "format": "uuid",
+      "type": "string"
+     },
+     "maxItems": 60,
+     "type": "array"
+    },
+    "side": {
+     "anyOf": [
+      {
+       "$ref": "#/components/schemas/SignerSide"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "status": {
+     "enum": [
+      "approved",
+      "rejected",
+      "not_signature",
+      "review"
+     ],
+     "type": "string"
+    }
+   },
+   "required": [
+    "status"
+   ],
+   "type": "object"
+  },
+  "SignatureList": {
+   "properties": {
+    "percent": {
+     "default": 0,
+     "type": "integer"
+    },
+    "signatures": {
+     "items": {
+      "$ref": "#/components/schemas/SignatureRead"
+     },
+     "type": "array"
+    },
+    "state": {
+     "enum": [
+      "none",
+      "running",
+      "failed",
+      "done"
+     ],
+     "type": "string"
+    }
+   },
+   "required": [
+    "state",
+    "signatures"
+   ],
+   "type": "object"
+  },
+  "SignatureRead": {
+   "properties": {
+    "box": {
+     "items": {
+      "type": "number"
+     },
+     "type": "array"
+    },
+    "by_officer": {
+     "type": "boolean"
+    },
+    "decided_at": {
+     "anyOf": [
+      {
+       "format": "date-time",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "document_id": {
+     "format": "uuid",
+     "type": "string"
+    },
+    "id": {
+     "format": "uuid",
+     "type": "string"
+    },
+    "label": {
+     "type": "string"
+    },
+    "like": {
+     "anyOf": [
+      {
+       "$ref": "#/components/schemas/LooksLike"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "page": {
+     "type": "integer"
+    },
+    "side": {
+     "$ref": "#/components/schemas/SignerSide"
+    },
+    "similar": {
+     "default": [],
+     "items": {
+      "$ref": "#/components/schemas/SimilarOne"
+     },
+     "type": "array"
+    },
+    "status": {
+     "$ref": "#/components/schemas/SignatureStatus"
+    },
+    "would_pass": {
+     "default": 0,
+     "type": "integer"
+    }
+   },
+   "required": [
+    "id",
+    "document_id",
+    "page",
+    "box",
+    "label",
+    "side",
+    "status",
+    "by_officer",
+    "decided_at",
+    "like"
+   ],
+   "type": "object"
+  },
+  "SignatureStatus": {
+   "enum": [
+    "review",
+    "approved",
+    "matched",
+    "rejected",
+    "not_signature"
+   ],
+   "type": "string"
+  },
+  "SignerSide": {
+   "enum": [
+    "bidder",
+    "department",
+    "other"
+   ],
+   "type": "string"
+  },
+  "SimilarOne": {
+   "properties": {
+    "alike": {
+     "maximum": 1.0,
+     "minimum": 0.0,
+     "type": "number"
+    },
+    "id": {
+     "format": "uuid",
+     "type": "string"
+    },
+    "page": {
+     "type": "integer"
+    }
+   },
+   "required": [
+    "id",
+    "page",
+    "alike"
+   ],
+   "type": "object"
+  },
+  "SuggestedItem": {
+   "properties": {
+    "criterion_id": {
+     "format": "uuid",
+     "type": "string"
+    },
+    "name": {
+     "type": "string"
+    },
+    "reason": {
+     "type": "string"
+    },
+    "status": {
+     "type": "string"
+    },
+    "ticked": {
+     "default": true,
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "criterion_id",
+    "name",
+    "reason",
+    "status"
+   ],
+   "type": "object"
+  },
+  "Suggestion": {
+   "properties": {
+    "added": {
+     "type": "boolean"
+    },
+    "also": {
+     "items": {
+      "additionalProperties": true,
+      "type": "object"
+     },
+     "type": "array"
+    },
+    "area": {
+     "default": "",
+     "type": "string"
+    },
+    "conditional": {
+     "type": "boolean"
+    },
+    "document_id": {
+     "format": "uuid",
+     "type": "string"
+    },
+    "document_type": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "filename": {
+     "type": "string"
+    },
+    "key": {
+     "type": "string"
+    },
+    "kind": {
+     "type": "string"
+    },
+    "listed": {
+     "default": true,
+     "type": "boolean"
+    },
+    "page": {
+     "type": "integer"
+    },
+    "params": {
+     "additionalProperties": true,
+     "type": "object"
+    },
+    "quote": {
+     "type": "string"
+    },
+    "quote_checked": {
+     "type": "boolean"
+    },
+    "title": {
+     "type": "string"
+    },
+    "unclear": {
+     "default": false,
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "key",
+    "kind",
+    "title",
+    "params",
+    "document_type",
+    "conditional",
+    "document_id",
+    "filename",
+    "page",
+    "quote",
+    "quote_checked",
+    "also",
+    "added"
+   ],
+   "type": "object"
+  },
+  "Summary": {
+   "properties": {
+    "active_tenders": {
+     "type": "integer"
+    },
+    "attention": {
+     "type": "integer"
+    },
+    "bids": {
+     "$ref": "#/components/schemas/BidCounts"
+    },
+    "tenders": {
+     "type": "integer"
+    }
+   },
+   "required": [
+    "tenders",
+    "active_tenders",
+    "bids",
+    "attention"
+   ],
+   "type": "object"
+  },
+  "TemplateField": {
+   "properties": {
+    "columns": {
+     "anyOf": [
+      {
+       "items": {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "default": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "example": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "help": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "label": {
+     "type": "string"
+    },
+    "max_length": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "name": {
+     "type": "string"
+    },
+    "pattern": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "required": {
+     "type": "boolean"
+    },
+    "type": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "name",
+    "label",
+    "type",
+    "required",
+    "default",
+    "example",
+    "help",
+    "max_length",
+    "pattern",
+    "columns"
+   ],
+   "type": "object"
+  },
+  "TemplateInfo": {
+   "properties": {
+    "criteria": {
+     "items": {
+      "type": "string"
+     },
+     "type": "array"
+    },
+    "version": {
+     "type": "string"
+    },
+    "work_category": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "work_category",
+    "version",
+    "criteria"
+   ],
+   "type": "object"
+  },
+  "TemplateRead": {
+   "properties": {
+    "division": {
+     "type": "string"
+    },
+    "documents": {
+     "additionalProperties": {
+      "type": "string"
+     },
+     "type": "object"
+    },
+    "fields": {
+     "items": {
+      "$ref": "#/components/schemas/TemplateField"
+     },
+     "type": "array"
+    },
+    "key": {
+     "type": "string"
+    },
+    "steps": {
+     "items": {
+      "$ref": "#/components/schemas/TemplateStep"
+     },
+     "type": "array"
+    },
+    "title": {
+     "type": "string"
+    },
+    "version": {
+     "type": "integer"
+    }
+   },
+   "required": [
+    "key",
+    "title",
+    "division",
+    "version",
+    "documents",
+    "fields",
+    "steps"
+   ],
+   "type": "object"
+  },
+  "TemplateStep": {
+   "properties": {
+    "fields": {
+     "items": {
+      "type": "string"
+     },
+     "type": "array"
+    },
+    "help": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "key": {
+     "type": "string"
+    },
+    "title": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "key",
+    "title",
+    "help",
+    "fields"
+   ],
+   "type": "object"
+  },
+  "TenderCreate": {
+   "properties": {
+    "bid_submission_end": {
+     "anyOf": [
+      {
+       "format": "date-time",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "completion_months": {
+     "anyOf": [
+      {
+       "exclusiveMinimum": 0.0,
+       "maximum": 120.0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "department_id": {
+     "anyOf": [
+      {
+       "format": "uuid",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "emd_amount": {
+     "anyOf": [
+      {
+       "minimum": 0.0,
+       "type": "number"
+      },
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "estimated_cost": {
+     "anyOf": [
+      {
+       "exclusiveMinimum": 0.0,
+       "type": "number"
+      },
+      {
+       "type": "string"
+      }
+     ]
+    },
+    "reference_no": {
+     "maxLength": 100,
+     "minLength": 3,
+     "type": "string"
+    },
+    "region": {
+     "anyOf": [
+      {
+       "pattern": "^[a-z][a-z_]{1,39}$",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "title": {
+     "maxLength": 500,
+     "minLength": 3,
+     "type": "string"
+    },
+    "work_category": {
+     "default": "pwd_electrical",
+     "pattern": "^[a-z][a-z0-9_]{2,59}$",
+     "type": "string"
+    }
+   },
+   "required": [
+    "reference_no",
+    "title",
+    "estimated_cost"
+   ],
+   "type": "object"
+  },
+  "TenderEvaluation": {
+   "properties": {
+    "bids": {
+     "items": {
+      "$ref": "#/components/schemas/BidEvaluation"
+     },
+     "type": "array"
+    },
+    "criteria": {
+     "items": {
+      "type": "string"
+     },
+     "type": "array"
+    },
+    "tender_id": {
+     "format": "uuid",
+     "type": "string"
+    },
+    "tender_status": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "tender_id",
+    "tender_status",
+    "criteria",
+    "bids"
+   ],
+   "type": "object"
+  },
+  "TenderOverview": {
+   "properties": {
+    "bid_submission_end": {
+     "anyOf": [
+      {
+       "format": "date-time",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "bids": {
+     "$ref": "#/components/schemas/BidCounts"
+    },
+    "created_at": {
+     "format": "date-time",
+     "type": "string"
+    },
+    "estimated_cost": {
+     "type": "string"
+    },
+    "id": {
+     "format": "uuid",
+     "type": "string"
+    },
+    "ranking": {
+     "anyOf": [
+      {
+       "$ref": "#/components/schemas/RankingState"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "reference_no": {
+     "type": "string"
+    },
+    "region": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "status": {
+     "$ref": "#/components/schemas/TenderStatus"
+    },
+    "title": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "id",
+    "reference_no",
+    "title",
+    "status",
+    "estimated_cost",
+    "bid_submission_end",
+    "region",
+    "created_at",
+    "bids",
+    "ranking"
+   ],
+   "type": "object"
+  },
+  "TenderPage": {
+   "properties": {
+    "items": {
+     "items": {
+      "$ref": "#/components/schemas/TenderOverview"
+     },
+     "type": "array"
+    },
+    "limit": {
+     "type": "integer"
+    },
+    "offset": {
+     "type": "integer"
+    },
+    "total": {
+     "type": "integer"
+    }
+   },
+   "required": [
+    "items",
+    "total",
+    "limit",
+    "offset"
+   ],
+   "type": "object"
+  },
+  "TenderRead": {
+   "properties": {
+    "bid_submission_end": {
+     "anyOf": [
+      {
+       "format": "date-time",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "completion_months": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "created_at": {
+     "format": "date-time",
+     "type": "string"
+    },
+    "department_id": {
+     "format": "uuid",
+     "type": "string"
+    },
+    "details": {
+     "additionalProperties": true,
+     "type": "object"
+    },
+    "draft_id": {
+     "anyOf": [
+      {
+       "format": "uuid",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "emd_amount": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "estimated_cost": {
+     "type": "string"
+    },
+    "id": {
+     "format": "uuid",
+     "type": "string"
+    },
+    "reference_no": {
+     "type": "string"
+    },
+    "region": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "source": {
+     "$ref": "#/components/schemas/TenderSource",
+     "default": "uploaded"
+    },
+    "status": {
+     "$ref": "#/components/schemas/TenderStatus"
+    },
+    "title": {
+     "type": "string"
+    },
+    "work_category": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "id",
+    "department_id",
+    "reference_no",
+    "title",
+    "work_category",
+    "status",
+    "estimated_cost",
+    "emd_amount",
+    "bid_submission_end",
+    "completion_months",
+    "created_at"
+   ],
+   "type": "object"
+  },
+  "TenderRegion": {
+   "properties": {
+    "region": {
+     "anyOf": [
+      {
+       "pattern": "^[a-z][a-z_]{1,39}$",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    }
+   },
+   "type": "object"
+  },
+  "TenderSource": {
+   "enum": [
+    "uploaded",
+    "generated"
+   ],
+   "type": "string"
+  },
+  "TenderStatus": {
+   "enum": [
+    "draft",
+    "published",
+    "bid_closed",
+    "under_evaluation",
+    "evaluated",
+    "awarded",
+    "cancelled"
+   ],
+   "type": "string"
+  },
+  "Token": {
+   "properties": {
+    "access_token": {
+     "type": "string"
+    },
+    "expires_in": {
+     "type": "integer"
+    },
+    "token_type": {
+     "default": "bearer",
+     "type": "string"
+    }
+   },
+   "required": [
+    "access_token",
+    "expires_in"
+   ],
+   "type": "object"
+  },
+  "TranscriptRead": {
+   "properties": {
+    "text": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "text"
+   ],
+   "type": "object"
+  },
+  "UserCreate": {
+   "properties": {
+    "company_id": {
+     "anyOf": [
+      {
+       "format": "uuid",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "department_id": {
+     "anyOf": [
+      {
+       "format": "uuid",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "email": {
+     "maxLength": 320,
+     "type": "string"
+    },
+    "full_name": {
+     "maxLength": 200,
+     "minLength": 2,
+     "type": "string"
+    },
+    "password": {
+     "maxLength": 128,
+     "minLength": 12,
+     "type": "string"
+    },
+    "role": {
+     "$ref": "#/components/schemas/UserRole"
+    }
+   },
+   "required": [
+    "email",
+    "full_name",
+    "role",
+    "password"
+   ],
+   "type": "object"
+  },
+  "UserRead": {
+   "properties": {
+    "company_id": {
+     "anyOf": [
+      {
+       "format": "uuid",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "created_at": {
+     "format": "date-time",
+     "type": "string"
+    },
+    "department_id": {
+     "anyOf": [
+      {
+       "format": "uuid",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "email": {
+     "type": "string"
+    },
+    "full_name": {
+     "type": "string"
+    },
+    "id": {
+     "format": "uuid",
+     "type": "string"
+    },
+    "is_active": {
+     "type": "boolean"
+    },
+    "role": {
+     "$ref": "#/components/schemas/UserRole"
+    }
+   },
+   "required": [
+    "id",
+    "email",
+    "full_name",
+    "role",
+    "is_active",
+    "department_id",
+    "company_id",
+    "created_at"
+   ],
+   "type": "object"
+  },
+  "UserRole": {
+   "enum": [
+    "admin",
+    "tender_officer",
+    "evaluator",
+    "bidder"
+   ],
+   "type": "string"
+  },
+  "UserUpdate": {
+   "properties": {
+    "company_id": {
+     "anyOf": [
+      {
+       "format": "uuid",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "full_name": {
+     "anyOf": [
+      {
+       "maxLength": 200,
+       "minLength": 2,
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "is_active": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "role": {
+     "anyOf": [
+      {
+       "$ref": "#/components/schemas/UserRole"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    }
+   },
+   "type": "object"
+  },
+  "ValidationError": {
+   "properties": {
+    "ctx": {
+     "type": "object"
+    },
+    "input": {},
+    "loc": {
+     "items": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "integer"
+       }
+      ]
+     },
+     "type": "array"
+    },
+    "msg": {
+     "type": "string"
+    },
+    "type": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "loc",
+    "msg",
+    "type"
+   ],
+   "type": "object"
+  },
+  "VerificationRun": {
+   "properties": {
+    "documents_complete": {
+     "default": false,
+     "type": "boolean"
+    }
+   },
+   "type": "object"
+  },
+  "VersionRead": {
+   "properties": {
+    "approved_at": {
+     "anyOf": [
+      {
+       "format": "date-time",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "checks": {
+     "items": {
+      "additionalProperties": true,
+      "type": "object"
+     },
+     "type": "array"
+    },
+    "created_at": {
+     "format": "date-time",
+     "type": "string"
+    },
+    "current": {
+     "type": "boolean"
+    },
+    "downloads": {
+     "items": {
+      "type": "string"
+     },
+     "type": "array"
+    },
+    "draft_revision": {
+     "type": "integer"
+    },
+    "inserted": {
+     "additionalProperties": {
+      "items": {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "type": "object"
+    },
+    "number": {
+     "type": "integer"
+    },
+    "previews": {
+     "items": {
+      "type": "string"
+     },
+     "type": "array"
+    },
+    "values": {
+     "additionalProperties": true,
+     "type": "object"
+    }
+   },
+   "required": [
+    "number",
+    "created_at",
+    "draft_revision",
+    "current",
+    "values",
+    "inserted",
+    "checks",
+    "previews",
+    "approved_at",
+    "downloads"
+   ],
+   "type": "object"
+  },
+  "VersionSummary": {
+   "properties": {
+    "approved_at": {
+     "anyOf": [
+      {
+       "format": "date-time",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "checks_ok": {
+     "type": "boolean"
+    },
+    "created_at": {
+     "format": "date-time",
+     "type": "string"
+    },
+    "current": {
+     "type": "boolean"
+    },
+    "draft_revision": {
+     "type": "integer"
+    },
+    "number": {
+     "type": "integer"
+    }
+   },
+   "required": [
+    "number",
+    "created_at",
+    "draft_revision",
+    "checks_ok",
+    "approved_at",
+    "current"
+   ],
+   "type": "object"
+  }
+ }
+}

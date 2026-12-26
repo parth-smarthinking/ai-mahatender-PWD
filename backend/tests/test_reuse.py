@@ -1,19 +1,19 @@
-"""The same file is read by the AI once (app/services/reuse.py, plan step 1.2)."""
+"""The same file is read by the AI once (app/modules/documents/reuse.py, plan step 1.2)."""
 
 from typing import Any
 
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.ai.find_parts import Found, found_again, page_notes
-from app.ai.llm import FakeLLM
 from app.core.config import get_settings
-from app.jobs.check_bid import _notes
-from app.jobs.context import JobContext
-from app.jobs.runner import run_job
+from app.infrastructure.ai.llm import FakeLLM
+from app.infrastructure.storage.s3 import Storage
 from app.models import Document, JobStatus
-from app.services.reuse import KEY, REUSED, extraction_key, notes_key, reading_key
-from app.services.storage import Storage
+from app.modules.documents.reuse import KEY, REUSED, extraction_key, notes_key, reading_key
+from app.modules.evaluation.jobs.check_bid import _notes
+from app.modules.jobs.context import JobContext
+from app.pipelines.find_parts import Found, found_again, page_notes
+from app.workers.runner import run_job
 from tests.conftest import RecordingQueue
 from tests.test_ai import B2_TURNOVER, Factory, stored, turnover_answers
 
@@ -106,7 +106,9 @@ async def test_page_notes_of_the_same_file_are_reused(
 
     llm = FakeLLM(answers={})
     ctx = JobContext(session=db_session, storage=test_storage, job=job, llm=llm)
-    monkeypatch.setattr("app.jobs.check_bid.type_list", lambda names, technical: TYPES)
+    monkeypatch.setattr(
+        "app.modules.evaluation.jobs.check_bid.type_list", lambda names, technical: TYPES
+    )
     notes: dict[str, Any] = await _notes(ctx, second)
     assert llm.calls == []
     assert notes[REUSED] == str(first.id)

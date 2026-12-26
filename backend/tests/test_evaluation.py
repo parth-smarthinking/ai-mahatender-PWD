@@ -27,7 +27,7 @@ from app.models import (
     TenderStatus,
     UserRole,
 )
-from app.services.criteria import tender_facts
+from app.modules.tenders.facts import tender_facts
 from tests.helpers import SAMPLE_TENDER, TENDER_BODY, auth, make_department, make_user
 
 GOLDEN = yaml.safe_load(

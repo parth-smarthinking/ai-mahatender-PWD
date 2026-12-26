@@ -11,13 +11,14 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.ai.pages import read_pages
-from app.jobs.runner import SessionFactory
+from app.infrastructure.pdf import fonts
+from app.infrastructure.storage.s3 import Storage
 from app.models import AuditLog, Criterion, CriterionResult, Job, ResultStatus
-from app.reports import fonts, shortfall_letter
-from app.services.shortfall_email import LetterItem, ShortfallLetter, plain_text
-from app.services.shortfalls import NO_PROOF, NOT_FOUND, NOT_VERIFIED, reason_for_bidder
-from app.services.storage import Storage
+from app.modules.shortfalls import letter as shortfall_letter
+from app.modules.shortfalls.email import LetterItem, ShortfallLetter, plain_text
+from app.modules.shortfalls.items import NO_PROOF, NOT_FOUND, NOT_VERIFIED, reason_for_bidder
+from app.pipelines.pages import read_pages
+from app.workers.runner import SessionFactory
 from tests.test_officer_flow import Flow, officer_flow
 
 LETTER = ShortfallLetter(

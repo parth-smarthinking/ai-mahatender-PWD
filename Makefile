@@ -36,19 +36,19 @@ db-shell:         ## open psql inside the database container
 	$(COMPOSE) exec postgres psql -U mahatender -d mahatender
 
 ai-eval:          ## run the real AI on the synthetic bidders vs golden answers: make ai-eval B="B2 B4"
-	cd backend && .venv/bin/python -m app.ai.evaluate_samples $(B)
+	cd backend && .venv/bin/python -m app.diagnostics.evaluate_samples $(B)
 
 ai-eval-pipeline: ## end-to-end AI quality test + gate (3 runs): make ai-eval-pipeline B="B1" SAVE=baseline COMPARE=baseline REPEAT=1
-	cd backend && .venv/bin/python -m app.ai.evaluate_pipeline $(B) $(if $(SAVE),--save $(SAVE)) $(if $(COMPARE),--compare $(COMPARE)) $(if $(REPEAT),--repeat $(REPEAT))
+	cd backend && .venv/bin/python -m app.diagnostics.evaluate_pipeline $(B) $(if $(SAVE),--save $(SAVE)) $(if $(COMPARE),--compare $(COMPARE)) $(if $(REPEAT),--repeat $(REPEAT))
 
 ai-usage: ## AI tokens and estimated cost recorded by background jobs: make ai-usage DAYS=7
-	cd backend && .venv/bin/python -m app.ai.usage_report $(if $(DAYS),--days $(DAYS))
+	cd backend && .venv/bin/python -m app.diagnostics.usage_report $(if $(DAYS),--days $(DAYS))
 
 ai-timing: ## where the time goes after an upload (queue waits, labelling, reading): make ai-timing DAYS=1
-	cd backend && .venv/bin/python -m app.jobs.timing_report $(if $(DAYS),--days $(DAYS))
+	cd backend && .venv/bin/python -m app.diagnostics.timing_report $(if $(DAYS),--days $(DAYS))
 
 speed-test: ## time a large test bid through the running worker: make speed-test FILE=B1-100-scanned
-	cd backend && .venv/bin/python -m app.jobs.speed_test $(FILE)
+	cd backend && .venv/bin/python -m app.diagnostics.speed_test $(FILE)
 
 test:
 	cd backend && .venv/bin/pytest -q
