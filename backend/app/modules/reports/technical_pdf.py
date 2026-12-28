@@ -139,13 +139,15 @@ def _result_table(data: ReportData, width: float) -> Table:
 
 
 def _signoff_table(data: ReportData, width: float) -> Table:
-    rows: list[list[Any]] = [
-        [_p(h, _HEAD) for h in ("Role", "Name", "Designation", "Signature", "Date")]
-    ]
+    # The role has a column only if one was given.
+    roles = any(s.role for s in data.signatories)
+    heads = ["Name", "Designation", "Signature", "Date"]
+    rows: list[list[Any]] = [[_p(h, _HEAD) for h in (["Role", *heads] if roles else heads)]]
     for s in data.signatories:
-        rows.append([_p(s.role), _p(s.name), _p(s.designation), _p(""), _p("")])
+        cells = [_p(s.name), _p(s.designation), _p(""), _p("")]
+        rows.append([_p(s.role), *cells] if roles else cells)
     # Signature rows are tall, to leave room to sign by hand.
-    widths = [width * f for f in (0.2, 0.24, 0.24, 0.18, 0.14)]
+    widths = [width * f for f in ((0.2, 0.24, 0.24, 0.18, 0.14) if roles else (0.32, 0.3, 0.22, 0.16))]
     heights: list[float | None] = [None]
     for row in rows[1:]:
         text = max(cell.wrap(w - 10, 1000)[1] for cell, w in zip(row, widths, strict=True))

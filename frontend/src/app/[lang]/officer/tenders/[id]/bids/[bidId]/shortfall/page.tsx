@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: Props) {
   return { title: fill(dict.bidPage.shortfall.title, { firm: (await getBidEvaluation(id, bidId))?.company ?? "" }) };
 }
 
-/** Documents that are missing or unclear, asked for by email or by a letter; then what came back. */
+/** Documents that are missing or unclear, asked for by email or by a letter. */
 export default async function ShortfallPage({ params }: Props) {
   const { id, bidId } = await params;
   const [dict, locale, user, tender, bid] = await Promise.all([
@@ -64,7 +64,6 @@ export default async function ShortfallPage({ params }: Props) {
         title: titleOf(i.criterion_id, i.name),
         reason: i.reason,
         from: [fromOf(i.criterion_id), i.status === "Not verified" ? s.notVerified : s.notMet].filter(Boolean).join(" · "),
-        ticked: i.ticked,
       })),
       ...locked.map((d) => ({
         id: d.id,
@@ -73,7 +72,6 @@ export default async function ShortfallPage({ params }: Props) {
         title: type(dict.docTypes, d),
         reason: en.bidPage.shortfall.unlocked,
         from: t.locked,
-        ticked: false,
       })),
     ];
   }
@@ -94,10 +92,10 @@ export default async function ShortfallPage({ params }: Props) {
       {shortfall ? (
         <ShortfallSent key={`${shortfall.email_status} ${shortfall.resolved_at}`} fields={fields} shortfall={shortfall} canEdit={canEdit}
           titles={shortfall.missing.map((m) => titleOf(m.criterion_id, m.name))} from={shortfall.missing.map((m) => fromOf(m.criterion_id))}
-          letter={await getLetterText(id, bidId)} texts={t} words={s} upload={dict.upload}
-          remove={{ label: dict.flow.deleteFile, confirm: dict.flow.deleteConfirm }} errors={dict.actionErrors} />
+          letter={await getLetterText(id, bidId)} texts={t} words={s}
+          results={`${results}?step=results`} resultsLabel={dict.flow.steps.results} errors={dict.actionErrors} />
       ) : (
-        <ShortfallForm fields={fields} rows={await toAsk()} canEdit={canRaise} texts={t} words={s} errors={dict.actionErrors} />
+        <ShortfallForm fields={fields} rows={await toAsk()} canEdit={canRaise} texts={t} words={s} resultsLabel={dict.flow.steps.results} errors={dict.actionErrors} />
       )}
     </div>
   );

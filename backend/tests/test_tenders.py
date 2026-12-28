@@ -11,7 +11,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.infrastructure.storage.s3 import Storage
-from app.models import AuditLog, Company, Document, Job, UserRole
+from app.models import AuditLog, Bid, Company, Document, Job, Tender, UserRole
 from app.modules.documents.upload import clean_filename
 from app.modules.documents.validation import PDF, UploadRejected, check_upload
 from tests.conftest import RecordingQueue
@@ -113,6 +113,72 @@ async def test_company_is_reused_by_pan_and_bids_once(
 
 
 # --- uploads -----------------------------------------------------------------------------
+
+
+async def test_an_officer_deletes_a_bidder(
+    api: httpx.AsyncClient,
+    setup: dict[str, Any],
+    db_session: AsyncSession,
+    test_storage: Storage,
+) -> None:
+    officer, tender_id = setup["officer"], setup["tender"]["id"]
+    bid_id = await add_bid(api, tender_id, officer)
+    second = await api.post(
+        f"/api/v1/tenders/{tender_id}/bids", json={"company": {"name": "Other"}}, headers=officer
+    )
+    other_id = second.json()["id"]
+    url = f"/api/v1/tenders/{tender_id}/bids/{bid_id}"
+    uploaded = await api.post(f"{url}/documents", files=pdf_upload(), headers=officer)
+    assert uploaded.status_code == 201, uploaded.text
+    key = await db_session.scalar(select(Document.storage_key).where(Document.bid_id == bid_id))
+    assert key and test_storage.exists(key)
+
+    assert (await api.delete(url, headers=setup["evaluator"])).status_code == 403
+    assert (await api.delete(url, headers=setup["other_officer"])).status_code == 404
+
+    tender = await db_session.get_one(Tender, uuid.UUID(tender_id))
+    price = {"items": [{"sl": "1"}], "bids": {bid_id: {"total": "5"}, other_id: {"total": "6"}}}
+    tender.details = {**tender.details, "price": {**price, "ranked": {"order": []}}}
+    await db_session.commit()
+    refused = await api.delete(url, headers=officer)
+    assert refused.status_code == 409 and "re-open the prices" in refused.text
+    assert test_storage.exists(key)
+
+    tender.details = {**tender.details, "price": price}
+    await db_session.commit()
+    assert (await api.delete(url, headers=officer)).status_code == 204
+    left = await api.get(f"/api/v1/tenders/{tender_id}/bids", headers=officer)
+    assert [b["id"] for b in left.json()] == [other_id]
+    await db_session.refresh(tender)
+    assert tender.details["price"] == {"items": [{"sl": "1"}], "bids": {other_id: {"total": "6"}}}
+    assert not test_storage.exists(key)
+    firms = select(func.count()).select_from(Company).where(Company.pan == "AAAPS1234A")
+    assert await db_session.scalar(firms) == 0
+    entry = await db_session.scalar(select(AuditLog).where(AuditLog.action == "bid.deleted"))
+    assert entry is not None and entry.before is not None
+    assert entry.before["company"] == "Suryaprakash Electricals"
+    assert [f["filename"] for f in entry.before["files"]] == ["nit.pdf"]
+    assert (await api.delete(url, headers=officer)).status_code == 404
+
+    # The last price goes: the next BOQ sets the items again
+    gone = await api.delete(f"/api/v1/tenders/{tender_id}/bids/{other_id}", headers=officer)
+    assert gone.status_code == 204
+    await db_session.refresh(tender)
+    assert tender.details["price"] == {"items": [], "bids": {}}
+
+
+async def test_a_firm_that_bids_elsewhere_is_kept(
+    api: httpx.AsyncClient, setup: dict[str, Any], db_session: AsyncSession
+) -> None:
+    officer = setup["officer"]
+    body = {**TENDER_BODY, "reference_no": "ANOTHER-TENDER"}
+    another = (await api.post("/api/v1/tenders", json=body, headers=officer)).json()["id"]
+    first = await add_bid(api, setup["tender"]["id"], officer)
+    kept = await add_bid(api, another, officer)
+    url = f"/api/v1/tenders/{setup['tender']['id']}/bids/{first}"
+    assert (await api.delete(url, headers=officer)).status_code == 204
+    firms = select(Company.pan).join(Bid, Bid.company_id == Company.id)
+    assert await db_session.scalar(firms.where(Bid.id == uuid.UUID(kept))) == "AAAPS1234A"
 
 
 async def test_upload_stores_file_and_queues_inspection(

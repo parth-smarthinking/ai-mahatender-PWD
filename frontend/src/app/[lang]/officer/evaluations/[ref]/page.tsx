@@ -49,11 +49,11 @@ export default async function PriceTenderPage({ params }: Props) {
 
   if (!ranking) {
     const blocker = price.rank_blocker_kind ? p.blocker[price.rank_blocker_kind] : null;
-    const now = price.can_rank ? "rank" : price.rank_blocker_kind === "boq_missing" ? "upload" : "technical";
+    const notReady = !price.can_rank && price.rank_blocker_kind !== "boq_missing"; // the technical result comes first
     return (
       <div className="pr-page">
         {header()}
-        <Steps now={now} dict={dict} />
+        <Steps now={price.can_rank ? "rank" : "upload"} dict={dict} />
         <div className="flex flex-col gap-[1.125rem]">
           <div>
             <h2 className="text-[1.25rem] font-extrabold">{r.ranking}</h2>
@@ -69,7 +69,7 @@ export default async function PriceTenderPage({ params }: Props) {
               file: b.file,
             }))}
             items={items ? fill(p.panel.items, { n: items }) : null}
-            nobody={now === "technical" && price.rank_blocker_kind !== "none_qualified" ? r.sealed : r.noneQualified}
+            nobody={notReady && price.rank_blocker_kind !== "none_qualified" ? r.sealed : r.noneQualified}
             blocker={blocker}
             canRank={price.can_rank}
             canEdit={canEdit}
@@ -96,7 +96,7 @@ export default async function PriceTenderPage({ params }: Props) {
           </>
         ),
       )}
-      <Steps now={ranking.stale ? "rank" : price.comparative_at ? "decision" : "statement"} dict={dict} />
+      <Steps now={ranking.stale ? "rank" : "done"} dict={dict} />
       <Tiles order={ranking.order} others={others} estimate={tender.estimatedCost} dict={dict} />
       <div className="flex flex-col gap-[1.375rem]">
         <RankingList ranking={ranking} estimate={tender.estimatedCost} base={base} dict={dict} />

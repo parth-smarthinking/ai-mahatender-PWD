@@ -89,9 +89,9 @@ export default async function CriteriaPage({ params, searchParams }: PageProps<"
       <div className="mt-5 flex flex-col gap-4">
         {/* Which version this is, and what can be done with it */}
         <div className="flex flex-wrap items-center gap-3.5 rounded-[0.375rem] border border-l-4 border-l-foreground bg-card px-4 py-3">
-          {(checklist || editing) && (
-            <Tag colour={editing ? "amber" : "ink"} className="px-2 py-[0.1875rem]">
-              {editing ? fill(c.draft, { n: next }) : fill(c.confirmed, { n: checklist?.version ?? 1 })}
+          {editing && (
+            <Tag colour="amber" className="px-2 py-[0.1875rem]">
+              {fill(c.draft, { n: next })}
             </Tag>
           )}
           <span className="min-w-[16.25rem] flex-1 text-[0.8125rem]">

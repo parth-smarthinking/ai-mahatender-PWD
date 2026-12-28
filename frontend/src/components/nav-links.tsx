@@ -23,8 +23,6 @@ export interface NavItem {
   href: string;
   label: string;
   icon: keyof typeof icons;
-  /** How many wait there. Not shown when it is 0. */
-  badge?: number;
 }
 
 export interface NavGroup {
@@ -37,7 +35,7 @@ export interface NavGroup {
  * (never colour alone: aria-current tells screen readers). When the side panel is closed only
  * the icon shows; the name stays for screen readers and as a tooltip.
  */
-function Entry({ item: { href, label, icon, badge }, active }: { item: NavItem; active: boolean }) {
+function Entry({ item: { href, label, icon }, active }: { item: NavItem; active: boolean }) {
   return (
     <Link
       href={href}
@@ -64,11 +62,6 @@ function Entry({ item: { href, label, icon, badge }, active }: { item: NavItem; 
         </svg>
       </span>
       <span className="min-w-0 flex-1 group-data-[collapsed=true]/sb:sr-only">{label}</span>
-      {badge ? (
-        <span className="figures inline-flex h-5 min-w-[1.375rem] items-center justify-center rounded-full bg-primary px-[0.4375rem] text-[0.6875rem] font-bold text-white group-data-[collapsed=true]/sb:hidden">
-          {badge}
-        </span>
-      ) : null}
     </Link>
   );
 }

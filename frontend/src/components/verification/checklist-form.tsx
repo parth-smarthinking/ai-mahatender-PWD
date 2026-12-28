@@ -59,6 +59,7 @@ export function ChecklistForm({
   aiCompares,
   intro,
   more,
+  reader,
   texts: c,
   words: f,
   paramNames,
@@ -74,6 +75,7 @@ export function ChecklistForm({
   aiCompares: boolean; // the AI may read this bidder's files
   intro: ReactNode;
   more: ReactNode; // the requirements the AI found
+  reader: ReactNode; // the button that lets the AI read the tender papers
   texts: Dictionary["bidPage"]["checklist"];
   words: Dictionary["flow"]["checklist"];
   paramNames: Record<string, string>;
@@ -176,6 +178,8 @@ export function ChecklistForm({
     ...rows.filter((row) => missing(row, (n) => valueOf(row, n)).length > 0).map((row) => row.code),
   ];
   const total = rows.length + (askClosing ? 1 : 0);
+  // A line is ticked once its values are filled in, so "select all" leads to the first empty one
+  const empty = rows.flatMap((row) => missing(row, (n) => valueOf(row, n)).slice(0, 1).map((name) => `p:${row.id}:${name}`));
 
   return (
     <div className="bd bd-two">
@@ -191,7 +195,15 @@ export function ChecklistForm({
             <table className="rg-table bd-table bd-checklist">
               <thead>
                 <tr>
-                  {(["use", "item", "limit", "from", "state"] as const).map((name) => <th key={name} scope="col">{c.columns[name]}</th>)}
+                  <th scope="col">
+                    {c.columns.use}
+                    <label className="bd-selectAll">
+                      <input suppressHydrationWarning type="checkbox" checked={empty.length === 0} disabled={!canEdit || empty.length === 0}
+                        onChange={() => document.getElementById(empty[0])?.focus()} />
+                      {c.selectAll}
+                    </label>
+                  </th>
+                  {(["item", "limit", "from", "state"] as const).map((name) => <th key={name} scope="col">{c.columns[name]}</th>)}
                 </tr>
               </thead>
               <tbody>
@@ -280,6 +292,7 @@ export function ChecklistForm({
       </div>
 
       <aside className="bd-side">
+        {reader}
         <section className="bd-confirm" aria-labelledby="confirm-title">
           <h2 id="confirm-title" className="rg-h2">{c.confirmTitle}</h2>
           <span>

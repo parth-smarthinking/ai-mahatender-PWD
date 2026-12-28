@@ -18,12 +18,10 @@ export type GenerateReportLabels = {
   openedOn: string;
   place: string;
   signOff: string;
-  role: string;
   name: string;
   designation: string;
   addPerson: string;
   remove: string;
-  roles: { preparedBy: string; member: string; executiveEngineer: string };
   needOffice: string;
   needName: string;
   failed: string;
@@ -32,7 +30,8 @@ export type GenerateReportLabels = {
   close: string;
 };
 
-type Row = { role: string; name: string; designation: string };
+type Row = { name: string; designation: string };
+const EMPTY: Row = { name: "", designation: "" };
 
 /**
  * The button that makes the technical evaluation report, with its pop-up. The officer types
@@ -42,7 +41,6 @@ type Row = { role: string; name: string; designation: string };
  */
 export function ReportButton({
   tenderId,
-  preparedBy,
   draft,
   labels,
   office: suggested = "",
@@ -50,7 +48,6 @@ export function ReportButton({
   children,
 }: {
   tenderId: string;
-  preparedBy: string;
   draft: boolean; // some bidder has no final result: the PDF will be a draft
   labels: GenerateReportLabels;
   office?: string; // the officer's own office, to begin with
@@ -59,11 +56,7 @@ export function ReportButton({
 }) {
   const [open, setOpen] = useState(false);
   const [office, setOffice] = useState(suggested);
-  const [rows, setRows] = useState<Row[]>([
-    { role: labels.roles.preparedBy, name: preparedBy, designation: "" },
-    { role: labels.roles.member, name: "", designation: "" },
-    { role: labels.roles.executiveEngineer, name: "", designation: "" },
-  ]);
+  const [rows, setRows] = useState<Row[]>([EMPTY, EMPTY, EMPTY]);
   const [opened, setOpened] = useState("");
   const [place, setPlace] = useState("");
   const [problem, setProblem] = useState<string | null>(null);
@@ -85,7 +78,7 @@ export function ReportButton({
           office: office.trim(),
           envelope_opened_on: opened || null,
           place: place.trim() || null,
-          signatories: filled.map((r) => ({ ...r, role: r.role.trim() || labels.roles.member })),
+          signatories: filled,
         }),
       });
       if (!res.ok) {
@@ -132,19 +125,19 @@ export function ReportButton({
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-1.5 text-[0.8125rem] font-semibold">{labels.signOff}</legend>
         {rows.map((row, i) => (
-          <div key={i} className="grid grid-cols-[1fr_auto] items-center gap-2 sm:grid-cols-[1fr_1fr_1fr_auto]">
-            {(["role", "name", "designation"] as const).map((field) => (
+          <div key={i} className="grid grid-cols-[1fr_auto] items-center gap-2 sm:grid-cols-[1fr_1fr_auto]">
+            {(["name", "designation"] as const).map((field) => (
               <input key={field} aria-label={labels[field]} placeholder={labels[field]} maxLength={120} value={row[field]}
                 onChange={(e) => update(i, { [field]: e.target.value })} className="pk-input col-start-1 sm:col-start-auto" />
             ))}
-            <button type="button" aria-label={`${labels.remove}: ${row.name || row.role}`} title={labels.remove} onClick={() => setRows(rows.filter((_, j) => j !== i))}
+            <button type="button" aria-label={`${labels.remove}: ${row.name || i + 1}`} title={labels.remove} onClick={() => setRows(rows.filter((_, j) => j !== i))}
               className="col-start-2 row-start-1 cursor-pointer p-1 text-[#8a877f] hover:text-danger sm:col-start-auto sm:row-start-auto">
               <Icon name="close" size={1.125} />
             </button>
           </div>
         ))}
         {rows.length < 10 && (
-          <button type="button" onClick={() => setRows([...rows, { role: labels.roles.member, name: "", designation: "" }])}
+          <button type="button" onClick={() => setRows([...rows, EMPTY])}
             className="pk-btn2 h-9 self-start px-3.5 text-[0.78125rem]">
             {labels.addPerson}
           </button>

@@ -24,9 +24,9 @@ export async function generateMetadata() {
  * One tender draft (feature D).
  * Left: the open questions, any disagreement between a typed value and an earlier AI reading,
  * and the whole form with a source mark on every value (the items of work are edited in their
- * own step). Right: Generate and the versions. Below, for the chosen version (?v=), each
- * document (?doc=) with its preview, the values inserted and the checks, then Approve and the
- * final downloads.
+ * own step). Right: Generate, the versions, and for the chosen version (?v=) each document
+ * (?doc=) with its preview, the values inserted and the checks, then Approve; once approved,
+ * the final downloads come first.
  */
 export default async function DraftPage({ params, searchParams }: PageProps<"/[lang]/officer/drafts/[id]">) {
   const [{ id }, dict, locale, query] = await Promise.all([params, getDictionary(), getLocale(), searchParams]);
@@ -181,11 +181,10 @@ export default async function DraftPage({ params, searchParams }: PageProps<"/[l
                 ))}
               </ul>
             )}
+            {version && <VersionPanel locale={locale} draftId={id} version={version} doc={doc} base={base} dict={dict} />}
           </div>
         </section>
       </div>
-
-      {version && <VersionPanel locale={locale} draftId={id} version={version} doc={doc} base={base} dict={dict} />}
     </div>
   );
 }

@@ -42,7 +42,6 @@ export async function TenderHeader({ tender, locale, active }: { tender: TenderV
   const tabs: { id: TenderTab; href: string; label: string }[] = [
     { id: "overview", href: here, label: h.tabs.overview },
     { id: "criteria", href: `${here}/criteria`, label: h.tabs.criteria },
-    { id: "evaluation", href: `${here}/evaluation`, label: h.tabs.evaluation },
     { id: "bidders", href: `${here}?view=bidders`, label: fill(h.tabs.bidders, { n: overview.bids.total }) },
     { id: "documents", href: `${here}?view=documents`, label: h.tabs.documents },
   ];
@@ -84,7 +83,6 @@ export async function TenderHeader({ tender, locale, active }: { tender: TenderV
           {canEdit && user && overview.bids.total > 0 ? (
             <ReportButton
               tenderId={tender.id}
-              preparedBy={user.fullName}
               draft={overview.state !== "evaluated"}
               office={user.office?.[locale]}
               labels={dict.evalReport}

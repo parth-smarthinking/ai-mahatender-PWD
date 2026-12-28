@@ -1276,7 +1276,7 @@
       "reading": "Reading the details of the documents: {n} of {total}",
       "readingWait": "Read the details of the documents",
       "seenOn": "Page {n}",
-      "requirements": "Checking the requirements: {n} of {total}",
+      "requirements": "Checking the requirements",
       "states": {
         "waiting": "Waiting",
         "running": "In progress",
@@ -1944,6 +1944,75 @@
       }
     }
   },
+  "landing": {
+    "nav": {
+      "home": "Home",
+      "tenders": "Tenders",
+      "scrutiny": "AI scrutiny",
+      "process": "How it works",
+      "help": "Helpdesk"
+    },
+    "titleLead": "AI-powered tender",
+    "titleAccent": "scrutiny & verification",
+    "titleTail": "for government officers",
+    "subtitle": "Read every bid document, check each eligibility criterion against the tender and prepare reports, with the source page beside every finding, in English and Marathi.",
+    "primary": "Open officer desk",
+    "secondary": "See how it works",
+    "stats": [
+      {
+        "value": "7",
+        "label": "PWD divisions with approved templates"
+      },
+      {
+        "value": "2",
+        "label": "languages: English and मराठी"
+      },
+      {
+        "value": "100%",
+        "label": "final decisions made by officers"
+      }
+    ],
+    "visual": {
+      "label": "Example tender under scrutiny",
+      "sheet": "Tender · DTP",
+      "id": "PWD/E/SM-B1/2026-27/033",
+      "status": "Scrutiny complete",
+      "rows": [
+        "GST registration",
+        "EMD ₹18,450",
+        "Turnover, 3 years",
+        "Electrical licence"
+      ],
+      "clarify": "Clarify",
+      "sign": "Officer sign-off",
+      "source": "Source: page 4",
+      "seal": "PWD · Electrical · Verified",
+      "back1": "Notice",
+      "back2": "BOQ"
+    },
+    "process": {
+      "kicker": "The process",
+      "title": "How verification works",
+      "steps": [
+        {
+          "title": "Upload tender & bid PDFs",
+          "desc": "Each file is checked for type and readability as it arrives."
+        },
+        {
+          "title": "Automated GST, EMD & eligibility checks",
+          "desc": "AI reads the documents and marks each criterion, citing the page it used."
+        },
+        {
+          "title": "Officer review & sign-off",
+          "desc": "You confirm or change every result. The report is ready to sign."
+        }
+      ]
+    },
+    "trust": [
+      "Every AI result shows the document page it came from",
+      "Officers make every final decision"
+    ]
+  },
   "portal": {
     "gov": "Government of Maharashtra",
     "govOther": "महाराष्ट्र शासन",
@@ -2062,6 +2131,7 @@
         "check": "Please check"
       },
       "use": "Use {code}",
+      "selectAll": "Select all",
       "similar": "What counts as similar?",
       "similarHint": "e.g. internal electrification of buildings",
       "closing": "Tender closing date and time (IST)",
@@ -2186,6 +2256,7 @@
       "send": "Send shortfall",
       "given": "Save as given by hand",
       "after": "Upload each received document against its item, then {verify}. The bid returns to {state}; verify it again with the new files.",
+      "onResults": "When the documents come, upload them on the {results} page of this bidder and close the shortfall there.",
       "verify": "Verify and close",
       "stateAfter": "Under evaluation",
       "preview": "Letter preview",
@@ -2342,6 +2413,10 @@
     "open": "Open",
     "none": "No bidders yet.",
     "noMatch": "No bidder matches.",
+    "delete": "Delete",
+    "deleteNamed": "Delete {name}",
+    "deleteTitle": "Delete this bidder?",
+    "deleteConfirm": "{name} will be removed from this tender with all its files, checks, results and price. This can't be undone.",
     "add": "Add a bidder",
     "firm": "Firm name",
     "pan": "PAN",

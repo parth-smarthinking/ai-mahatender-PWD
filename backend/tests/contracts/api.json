@@ -2547,6 +2547,51 @@
     ]
    }
   },
+  "/api/v1/tenders/{tender_id}/bids/{bid_id}": {
+   "delete": {
+    "operationId": "delete_bid_api_v1_tenders__tender_id__bids__bid_id__delete",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "tender_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "bid_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "204": {},
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "tags": [
+     "tenders"
+    ]
+   }
+  },
   "/api/v1/tenders/{tender_id}/bids/{bid_id}/documents": {
    "post": {
     "operationId": "upload_bid_document_api_v1_tenders__tender_id__bids__bid_id__documents_post",
@@ -10509,13 +10554,12 @@
      "type": "string"
     },
     "role": {
+     "default": "",
      "maxLength": 120,
-     "minLength": 1,
      "type": "string"
     }
    },
    "required": [
-    "role",
     "name"
    ],
    "type": "object"

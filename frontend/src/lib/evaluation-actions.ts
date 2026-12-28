@@ -290,6 +290,19 @@ export async function deleteBidDocument(_prev: ActionState, formData: FormData):
   return { ok: true };
 }
 
+/** Remove a bidder from its tender, with everything uploaded and decided for it. */
+export async function deleteBid(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const { token, tenderId } = await caller(formData, OFFICERS);
+  const bid_id = text(formData, "bid_id");
+  try {
+    await apiFetch(`/tenders/${tenderId}/bids/${bid_id}`, { method: "DELETE", token });
+  } catch (err) {
+    return failed(err, { bid_id });
+  }
+  refresh();
+  return { ok: true };
+}
+
 /** Which pages of one uploaded PDF are which document. No parts: it is one document after all. */
 export async function saveParts(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const { token, tenderId } = await caller(formData, OFFICERS);

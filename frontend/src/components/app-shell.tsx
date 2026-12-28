@@ -19,7 +19,7 @@ import { UserMenu } from "./user-menu";
  * There is no top bar, so pages get the full height.
  *
  * The frame itself is static (prerendered, instant). Everything that depends on WHO is
- * signed in (the desk, the menu's numbers, the user card, and the page behind the role
+ * signed in (the desk, the menu's admin pages, the user card, and the page behind the role
  * check) streams in behind <Suspense>, as Next.js requires for anything that reads cookies.
  */
 export async function AppShell({
@@ -29,7 +29,7 @@ export async function AppShell({
   children,
 }: {
   groups: NavGroup[];
-  /** The groups for the person who is signed in: more pages for an admin, and numbers. */
+  /** The groups for the person who is signed in: more pages for an admin. */
   liveGroups?: () => Promise<NavGroup[]>;
   allowedRoles: Role[];
   children: ReactNode;

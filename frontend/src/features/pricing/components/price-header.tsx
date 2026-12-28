@@ -66,21 +66,20 @@ export function tenderLine(tender: TenderView, bidders: number, dict: Dictionary
   ].join(" · ");
 }
 
-const ORDER = ["technical", "upload", "rank", "statement", "decision"] as const;
+const ORDER = ["upload", "rank"] as const;
 export type Step = (typeof ORDER)[number];
 
-/** The way from the technical result to the officer's decision. `now` is the step to do next. */
-export function Steps({ now, dict }: { now: Step; dict: Dictionary }) {
+/** Upload the priced BOQs, then rank the bids. `now` is the step to do next. */
+export function Steps({ now, dict }: { now: Step | "done"; dict: Dictionary }) {
   const r = dict.results;
-  const at = ORDER.indexOf(now);
+  const at = now === "done" ? ORDER.length : ORDER.indexOf(now);
   return (
     <ol className="pk-card pk-steps" aria-label={r.stepsLabel}>
       {ORDER.map((step, i) => {
         const state = i < at ? "done" : i === at ? "now" : "later";
         return (
           <li key={step} className="contents">
-            <span className="pk-step" data-state={state} aria-current={state === "now" ? "step" : undefined}
-              title={step === "decision" ? r.decisionMissing : undefined}>
+            <span className="pk-step" data-state={state} aria-current={state === "now" ? "step" : undefined}>
               <i>{state === "done" ? <Icon name="check" size={0.8125} /> : i + 1}</i>
               {r.steps[step]}
             </span>

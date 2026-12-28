@@ -1,10 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useActionState, useState } from "react";
 
+import type { ActionErrors } from "@/components/bid/bid-action";
+import { useConfirmSubmit } from "@/components/confirm-dialog";
 import { initialsOf, RoundTag, type TagColour } from "@/components/register";
 import type { Dictionary } from "@/i18n/dictionaries";
+import { deleteBid } from "@/lib/evaluation-actions";
 import { fill } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -22,7 +25,7 @@ export interface BidderRow {
   step: number;
   stepText: string;
   state: keyof Dictionary["bidders"]["state"];
-  action: "viewReport" | "continue" | "rerun" | "open";
+  action: "continue" | "open" | null; // null: no button, the name opens the bidder
 }
 
 const looks = {
@@ -70,8 +73,40 @@ function Steps({ step, names }: { step: number; names: string[] }) {
   );
 }
 
+/** Asks first: the bidder goes with all its files and results. */
+function DeleteButton({ row, action, pending, locale, tenderId, dict: b }: {
+  row: BidderRow;
+  action: (formData: FormData) => void;
+  pending: boolean;
+  locale: string;
+  tenderId: string;
+  dict: Dictionary["bidders"];
+}) {
+  const askFirst = useConfirmSubmit({ title: b.deleteTitle, message: fill(b.deleteConfirm, { name: row.name }), action: b.delete, danger: true });
+  return (
+    <form action={action} onSubmit={askFirst}>
+      <input type="hidden" name="locale" value={locale} />
+      <input type="hidden" name="tender_id" value={tenderId} />
+      <input type="hidden" name="bid_id" value={row.id} />
+      <button type="submit" disabled={pending} aria-label={fill(b.deleteNamed, { name: row.name })}
+        className="rg-btn2 h-8 border-[#edb4b0] bg-transparent text-[0.75rem] text-[#9a1f18] hover:bg-[#fbe9e8]">
+        {b.delete}
+      </button>
+    </form>
+  );
+}
+
 /** The bidders of a tender with a search box and a list of the states that occur. */
-export function BidderList({ rows, range, dict }: { rows: BidderRow[]; range: string; dict: Dictionary["bidders"] }) {
+export function BidderList({ rows, range, dict, locale, tenderId, canDelete, errors }: {
+  rows: BidderRow[];
+  range: string;
+  dict: Dictionary["bidders"];
+  locale: string;
+  tenderId: string;
+  canDelete: boolean;
+  errors: ActionErrors;
+}) {
+  const [deleted, deleteAction, deleting] = useActionState(deleteBid, {});
   const b = dict;
   const [query, setQuery] = useState("");
   const [state, setState] = useState("");
@@ -126,7 +161,7 @@ export function BidderList({ rows, range, dict }: { rows: BidderRow[]; range: st
           <ul>
             {shown.map((row) => {
               const look = looks[lookOf[row.state]];
-              const main = row.action === "continue" || row.action === "rerun";
+              const main = row.action === "continue";
               return (
                 <li
                   key={row.id}
@@ -162,11 +197,19 @@ export function BidderList({ rows, range, dict }: { rows: BidderRow[]; range: st
                       {row.state === "qualified" ? "✓ " : row.state === "disqualified" ? "✕ " : ""}
                       {b.state[row.state]}
                     </RoundTag>
-                    <Link href={row.href} className={cn(main ? "rg-btn border-0 font-bold" : "rg-btn2 bg-transparent", "h-8 text-[0.75rem]")}>
-                      {b[row.action]}
-                      {main && <span aria-hidden>›</span>}
-                    </Link>
+                    {row.action && (
+                      <Link href={row.href} className={cn(main ? "rg-btn border-0 font-bold" : "rg-btn2 bg-transparent", "h-8 text-[0.75rem]")}>
+                        {b[row.action]}
+                        {main && <span aria-hidden>›</span>}
+                      </Link>
+                    )}
+                    {canDelete && <DeleteButton row={row} action={deleteAction} pending={deleting} locale={locale} tenderId={tenderId} dict={b} />}
                   </div>
+                  {deleted.error && deleted.values?.bid_id === row.id && (
+                    <p role="alert" className="col-span-full rounded border border-[#edb4b0] bg-[#fbe9e8] px-3 py-2 text-[0.8125rem] text-[#9a1f18]">
+                      {errors[deleted.error]} {deleted.detail}
+                    </p>
+                  )}
                 </li>
               );
             })}

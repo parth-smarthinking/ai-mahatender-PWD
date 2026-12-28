@@ -1,10 +1,12 @@
 """Bid registration, listing, and official bid identifiers."""
 
 import uuid
+from typing import Annotated
 
-from fastapi import APIRouter, status
+from fastapi import APIRouter, Depends, status
 
 from app.core.db import SessionDep
+from app.infrastructure.storage.s3 import Storage, get_storage
 from app.models import Bid
 from app.modules.bids import service
 from app.modules.bids.schemas import BidCreate, BidIdentification, BidRead
@@ -34,3 +36,14 @@ async def identify_bid(
     user: Officer,
 ) -> Bid:
     return await service.identify_bid(tender_id, bid_id, body, session, user)
+
+
+@router.delete("/{tender_id}/bids/{bid_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_bid(
+    tender_id: uuid.UUID,
+    bid_id: uuid.UUID,
+    session: SessionDep,
+    storage: Annotated[Storage, Depends(get_storage)],
+    user: Officer,
+) -> None:
+    await service.delete_bid(tender_id, bid_id, session, storage, user)

@@ -132,7 +132,7 @@ export default async function BidPage({
       {step === "results" && (
         <ResultsStep dict={dict} locale={locale} fields={fields} bid={bid} progress={progress} canVerify={canVerify}
           checklistCurrent={checklist?.sources_current === true} filesReady={canContinue} checklistHref={here("checklist")} documents={documents}
-          signaturesLeft={signaturesLeft} signaturesHref={here("signatures")} />
+          shortfall={shortfall} />
       )}
     </>
   );

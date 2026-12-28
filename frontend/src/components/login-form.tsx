@@ -1,13 +1,18 @@
 "use client";
 
+import { AlertCircle, Eye, EyeOff, Loader2, LogIn } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useActionState, useState, useSyncExternalStore, type FormEvent } from "react";
 
 import type { Locale } from "@/i18n/config";
 import { login, type LoginState } from "@/lib/auth-actions";
+import { cn } from "@/lib/utils";
 
-const input = "h-[2.625rem] w-full min-w-0 rounded-[0.25rem] border border-[#bdbab3] bg-white px-2.5 text-[0.875rem] font-normal text-foreground";
-const label = "flex flex-col gap-[0.3125rem] text-[0.75rem] font-bold text-[#3a3935]";
+import { s } from "./home/styles";
+
+const input =
+  "h-12 w-full min-w-0 rounded-xl border border-[#bdbab3] bg-white px-3.5 text-base font-normal text-foreground shadow-[inset_0_1px_2px_rgb(15_23_42/6%)]";
+const label = "text-[0.9375rem] font-semibold";
 
 // "Keep me signed in" keeps the EMAIL in this browser's storage (never the password: the
 // browser's own password manager offers to save that, thanks to the autocomplete names
@@ -65,38 +70,77 @@ export function LoginForm({
 
   return (
     // key: re-create the fields once the remembered email is known, so they start filled
-    <form key={remembered} action={action} onSubmit={onSubmit} className="flex flex-col gap-[1.125rem]">
+    <form key={remembered} action={action} onSubmit={onSubmit} className="space-y-5">
       <input type="hidden" name="locale" value={locale} />
       <input type="hidden" name="next" value={next} />
 
       {problem && (
-        <p role="alert" className="rg-box rg-red">
+        <p role="alert" className="rg-box rg-red flex items-start gap-2 rounded-xl">
+          <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden />
           {labels.errors[problem]}
         </p>
       )}
 
-      <label className={label}>
-        {labels.email}
-        <span className="font-normal text-muted-foreground">{labels.emailHint}</span>
-        <input suppressHydrationWarning name="email" type="email" autoComplete="username" required defaultValue={state.email ?? remembered} className={input} />
-      </label>
-
-      <div className={label}>
-        <label htmlFor="password">{labels.password}</label>
-        <span className="flex gap-1.5">
-          <input suppressHydrationWarning id="password" name="password" type={show ? "text" : "password"} autoComplete="current-password" required className={input} />
-          <button suppressHydrationWarning type="button" aria-pressed={show} onClick={() => setShow((s) => !s)} className="rg-btn2 h-10 px-3 text-[0.75rem]">
-            {show ? labels.hide : labels.show}
-          </button>
-        </span>
+      <div>
+        <label htmlFor="email" className={label}>
+          {labels.email}
+        </label>
+        <p id="email-hint" className="text-[0.8125rem] text-muted-foreground">
+          {labels.emailHint}
+        </p>
+        <input
+          suppressHydrationWarning
+          id="email"
+          name="email"
+          type="email"
+          autoComplete="username"
+          required
+          aria-describedby="email-hint"
+          defaultValue={state.email ?? remembered}
+          className={cn(input, "mt-2")}
+        />
       </div>
 
-      <label className="flex items-start gap-2 text-[0.8125rem] text-[#3a3935]">
-        <input suppressHydrationWarning type="checkbox" name="remember" defaultChecked={Boolean(remembered)} className="mt-0.5 ml-1 size-4 shrink-0 accent-primary" />
+      <div>
+        <label htmlFor="password" className={label}>
+          {labels.password}
+        </label>
+        <div className="relative mt-2">
+          <input
+            suppressHydrationWarning
+            id="password"
+            name="password"
+            type={show ? "text" : "password"}
+            autoComplete="current-password"
+            required
+            className={cn(input, "pr-12")}
+          />
+          <button
+            suppressHydrationWarning
+            type="button"
+            aria-label={`${show ? labels.hide : labels.show}: ${labels.password}`}
+            title={show ? labels.hide : labels.show}
+            onClick={() => setShow((on) => !on)}
+            className="absolute top-1/2 right-1.5 grid size-9 -translate-y-1/2 place-items-center rounded-lg text-muted-foreground hover:bg-muted"
+          >
+            {show ? <EyeOff className="size-5" aria-hidden /> : <Eye className="size-5" aria-hidden />}
+          </button>
+        </div>
+      </div>
+
+      <label className="flex cursor-pointer items-start gap-3 text-sm leading-snug">
+        <input
+          suppressHydrationWarning
+          type="checkbox"
+          name="remember"
+          defaultChecked={Boolean(remembered)}
+          className="size-[1.15rem] shrink-0 cursor-pointer accent-primary"
+        />
         {labels.remember}
       </label>
 
-      <button suppressHydrationWarning type="submit" disabled={pending} className="rg-btn h-[2.625rem] text-[0.875rem] font-bold">
+      <button suppressHydrationWarning type="submit" disabled={pending} className={cn(s.btn, s.btnPrimary, "w-full disabled:opacity-70")}>
+        {pending ? <Loader2 className="size-5 animate-spin" aria-hidden /> : <LogIn className="size-5" aria-hidden />}
         {pending ? labels.signingIn : labels.submit}
       </button>
     </form>

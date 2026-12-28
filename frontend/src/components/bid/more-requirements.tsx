@@ -21,6 +21,7 @@ export function MoreRequirements({
   general,
   generalTitle,
   unclear,
+  selectAll,
   canEdit,
   errors,
 }: {
@@ -30,25 +31,26 @@ export function MoreRequirements({
   general: FoundRow[]; // only in the general conditions
   generalTitle: string;
   unclear: string;
+  selectAll: string;
   canEdit: boolean;
   errors: ActionErrors;
 }) {
   const [state, action, pending] = useActionState(addRequirements, {});
-  const [ticked, setTicked] = useState<string | null>(null);
+  const [ticked, setTicked] = useState<string[]>([]);
 
-  function tick(key: string) {
-    setTicked(key);
+  function tick(keys: string[]) {
+    setTicked(keys);
     const form = new FormData();
     for (const [name, value] of Object.entries(fields)) form.set(name, value);
     form.set("job_id", jobId);
-    form.set("key", key);
+    for (const key of keys) form.append("key", key);
     startTransition(() => action(form));
   }
 
   const list = (some: FoundRow[]) =>
     some.map((row) => (
       <label key={row.key} className="bd-found">
-        <input suppressHydrationWarning type="checkbox" disabled={!canEdit || pending} checked={pending && ticked === row.key} onChange={() => tick(row.key)} />
+        <input suppressHydrationWarning type="checkbox" disabled={!canEdit || pending} checked={pending && ticked.includes(row.key)} onChange={() => tick([row.key])} />
         <span>
           <b>{row.title}</b>
           {row.unclear && <> <i className="bd-unclear">{unclear}</i></>}
@@ -62,6 +64,13 @@ export function MoreRequirements({
 
   return (
     <div aria-busy={pending}>
+      {rows.length > 0 && (
+        <label className="bd-found">
+          <input suppressHydrationWarning type="checkbox" disabled={!canEdit || pending} checked={pending && rows.every((row) => ticked.includes(row.key))}
+            onChange={() => tick(rows.map((row) => row.key))} />
+          <b>{selectAll}</b>
+        </label>
+      )}
       {list(rows)}
       {general.length > 0 && (
         <details>

@@ -163,8 +163,8 @@ export const officerHelpAnswers: OfficerAnswer[] = [
     keywords: ["price", "rate", "compare", "rank", "ranking", "l1", "lowest", "comparative", "किंमत", "किमती", "क्रमवारी", "तुलनात्मक", "दर मूल्यांकन"],
     question: { en: "How do I compare the prices?", mr: "किमतींची तुलना कशी करावी?" },
     answer: {
-      en: "1. First give every bidder a final result in “Technical Evaluation”.\n2. Open the tender in “Price Evaluation”. Upload the priced BOQ (Excel) of each qualified bidder.\n3. Press “Rank bids”. The lowest total is L1. The prices are locked after this.\n4. Download the comparative statement (Excel).",
-      mr: "1. आधी “तांत्रिक मूल्यांकन” मध्ये प्रत्येक बोलीदाराचा निकाल अंतिम करा.\n2. “दर मूल्यांकन” मध्ये निविदा उघडा. प्रत्येक पात्र बोलीदाराचा दर भरलेला BOQ (Excel) अपलोड करा.\n3. “बोलींची क्रमवारी लावा” दाबा. सर्वात कमी एकूण रक्कम म्हणजे L1. त्यानंतर किमती लॉक होतात.\n4. तुलनात्मक तक्ता (Excel) डाउनलोड करा.",
+      en: "1. First give every bidder a final result in “Technical Evaluation”.\n2. Open the tender in “Price Evaluation”. Upload the priced BOQ (Excel) of each qualified bidder.\n3. Press “Rank bids”. The lowest total is L1. The prices are locked after this.\n4. Download the comparative statement (Excel) from “Reports”.",
+      mr: "1. आधी “तांत्रिक मूल्यांकन” मध्ये प्रत्येक बोलीदाराचा निकाल अंतिम करा.\n2. “दर मूल्यांकन” मध्ये निविदा उघडा. प्रत्येक पात्र बोलीदाराचा दर भरलेला BOQ (Excel) अपलोड करा.\n3. “बोलींची क्रमवारी लावा” दाबा. सर्वात कमी एकूण रक्कम म्हणजे L1. त्यानंतर किमती लॉक होतात.\n4. “अहवाल” मधून तुलनात्मक तक्ता (Excel) डाउनलोड करा.",
     },
   },
   {

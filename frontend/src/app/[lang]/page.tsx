@@ -1,117 +1,191 @@
+import { ArrowRight, BarChart3, Cog, FileCheck2, FileUp, Languages, PlayCircle, ServerCog, ShieldCheck, Signature, UserCheck } from "lucide-react";
 import Link from "next/link";
+import { Fragment } from "react";
 
+import { HeroVisual } from "@/components/home/hero-visual";
+import { s } from "@/components/home/styles";
 import { Emblem } from "@/components/portal/emblem";
 import { GovStrip } from "@/components/portal/gov-strip";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
-import { fill, formatDate } from "@/lib/format";
+import { fill, formatShortDay } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
-const UPDATED = "2026-12-26"; // the day the texts of this page last changed
+const UPDATED = "2026-12-28"; // the day the texts of this page last changed
 
-const navLink = "px-4 py-3 text-[0.875rem] hover:bg-[#e2e6e1]";
-const card = "rounded-[0.375rem] border bg-card";
-
-/** The public front page: what the system is, how a tender moves through it, and the way in. */
+/** The public front page: what the system does, the way in for officers, and how a tender is verified. */
 export default async function PortalHome() {
   const [dict, locale] = await Promise.all([getDictionary(), getLocale()]);
   const p = dict.portal;
+  const h = dict.landing;
   const base = `/${locale}`;
-  const signIn = `${base}/login`;
-  const bidder = `${signIn}?for=bidder`; // the bidder side is not open in the pilot: the page says so
 
-  const nav = [
-    { href: "#process", label: p.nav.process },
-    { href: bidder, label: p.nav.tenders },
-    { href: bidder, label: p.nav.bidders },
-    { href: `${base}/officer/help`, label: p.nav.help },
+  const links = [
+    { href: `${base}/officer/tenders`, label: h.nav.tenders },
+    { href: `${base}/officer/evaluations`, label: h.nav.scrutiny },
+    { href: "#how", label: h.nav.process },
+    { href: `${base}/officer/help`, label: h.nav.help },
     { href: "#contact", label: p.nav.contact },
+  ];
+  const stats = [
+    { Icon: BarChart3, tone: s.statNavy, ...h.stats[0] },
+    { Icon: Languages, tone: s.statGold, ...h.stats[1] },
+    { Icon: UserCheck, tone: s.statTeal, ...h.stats[2] },
+  ];
+  const steps = [
+    { Icon: FileUp, tone: s.stepNavy, ...h.process.steps[0] },
+    { Icon: Cog, tone: s.stepTeal, ...h.process.steps[1] },
+    { Icon: Signature, tone: s.stepGold, ...h.process.steps[2] },
+  ];
+  const trust = [
+    { Icon: FileCheck2, text: h.trust[0] },
+    { Icon: UserCheck, text: h.trust[1] },
+    { Icon: ServerCog, text: p.promises.secure.text },
   ];
   const notices = [
     { date: "2026-12-20", text: p.notice1 },
     { date: "2026-12-12", text: p.notice2 },
     { date: "2026-12-01", text: p.notice3 },
   ];
-  const steps = [p.steps.prepare, p.steps.criteria, p.steps.bids, p.steps.evaluate, p.steps.report];
-  const promises = [
-    { ...p.promises.traceable, line: "border-l-[#2c6e68]" },
-    { ...p.promises.accountable, line: "border-l-[#1e1e1c]" },
-    { ...p.promises.secure, line: "border-l-[#1e7b45]" },
-  ];
 
   return (
-    <div className="rg-page">
+    <div className={s.page}>
       <GovStrip dict={dict} locale={locale} path="" withDepartment />
-      <header className="flex flex-wrap items-center gap-4 border-b px-6 py-4">
-        <Emblem alt={dict.app.emblem} className="size-16" />
-        <div className="flex min-w-[17.5rem] flex-1 flex-col leading-[1.3]">
-          <span className="text-[0.8125rem] text-muted-foreground">{p.department}</span>
-          <span className="text-[1.375rem] font-bold">{dict.app.name}</span>
-          <span className="text-[0.8125rem] text-[#3a3935]">{p.system}</span>
-        </div>
-        <Link href={signIn} className="inline-flex h-[2.625rem] items-center rounded-full bg-primary px-[1.125rem] text-[0.875rem] font-bold text-white hover:bg-accent-foreground">
-          {p.signIn}
-        </Link>
-      </header>
-      <nav aria-label={p.menu} className="flex flex-wrap border-b-[3px] border-primary px-6">
-        <a href="#main" aria-current="page" className={cn(navLink, "bg-[#e2e6e1] font-bold shadow-[inset_0_-3px_0_#2c6e68]")}>
-          {p.nav.home}
-        </a>
-        {nav.map(({ href, label }) => (
-          <Link key={label} href={href} className={cn(navLink, "font-medium")}>
-            {label}
+      <header className="sticky top-0 z-30 px-3 pt-3 sm:px-6">
+        <nav aria-label={p.menu} className={cn(s.glass, s.nav, "mx-auto flex max-w-7xl items-center gap-3 py-2.5 pr-2.5 pl-3 sm:pl-4")}>
+          <Link href={base} className="flex shrink-0 items-center gap-2.5 rounded-xl">
+            <Emblem alt={dict.app.emblem} className="size-11" />
+            <span className="text-lg font-extrabold tracking-tight whitespace-nowrap sm:text-xl">{dict.app.name}</span>
           </Link>
-        ))}
-      </nav>
-
-      <main id="main" className="mx-auto flex max-w-[80.5rem] flex-col gap-7 px-6 py-8">
-        <div className="flex flex-wrap items-stretch gap-6">
-          <section className={cn(card, "flex min-w-0 flex-[2_1_39.125rem] flex-col gap-[1.125rem] border-t-4 border-t-primary p-8 max-sm:p-5")}>
-            <span className="text-[0.75rem] font-bold tracking-[0.08em] text-[#9a4f0a] uppercase">{p.pilot}</span>
-            <h1 className="text-[2.125rem] leading-[1.2] font-bold tracking-normal max-sm:text-[1.625rem]">{p.title}</h1>
-            <p className="max-w-[42.5rem] text-[0.9375rem] leading-[1.7] text-[#3a3935]">{p.intro}</p>
-            <div className="flex flex-wrap gap-3">
-              <Link href={signIn} className="inline-flex h-11 items-center rounded-full bg-primary px-5 text-[0.875rem] font-bold text-white hover:bg-accent-foreground">
-                {p.signIn}
-              </Link>
-              <Link href={bidder} className="inline-flex min-h-11 items-center rounded-full border border-primary px-5 text-[0.875rem] font-bold text-primary hover:bg-accent">
-                {p.bidderButton}
-              </Link>
-            </div>
-          </section>
-          <aside className={cn(card, "flex min-w-0 flex-[1_1_20.125rem] flex-col")}>
-            <h2 className="rounded-t-[0.375rem] border-b bg-[#f0efeb] px-[1.125rem] py-3.5 text-[0.875rem] font-bold tracking-[0.05em] text-accent-foreground uppercase">
-              {p.notices}
-            </h2>
-            {notices.map(({ date, text }) => (
-              <div key={date} className="flex flex-col gap-[0.1875rem] border-b border-[#e4e2dd] px-[1.125rem] py-3.5 last:border-b-0">
-                <span className="text-[0.6875rem] text-muted-foreground">{formatDate(date, locale)}</span>
-                <span className="text-[0.8125rem] font-semibold">{text}</span>
-              </div>
-            ))}
-          </aside>
-        </div>
-
-        <section id="process" className={cn(card, "flex flex-col gap-5 p-7 max-sm:p-5")}>
-          <h2 className="text-[1.25rem] font-bold tracking-normal">{p.process}</h2>
-          <ol className="grid grid-cols-[repeat(auto-fit,minmax(11.875rem,1fr))] overflow-hidden rounded-[0.375rem] border">
-            {steps.map(({ title, text }, i) => (
-              <li key={title} className="flex flex-col gap-2 border-r p-[1.125rem] last:border-r-0">
-                <b className="text-[0.75rem] text-[#9a4f0a] uppercase">{fill(p.step, { n: i + 1 })}</b>
-                <b className="text-[0.875rem]">{title}</b>
-                <span className="text-[0.8125rem] leading-[1.5] text-[#4a4844]">{text}</span>
+          <ul className="mx-auto hidden items-center gap-1 lg:flex">
+            <li>
+              <a href="#main" aria-current="page" className={cn(s.navLink, s.navLinkActive)}>
+                {h.nav.home}
+              </a>
+            </li>
+            {links.map(({ href, label }) => (
+              <li key={href}>
+                <Link href={href} className={s.navLink}>
+                  {label}
+                </Link>
               </li>
             ))}
-          </ol>
+          </ul>
+          <Link href={`${base}/login`} className={cn(s.btn, s.btnNavy, s.btnSmall, "ml-auto lg:ml-0")}>
+            {p.signIn}
+            <ShieldCheck className="size-4" aria-hidden />
+          </Link>
+        </nav>
+      </header>
+
+      <main id="main">
+        <section className="mx-auto grid w-full max-w-7xl items-center gap-10 px-4 pt-12 pb-10 sm:px-8 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)] lg:gap-6">
+          <div className="@container min-w-0 space-y-8">
+            <div className="space-y-7">
+              {/* Three set lines: the lead, the highlighted task, and who it is for */}
+              <h1 className={s.title}>
+                <span className="block">
+                  {/* Keep hyphenated words ("AI-powered", "AI-आधारित") from breaking at the hyphen */}
+                  {h.titleLead.split(" ").map((word, i) => (
+                    <Fragment key={i}>
+                      {i > 0 && " "}
+                      {word.includes("-") ? <span className="whitespace-nowrap">{word}</span> : word}
+                    </Fragment>
+                  ))}
+                </span>
+                <span className="block">
+                  <span className={s.titleAccent}>
+                    {h.titleAccent}
+                    <svg className={s.titleSwash} viewBox="0 0 400 18" preserveAspectRatio="none" aria-hidden>
+                      <path d="M3 13 C 90 3, 230 2, 397 9" />
+                      <path d="M40 16 C 150 9, 260 8, 360 13" />
+                    </svg>
+                  </span>
+                </span>
+                {h.titleTail && <span className={s.titleTail}>{h.titleTail}</span>}
+              </h1>
+              <p className={cn(s.subtitle, "max-w-[40rem] text-lg leading-relaxed")}>{h.subtitle}</p>
+            </div>
+
+            <div className="flex flex-wrap gap-3 sm:gap-4">
+              <Link href={`${base}/officer`} className={cn(s.btn, s.btnPrimary, "group")}>
+                <ShieldCheck className="size-5" aria-hidden />
+                {h.primary}
+                <ArrowRight className="size-4 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden />
+              </Link>
+              <a href="#how" className={cn(s.btn, s.btnGlass)}>
+                <PlayCircle className="size-5 text-primary" aria-hidden />
+                {h.secondary}
+              </a>
+            </div>
+
+            <ul className="grid gap-4 pt-2 sm:grid-cols-3">
+              {stats.map(({ Icon, tone, value, label }) => (
+                <li key={label} className={cn(s.stat, tone)}>
+                  <span className={s.statIcon}>
+                    <Icon className="size-6" aria-hidden />
+                  </span>
+                  <span className="min-w-0">
+                    <span className={cn(s.statValue, "block")}>{value}</span>
+                    <span className={cn(s.statLabel, "block")}>{label}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <HeroVisual t={h.visual} />
         </section>
 
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(17.5rem,100%),1fr))] gap-5">
-          {promises.map(({ title, text, line }) => (
-            <section key={title} className={cn(card, "flex flex-col gap-2 border-l-4 p-5", line)}>
-              <h2 className="text-[0.9375rem] font-bold tracking-normal">{title}</h2>
-              <p className="text-[0.8125rem] leading-[1.6] text-[#4a4844]">{text}</p>
-            </section>
-          ))}
-        </div>
+        <section id="how" className="mx-auto w-full max-w-7xl scroll-mt-28 px-4 pb-10 sm:px-8">
+          <div className={cn(s.glass, s.panel, "grid gap-8 p-6 sm:p-8 lg:grid-cols-[minmax(0,13rem)_1fr] lg:items-center lg:gap-10 lg:p-10")}>
+            <div>
+              <p className="text-xs font-bold tracking-[0.16em] text-primary uppercase">{h.process.kicker}</p>
+              <h2 className="mt-2 text-[1.75rem] leading-tight font-extrabold tracking-tight">{h.process.title}</h2>
+            </div>
+            <ol className="grid gap-8 md:grid-cols-[1fr_2.5rem_1fr_2.5rem_1fr] md:items-start md:gap-4">
+              {steps.map(({ Icon, tone, title, desc }, i) => (
+                <li key={title} className="contents">
+                  {i > 0 && <span className={cn(s.connector, "mt-8 hidden md:block")} aria-hidden />}
+                  <div className="flex gap-4 md:flex-col">
+                    <span className={cn(s.stepIcon, tone)}>
+                      <Icon className="relative z-[1] size-8" aria-hidden />
+                      <span className={s.stepBadge}>{i + 1}</span>
+                    </span>
+                    <div>
+                      <h3 className="text-[1.05rem] leading-snug font-bold">{title}</h3>
+                      <p className="mt-1.5 text-[0.92rem] leading-relaxed text-muted-foreground">{desc}</p>
+                    </div>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+
+        <section className="mx-auto w-full max-w-7xl px-4 pb-10 sm:px-8">
+          <ul className="grid gap-4 sm:grid-cols-3">
+            {trust.map(({ Icon, text }) => (
+              <li key={text} className="flex items-start gap-3 text-[0.95rem] leading-snug font-medium text-[#3a3935]">
+                <span className={s.trustIcon}>
+                  <Icon className="size-[18px]" aria-hidden />
+                </span>
+                <span className="pt-1.5">{text}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section aria-labelledby="notices" className="mx-auto w-full max-w-7xl px-4 pb-12 sm:px-8">
+          <h2 id="notices" className="mb-3 text-xs font-bold tracking-[0.16em] text-primary uppercase">{p.notices}</h2>
+          <ul className="grid gap-4 sm:grid-cols-3">
+            {notices.map(({ date, text }) => (
+              <li key={date} className="flex flex-col gap-1 rounded-2xl border bg-card px-5 py-4">
+                <span className="text-[0.75rem] text-muted-foreground">{formatShortDay(date, locale)}</span>
+                <span className="text-[0.9rem] font-semibold">{text}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
       </main>
 
       <footer id="contact" className="border-t text-[0.8125rem] text-muted-foreground">
@@ -137,7 +211,7 @@ export default async function PortalHome() {
             ))}
           </div>
         </div>
-        <div className="border-t px-6 py-3 text-center text-[0.75rem]">{fill(p.footer.updated, { date: formatDate(UPDATED, locale) })}</div>
+        <div className="border-t px-6 py-3 text-center text-[0.75rem]">{fill(p.footer.updated, { date: formatShortDay(UPDATED, locale) })}</div>
       </footer>
     </div>
   );

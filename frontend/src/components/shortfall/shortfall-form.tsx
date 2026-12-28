@@ -19,7 +19,6 @@ export interface AskRow {
   title: string; // the same in the officer's language
   reason: string; // the bidder reads this
   from: string; // "From result C3 · Not verified"
-  ticked: boolean;
 }
 
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
@@ -31,8 +30,8 @@ function indianDay(ahead: number): string {
 
 /**
  * Asking the bidder for documents: what is ticked and how it is sent on the left, the letter
- * on the right. The requirements that are not met or unclear come ticked, with a reason the
- * officer can edit; others are added by name.
+ * on the right. The requirements that are not met or unclear are listed, none of them ticked,
+ * with a reason the officer can edit; others are added by name.
  */
 export function ShortfallForm({
   fields,
@@ -40,6 +39,7 @@ export function ShortfallForm({
   canEdit,
   texts: t,
   words: s,
+  resultsLabel,
   errors,
 }: {
   fields: { locale: string; tender_id: string; bid_id: string };
@@ -47,9 +47,10 @@ export function ShortfallForm({
   canEdit: boolean;
   texts: Dictionary["bidPage"]["shortfall"];
   words: Dictionary["shortfall"];
+  resultsLabel: string;
   errors: ActionErrors;
 }) {
-  const [chosen, setChosen] = useState<Set<string>>(() => new Set(rows.filter((r) => r.ticked).map((r) => r.id)));
+  const [chosen, setChosen] = useState<Set<string>>(new Set());
   const [reasons, setReasons] = useState<Record<string, string>>({}); // only the edited ones
   const [others, setOthers] = useState<string[]>([]);
   const [typed, setTyped] = useState("");
@@ -64,7 +65,7 @@ export function ShortfallForm({
 
   const all: AskRow[] = [
     ...rows,
-    ...others.map((name) => ({ id: `other:${name}`, criterion_id: null, name, title: name, reason: "", from: t.addedByYou, ticked: true })),
+    ...others.map((name) => ({ id: `other:${name}`, criterion_id: null, name, title: name, reason: "", from: t.addedByYou })),
   ];
   const missing = all.filter((r) => chosen.has(r.id))
     .map((r) => ({ name: r.name, reason: (reasons[r.id] ?? r.reason).trim().slice(0, 600), criterion_id: r.criterion_id }));
@@ -184,7 +185,7 @@ export function ShortfallForm({
 
         <section className="rg-section" aria-labelledby="ask-3">
           <div className="rg-head"><h2 id="ask-3">{t.step3}</h2></div>
-          <p className="bd-afterText">{rich(t.after, { verify: <b>{t.verify}</b>, state: <i>{t.stateAfter}</i> })}</p>
+          <p className="bd-afterText">{rich(t.onResults, { results: <b>{resultsLabel}</b> })}</p>
         </section>
       </form>
       <section aria-label={t.preview} className="bd-letterDesk">

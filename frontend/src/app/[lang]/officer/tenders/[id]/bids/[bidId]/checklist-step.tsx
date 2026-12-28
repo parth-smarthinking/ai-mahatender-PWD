@@ -1,5 +1,3 @@
-import type { ReactNode } from "react";
-
 import { BidAction } from "@/components/bid/bid-action";
 import { MoreRequirements, type FoundRow } from "@/components/bid/more-requirements";
 import { RefreshWhile } from "@/components/bid/refresh-while";
@@ -160,19 +158,30 @@ export async function ChecklistStep({
     </>
   );
 
-  const more = <More dict={dict} fields={fields} reading={reading} canEdit={canEdit} rowOf={(s) => ({
+  const canRead = canEdit && reading.ai_on && reading.has_files && !reading.running && (reading.status !== "succeeded" || !reading.current);
+  const reader = canRead && (
+    <section className="bd-confirm">
+      <span role="status">{readingText(dict, reading)}</span>
+      <BidAction action={readRequirements} fields={fields} label={reading.job_id ? dict.requirements.readAgain : dict.requirements.read}
+        confirm={dict.requirements.readConfirm} buttonClass="rg-btn2 rg-small" errors={dict.actionErrors} />
+    </section>
+  );
+  const more = <More dict={dict} fields={fields} reading={reading} canEdit={canEdit} canRead={canRead} rowOf={(s) => ({
     key: s.key, title: s.title, unclear: s.unclear || s.conditional || !s.quote_checked, place: link(s), quote: s.quote,
   })} />;
 
   if (criteria.length === 0) {
     return (
-      <div className="bd bd-page">
-        {intro}
-        <section className="rg-section bd-empty">
-          <p>{f.noChecklist}</p>
-          {canEdit && <BidAction action={openChecklist} fields={fields} label={f.makeChecklist} buttonClass="rg-btn" errors={dict.actionErrors} />}
-        </section>
-        {more}
+      <div className="bd bd-two">
+        <div className="bd-main">
+          {intro}
+          <section className="rg-section bd-empty">
+            <p>{f.noChecklist}</p>
+            {canEdit && <BidAction action={openChecklist} fields={fields} label={f.makeChecklist} buttonClass="rg-btn" errors={dict.actionErrors} />}
+          </section>
+          {more}
+        </div>
+        {reader && <aside className="bd-side">{reader}</aside>}
       </div>
     );
   }
@@ -188,6 +197,7 @@ export async function ChecklistStep({
       aiCompares={aiCompares}
       intro={intro}
       more={more}
+      reader={reader}
       texts={c}
       words={f.checklist}
       paramNames={dict.paramNames}
@@ -196,31 +206,42 @@ export async function ChecklistStep({
   );
 }
 
-/** What else the AI found in the tender papers, or how far its reading is. */
+/** How far the AI's reading of the tender papers is; null if there is nothing to say. */
+function readingText(dict: Awaited<ReturnType<typeof getDictionary>>, reading: Awaited<ReturnType<typeof getRequirements>>): string | null {
+  const c = dict.bidPage.checklist;
+  const r = dict.requirements;
+  if (reading.running) return fill(r.reading, { n: reading.progress });
+  if (reading.status === "succeeded") {
+    if (!reading.current) return r.filesChanged;
+    return reading.suggestions.every((s) => s.added) ? c.nothingMore : null;
+  }
+  return reading.job_id ? r.failed : reading.ai_on ? c.notRead : c.aiOffTender;
+}
+
+/** What else the AI found in the tender papers, or how far its reading is. The button that
+ *  starts the reading is in the column on the right, with its text. */
 function More({
   dict,
   fields,
   reading,
   canEdit,
+  canRead,
   rowOf,
 }: {
   dict: Awaited<ReturnType<typeof getDictionary>>;
   fields: { locale: string; tender_id: string; bid_id: string };
   reading: Awaited<ReturnType<typeof getRequirements>>;
   canEdit: boolean;
+  canRead: boolean;
   rowOf: (s: RequirementSuggestion) => FoundRow;
 }) {
   const c = dict.bidPage.checklist;
   const r = dict.requirements;
   const done = reading.status === "succeeded";
   const open = reading.suggestions.filter((s) => !s.added);
-  const old = done && !reading.current;
-  const say: ReactNode = reading.running ? fill(r.reading, { n: reading.progress })
-    : old ? r.filesChanged
-    : done ? (open.length === 0 ? c.nothingMore : null)
-    : reading.job_id ? r.failed
-    : reading.ai_on ? c.notRead : c.aiOffTender;
-  const canRead = canEdit && reading.ai_on && reading.has_files && !reading.running && (!done || old);
+  const say = canRead ? null : readingText(dict, reading);
+  const found = done && open.length > 0 && reading.job_id !== null;
+  if (!say && !found) return null;
   return (
     <section className="rg-section" aria-labelledby="more-title">
       <RefreshWhile running={reading.running} everyMs={4000} />
@@ -228,16 +249,12 @@ function More({
       {say && (
         <div className="bd-empty">
           <p role="status">{say}</p>
-          {canRead && (
-            <BidAction action={readRequirements} fields={fields} label={reading.job_id ? r.readAgain : r.read} confirm={r.readConfirm}
-              buttonClass="rg-btn2 rg-small" errors={dict.actionErrors} />
-          )}
         </div>
       )}
       {done && open.length > 0 && reading.job_id && (
         <MoreRequirements key={reading.job_id} fields={fields} jobId={reading.job_id} canEdit={canEdit && reading.current}
           rows={open.filter((s) => s.listed).map(rowOf)} general={open.filter((s) => !s.listed).map(rowOf)}
-          generalTitle={fill(r.general, { n: open.filter((s) => !s.listed).length })} unclear={c.unclear} errors={dict.actionErrors} />
+          generalTitle={fill(r.general, { n: open.filter((s) => !s.listed).length })} unclear={c.unclear} selectAll={c.selectAll} errors={dict.actionErrors} />
       )}
     </section>
   );

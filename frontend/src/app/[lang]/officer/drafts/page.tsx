@@ -1,15 +1,13 @@
 import Link from "next/link";
 
 import { ChosenTemplate } from "@/components/drafts/chosen-template";
-import { DescribeWork } from "@/components/drafts/describe-work";
 import { draftName, shortTitle, textOf, when } from "@/components/drafts/draft-meta";
 import { DraftIcon } from "@/components/drafts/icons";
 import { StatusChip } from "@/components/drafts/status-chip";
 import { TemplatePicker } from "@/components/drafts/template-picker";
-import { rich } from "@/components/paper";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import { getCurrentUser } from "@/lib/auth";
-import { getDraftAi, listDrafts, listDraftTemplates } from "@/lib/drafts-api";
+import { listDrafts, listDraftTemplates } from "@/lib/drafts-api";
 
 import "@/components/drafts/drafts.css";
 
@@ -18,8 +16,8 @@ export async function generateMetadata() {
 }
 
 /**
- * "Create tender with AI" (feature D): pick the template and fill its form in steps, or describe
- * the work and let the AI fill it; and the earlier drafts of this department.
+ * "Create tender with AI" (feature D): pick the template and fill its form in steps; and
+ * the earlier drafts of this department.
  */
 export default async function DraftsPage() {
   const [dict, locale, user] = await Promise.all([getDictionary(), getLocale(), getCurrentUser()]);
@@ -43,18 +41,17 @@ export default async function DraftsPage() {
           </Link>
         )}
       </div>
-      {mayCreate ? <Start office={user?.office?.en ?? ""} upload={upload} /> : <p className="pk-note pk-note-info">{d.officersOnly}</p>}
+      {mayCreate ? <Start office={user?.office?.en ?? ""} /> : <p className="pk-note pk-note-info">{d.officersOnly}</p>}
     </div>
   );
 }
 
-async function Start({ office, upload }: { office: string; upload: string }) {
-  const [dict, locale, templates, drafts, aiOn] = await Promise.all([
+async function Start({ office }: { office: string }) {
+  const [dict, locale, templates, drafts] = await Promise.all([
     getDictionary(),
     getLocale(),
     listDraftTemplates(),
     listDrafts(),
-    getDraftAi(),
   ]);
   const d = dict.drafts;
   const names: Record<string, string> = d.templateNames; // a template not named there keeps its own title
@@ -124,35 +121,6 @@ async function Start({ office, upload }: { office: string; upload: string }) {
               );
             })}
           </ul>
-
-          <DescribeWork
-            locale={locale}
-            aiOn={aiOn}
-            labels={{
-              ...d.describe,
-              textLabel: d.textLabel,
-              read: d.readButton,
-              reading: d.reading,
-              aiOff: d.aiOff,
-              noOffice: d.noOffice,
-              pickFirst: d.picker.pickFirst,
-              mic: d.mic,
-            }}
-            errors={dict.actionErrors}
-          />
-
-          <div className="pk-note pk-note-info">
-            <DraftIcon name="info" />
-            <span>
-              {rich(d.oldSystem, {
-                link: (
-                  <Link href={upload} className="font-bold underline">
-                    {d.oldSystemLink}
-                  </Link>
-                ),
-              })}
-            </span>
-          </div>
         </div>
       </div>
     </ChosenTemplate>

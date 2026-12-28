@@ -1,18 +1,25 @@
-"""Registering bids and their official identifiers."""
+"""Registering bids, their official identifiers, and deleting them."""
 
+import asyncio
+import logging
 import uuid
 
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from app.core.problems import Conflict
-from app.models import Bid, Company, User
+from app.infrastructure.storage.s3 import Storage, is_draft_file
+from app.models import Bid, Company, Document, Precheck, User
 from app.modules.bids.schemas import BidCreate, BidIdentification
+from app.modules.documents.reuse import keep_readings
+from app.modules.pricing.sheet import saved, state
 from app.modules.tenders.locking import lock_tender
 from app.services.access import get_bid_for, get_tender_for
 from app.services.audit import record_audit
+
+log = logging.getLogger(__name__)
 
 
 async def create_bid(
@@ -129,3 +136,74 @@ async def identify_bid(
         await session.commit()
     await session.refresh(bid, attribute_names=["company"])
     return bid
+
+
+async def delete_bid(
+    tender_id: uuid.UUID, bid_id: uuid.UUID, session: AsyncSession, storage: Storage, user: User
+) -> None:
+    """Remove a bidder from a tender with its files, checks, results and price. Not while the
+    bids are ranked: the ranking would name a bidder that is gone. The audit log keeps who it
+    was and its files' names and fingerprints."""
+    tender = await get_tender_for(session, user, tender_id)
+    await lock_tender(session, tender)
+    bid = await get_bid_for(session, user, tender_id, bid_id)
+    await session.refresh(bid, with_for_update=True)
+    await session.refresh(bid, attribute_names=["company"])
+    price = state(tender.details)
+    if price.get("ranked"):
+        raise Conflict("The bids are ranked: re-open the prices first, then delete the bidder")
+    documents = list(await session.scalars(select(Document).where(Document.bid_id == bid.id)))
+    uploads = [d for d in documents if d.part_of is None]  # a part shares its upload's file
+    keys = [d.storage_key for d in uploads if not is_draft_file(d.storage_key)]
+    quoted = price["bids"].pop(str(bid.id), None)
+    if quoted is not None:
+        if not price["bids"]:
+            price["items"] = []  # the next BOQ uploaded sets the items again
+        tender.details = saved(tender.details, price)
+    company = bid.company
+    record_audit(
+        session,
+        action="bid.deleted",
+        entity_type="bid",
+        entity_id=bid.id,
+        actor=user,
+        before={
+            "tender_id": str(tender.id),
+            "company": company.name,
+            "official_bid_id": bid.official_bid_id,
+            "status": bid.status.value,
+            "price_total": quoted["total"] if quoted else None,
+            "files": [{"filename": d.original_filename, "sha256": d.sha256} for d in uploads],
+        },
+    )
+    await keep_readings(session, documents)  # the same files may be uploaded again
+    await session.flush()
+    # The database deletes what belongs to the bid with it
+    await session.execute(delete(Bid).where(Bid.id == bid.id))
+    await _forget_company(session, company)
+    await session.commit()
+    for key in keys:
+        try:
+            await asyncio.to_thread(storage.delete, key)
+        except Exception:  # the bidder is already gone; only the file's bytes are left over
+            log.exception("could not delete stored file %s", key)
+
+
+async def _forget_company(session: AsyncSession, company: Company) -> None:
+    """Delete the firm too if nothing else uses it: another bid, an account or a pre-check."""
+    used = await session.scalar(
+        select(
+            or_(
+                select(Bid.id).where(Bid.company_id == company.id).exists(),
+                select(User.id).where(User.company_id == company.id).exists(),
+                select(Precheck.id).where(Precheck.company_id == company.id).exists(),
+            )
+        )
+    )
+    if used:
+        return
+    try:
+        async with session.begin_nested():
+            await session.execute(delete(Company).where(Company.id == company.id))
+    except IntegrityError:  # a bid on another tender has just started to use it
+        log.info("company %s is in use again: kept", company.id)

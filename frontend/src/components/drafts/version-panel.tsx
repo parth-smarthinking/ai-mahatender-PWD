@@ -16,7 +16,7 @@ const isFigure = (text: string) => /^(Rs\.?\s*)?[\d.,/:\- ]+$/.test(text);
 
 /**
  * One generated version: the documents (DTP, notice, BOQ) with the preview, which value went
- * where, the automatic checks, then Approve, and after approval the final files.
+ * where, the automatic checks, then Approve. Once approved, the final files come first.
  */
 export function VersionPanel({
   locale,
@@ -41,7 +41,18 @@ export function VersionPanel({
   const checkNames: Record<string, string> = d.checkNames;
 
   return (
-    <section aria-label={fill(d.version, { n })} className="pk-card dr-version">
+    <section aria-label={fill(d.version, { n })} className="dr-version">
+      {version.approved_at && (
+        <Decision title={d.approvedTitle} text={fill(d.approvedOn, { date: when(version.approved_at) })}>
+          <div className="flex flex-wrap gap-2.5">
+            {DOC_KEYS.filter((key) => version.downloads.includes(key)).map((key) => (
+              <a key={key} href={fileUrl("download", key)} className="pk-btn2">
+                <DraftIcon name="download" /> {d.download[key]}
+              </a>
+            ))}
+          </div>
+        </Decision>
+      )}
       <div className="flex min-w-0 flex-col gap-4">
         {/* Links (?doc=), so each preview has its own address */}
         <nav aria-label={d.docsTitle} className="flex flex-wrap items-end gap-3.5">
@@ -67,7 +78,7 @@ export function VersionPanel({
             <div className="dr-desk">
               <iframe
                 key={`${n}-${doc}`}
-                src={`${fileUrl("preview", doc)}#toolbar=0&navpanes=0&view=FitH`} // PDF open options: only the pages, as wide as the frame
+                src={`${fileUrl("preview", doc)}#navpanes=0&view=FitH`} // PDF open options: no side panel, as wide as the frame; the toolbar has print and download
                 title={`${d.doc[doc]} · ${fill(d.version, { n })}`}
               />
             </div>
@@ -126,17 +137,7 @@ export function VersionPanel({
           </ul>
         </section>
 
-        {version.approved_at ? (
-          <Decision title={d.approvedTitle} text={fill(d.approvedOn, { date: when(version.approved_at) })}>
-            <div className="flex flex-wrap gap-2.5">
-              {DOC_KEYS.filter((key) => version.downloads.includes(key)).map((key) => (
-                <a key={key} href={fileUrl("download", key)} className="pk-btn2">
-                  <DraftIcon name="download" /> {d.download[key]}
-                </a>
-              ))}
-            </div>
-          </Decision>
-        ) : version.current ? (
+        {version.approved_at ? null : version.current ? (
           <Decision title={d.approveTitle} text={d.approveHint}>
             <ApproveForm
               key={n}

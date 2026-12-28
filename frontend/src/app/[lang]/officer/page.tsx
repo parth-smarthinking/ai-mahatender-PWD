@@ -3,6 +3,7 @@ import Link from "next/link";
 import { RecentActivity } from "@/components/officer-home/activity";
 import { AllDates, DatesStrip } from "@/components/officer-home/dates";
 import { daysSince, Decisions } from "@/components/officer-home/decisions";
+import { withDemoDates } from "@/components/officer-home/demo-dates";
 import { Pipeline } from "@/components/officer-home/pipeline";
 import { UnderEvaluation } from "@/components/officer-home/under-evaluation";
 import { IconTile, LineIcon, Panel } from "@/components/paper";
@@ -63,7 +64,7 @@ export default async function OfficerHome() {
         </dl>
       </section>
 
-      <DatesStrip dates={dates} dict={dict} locale={locale} />
+      <DatesStrip dates={withDemoDates(dates, now)} dict={dict} locale={locale} />
       <Pipeline stages={stages} dict={dict} locale={locale} />
 
       <div className="oh-columns">

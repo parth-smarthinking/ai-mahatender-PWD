@@ -10,7 +10,7 @@ def _clean(value: str) -> str:
 
 
 class SignatoryIn(BaseModel):
-    role: str = Field(min_length=1, max_length=120)
+    role: str = Field(default="", max_length=120)
     name: str = Field(min_length=1, max_length=120)
     designation: str = Field(default="", max_length=120)
 

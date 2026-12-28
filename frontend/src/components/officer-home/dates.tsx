@@ -22,7 +22,7 @@ function eventOf(date: ImportantDate, dict: Dictionary): string {
 }
 
 const hrefOf = (date: ImportantDate, locale: Locale) =>
-  `/${locale}/officer/tenders/${date.tender_id}${date.bid_id ? `/bids/${date.bid_id}` : ""}`;
+  date.tender_id ? `/${locale}/officer/tenders/${date.tender_id}${date.bid_id ? `/bids/${date.bid_id}` : ""}` : "#all-dates"; // no tender: a demo date
 
 const MOVES_FROM = 5; // fewer dates fit on the strip, so it stands still
 const SECONDS_EACH = 15;

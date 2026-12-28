@@ -227,7 +227,7 @@ function Papers({ tender: t, base, user, dict }: { tender: ReportTender; base: s
       </div>
       <b className="text-[0.90625rem] leading-[1.4]">{t.title}</b>
       {canMake && t.stage !== "technical" ? (
-        <ReportButton tenderId={t.id} draft={!t.final} preparedBy={user.fullName} office={office} labels={dict.evalReport} className={button}>
+        <ReportButton tenderId={t.id} draft={!t.final} office={office} labels={dict.evalReport} className={button}>
           <Icon name="clipboard" size={0.9375} /> {r.technical.title}
         </ReportButton>
       ) : (

@@ -342,7 +342,7 @@ function Row({
   );
 }
 
-/** Pass / Fail / Ask bidder / Not applicable, the system's own answer first. A reason is asked
+/** Pass / Fail / Not applicable, the system's own answer first. A reason is asked
  *  only for another answer. */
 function Decide({
   item, fields, texts, errors, onDecided,
@@ -370,7 +370,6 @@ function Decide({
   const options: { status: Status; label: string; icon: React.ReactNode }[] = [
     { status: "MET", label: b.pass, icon: <BidIcon name="tick" size={15} stroke={2.4} /> },
     { status: "NOT_MET", label: b.fail, icon: <BidIcon name="cross" size={15} stroke={2.4} /> },
-    { status: "UNCLEAR", label: b.ask, icon: <BidIcon name="talk" size={15} /> },
     { status: "NOT_APPLICABLE", label: b.notApplicable, icon: <BidIcon name="dash" size={15} stroke={2.4} /> },
   ];
   options.sort((x, y) => Number(y.status === item.system) - Number(x.status === item.system));

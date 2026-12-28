@@ -86,9 +86,9 @@ export function LiveChecklist({
     };
   }, [running, tenderId, bidId, router]);
 
-  // After the last tick the finished list stays until the officer leaves the page.
-  const progress = latest ?? (running ? first : null);
-  if (!progress) return null;
+  // The finished list stays, also when the page is opened again later. Once the work has ended
+  // the page's own data counts: a file may have been deleted since the last look.
+  const progress = running ? (latest ?? first) : first;
   if (progress.files.length === 0) return null;
   const typeName = (type: string | null) => (type ? (docTypes[type] ?? type) : "");
   return (

@@ -50,7 +50,7 @@ function rowOf(bid: BidView, evaluation: BidEvaluation | undefined, documents: D
     checked: text,
     ...place,
     state: again || bid.status === "submitted" ? "under_evaluation" : (bid.status as BidderRow["state"]),
-    action: bid.status === "withdrawn" ? "open" : again ? "rerun" : final ? "viewReport" : "continue",
+    action: bid.status === "withdrawn" ? "open" : again || final ? null : "continue",
   };
 }
 
@@ -71,6 +71,10 @@ export async function Bidders({ tender, locale, canAdd, active }: { tender: Tend
       <section aria-label={dict.common.bidder} className="rg-section mt-5">
         <BidderList
           dict={b}
+          locale={locale}
+          tenderId={tender.id}
+          canDelete={canAdd}
+          errors={dict.actionErrors}
           range={codes.length > 1 ? `${codes[0]}–${codes[codes.length - 1]}` : (codes[0] ?? "")}
           rows={bids.map((bid) =>
             rowOf(bid, evaluations.get(bid.id), documents.filter((doc) => doc.bid_id === bid.id), codes, `/${locale}/officer/tenders/${tender.id}/bids/${bid.id}`, b),

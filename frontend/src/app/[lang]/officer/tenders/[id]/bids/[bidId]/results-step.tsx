@@ -3,6 +3,7 @@ import Link from "next/link";
 import { AiProgress } from "@/components/bid/ai-progress";
 import { BidAction } from "@/components/bid/bid-action";
 import { BidIcon } from "@/components/bid/icons";
+import { ShortfallReplies } from "@/components/shortfall/shortfall-replies";
 import { ResultsBoard, type BoardItem, type Condition, type Place } from "@/components/verification/results-board";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
@@ -14,6 +15,7 @@ import { fill, formatDay, formatINR } from "@/lib/format";
 import { pageLink } from "@/lib/page-link";
 import { pageList } from "@/lib/page-list";
 import { possiblePages } from "@/lib/possible-pages";
+import type { Shortfall } from "@/lib/shortfall-api";
 import { listDocuments, type ApiDocument } from "@/lib/tenders-api";
 import { cn } from "@/lib/utils";
 
@@ -55,8 +57,7 @@ export async function ResultsStep({
   filesReady,
   checklistHref,
   documents,
-  signaturesLeft,
-  signaturesHref,
+  shortfall,
 }: {
   dict: Dictionary;
   locale: Locale;
@@ -68,8 +69,7 @@ export async function ResultsStep({
   filesReady: boolean;
   checklistHref: string;
   documents: ApiDocument[];
-  signaturesLeft: number; // signatures no officer has looked at yet
-  signaturesHref: string;
+  shortfall: Shortfall | null; // the documents asked for from the bidder
 }) {
   const f = dict.flow;
   const v = dict.verification;
@@ -186,10 +186,15 @@ export async function ResultsStep({
     };
   });
   const mustConfirm = !checklistCurrent || bid.results.length === 0;
-  const open = isOpen && results.length > 0;
 
   return (
     <div className="bd bd-page bd-results">
+      {shortfall && (
+        <ShortfallReplies fields={fields} shortfall={shortfall} canEdit={canVerify}
+          titles={shortfall.missing.map((m) => items.find((i) => i.id === m.criterion_id)?.title ?? m.name)}
+          texts={dict.bidPage.shortfall} words={dict.shortfall} upload={dict.upload}
+          remove={{ label: f.deleteFile, confirm: f.deleteConfirm }} errors={dict.actionErrors} />
+      )}
       {(stale || !checklistCurrent) && (
         <div className="bd-alert">
           <BidIcon name="pencil" />
@@ -200,18 +205,8 @@ export async function ResultsStep({
           )}
         </div>
       )}
-      {open && signaturesLeft > 0 && (
-        <div className="bd-alert">
-          <BidIcon name="pencil" />
-          <span role="status">{fill(f.signatures.left, { n: signaturesLeft })}</span>
-          <Link href={signaturesHref}>{f.signatures.review} ›</Link>
-        </div>
-      )}
       {progress.running && progress.requirements.length > 0 && (
-        <div className="bd-alert">
-          <BidIcon name="pencil" />
-          <AiProgress tenderId={fields.tender_id} bidId={fields.bid_id} first={progress} text={f.live.requirements} />
-        </div>
+        <AiProgress tenderId={fields.tender_id} bidId={fields.bid_id} first={progress} text={f.live.requirements} />
       )}
       {canVerify && isOpen && !stale && checklistCurrent && bid.bidder_ai && ai && !ai.running && ai.status !== "done" && (
         <div className="bd-alert">

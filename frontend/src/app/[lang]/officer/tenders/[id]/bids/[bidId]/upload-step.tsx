@@ -13,7 +13,6 @@ import type { getDictionary } from "@/i18n/dictionaries";
 import { deleteBidDocument, identifyBid, openChecklist } from "@/lib/evaluation-actions";
 import { MERGED_FILE, TECHNICAL_DOC_TYPES, type BidProgress } from "@/lib/evaluation-api";
 import { fill } from "@/lib/format";
-import { pageList } from "@/lib/page-list";
 import { documentIsPending, findingParts, hasExtraction, type DocumentWithAi } from "@/lib/tenders-api";
 
 const UNSURE = 0.6; // below this the AI's guess of the document type is worth a look
@@ -89,8 +88,7 @@ export function UploadStep({
                 const pages = doc.content_type === "application/pdf" ? (doc.quality.pages ?? 1) : 1;
                 const titleOf = (part: DocumentWithAi) =>
                   doc.quality.found_parts?.find((p) => p.page_from === part.page_from && p.page_to === part.page_to)?.title ?? "";
-                const leftOut = Array.from({ length: pages }, (_, i) => i + 1)
-                  .filter((n) => !parts.some((part) => (part.page_from ?? 1) <= n && n <= (part.page_to ?? 1)));
+                const failedParts = parts.filter((part) => part.status === "failed");
                 const unsure = hasExtraction(doc) && doc.extracted.doc_type === doc.doc_type
                   && doc.extracted.classification.confidence < UNSURE;
                 return (
@@ -137,29 +135,25 @@ export function UploadStep({
                       />
                     )}
                     </div>
-                    {doc.quality.identified_by_ai && !busy && (
+                    {doc.quality.identified_by_ai && !busy && parts.length === 0 && (
                       <p className="flex items-start gap-2 rounded-xl bg-info-soft p-3 text-sm text-info">
                         <Sparkles className="mt-0.5 size-4 shrink-0" aria-hidden />
-                        {parts.length > 0 ? fill(f.merged.byAiMany, { n: parts.length }) : f.merged.byAiOne}
+                        {f.merged.byAiOne}
                       </p>
                     )}
-                    {parts.length > 0 && (
+                    {/* The documents inside a merged file are not listed; only one that has a problem is */}
+                    {failedParts.length > 0 && (
                       <ul className="ml-4 space-y-1 border-l-2 pl-4">
-                        {parts.map((part) => (
+                        {failedParts.map((part) => (
                           <li key={part.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[15px]">
                             <a href={viewer(part)} target="_blank" rel="noopener"
                               className="font-medium text-primary hover:underline">
                               {(part.doc_type === "technical_other" && titleOf(part)) || typeName(part.doc_type)}
                             </a>
                             <span className="text-muted-foreground">{pagesOf(part)}</span>
-                            {documentIsPending(part) && <Pill tone="info" Icon={Loader2} label={f.state.checking} className="[&_svg]:animate-spin" />}
-                            {part.ai === "done" && <CircleCheck className="size-4 text-success" role="img" aria-label={f.state.ready} />}
-                            {part.status === "failed" && <Pill tone="danger" Icon={CircleAlert} label={f.state.problem} />}
+                            <Pill tone="danger" Icon={CircleAlert} label={f.state.problem} />
                           </li>
                         ))}
-                        {leftOut.length > 0 && (
-                          <li className="text-sm text-muted-foreground">{fill(f.merged.leftOut, { list: pageList(leftOut) })}</li>
-                        )}
                       </ul>
                     )}
                     {canEdit && !busy && doc.status === "processed" && pages > 1 && (
