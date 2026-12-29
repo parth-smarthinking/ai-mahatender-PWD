@@ -47,6 +47,8 @@ function toSend(rows: Omit<Row, "key">[]): ItemRow[] {
  * each and the running total. The whole list travels in ONE hidden input as JSON ("f:items"),
  * next to the list as loaded ("was:items"), and "json:items" tells the Server Action to send it
  * as a list, not as text. The amounts here are a preview; the backend recalculates them.
+ * With `onRows` the table is one of several (a sub-work): its rows go to the parent, which
+ * sends them all and shows the grand total.
  */
 export function ItemsTable({
   name,
@@ -55,6 +57,7 @@ export function ItemsTable({
   columns,
   error,
   labels,
+  onRows,
 }: {
   name: string;
   help: string | null;
@@ -62,8 +65,9 @@ export function ItemsTable({
   columns: ItemColumn[];
   error: string | null;
   labels: ItemsLabels;
+  onRows?: (rows: ItemRow[]) => void;
 }) {
-  const [rows, setRows] = useState<Row[]>(() => {
+  const [rows, setAll] = useState<Row[]>(() => {
     const loaded = initial.map((r, i) => ({
       key: i,
       description: r.description ?? "",
@@ -80,6 +84,11 @@ export function ItemsTable({
   const badRow = rowOfError(error);
   const { total, rounded } = itemsTotal(rows);
 
+  const setRows = (change: (rows: Row[]) => Row[]) => {
+    const next = change(rows);
+    setAll(next);
+    onRows?.(toSend(next));
+  };
   const set = (key: number, field: keyof Row, value: string) =>
     setRows((rs) => rs.map((r) => (r.key === key ? { ...r, [field]: value } : r)));
   const move = (i: number, by: -1 | 1) =>
@@ -100,9 +109,13 @@ export function ItemsTable({
 
   return (
     <div id={`field-${name}`} className="dr-full flex scroll-mt-4 flex-col gap-1">
-      <input type="hidden" name={`f:${name}`} value={JSON.stringify(toSend(rows))} />
-      <input type="hidden" name={`was:${name}`} value={was} />
-      <input type="hidden" name={`json:${name}`} value="1" />
+      {!onRows && (
+        <>
+          <input type="hidden" name={`f:${name}`} value={JSON.stringify(toSend(rows))} />
+          <input type="hidden" name={`was:${name}`} value={was} />
+          <input type="hidden" name={`json:${name}`} value="1" />
+        </>
+      )}
 
       {help && <p className="pk-hint pt-2">{help}</p>}
       {error && (
@@ -180,11 +193,15 @@ export function ItemsTable({
           <dt>{labels.total}</dt>
           <dd className="font-mono font-bold">{formatPaise(total)}</dd>
         </div>
-        <div className="flex w-full flex-wrap justify-between gap-2">
-          <dt>{labels.putToTender}</dt>
-          <dd className="font-mono font-bold">{formatINR(rounded)}</dd>
-        </div>
-        <dd className="pk-hint">{labels.calcNote}</dd>
+        {!onRows && (
+          <>
+            <div className="flex w-full flex-wrap justify-between gap-2">
+              <dt>{labels.putToTender}</dt>
+              <dd className="font-mono font-bold">{formatINR(rounded)}</dd>
+            </div>
+            <dd className="pk-hint">{labels.calcNote}</dd>
+          </>
+        )}
       </dl>
     </div>
   );

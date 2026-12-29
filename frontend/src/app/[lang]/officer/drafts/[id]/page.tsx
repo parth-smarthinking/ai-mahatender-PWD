@@ -7,7 +7,7 @@ import { DraftHeader } from "@/components/drafts/draft-header";
 import { stackFor, stepOf, toFormFields, when } from "@/components/drafts/draft-meta";
 import { GenerateForm } from "@/components/drafts/generate-form";
 import { DraftIcon } from "@/components/drafts/icons";
-import { loadDraft } from "@/components/drafts/load-draft";
+import { isMoneyStep, loadDraft } from "@/components/drafts/load-draft";
 import { VersionPanel } from "@/components/drafts/version-panel";
 import { rich } from "@/components/paper";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
@@ -23,8 +23,8 @@ export async function generateMetadata() {
 /**
  * One tender draft (feature D).
  * Left: the open questions, any disagreement between a typed value and an earlier AI reading,
- * and the whole form with a source mark on every value (the items of work are edited in their
- * own step). Right: Generate, the versions, and for the chosen version (?v=) each document
+ * and the whole form with a source mark on every value (the items of work, the calculated values
+ * and the bidder documents are edited in their own steps). Right: Generate, the versions, and for the chosen version (?v=) each document
  * (?doc=) with its preview, the values inserted and the checks, then Approve; once approved,
  * the final downloads come first.
  */
@@ -35,12 +35,16 @@ export default async function DraftPage({ params, searchParams }: PageProps<"/[l
   const base = `/${locale}/officer/drafts/${id}`;
   const fields = template?.fields ?? [];
   const labelOf = (name: string) => fields.find((f) => f.name === name)?.label ?? name;
-  // Where each value is edited: on this page, and the items of work in their own step
+  // Where each value is edited: on this page, and what is a table in its own step
+  const inOwnStep = new Set([
+    ...fields.filter((f) => f.type === "items" || f.type === "requirements").map((f) => f.name),
+    ...(template?.steps ?? []).filter((st) => isMoneyStep(draft, st)).flatMap((st) => st.fields),
+  ]);
   const fieldLinks = Object.fromEntries(
-    fields.map((f) => [f.name, `${f.type === "items" ? `${base}/form?step=${stepOf(template, f.name)}` : ""}#field-${f.name}`]),
+    fields.map((f) => [f.name, `${inOwnStep.has(f.name) ? `${base}/form?step=${stepOf(template, f.name)}` : ""}#field-${f.name}`]),
   );
   const groups = (template?.steps ?? [])
-    .map((step, i) => ({ title: `${i + 1} · ${step.title}`, fields: toFormFields(template, draft, step.fields).filter((f) => f.type !== "items") }))
+    .map((step, i) => ({ title: `${i + 1} · ${step.title}`, fields: toFormFields(template, draft, step.fields.filter((f) => !inOwnStep.has(f))) }))
     .filter((g) => g.fields.length > 0);
 
   // Which version and document to show: the URL's, else the current version, else the newest
@@ -181,7 +185,7 @@ export default async function DraftPage({ params, searchParams }: PageProps<"/[l
                 ))}
               </ul>
             )}
-            {version && <VersionPanel locale={locale} draftId={id} version={version} doc={doc} base={base} dict={dict} />}
+            {version && <VersionPanel locale={locale} draftId={id} version={version} doc={doc} base={base} word={!!draft.setup} dict={dict} />}
           </div>
         </section>
       </div>

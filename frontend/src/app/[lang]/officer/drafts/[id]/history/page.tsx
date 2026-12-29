@@ -5,7 +5,7 @@ import { shortTitle, when } from "@/components/drafts/draft-meta";
 import { DraftIcon, type DraftIconName } from "@/components/drafts/icons";
 import { loadDraft } from "@/components/drafts/load-draft";
 import { getDictionary, getLocale, type Dictionary } from "@/i18n/dictionaries";
-import { asItems, itemsTotal } from "@/lib/draft-items";
+import { allItems, asItems, itemsTotal } from "@/lib/draft-items";
 import { getDraftHistory, type HistoryEntry, type TemplateField } from "@/lib/drafts-api";
 import { fill, formatINR } from "@/lib/format";
 
@@ -131,7 +131,9 @@ function together(entries: HistoryEntry[]): HistoryEntry[][] {
 
 /** A field's value as the form shows it: amounts as ₹ (Indian grouping), dates in India time. */
 function shown(field: TemplateField | undefined, v: unknown, h: Dictionary["drafts"]["history"]): string {
-  // The Schedule B table: "3 items · ₹13,96,044" rather than the raw list
+  // A table: "3 items · ₹13,96,044", or "12 documents or criteria", rather than the raw list
+  if (field?.type === "requirements" && Array.isArray(v)) return fill(h.requirementsCount, { n: v.length });
+  if (v && typeof v === "object" && !Array.isArray(v)) return shown(field, allItems(v), h);
   if (Array.isArray(v)) return v.length ? `${fill(h.itemsCount, { n: v.length })} · ${formatINR(itemsTotal(asItems(v)).rounded)}` : h.empty_value;
   const text = v === null || v === undefined || v === "" ? h.empty_value : String(v);
   if (field?.type === "amount" && /^\d+$/.test(text)) return formatINR(Number(text));
@@ -163,7 +165,7 @@ function details(entry: HistoryEntry, fields: TemplateField[], template: string,
     case "tender_draft.fields_changed":
       return changedIn(entry).sort((a, b) => fields.findIndex((f) => f.name === a) - fields.findIndex((f) => f.name === b)).map((name) => {
         const [old, now] = [before[name], after[name]];
-        const list = Array.isArray(old) || Array.isArray(now);
+        const list = [old, now].some((v) => v && typeof v === "object");
         return [
           labelOf(name),
           old === null || old === undefined ? (

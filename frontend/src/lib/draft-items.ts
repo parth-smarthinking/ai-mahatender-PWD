@@ -52,6 +52,18 @@ export function asItems(value: unknown): ItemRow[] {
   return Array.isArray(value) ? (value as ItemRow[]) : [];
 }
 
+/** Items per kind of work ("sub-works"), of a draft with a setup: { ei: [rows], cctv: [rows] }. */
+export type SubItems = Record<string, ItemRow[]>;
+
+export function asSubItems(value: unknown): SubItems {
+  return value && typeof value === "object" && !Array.isArray(value) ? (value as SubItems) : {};
+}
+
+/** Every item of the draft, whether it has one table or one per kind of work. */
+export function allItems(value: unknown): ItemRow[] {
+  return Array.isArray(value) ? asItems(value) : Object.values(asSubItems(value)).flatMap(asItems);
+}
+
 /** ₹ with paise, in Indian grouping: 1396043.5 -> "₹13,96,043.50". */
 export function formatPaise(amount: number): string {
   return new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(amount);

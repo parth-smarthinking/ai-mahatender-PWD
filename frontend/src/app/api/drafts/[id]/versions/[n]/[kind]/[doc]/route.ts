@@ -5,6 +5,7 @@
               so it shows inside the page's frame instead of downloading.
   - download: the final file, only after approval (the backend answers 409 before that).
               The filename (e.g. Notice32_dtp.pdf) comes from the backend.
+              ?format=docx|pdf picks Word or PDF for the DTP and the notice (not the BOQ).
   The backend checks access and writes every download to the draft's history.
 */
 
@@ -14,15 +15,19 @@ import { isUuid } from "@/lib/tenders-api";
 
 const DOCS = ["dtp", "notice", "boq"];
 
-export async function GET(_request: Request, ctx: RouteContext<"/api/drafts/[id]/versions/[n]/[kind]/[doc]">) {
+export async function GET(request: Request, ctx: RouteContext<"/api/drafts/[id]/versions/[n]/[kind]/[doc]">) {
   const { id, n, kind, doc } = await ctx.params;
   const token = await getToken();
   if (!token) return new Response("Not signed in", { status: 401 });
   if (!isUuid(id) || !/^\d{1,4}$/.test(n) || !["preview", "download"].includes(kind) || !DOCS.includes(doc)) {
     return new Response("Not found", { status: 404 });
   }
+  const format = new URL(request.url).searchParams.get("format");
+  if (format !== null && (kind !== "download" || doc === "boq" || !["docx", "pdf"].includes(format))) {
+    return new Response("Not found", { status: 404 });
+  }
   try {
-    const res = await apiRaw(`/tender-drafts/${id}/versions/${n}/${kind}/${doc}`, { token });
+    const res = await apiRaw(`/tender-drafts/${id}/versions/${n}/${kind}/${doc}${format ? `?format=${format}` : ""}`, { token });
     if (!res.ok) return new Response(res.statusText, { status: res.status });
     const headers = new Headers();
     for (const h of ["content-type", "content-length", "content-disposition"]) {

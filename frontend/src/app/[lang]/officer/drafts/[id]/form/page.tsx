@@ -1,18 +1,23 @@
 import Link from "next/link";
 
 import { DraftHeader } from "@/components/drafts/draft-header";
-import { savedText, stackFor, stepOf, toFormFields, when } from "@/components/drafts/draft-meta";
+import { savedText, stackFor, stepOf, textOf, toFormFields, when } from "@/components/drafts/draft-meta";
 import type { FormField } from "@/components/drafts/draft-field";
 import { GenerateForm } from "@/components/drafts/generate-form";
 import { DraftIcon } from "@/components/drafts/icons";
-import { loadDraft } from "@/components/drafts/load-draft";
+import { isMoneyStep, loadDraft } from "@/components/drafts/load-draft";
+import { moneyRows } from "@/components/drafts/money-rows";
+import { MoneyStep } from "@/components/drafts/money-step";
 import { ProgressPanel } from "@/components/drafts/progress-panel";
+import { SetupBar } from "@/components/drafts/setup-bar";
+import type { SetupNames } from "@/components/drafts/setup-names";
+import { ClausesReview, MoneyReview, RequirementsReview, SetupReview, SubWorksReview } from "@/components/drafts/setup-review";
 import { SourceBadge } from "@/components/drafts/source-badge";
 import { StepForm } from "@/components/drafts/step-form";
 import { Stepper, type StepItem } from "@/components/drafts/stepper";
 import { getDictionary, getLocale, type Dictionary } from "@/i18n/dictionaries";
-import type { Draft, DraftTemplate } from "@/lib/drafts-api";
-import { formatPaise, itemAmount, itemsTotal, type ItemRow } from "@/lib/draft-items";
+import { CALCULATED_NAMES, type Draft, type DraftTemplate } from "@/lib/drafts-api";
+import { allItems, formatPaise, itemAmount, itemsTotal, type ItemRow } from "@/lib/draft-items";
 import { fill, formatINR } from "@/lib/format";
 
 import "@/components/drafts/drafts.css";
@@ -25,11 +30,12 @@ export async function generateMetadata() {
  * The form in steps (feature D): the template's fields a few at a time, in the order the
  * template sets (identity, work, money, dates, standard entries), then a review of every value
  * and "Generate documents". ?step=1..N is a step, N+1 the review; &check=1 shows the step's
- * "Missing" errors (after the officer pressed Next with empty boxes).
+ * "Missing" errors (after the officer pressed Next with empty boxes). A draft with a setup has
+ * the steps of its kinds of work instead, with its setup above them.
  */
 export default async function DraftStepsPage({ params, searchParams }: PageProps<"/[lang]/officer/drafts/[id]/form">) {
   const [{ id }, dict, locale, query] = await Promise.all([params, getDictionary(), getLocale(), searchParams]);
-  const { draft, template } = await loadDraft(id, locale);
+  const { draft, template, options, names } = await loadDraft(id, locale);
   const d = dict.drafts;
   const s = d.steps;
   const steps = template?.steps ?? [];
@@ -43,8 +49,9 @@ export default async function DraftStepsPage({ params, searchParams }: PageProps
 
   // A step is done when none of its fields has an error; it "has a problem" when an error sits
   // on a value the officer already gave (a "Missing" on an empty box is not a problem yet).
-  const done = steps.map((st) => st.fields.every((f) => !draft.errors[f]));
-  const given = (f: string) => { const v = draft.fields[f]?.value; return Array.isArray(v) ? v.length > 0 : !!v; };
+  const noCost = !textOf(draft, "estimated_cost") && !draft.calculated?.emd?.value; // nothing to calculate from yet
+  const done = steps.map((st) => st.fields.every((f) => !draft.errors[f]) && !(noCost && isMoneyStep(draft, st)));
+  const given = (f: string) => { const v = draft.fields[f]?.value; return v && typeof v === "object" ? allItems(v).length > 0 : !!v; };
   const items: StepItem[] = [
     ...steps.map((st, i) => ({
       title: st.title,
@@ -55,10 +62,25 @@ export default async function DraftStepsPage({ params, searchParams }: PageProps
     { title: s.review, done: false, problem: false, reachable: done.every(Boolean) },
   ];
   const step = steps[current - 1];
+  const money = isMoneyStep(draft, step);
+  const calculated: readonly string[] = CALCULATED_NAMES;
 
   return (
     <div className="dr-page">
       <DraftHeader draft={draft} active="form" note={savedText(draft.updated_at, new Date().getTime(), d)} d={d} locale={locale} />
+      {draft.setup && names && (
+        <SetupBar
+          locale={locale}
+          draftId={id}
+          revision={draft.revision}
+          setup={draft.setup}
+          names={names}
+          options={draft.versions.length === 0 ? options : undefined}
+          fieldLabels={Object.fromEntries((template?.fields ?? []).map((f) => [f.name, f.label]))}
+          labels={{ ...d.setup, cancel: dict.common.cancel }}
+          errors={dict.actionErrors}
+        />
+      )}
       <Stepper steps={items} current={current} href={(n) => stepHref(n)} labels={s} />
       <div className="dr-form">
         <section aria-labelledby="step" className="pk-card dr-sheet">
@@ -81,13 +103,27 @@ export default async function DraftStepsPage({ params, searchParams }: PageProps
                 revision={draft.revision}
                 step={current}
                 last={current === steps.length}
-                fields={toFormFields(template, draft, step.fields, (_name, value) => check || value !== "")}
-                labels={{ ...d, ...s }}
+                fields={toFormFields(
+                  template,
+                  draft,
+                  money ? step.fields.filter((f) => !calculated.includes(f)) : step.fields,
+                  (_name, value) => check || value !== "",
+                  names?.works,
+                )}
+                labels={{ ...d, ...s, docTypes: dict.docTypes, paramNames: dict.paramNames }}
                 errors={dict.actionErrors}
-              />
+              >
+                {money && (
+                  <MoneyStep
+                    rows={moneyRows(draft, d.money.names, check)}
+                    costHref={noCost ? `${stepHref(stepOf(template, "estimated_cost"))}#field-estimated_cost` : null}
+                    labels={d.money}
+                  />
+                )}
+              </StepForm>
             </>
           ) : (
-            <Review draft={draft} template={template} base={base} stepHref={stepHref} dict={dict} locale={locale} />
+            <Review draft={draft} template={template} base={base} stepHref={stepHref} names={names} dict={dict} locale={locale} />
           )}
         </section>
         <ProgressPanel stack={stackFor(draft, template, { ...d.stack, status: d.status })} d={d} />
@@ -102,6 +138,7 @@ function Review({
   template,
   base,
   stepHref,
+  names,
   dict,
   locale,
 }: {
@@ -109,6 +146,7 @@ function Review({
   template: DraftTemplate | undefined;
   base: string;
   stepHref: (n: number, check?: boolean) => string;
+  names: SetupNames | undefined; // of a draft with a setup
   dict: Dictionary;
   locale: "en" | "mr";
 }) {
@@ -122,6 +160,7 @@ function Review({
 
   return (
     <>
+      {names && <SetupReview names={names} d={d} />}
       {steps.map((st, i) => (
         <section key={st.key} aria-labelledby={`review-${st.key}`}>
           <h3 id={`review-${st.key}`} className="dr-group">
@@ -132,12 +171,20 @@ function Review({
               {s.edit}
             </Link>
           </h3>
-          <dl>
-            {toFormFields(template, draft, st.fields).map((f) => (
+          {isMoneyStep(draft, st) ? <MoneyReview draft={draft} d={d} /> : <dl>
+            {toFormFields(template, draft, st.fields, undefined, names?.works).map((f) => (
               <div key={f.name} className="dr-row">
                 <dt className="dr-rowName">{f.label}</dt>
                 <dd className="dr-value">
-                  {f.rows?.length ? <ItemsSummary rows={f.rows} labels={{ ...s, item: d.items.item }} /> : <span className="min-w-0 font-semibold break-words">{shown(f) ?? s.empty}</span>}
+                  {f.requirements ? (
+                    <RequirementsReview rows={f.requirements} dict={dict} />
+                  ) : f.subWorks ? (
+                    <SubWorksReview draft={draft} works={f.subWorks} d={d} />
+                  ) : f.rows?.length ? (
+                    <ItemsSummary rows={f.rows} labels={{ ...s, item: d.items.item }} />
+                  ) : (
+                    <span className="min-w-0 font-semibold break-words">{shown(f) ?? s.empty}</span>
+                  )}
                   {f.source && (f.value || !!f.rows?.length) && (
                     <SourceBadge small source={f.source} label={d.source[f.source]} hint={fill(d.sourceHint[f.source], { quote: f.quote ?? "" })} />
                   )}
@@ -158,9 +205,10 @@ function Review({
                 )}
               </div>
             ))}
-          </dl>
+          </dl>}
         </section>
       ))}
+      {names && <ClausesReview draft={draft} names={names} d={d} />}
 
       <div className="mt-4 flex flex-col gap-3.5">
         {problems.length > 0 && (

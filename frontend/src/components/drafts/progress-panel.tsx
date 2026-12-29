@@ -9,7 +9,7 @@ const sources: FieldSource[] = ["officer", "template", "ai"];
 
 /** Beside the form: the papers with the values so far, how many steps are filled, and what the source marks mean. */
 export function ProgressPanel({ stack, d }: { stack: ReturnType<typeof stackFor>; d: Dictionary["drafts"] }) {
-  const meaning: Record<FieldSource, string> = { officer: d.sourceHint.officer, template: d.sourceHint.template, ai: d.sourceAi };
+  const meaning: Partial<Record<FieldSource, string>> = { officer: d.sourceHint.officer, template: d.sourceHint.template, ai: d.sourceAi };
   return (
     <aside className="flex flex-col gap-4">
       <section className="pk-card dr-progress">

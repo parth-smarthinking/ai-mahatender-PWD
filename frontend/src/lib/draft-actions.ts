@@ -7,8 +7,7 @@ import { isLocale, type Locale } from "@/i18n/config";
 
 import { ApiError, apiFetch } from "./api";
 import { getToken, requireUser, type Role, type SessionUser } from "./auth";
-import type { ItemRow } from "./draft-items";
-import type { Draft } from "./drafts-api";
+import type { Draft, FieldValue, VersionCheck } from "./drafts-api";
 import type { ActionState } from "./evaluation-actions";
 import { listDepartments } from "./users";
 
@@ -25,6 +24,8 @@ export type DraftState = ActionState & {
   aiOff?: boolean; // 409 on create/read: the AI is switched off, the officer can still use the form
   field?: string; // the field a generate error is about ("doesn't fit its space: shorten it")
   noOffice?: boolean; // an administrator without a division: a draft belongs to a division
+  dropped?: string[]; // names of the answers that went away with a kind of work
+  checks?: VersionCheck[]; // what was found in an uploaded Word file
 };
 
 async function officer(formData: FormData): Promise<{ user: SessionUser; token?: string; locale: Locale }> {
@@ -46,13 +47,15 @@ function failed(err: unknown, values?: Record<string, string>): DraftState {
 const text = (formData: FormData, key: string) => String(formData.get(key) ?? "").trim();
 
 /**
- * Start a draft. With text, the AI reads it straight away; without, the officer fills the
- * form by hand. 409 = the AI is off: we keep the text and offer "start without AI".
+ * Start a draft, from a setup (division, office, kinds of work) or, on an older backend, from a
+ * template. With text, the AI reads it straight away; without, the officer fills the form by hand. 409 = the AI is off: we keep the text and offer "start without AI".
  */
 export async function createDraft(_prev: DraftState, formData: FormData): Promise<DraftState> {
   const { user, token, locale } = await officer(formData);
   const values = { text: text(formData, "text"), template_key: text(formData, "template_key") };
   const withAi = formData.get("mode") !== "manual" && values.text !== "";
+  const setup = readSetup(formData);
+  if (!values.template_key && (!setup.office || setup.work_types.length === 0)) return { error: "invalid", values };
   let draft: Draft;
   try {
     // An administrator may have no division of their own: the draft goes to the only one there is
@@ -65,15 +68,40 @@ export async function createDraft(_prev: DraftState, formData: FormData): Promis
     draft = await apiFetch<Draft>("/tender-drafts", {
       method: "POST",
       token,
-      json: { template_key: values.template_key, department_id: office, ...(withAi ? { text: values.text } : {}) },
+      json: { ...(values.template_key ? { template_key: values.template_key } : setup), department_id: office, ...(withAi ? { text: values.text } : {}) },
       timeoutMs: AI_WAIT_MS,
     });
   } catch (err) {
-    if (err instanceof ApiError && err.status === 409) return { aiOff: true, values };
+    if (err instanceof ApiError && err.status === 409 && withAi) return { aiOff: true, values };
     return failed(err, values);
   }
   // Both ways continue in the form in steps: from the text, the AI has already filled some boxes
   redirect(`/${locale}/officer/drafts/${draft.id}/form?step=1`);
+}
+
+const readSetup = (formData: FormData) => ({
+  division: text(formData, "division"),
+  dtp_format: text(formData, "dtp_format"),
+  office: text(formData, "office"),
+  work_types: formData.getAll("work_types").map(String),
+});
+
+/** Change the office or the kinds of work. Only before the first version: after it, the backend answers 409. */
+export async function updateDraftSetup(_prev: DraftState, formData: FormData): Promise<DraftState> {
+  const { token } = await officer(formData);
+  const { office, work_types } = readSetup(formData);
+  let saved: Draft & { dropped_fields?: string[] };
+  try {
+    saved = await apiFetch(`/tender-drafts/${text(formData, "draft_id")}/setup`, {
+      method: "PATCH",
+      token,
+      json: { revision: Number(formData.get("revision")), office, work_types },
+    });
+  } catch (err) {
+    return failed(err);
+  }
+  refresh();
+  return { ok: true, dropped: saved.dropped_fields ?? [] };
 }
 
 /**
@@ -104,13 +132,13 @@ function readFields(formData: FormData) {
     const value = String(raw).trim();
     typed[name] = value;
     if (value === String(formData.get(`was:${name}`) ?? "")) continue;
-    // "json:<name>" marks a list (the Schedule B items table): send the rows, not the text
-    changed[name] = formData.get(`json:${name}`) ? (JSON.parse(value) as ItemRow[]) : value === "" ? null : value;
+    // "json:<name>" marks a table (items of work, bidder documents): send the rows, not the text
+    changed[name] = formData.get(`json:${name}`) ? (JSON.parse(value) as FieldInput) : value === "" ? null : value;
   }
   return { typed, changed };
 }
 
-type FieldInput = string | ItemRow[] | null;
+type FieldInput = FieldValue["value"];
 
 const patchFields = (formData: FormData, values: Record<string, FieldInput>, token?: string) =>
   apiFetch<Draft>(`/tender-drafts/${text(formData, "draft_id")}/fields`, {
@@ -123,7 +151,8 @@ const patchFields = (formData: FormData, values: Record<string, FieldInput>, tok
  * One step of the form in steps: save only this step's boxes, then
  * - "back": go to the step before, whatever the values (going back is always allowed);
  * - "next": go on only if none of this step's fields has an error. Otherwise reload this step
- *   with &check=1, which shows every error of the step, "Missing" included.
+ *   with &check=1, which shows every error of the step, "Missing" included;
+ * - "stay", or "reset" with the name of a calculated value to go back to: save and stay here.
  * The backend checks the rules that span steps (EMD below the cost, bid end after bid start)
  * and files the error under the field to fix, which may sit on an earlier step: the stepper
  * marks that step, and the review lists it with a link back.
@@ -133,6 +162,8 @@ export async function saveDraftStep(_prev: DraftState, formData: FormData): Prom
   const id = text(formData, "draft_id");
   const step = Number(formData.get("step"));
   const { typed, changed } = readFields(formData);
+  const reset = text(formData, "reset");
+  if (reset) changed[reset] = null;
   let draft: Draft;
   try {
     draft =
@@ -141,6 +172,10 @@ export async function saveDraftStep(_prev: DraftState, formData: FormData): Prom
         : await apiFetch<Draft>(`/tender-drafts/${id}`, { token });
   } catch (err) {
     return failed(err, typed);
+  }
+  if (reset || formData.get("go") === "stay") {
+    refresh();
+    return { ok: true };
   }
   const base = `/${locale}/officer/drafts/${id}/form`;
   if (formData.get("go") === "back") redirect(`${base}?step=${Math.max(1, step - 1)}`);
@@ -196,4 +231,24 @@ export async function approveDraftVersion(_prev: DraftState, formData: FormData)
   }
   refresh();
   return { ok: true };
+}
+
+/** Check a Word file the officer edited after downloading it, before it goes to Mahatenders. Nothing is stored. */
+export async function checkFinalWord(_prev: DraftState, formData: FormData): Promise<DraftState> {
+  const { token } = await officer(formData);
+  const file = formData.get("file");
+  if (!(file instanceof File) || file.size === 0) return { error: "invalid" };
+  const multipart = new FormData();
+  multipart.set("file", file, file.name);
+  try {
+    const { checks } = await apiFetch<{ checks: VersionCheck[] }>(`/tender-drafts/${text(formData, "draft_id")}/check-upload`, {
+      method: "POST",
+      token,
+      multipart,
+      timeoutMs: AI_WAIT_MS, // the backend turns the file into pages first
+    });
+    return { ok: true, checks };
+  } catch (err) {
+    return failed(err);
+  }
 }

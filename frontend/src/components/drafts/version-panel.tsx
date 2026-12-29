@@ -8,6 +8,8 @@ import { fill } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 import { ApproveForm } from "./approve-form";
+import { CheckList } from "./check-list";
+import { CheckUpload } from "./check-upload";
 import { when } from "./draft-meta";
 import { DraftIcon } from "./icons";
 
@@ -24,6 +26,7 @@ export function VersionPanel({
   version,
   doc,
   base,
+  word,
   dict,
 }: {
   locale: Locale;
@@ -31,26 +34,34 @@ export function VersionPanel({
   version: Version;
   doc: DocKey;
   base: string; // the draft page URL, for the links of the documents
+  word: boolean; // a draft with a setup: its documents are made as Word files, and as PDF from them
   dict: Dictionary;
 }) {
   const d = dict.drafts;
   const n = version.number;
   const fileUrl = (kind: "preview" | "download", key: DocKey) => `/api/drafts/${draftId}/versions/${n}/${kind}/${key}`;
   const inserted = version.inserted[doc] ?? [];
-  const checks = [...version.checks].sort((a, b) => Number(a.ok) - Number(b.ok)); // failed first
-  const checkNames: Record<string, string> = d.checkNames;
+  const files = DOC_KEYS.filter((key) => version.downloads.includes(key)).flatMap((key) =>
+    word && key !== "boq"
+      ? [
+          { href: `${fileUrl("download", key)}?format=docx`, label: d.downloadWord[key] },
+          { href: `${fileUrl("download", key)}?format=pdf`, label: d.download[key] },
+        ]
+      : [{ href: fileUrl("download", key), label: d.download[key] }],
+  );
 
   return (
     <section aria-label={fill(d.version, { n })} className="dr-version">
       {version.approved_at && (
         <Decision title={d.approvedTitle} text={fill(d.approvedOn, { date: when(version.approved_at) })}>
           <div className="flex flex-wrap gap-2.5">
-            {DOC_KEYS.filter((key) => version.downloads.includes(key)).map((key) => (
-              <a key={key} href={fileUrl("download", key)} className="pk-btn2">
-                <DraftIcon name="download" /> {d.download[key]}
+            {files.map((f) => (
+              <a key={f.href} href={f.href} className="pk-btn2">
+                <DraftIcon name="download" /> {f.label}
               </a>
             ))}
           </div>
+          {word && <CheckUpload locale={locale} draftId={draftId} labels={d.checkUpload} checkLabels={d} errors={dict.actionErrors} />}
         </Decision>
       )}
       <div className="flex min-w-0 flex-col gap-4">
@@ -122,19 +133,7 @@ export function VersionPanel({
           <h2 id="checks" className="text-[0.9375rem] font-bold tracking-normal">
             {d.checksTitle}
           </h2>
-          <ul className="mt-1.5">
-            {checks.map((c, i) => (
-              <li key={i} className="dr-check">
-                <span role="img" aria-label={c.ok ? d.checkOk : d.checkFailed} className={c.ok ? "text-[#1e7b45]" : "text-danger"}>
-                  <DraftIcon name={c.ok ? "ok" : "failed"} size={1.125} />
-                </span>
-                <span className="min-w-0 break-words">
-                  {checkNames[c.check] ?? c.check} · <span className="text-muted-foreground">{d.checkDoc[c.document]}</span>
-                  {c.detail && <span className="block text-danger">{c.detail}</span>}
-                </span>
-              </li>
-            ))}
-          </ul>
+          <CheckList checks={version.checks} labels={word ? d : { ...d, checkHints: {} }} />
         </section>
 
         {version.approved_at ? null : version.current ? (

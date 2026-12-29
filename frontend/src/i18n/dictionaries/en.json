@@ -30,7 +30,8 @@
       "support": "Support",
       "admin": "Administration",
       "bidder": "Bidder"
-    }
+    },
+    "clauses": "Clauses and labels"
   },
   "language": {
     "label": "Language"
@@ -1462,12 +1463,14 @@
     "source": {
       "ai": "AI",
       "officer": "You",
-      "template": "Template"
+      "template": "Template",
+      "rule": "Calculated"
     },
     "sourceHint": {
       "ai": "Read by the AI from your words: “{quote}”",
       "officer": "Typed or chosen by you",
-      "template": "The division's standard text"
+      "template": "The division's standard text",
+      "rule": "Worked out by the division's rules"
     },
     "sure": "{pct}% sure",
     "optional": "Optional",
@@ -1513,7 +1516,13 @@
       "boq_format_intact": "BOQ format unchanged (NIC)",
       "estimated_cost_consistent": "Estimated cost is the same everywhere",
       "emd_consistent": "EMD is the same everywhere",
-      "security_deposit_consistent": "Security deposit is the same everywhere"
+      "security_deposit_consistent": "Security deposit is the same everywhere",
+      "values_consistent": "Same values in the DTP, notice and BOQ",
+      "locked_intact": "Standard clauses unchanged",
+      "no_old_place": "No place from another tender",
+      "no_wrong_work": "No text of a kind of work you didn't choose",
+      "boq_matches_schedule_b": "BOQ = Schedule B = amount put to tender",
+      "unused_combination": "New combination of works"
     },
     "checkDoc": {
       "dtp": "DTP",
@@ -1574,7 +1583,8 @@
         "approved": "Approved",
         "downloaded": "Files downloaded"
       },
-      "locked": "Entries cannot be edited or deleted."
+      "locked": "Entries cannot be edited or deleted.",
+      "requirementsCount": "{n} requirements"
     },
     "picker": {
       "choose": "Division's template",
@@ -1658,7 +1668,200 @@
     "sources": "Where values come from",
     "sourceAi": "Read by the AI from your words",
     "checkOk": "Passed",
-    "checkFailed": "Failed"
+    "checkFailed": "Failed",
+    "setup": {
+      "title": "Tender setup",
+      "startHint": "Choose the division, the office and the kinds of work. The form then asks only what this tender needs.",
+      "division": "Division",
+      "office": "Office (sub-division)",
+      "chooseDivision": "Choose the division",
+      "chooseOffice": "Choose the office",
+      "works": "Kinds of work",
+      "worksHint": "Tick every kind of work in this tender. The specifications are printed in the order you tick them.",
+      "picked": "{n} chosen",
+      "pickOne": "Choose at least one kind of work.",
+      "manpower": "with manpower",
+      "describe": "Describe the work (optional)",
+      "start": "Start",
+      "starting": "Starting…",
+      "change": "Change",
+      "changeTitle": "Change the setup",
+      "changeHint": "You can change the office and the kinds of work until the documents are first generated. Save your step first: boxes that aren't saved yet are cleared.",
+      "save": "Save setup",
+      "saving": "Saving…",
+      "sureTitle": "Remove a kind of work?",
+      "sureText": "You are removing: {works}. The answers and items given only for it are deleted.",
+      "sureYes": "Remove",
+      "dropped": "These answers were removed because they don't belong to the new kinds of work: {fields}"
+    },
+    "subWorks": {
+      "heading": "Sub-Work {n}: {work}",
+      "subtotal": "Subtotal",
+      "grandTotal": "Grand total"
+    },
+    "money": {
+      "names": {
+        "emd": "Earnest money (EMD)",
+        "security_deposit": "Security deposit",
+        "sd_initial": "Initial security deposit",
+        "sd_from_bills": "Security deposit from bills",
+        "tender_fee": "Tender fee",
+        "time_limit": "Time limit",
+        "defect_liability": "Defect liability period"
+      },
+      "name": "Name",
+      "value": "Value",
+      "rule": "How it is worked out",
+      "status": "Status",
+      "calculated": "Calculated",
+      "changed": "Changed by you",
+      "change": "Change",
+      "save": "Save",
+      "cancel": "Cancel",
+      "useCalculated": "Use calculated",
+      "costFirst": "Fill the estimated cost (or the items) first.",
+      "goToCost": "Go to that step",
+      "hint": "The system works these out by the division's rules. Go on to accept them, or change one if this tender differs."
+    },
+    "requirements": {
+      "include": "Include",
+      "requirement": "Requirement",
+      "documents": "Documents to submit",
+      "limits": "Limits",
+      "between": "between {min} and {max}",
+      "byYou": "Added by you",
+      "remove": "Delete",
+      "addTitle": "Add your own requirement",
+      "addHint": "For something the list above does not have. You can delete it again; the usual ones can only be unticked.",
+      "newTitle": "Requirement",
+      "newDocument": "Document to submit",
+      "newDocumentHint": "e.g. OEM authorisation",
+      "newNote": "Note (optional)",
+      "add": "Add requirement",
+      "count": "{n} of {total} will be asked of the bidders"
+    },
+    "checkUpload": {
+      "title": "Upload the final Word file for a check",
+      "hint": "If you edited the Word file, upload it here to check it before putting it on Mahatenders.",
+      "file": "Word file (.docx)",
+      "check": "Check the file",
+      "checking": "Checking…",
+      "result": "Result for",
+      "allOk": "Nothing wrong was found.",
+      "wrongFile": "Choose a Word file (.docx) of at most 9 MB."
+    },
+    "downloadWord": {
+      "dtp": "DTP (Word)",
+      "notice": "Notice (Word)"
+    },
+    "checkHints": {
+      "values_present": "Every value you gave was found in the documents.",
+      "values_consistent": "Name of work, estimate number, cost, EMD, deposit and dates match in the DTP, notice and BOQ.",
+      "locked_intact": "The standard legal clauses are word for word as approved.",
+      "no_old_place": "Looks for a site or office that is not part of this tender.",
+      "no_wrong_work": "Looks for text about a kind of work you didn't choose.",
+      "boq_matches_schedule_b": "The BOQ, Schedule B and the amount put to tender agree.",
+      "unused_combination": "This mix of kinds of work was not used before in this division: read the documents with extra care."
+    },
+    "checkWarning": "Warning",
+    "checkPlace": "Page {page}, line {line}",
+    "checkPage": "Page {page}",
+    "clauses": {
+      "title": "Clauses and labels",
+      "subtitle": "The text the DTP is built from, and the kinds of work each clause is printed for.",
+      "notReady": "The clauses are not available on this system yet. They appear here once the new document builder is installed.",
+      "allWorks": "All works",
+      "printed": "Clauses that will be printed",
+      "printedHint": "Check that nothing is here for a kind of work this tender does not have.",
+      "none": "The system has not listed any clauses for this setup.",
+      "sections": {
+        "cover": "Cover",
+        "notice": "Tender notice",
+        "procedure": "Tender procedure",
+        "bid_capacity": "Bid capacity",
+        "conditions": "Conditions of contract",
+        "specifications": "Specifications",
+        "formats": "Formats and affidavits",
+        "additional_conditions": "Additional conditions"
+      },
+      "add": "Add a clause",
+      "newClause": "New clause",
+      "edit": "Edit",
+      "live": "A saved change is live at once: the next tender generated uses it.",
+      "count": "{n} of {total} clauses",
+      "filters": {
+        "division": "Division",
+        "format": "DTP format",
+        "section": "Section",
+        "work": "Kind of work",
+        "all": "All",
+        "showOff": "Show switched-off"
+      },
+      "list": {
+        "order": "Order",
+        "section": "Section",
+        "clauseTitle": "Title",
+        "labels": "Labels",
+        "locked": "Locked",
+        "active": "Active",
+        "on": "Yes",
+        "off": "No",
+        "empty": "No clause matches these filters."
+      },
+      "editor": {
+        "clauseTitle": "Title",
+        "section": "Section",
+        "order": "Order",
+        "orderWrong": "Give a whole number, e.g. 20.",
+        "text": "Text",
+        "textHelp": "Blanks look like {name_of_work}. Bold is **text**. Lists start with 1. or -. Leave an empty line between paragraphs.",
+        "labels": "Printed for these kinds of work",
+        "labelsHelp": "None ticked = printed for all works.",
+        "locked": "Locked",
+        "lockedHelp": "Values can't change this text; no blanks allowed.",
+        "lockedBlank": "A locked clause cannot have blanks. Take out the {…} or unlock it.",
+        "matchAll": "Only when all its labels are chosen",
+        "matchAllHelp": "Otherwise one of them is enough.",
+        "active": "Active",
+        "activeHelp": "A switched-off clause is never printed.",
+        "save": "Save clause",
+        "saving": "Saving…",
+        "saved": "Saved",
+        "create": "Add clause"
+      },
+      "history": {
+        "title": "History",
+        "empty": "No changes yet.",
+        "before": "Before",
+        "after": "After",
+        "none": "(empty)",
+        "yes": "Yes",
+        "no": "No",
+        "actions": {
+          "clause.created": "Clause added",
+          "clause.updated": "Clause changed",
+          "clause.labels_changed": "Labels changed"
+        },
+        "fields": {
+          "title": "Title",
+          "text": "Text",
+          "section": "Section",
+          "sort_order": "Order",
+          "locked": "Locked",
+          "match_all": "Only when all labels are chosen",
+          "active": "Active",
+          "labels": "Labels"
+        }
+      },
+      "preview": {
+        "title": "Try a combination of works",
+        "hint": "Tick kinds of work to see which clauses such a tender would print.",
+        "show": "Show clauses",
+        "showing": "Loading…",
+        "result": "{n} clauses would be printed",
+        "none": "No clause would be printed for this combination."
+      }
+    }
   },
   "uploadTender": {
     "title": "Upload an existing tender",

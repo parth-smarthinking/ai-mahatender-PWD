@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, type ReactNode } from "react";
 
 import type { Locale } from "@/i18n/config";
 import { saveDraftStep, type DraftState } from "@/lib/draft-actions";
@@ -23,6 +23,7 @@ export function StepForm({
   fields,
   labels,
   errors,
+  children,
 }: {
   locale: Locale;
   draftId: string;
@@ -32,6 +33,7 @@ export function StepForm({
   fields: FormField[];
   labels: FieldLabels & { back: string; next: string; toReview: string; saving: string };
   errors: Record<NonNullable<DraftState["error"]>, string>;
+  children?: ReactNode; // more of the step, inside the form (the calculated values)
 }) {
   const [state, action, pending] = useActionState(saveDraftStep, {});
 
@@ -42,16 +44,22 @@ export function StepForm({
       <input type="hidden" name="revision" value={revision} />
       <input type="hidden" name="step" value={step} />
 
+      {/* Enter in a box means "next": the first button of a form is the one it presses */}
+      <button type="submit" name="go" value="next" disabled={pending} tabIndex={-1} aria-hidden className="sr-only" />
+
       <div className="dr-fields">
         {fields.map((f) => (
           <DraftField key={f.name} f={f} labels={labels} />
         ))}
       </div>
+      {children && (
+        <fieldset disabled={pending} className="contents">
+          {children}
+        </fieldset>
+      )}
 
       <FormError state={state} errors={errors} />
 
-      {/* Enter in a box means "next": the first button of a form is the one it presses */}
-      <button type="submit" name="go" value="next" tabIndex={-1} aria-hidden className="sr-only" />
       <div className="dr-foot">
         {step > 1 && (
           <button type="submit" name="go" value="back" disabled={pending} className="pk-btn2">

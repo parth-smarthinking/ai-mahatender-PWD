@@ -1,9 +1,10 @@
-import { asItems, itemsTotal } from "@/lib/draft-items";
-import type { Draft, DraftTemplate } from "@/lib/drafts-api";
+import { allItems, asItems, asSubItems, itemsTotal } from "@/lib/draft-items";
+import type { Draft, DraftTemplate, RequirementRow } from "@/lib/drafts-api";
 import { fill, formatDay, formatINR, formatTime } from "@/lib/format";
 
 import type { SheetTexts } from "./document-stack";
 import type { FormField } from "./draft-field";
+import type { WorkName } from "./setup-names";
 
 /** A text value of the draft ("" when empty, or for the items table). */
 export function textOf(draft: Draft, name: string): string {
@@ -35,20 +36,26 @@ export function savedText(iso: string, now: number, d: { savedNow: string; saved
 /**
  * The draft's values as form fields, in the order of `names`. `showError` decides which of the
  * backend's errors to show: the form in steps hides "Missing" on a step the officer hasn't
- * tried to leave yet, so a fresh step doesn't open full of red.
+ * tried to leave yet, so a fresh step doesn't open full of red. `works` are the kinds of work of
+ * a draft with a setup: its items are a table for each.
  */
 export function toFormFields(
   template: DraftTemplate | undefined,
   draft: Draft,
   names?: string[],
   showError: (name: string, value: string) => boolean = () => true,
+  works?: WorkName[],
 ): FormField[] {
   const all = template?.fields ?? [];
   const list = names ? names.map((n) => all.find((f) => f.name === n)).filter((f) => f !== undefined) : all;
   return list.map((f) => {
     const v = draft.fields[f.name];
     const value = typeof v?.value === "string" ? v.value : "";
-    const rows = f.type === "items" ? asItems(v?.value) : undefined;
+    const items = f.type === "items";
+    const rows = items && !works ? asItems(v?.value) : undefined;
+    const subWorks = items && works ? works.map((w) => ({ ...w, rows: asItems(asSubItems(v?.value)[w.key]) })) : undefined;
+    const requirements = f.type === "requirements" ? (draft.requirements ?? (Array.isArray(v?.value) ? (v.value as RequirementRow[]) : [])) : undefined;
+    const filled = rows ?? subWorks?.flatMap((w) => w.rows) ?? requirements;
     const error = draft.errors[f.name];
     return {
       name: f.name,
@@ -63,9 +70,11 @@ export function toFormFields(
       quote: v?.quote ?? null,
       confidence: v?.confidence ?? null,
       rows,
+      subWorks,
+      requirements,
       columns: f.columns ?? undefined,
       suggestion: f.name === "estimated_cost" ? costFromItems(draft) : undefined,
-      error: error && showError(f.name, rows ? (rows.length ? "rows" : "") : value) ? error : null,
+      error: error && showError(f.name, filled ? (filled.length ? "rows" : "") : value) ? error : null,
       warnings: draft.warnings.filter((w) => w.field === f.name).map((w) => w.message),
     };
   });
@@ -82,7 +91,7 @@ export function stepOf(template: DraftTemplate | undefined, field: string): numb
  * rounded to the rupee. The cost box offers that figure ("Use Schedule B total").
  */
 function costFromItems(draft: Draft): string | undefined {
-  const { rounded } = itemsTotal(asItems(draft.fields.items?.value));
+  const { rounded } = itemsTotal(allItems(draft.fields.items?.value));
   return rounded > 0 ? String(rounded) : undefined;
 }
 
