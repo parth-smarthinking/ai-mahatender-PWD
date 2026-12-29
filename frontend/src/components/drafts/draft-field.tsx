@@ -3,12 +3,14 @@
 import { useRef, useState, type ComponentProps } from "react";
 
 import type { ItemColumn, ItemRow } from "@/lib/draft-items";
-import type { FieldSource, FieldType } from "@/lib/drafts-api";
+import type { FieldSource, FieldType, RequirementRow } from "@/lib/drafts-api";
 import { fill, formatINR } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 import { DraftIcon } from "./icons";
+import { ItemsBySubWork, type SubWorkItems, type SubWorkLabels } from "./items-by-subwork";
 import { ItemsTable, type ItemsLabels } from "./items-table";
+import { RequirementsTable, type RequirementLabels } from "./requirements-table";
 import { SourceBadge } from "./source-badge";
 
 export interface FormField {
@@ -19,8 +21,10 @@ export interface FormField {
   example: string | null;
   help: string | null;
   maxLength: number | null;
-  value: string; // "" for the items table, whose rows are in `rows`
-  rows?: ItemRow[];
+  value: string; // "" for the tables, whose rows are in the next three
+  rows?: ItemRow[]; // the items of work: one table,
+  subWorks?: SubWorkItems[]; // or one per kind of work, in a draft with a setup
+  requirements?: RequirementRow[];
   columns?: ItemColumn[];
   suggestion?: string; // the cost box: the Schedule B total, taken with one click
   source: FieldSource | null;
@@ -40,6 +44,10 @@ export interface FieldLabels {
   sourceHint: Record<FieldSource, string>;
   items: ItemsLabels;
   useTotal: string;
+  subWorks: SubWorkLabels;
+  requirements: RequirementLabels;
+  docTypes?: Record<string, string>;
+  paramNames?: Record<string, string>;
 }
 
 const isAmount = (text: string) => /^\d+$/.test(text.trim());
@@ -115,6 +123,14 @@ const source = (f: FormField, labels: FieldLabels, small?: boolean) =>
 /** A box of the form in steps: its name and where the value came from, the box, a line of help. */
 export function DraftField({ f, labels }: { f: FormField; labels: FieldLabels }) {
   const { id, amount, take, area, input } = useField(f);
+  if (f.requirements) {
+    return (
+      <RequirementsTable name={f.name} help={f.help} initial={f.requirements} error={f.error} labels={labels.requirements} docTypes={labels.docTypes ?? {}} paramNames={labels.paramNames ?? {}} />
+    );
+  }
+  if (f.subWorks) {
+    return <ItemsBySubWork name={f.name} help={f.help} works={f.subWorks} columns={f.columns ?? []} error={f.error} labels={labels.subWorks} items={labels.items} />;
+  }
   if (f.type === "items") {
     return <ItemsTable name={f.name} help={f.help} initial={f.rows ?? []} columns={f.columns ?? []} error={f.error} labels={labels.items} />;
   }

@@ -80,6 +80,59 @@
     .dr-template > .sr-only + .dr-figure { margin-left: 2.125rem; }
   }
 
+  /* The setup of a tender: the kinds of work to tick, and the bar above the steps */
+  .dr-listHead > i + .pk-chip { letter-spacing: 0.02em; }
+  .dr-works { display: grid; grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr)); gap: 0.625rem; }
+  .dr-work {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.625rem;
+    padding: 0.75rem 0.875rem;
+    border: 1px solid #d9d7d1;
+    border-radius: 0.75rem;
+    background: #fbfaf8;
+    font-size: 0.84375rem;
+    cursor: pointer;
+  }
+  .dr-work:hover { border-color: #2c6e68; }
+  .dr-work:has(:focus-visible) { outline: 2px solid var(--ring); outline-offset: 2px; }
+  .dr-work small { display: block; margin-top: 0.125rem; color: #64625d; font-size: 0.71875rem; font-weight: 400; }
+  .dr-work[data-on="true"] { border-color: #2c6e68; background: #e9f0ed; font-weight: 700; }
+  .dr-tickBox {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 1.25rem;
+    height: 1.25rem;
+    border: 2px solid #bdbab3;
+    border-radius: 0.3125rem;
+    background: #fbfaf8;
+  }
+  .dr-work[data-on="true"] > .dr-tickBox { border: 0; background: #2c6e68; color: #fff; }
+  .dr-setupBar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; padding: 0.75rem 1.125rem; font-size: 0.84375rem; }
+  .dr-setupBar > svg { color: #2c6e68; }
+
+  /* A part of a step with its own heading: a sub-work, a requirement to add, a file to check */
+  .dr-subWork { display: flex; min-width: 0; flex-direction: column; padding: 1rem 1.125rem; border: 1px solid #d9d7d1; border-radius: 0.875rem; background: #fbfaf8; }
+  .dr-subWork h3 { color: #1f4f4b; font-size: 0.9375rem; font-weight: 800; letter-spacing: 0; }
+  .dr-page .pk-table th.dr-moneyName {
+    background: none;
+    border-bottom-color: #e4e2dd;
+    color: inherit;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+  .dr-page .pk-table tbody tr:last-child > th { border-bottom: 0; }
+  .dr-unticked td:not(:first-child) { opacity: 0.55; }
+  .dr-docChip { padding: 0.1875rem 0.5rem; border: 1px solid #d3d0ca; border-radius: 0.5rem; background: #f2f1ee; font-size: 0.75rem; }
+  .dr-clauses { margin-top: 0.375rem; border: 1px solid #e4e2dd; border-radius: 0.75rem; }
+  .dr-clauses > li { display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem; padding: 0.5rem 0.75rem; border-bottom: 1px solid #edebe6; font-size: 0.8125rem; }
+  .dr-clauses > li:last-child { border-bottom: 0; }
+
   .dr-draft {
     display: flex;
     align-items: center;
@@ -233,6 +286,7 @@
   .dr-source[data-small="true"] { height: 1.375rem; padding: 0 0.4375rem; font-size: 0.65625rem; }
   .dr-source[data-from="ai"] { border-color: #b9afea; color: #4a3ba8; }
   .dr-source[data-from="officer"] { border-color: #9acbae; color: #155c33; }
+  .dr-source[data-from="rule"] { border-color: #e5d3a6; color: #7a5a16; }
   .dr-source[data-from="template"] { border-color: #b5c3d8; color: #1f3a5f; }
 
   .dr-progress { padding: 1.125rem 1.25rem; background: linear-gradient(180deg, #eef2f7 0%, #f7f6f3 55%); }

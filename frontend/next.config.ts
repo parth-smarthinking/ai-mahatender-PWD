@@ -21,6 +21,8 @@ const nextConfig: NextConfig = {
   allowedDevOrigins: [...lanAddresses, ...extraOrigins],
   cacheComponents: true,
   partialPrefetching: true,
+  // The edited Word file of a tender goes through a Server Action (checkFinalWord); 1 MB is the default
+  experimental: { serverActions: { bodySizeLimit: "10mb" } },
   devIndicators: false, // the round "N" button covered the user's name
   turbopack: {
     rules: {

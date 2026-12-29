@@ -1,0 +1,31 @@
+/* Clauses and labels (administrators). The classes start with cl-; the soft cards are pk-, the history dr-. */
+@layer components {
+  .cl-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr)); gap: 0.875rem; padding: 1rem 1.125rem; }
+  .cl-columns { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; align-items: start; }
+  @media (min-width: 80rem) { .cl-columns[data-open="true"] { grid-template-columns: minmax(0, 1fr) minmax(0, 32rem); } }
+  .cl-row { position: relative; }
+  /* The whole row opens the clause; for the keyboard and screen readers it is the title's link */
+  .cl-open { font-weight: 600; overflow-wrap: anywhere; }
+  .cl-open::after { content: ""; position: absolute; inset: 0; }
+  .cl-open:hover { color: #1f4f4b; text-decoration: underline; }
+  .cl-row[data-open="true"] td { background: #e9f0ed; }
+  .cl-row[data-off="true"] td { color: #8a877f; }
+  .cl-text { font-family: var(--font-mono); font-size: 0.8125rem; line-height: 1.55; resize: vertical; }
+  .cl-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4375rem;
+    min-height: 2.125rem;
+    padding: 0.25rem 0.75rem;
+    border: 1px solid #cfccc5;
+    border-radius: 999px;
+    background: #fbfaf8;
+    font-size: 0.8125rem;
+    cursor: pointer;
+  }
+  .cl-label:has(:checked) { border-color: #2c6e68; background: #e9f0ed; font-weight: 600; }
+  .cl-change { display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.8125rem; }
+  .cl-change > :is(del, ins) { max-height: 12rem; overflow: auto; padding: 0.375rem 0.625rem; border-radius: 0.5rem; text-decoration: none; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .cl-change > del { background: #fbe9e8; color: #8a1c16; }
+  .cl-change > ins { background: #e6f4ec; color: #155c33; }
+}

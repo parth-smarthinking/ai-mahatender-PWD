@@ -25,11 +25,12 @@ interface ApiOptions {
   token?: string;
   json?: unknown;
   form?: Record<string, string>; // sent as application/x-www-form-urlencoded (OAuth2 login)
+  multipart?: FormData; // a file to send
   timeoutMs?: number; // default 8 s; longer for calls that wait for the AI (reading a tender text)
 }
 
 /** Call a /api/v1 endpoint and return its JSON, or throw ApiError. */
-export async function apiFetch<T>(path: string, { method = "GET", token, json, form, timeoutMs = 8000 }: ApiOptions = {}): Promise<T> {
+export async function apiFetch<T>(path: string, { method = "GET", token, json, form, multipart, timeoutMs = 8000 }: ApiOptions = {}): Promise<T> {
   const headers: Record<string, string> = { Accept: "application/json" };
   if (token) headers.Authorization = `Bearer ${token}`;
 
@@ -39,6 +40,8 @@ export async function apiFetch<T>(path: string, { method = "GET", token, json, f
     body = JSON.stringify(json);
   } else if (form) {
     body = new URLSearchParams(form);
+  } else if (multipart) {
+    body = multipart; // fetch adds the Content-Type with its boundary
   }
 
   let res: Response;

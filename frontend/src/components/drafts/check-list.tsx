@@ -1,0 +1,56 @@
+import type { VersionCheck } from "@/lib/drafts-api";
+import { fill } from "@/lib/format";
+
+import { DraftIcon } from "./icons";
+import { wordsOf } from "./setup-names";
+
+export interface CheckLabels {
+  checkNames: Record<string, string>;
+  checkHints: Record<string, string>;
+  checkDoc: Record<string, string>;
+  checkOk: string;
+  checkFailed: string;
+  checkWarning: string;
+  checkPlace: string; // "Page {page}, line {line}"
+  checkPage: string; // "Page {page}"
+}
+
+const order = (c: VersionCheck) => (c.ok ? 2 : c.level === "warning" ? 1 : 0);
+
+/** The automatic checks of the documents: what stops them first (red), then warnings (amber), then what is fine. */
+export function CheckList({ checks, labels }: { checks: VersionCheck[]; labels: CheckLabels }) {
+  return (
+    <ul className="mt-1.5">
+      {[...checks].sort((a, b) => order(a) - order(b)).map((c, i) => {
+        const warning = !c.ok && c.level === "warning";
+        const colour = c.ok ? "text-[#1e7b45]" : warning ? "text-[#7a4d00]" : "text-danger";
+        const place = c.page != null && (c.line != null ? fill(labels.checkPlace, { page: c.page, line: c.line }) : fill(labels.checkPage, { page: c.page }));
+        return (
+          <li key={i} className="dr-check">
+            <span role="img" aria-label={c.ok ? labels.checkOk : warning ? labels.checkWarning : labels.checkFailed} className={colour}>
+              <DraftIcon name={c.ok ? "ok" : warning ? "warning" : "failed"} size={1.125} />
+            </span>
+            <span className="min-w-0 break-words">
+              {labels.checkNames[c.check] ?? wordsOf(c.check)}
+              {c.document && (
+                <>
+                  {" · "}
+                  <span className="text-muted-foreground">{labels.checkDoc[c.document] ?? c.document}</span>
+                </>
+              )}
+              {labels.checkHints[c.check] && <span className="block text-[0.75rem] text-muted-foreground">{labels.checkHints[c.check]}</span>}
+              {!c.ok && (place || c.detail) && (
+                <span className={`block ${colour}`}>
+                  {place && <b>{place}</b>}
+                  {place && c.detail && ": "}
+                  {c.detail}
+                </span>
+              )}
+              {c.ok && c.detail && <span className="block text-danger">{c.detail}</span>}
+            </span>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
