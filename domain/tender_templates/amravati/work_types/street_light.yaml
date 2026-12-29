@@ -1,0 +1,13 @@
+key: street_light
+title: Street lights
+# Seen once, as a part of Est. 1540: 300 days for all eight sub-works together; clause 20: 18 months from
+# completion or 12 after commissioning (LED fittings 42 / 36: two fields of the form). CONFIRM
+time_limit: {value: 300, unit: days}
+defect_liability: {value: 18, unit: months}
+after_commissioning: {value: 12, unit: months}
+eligibility: "Valid License of Electrical Contractor issued by Chief Electrical Inspector, Industries, Energy & Labour Department, Government of Maharashtra and Registration in Class \"A\" with PWD Government of Maharashtra"
+words: [street light, high mast, highmast pole]
+requirements:
+  # Class "A" in Est. 1540 (Rs. 1.38 crore); the class for smaller works is not known. CONFIRM
+  - {code: C6, check: pwd_registration, title: "Valid Registered Electrical Contractor with the Public Work Department, Government of Maharashtra", documents: [pwd_registration_certificate], params: {required_class: A}}
+  - {code: C13, check: similar_works, title: Similar type of work executed in last Five financial years including this current financial year, documents: [work_completion_certificate, Statement II with supporting certificates], params: {similar_work_definition: Street Light, one_work_percent: 80, two_works_percent: 50, three_works_percent: 40, similar_work_lookback_years: 5}, limits: {one_work_percent: [20, 100]}}

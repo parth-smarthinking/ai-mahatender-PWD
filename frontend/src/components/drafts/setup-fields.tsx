@@ -17,6 +17,7 @@ export interface SetupLabels {
   worksHint: string;
   picked: string;
   pickOne: string;
+  pickOther: string;
   manpower: string;
 }
 
@@ -27,12 +28,17 @@ export function useSetup(options: SetupOptions[], initial: { division: string; o
   const [works, setWorks] = useState(initial.works);
   const chosen = options.find((o) => o.division === division);
   const place = chosen?.offices.find((o) => o.key === office) ?? (chosen?.offices.length === 1 ? chosen.offices[0] : undefined);
+  // A maintenance contract alone is not a tender: it needs the kind of work that is maintained
+  const picked = (chosen?.work_types ?? []).filter((w) => works.includes(w.key));
+  const alone = picked.length > 0 && picked.every((w) => !w.sub_work);
   return {
     options,
     chosen,
+    alone,
+    picked,
     place,
     works,
-    ready: !!place && works.length > 0,
+    ready: !!chosen?.template_key || (!!place && works.length > 0 && !alone),
     pickDivision: (key: string) => {
       setDivision(key);
       setOffice("");
@@ -48,9 +54,11 @@ export function useSetup(options: SetupOptions[], initial: { division: string; o
  * kinds of work are sent in the order they were picked: the DTP prints them in that order.
  */
 export function SetupFields({ setup, fixedDivision, labels }: { setup: ReturnType<typeof useSetup>; fixedDivision: boolean; labels: SetupLabels }) {
-  const { options, chosen, place, works } = setup;
+  const { options, chosen, place, works, alone, picked } = setup;
+  const older = !!chosen?.template_key; // no offices and kinds of work to choose yet
   return (
     <>
+      {chosen?.template_key && <input type="hidden" name="template_key" value={chosen.template_key} />}
       <input type="hidden" name="division" value={chosen?.division ?? ""} />
       <input type="hidden" name="dtp_format" value={place?.format ?? ""} />
       {works.map((key) => (
@@ -67,7 +75,7 @@ export function SetupFields({ setup, fixedDivision, labels }: { setup: ReturnTyp
             ))}
           </select>
         </label>
-        <label className="pk-label">
+        {!older && <label className="pk-label">
           {labels.office}
           <select suppressHydrationWarning name="office" value={place?.key ?? ""} disabled={!chosen} onChange={(e) => setup.pickOffice(e.target.value)} className="pk-input">
             <option value="" disabled>{labels.chooseOffice}</option>
@@ -75,10 +83,10 @@ export function SetupFields({ setup, fixedDivision, labels }: { setup: ReturnTyp
               <option key={o.key} value={o.key}>{o.name}</option>
             ))}
           </select>
-        </label>
+        </label>}
       </div>
 
-      {chosen && (
+      {chosen && !older && (
         <fieldset className="flex min-w-0 flex-col gap-2.5">
           <legend className="contents">
             <span className="dr-listHead">
@@ -106,7 +114,7 @@ export function SetupFields({ setup, fixedDivision, labels }: { setup: ReturnTyp
             })}
           </div>
           <p role="status" className="flex flex-wrap items-center gap-1.5 text-[0.8125rem] text-muted-foreground">
-            {works.length === 0 ? labels.pickOne : <WorkChips works={works.map((key) => ({ key, title: chosen.work_types.find((w) => w.key === key)?.title ?? key }))} />}
+            {works.length === 0 ? labels.pickOne : alone ? fill(labels.pickOther, { works: picked.map((w) => w.title).join(", ") }) : <WorkChips works={works.map((key) => ({ key, title: chosen.work_types.find((w) => w.key === key)?.title ?? key }))} />}
           </p>
         </fieldset>
       )}

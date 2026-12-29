@@ -1,0 +1,144 @@
+# DTP format A: the only one of this division (both DTPs seen have the same text).
+# The text is in the clauses table; its first version is clauses_A.txt.
+
+key: A
+title: Format A (Chandrapur)
+style: format_A.docx
+footer: Contractor No. of Correction Executive Engineer
+
+fields:
+  - {name: notice_no, label: B-1 tender (e-tender notice) number, type: text, pattern: '^[0-9]{1,4}$', example: "44"}
+  - {name: financial_year, label: Financial year, type: text, pattern: '^20[0-9]{2}-[0-9]{2}$', example: "2026-27"}
+  - {name: estimate_no, label: Estimate number, type: text, max_length: 25, example: 389/CND/2026-27}
+  - name: call_no
+    label: Call number
+    type: text
+    pattern: '^[1-9]$'
+    default: "1"
+    help: 2 for a second call; it is then printed after the name of work.
+  - {name: name_of_work, label: Name of work, type: text, max_length: 185}
+  - name: class_of_contractor
+    label: Class of contractor (PWD electrical registration)
+    type: text
+    pattern: '^[A-E](-[0-9])?$'
+    example: B-1
+    help: 'Printed as "registered in Class B-1 & above". The two tenders seen ask for C (Rs. 8.25 lakh) and B-1 (Rs. 10.68 lakh).'
+  - name: time_limit
+    label: Time limit for completion
+    type: text
+    pattern: '^[0-9]{1,3} (Days?|Months?|Years?)$'
+    example: 365 Days
+  - name: defect_liability
+    label: Defect liability period from completion
+    type: text
+    pattern: '^(NIL|[0-9]{1,3} (Days?|Months?|Years?))$'
+    example: 18 Months
+  - name: defect_liability_after
+    label: Defect liability period after commissioning
+    type: text
+    pattern: '^(NIL|[0-9]{1,3} (Days?|Months?|Years?))$'
+    example: 12 Months
+  - {name: items, label: Items of work (Schedule B), type: items, help: Amounts and totals are worked out for you.}
+  - {name: estimated_cost, label: Estimated cost put to tender (Rs.), type: amount, help: The total of Schedule B rounded to the rupee.}
+  - {name: emd, label: Earnest money deposit (Rs.), type: amount}
+  - {name: security_deposit, label: Security deposit (Rs.), type: amount}
+  - {name: sd_initial, label: Security deposit at acceptance of the tender (Rs.), type: amount}
+  - {name: sd_from_bills, label: Security deposit deducted from running bills (Rs.), type: amount}
+  - {name: tender_fee, label: "Tender fee, GST included (Rs.)", type: amount}
+  - {name: bid_start, label: Tender available from (online), type: datetime}
+  - {name: bid_end, label: Online bid submission ends, type: datetime}
+  - {name: prebid, label: "Pre-bid conference (date, time and venue, or \"Not Applicable\")", type: text, max_length: 150, default: Not Applicable}
+  - {name: opening_at, label: "Tender opening, date and time", type: datetime, help: Printed in the notice. The rest of the DTP refers to the online schedule on the portal.}
+  - {name: validity_days, label: Validity of the offer (days), type: text, pattern: '^[0-9]{2,3}$', default: "60"}
+  - {name: work_no, label: Work number in the notice, type: text, pattern: '^[0-9]{2}$', default: "01", help: Printed on the cover.}
+  - {name: requirements, label: Bidder documents and criteria, type: requirements}
+
+steps:
+  - {key: identity, title: Tender identity, fields: [notice_no, financial_year, estimate_no, call_no]}
+  - {key: work, title: Work details, help: "Name of work in English, as it should be printed on all three documents.", fields: [name_of_work, class_of_contractor]}
+  - {key: items, title: Items of work (Schedule B), fields: [items]}
+  - {key: money, title: Cost and deposits, help: Worked out by the division's rules. Change one only if this tender differs., fields: [estimated_cost, emd, security_deposit, sd_initial, sd_from_bills, tender_fee, time_limit, defect_liability, defect_liability_after]}
+  - {key: dates, title: Dates and pre-bid meeting, fields: [bid_start, bid_end, prebid, opening_at, validity_days]}
+  - {key: requirements, title: Bidder documents and criteria, fields: [requirements]}
+  - {key: standard, title: Standard entries, fields: [work_no]}
+
+# In printing order, with the titles of the published index. The index is made from this list and
+# the pages the sections really start on.
+sections:
+  - {key: cover, title: Cover, in_index: false}
+  - {key: approval, title: Draft tender paper, in_index: false}
+  - {key: index, title: Index, in_index: false}
+  - {key: agreement, title: Notice inviting Tender}
+  - {key: details, title: Details of work}
+  - {key: notice, title: Detailed Tender Notice}
+  - {key: procedure, title: Tender Procedure}
+  - {key: b1_form, title: Percentage rate Tender and Contract Work}
+  - {key: conditions, title: Condition of Contract}
+  - {key: declaration, title: Declaration of Contractor}
+  - {key: solvency, title: Solvency Certificate}
+  - {key: self_declaration, title: Self-Declaration for Documents and Self Attestation}
+  - {key: undertaking, title: Undertaking}
+  - {key: affidavit, title: Appendix-1 (Affidavit/Notary – on Rs.100/- Stamp paper)}
+  - {key: performance_guarantee, title: Performance Guarantee}
+  - {key: additional_conditions, title: Additional Specification / Conditions}
+  - {key: integrity_pact, title: Integrity Pact}
+  - {key: turnover, title: Turnover and Work done Details as per Chartered Accountant Certificate (Last 5 Years)}
+  - {key: key_personnel, title: List of Key personnel to be deployed on contract work}
+  - {key: materials, title: List of Approved Material}
+  - {key: schedule_a, title: Schedule “A”}
+  - {key: schedule_b, title: Schedule “B”}
+  # Empty now: the published fixed text (30 pages) is left out, see corrections_A.md
+  - {key: specifications, title: Technical Specification (Schedule- “C”)}
+  - {key: bar_chart, title: Bar Chart}
+
+# Envelope No. 1 and note 7 name maintenance (AMC) together with E.I. works in every tender.
+allowed_phrases: ["other work of AMC, E.I., Works", "Providing AMC, E.I., Works"]
+
+schedule_b:
+  columns:
+    - {key: number, title: Sr. No., width: 7}
+    - {key: quantity, title: Qty., width: 9}
+    - {key: item, title: ITEMS, width: 51}
+    - {key: rate, title: Rate, width: 11}
+    - {key: unit, title: Unit, width: 8}
+    - {key: amount, title: Amount, width: 14}
+  words: "TOTAL AMOUNT In Words {words}"
+
+boq:
+  file: boq.xls
+  title: BOQ (version 3.0, percentage)
+  rows: single
+  # The cells hold 219 characters; 11 of them are kept for " (2nd Call)".
+  title_room: 208
+  cells:
+    - {cell: [4, 0], field: name_of_work, text: "Name of Work: {work_title}{call_text}"}
+    - {cell: [12, 1], field: name_of_work, text: "{work_title}{call_text}"}
+    - {cell: [5, 0], field: notice_no, text: "Contract No: e-Tender Notice No.{notice_no}/CND/{financial_year}"}
+    - {cell: [12, 3], field: quantity, number: 1}
+    - {cell: [12, 5], field: estimated_cost, number: "{estimated_cost_number}"}
+
+# Envelope No. 1 of the published DTP, in its order (1.4.1 to 1.4.19). Most papers are asked for
+# as "scanned from original copy".
+requirements:
+  - {code: X1, check: tender_fee, title: Bidding documents purchased via online mode by filling the cost of Tender, documents: [tender_fee_receipt]}
+  - {code: X2, title: Forwarding letter in which it is clearly mention that the offer in envelope No.1 & 2 does not contain any condition or deviation from terms and conditions stipulated in the tender, documents: [Forwarding letter scanned from original copy]}
+  - {code: X3, check: earnest_money, title: EMD paid from bidder's own bank account via online mode only, documents: [emd_receipt]}
+  - {code: X4, title: Undertaking regarding payment of EMD from bidder's own bank account via online mode, documents: [Undertaking as per proforma given in tender]}
+  - {code: C2, title: "Valid registered electrical contractor in the class asked for in the tender notice, with the Public Works Department, Government of Maharashtra", documents: [pwd_registration_certificate]}
+  - {code: C1, check: licence_valid, title: "Valid electrical contractor licence issued by Industries, Energy & Labour Department, Government of Maharashtra", documents: [electrical_contractor_licence]}
+  - {code: C6, check: gst_registration, title: Valid GST registration certificate issued by competent authority (GST Act 2017), documents: [gst_registration_certificate]}
+  - {code: X5, title: "List of Tools, plant and Machinery available with Tenderer which will be exclusively for this work and list of Machinery proposed to be utilized on this work, but not immediately available and the manner in which it is proposed to procure", documents: [Statement-III]}
+  - {code: X6, title: "Details of other work of AMC, E.I., Works tendered for and in hand as on the date of submission of the tender. The Certificate from the Heads of the Office/ Deptt. (Not below the rank of Executive Engineer) under whom the works are in progress should be enclosed", documents: [Statement-I with supporting certificates]}
+  # 80, 50 and 40 %: 2 of 2 tenders
+  - {code: C4, check: similar_works, title: "Experience Certificate in his own name, from the Heads of the Office/ Deptt. (Not below the rank of Executive Engineer/ Head of Department of the Concerned Engineering Department) under whom the works are completed, with outward No. & date. Works of similar nature and magnitude", documents: [work_completion_certificate, Statement-II with supporting certificates], params: {similar_work_definition: "Execution of such type of work i.e. Providing AMC, E.I., Works in Govt., Semi- Govt. & Govt. Undertaking Organization", one_work_percent: 80, two_works_percent: 50, three_works_percent: 40, similar_work_lookback_years: 5}, limits: {one_work_percent: [20, 100], two_works_percent: [20, 100], three_works_percent: [20, 100]}}
+  - {code: X7, title: "Technical person on the roll of tenderer who will be exclusively spared for this work by the tenderer (If Electrical Contractor License from I.E.&L Deptt., Govt of Maharashtra is issued then, recently renewed copy of Muster Roll issued by the Licensing Board should be attached in support)", documents: [Statement-IV]}
+  # No amount is asked for (2 of 2 tenders), so there is nothing to calculate
+  - {code: C3, title: "Maximum Annual Turnover (in all classes of Electrical Engineering & Electromechanical works) during last Five Financial Years, issued by C.A. with outward No. & date & UDIN No.", documents: [turnover_ca_certificate]}
+  - {code: X8, title: Declaration regarding acquaintance with conditions, documents: [Declaration as per proforma given in tender on tenderer's letter head]}
+  - {code: X9, title: "Self-Declaration regarding Completeness, Correctness and truthfulness of document", documents: [Annexure-B on tenderer's letter head]}
+  - {code: X10, title: Affidavit before Executive Magistrate/Notary (on Rs. 100/- Stamp paper), documents: [Affidavit as per proforma (Annexure-1) given in tender]}
+  - {code: X11, title: Professional Tax Registration / Professional Tax Enrolment Certificate. With latest clearance., documents: [Professional tax certificate]}
+  - {code: X12, title: "Registration of firm as Partnership Deed for Partnership firm, Articles of Association & Memorandum of Association for Company & Power of Attorney in case of a firm tendering for work", documents: ["Partnership deed, company papers, power of attorney"]}
+  - {code: C7, check: pan, title: PAN allotted by Income Tax Department, documents: [pan_details]}
+  - {code: C5, check: bid_capacity, title: QR based computerized Bid Capacity certificate as per proforma attached given in tender, documents: [bid_capacity_statement], params: {M: 2}}
+  - {code: X13, title: Computerized Key personal & Technical staff certificate as per proforma attached given in tender, documents: [Key personnel certificate]}

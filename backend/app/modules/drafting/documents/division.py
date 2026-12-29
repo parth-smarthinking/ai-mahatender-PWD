@@ -43,6 +43,9 @@ class Office(_File):
 class SecurityDeposit(_File):
     percent: float
     round_up_to: int
+    # emd: the percentage is taken of the earnest money, already rounded up: twice (200) of it
+    # is the 2% deposit of Dhule and Nashik
+    of: Literal["cost", "emd"] = "cost"
 
 
 class FeeSlab(_File):
@@ -87,6 +90,39 @@ class Section(_File):
     in_index: bool = True
 
 
+class Column(_File):
+    key: Literal["number", "quantity", "item", "rate", "rate_words", "unit", "amount"]
+    title: str
+    width: float  # its share of the page's width
+
+
+class ScheduleB(_File):
+    """How the division prints its list of items."""
+
+    columns: list[Column] = [
+        Column(key="number", title="Sr. No.", width=7),
+        Column(key="quantity", title="Quantity", width=10),
+        Column(key="item", title="Item of work", width=47),
+        Column(key="rate", title="Rate (Rs.)", width=13),
+        Column(key="unit", title="Unit", width=9),
+        Column(key="amount", title="Amount (Rs.)", width=14),
+    ]
+    sub_work: str = "Sub-Work {n}: {title}"
+    sub_total: str = "Total of Sub-Work {n}"
+    total: str = "Total"
+    grand_total: str = "Grand total of all sub-works"
+    say: str = "Say"
+    words: str = "{words}"  # the total in words, e.g. "TOTAL AMOUNT (in words) {words}"
+    words_upper: bool = False
+
+    @model_validator(mode="after")
+    def _has_what_a_bidder_needs(self) -> "ScheduleB":
+        keys = [c.key for c in self.columns]
+        if len(keys) != len(set(keys)) or not {"item", "rate", "amount"} <= set(keys):
+            raise ValueError("schedule_b: each column once, with item, rate and amount")
+        return self
+
+
 class Boq(_File):
     file: str
     title: str
@@ -107,6 +143,10 @@ class DtpFormat(_File):
     steps: list[dict[str, Any]]
     sections: list[Section]
     boq: Boq
+    schedule_b: ScheduleB = Field(default_factory=ScheduleB)
+    # Clause 20 gives one period from completion and one from commissioning. In some divisions
+    # one of them is the usual period with the time limit added: 120 days and 60 months, 64.
+    time_limit_added_to: Literal["defect_liability", "defect_liability_after"] | None = None
     requirements: list["Requirement"] = Field(default_factory=list)  # whatever the work is
     # The usual text of class_of_contractor, with {licences} from the kinds of work
     eligibility: str = ""

@@ -1,0 +1,17 @@
+key: lift
+title: Lift
+# Est. 527 only: 180 days; clause 20: 18 months from completion or 12 after commissioning. CONFIRM
+time_limit: {value: 180, unit: days}
+defect_liability: {value: 18, unit: months}
+after_commissioning: {value: 12, unit: months}
+# 1500 units in the notice, the DTP's page 6 and 1.4.5; 3000 on page 5 and in criteria C. CONFIRM
+eligibility: "Valid License of Govt. of Maharashtra as Reputed Original Lift Manufacturer of more than 1500 units variable speed per Annum, with valid Electrical Contractors license"
+words: [lift, elevator, hoistway]
+fields:
+  - {name: lift_persons, label: Minimum capacity of a lift the bidder must have erected (passengers), type: text, pattern: '^[0-9]{1,3}$', example: "20", help: The capacity in Schedule B.}
+steps:
+  - {key: lift, title: Lift details, fields: [lift_persons]}
+requirements:
+  # Asked instead of the PWD registration
+  - {code: C9, title: "The Reputed Original Lift Manufacturer (OEM) having Valid Lift License of Govt. of Maharashtra of More Than 1500 Units variable speed per Annum. OEM shall have its Own Equipped Service Centre at AMRAVATI /NAGPUR", documents: [Lift licence of the manufacturer]}
+  - {code: C13, check: similar_works, title: Similar type of work executed in last Five financial years including this current financial year, documents: [work_completion_certificate, Statement II with supporting certificates], params: {similar_work_definition: Passenger Lift, one_work_percent: 80, two_works_percent: 50, three_works_percent: 40, similar_work_lookback_years: 5}, limits: {one_work_percent: [20, 100]}}

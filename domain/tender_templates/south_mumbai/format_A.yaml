@@ -60,9 +60,9 @@ fields:
 
 steps:
   - {key: identity, title: Tender identity, fields: [notice_no, financial_year, estimate_no, call_no]}
-  - {key: work, title: Work details, help: "Name of work in English, as it should be printed on all three documents.", fields: [name_of_work, class_of_contractor, time_limit, defect_liability, defect_liability_after]}
+  - {key: work, title: Work details, help: "Name of work in English, as it should be printed on all three documents.", fields: [name_of_work, class_of_contractor]}
   - {key: items, title: Items of work (Schedule B), fields: [items]}
-  - {key: money, title: Cost and deposits, help: Worked out by the division's rules. Change one only if this tender differs., fields: [estimated_cost, emd, security_deposit, sd_initial, sd_from_bills, tender_fee]}
+  - {key: money, title: Cost and deposits, help: Worked out by the division's rules. Change one only if this tender differs., fields: [estimated_cost, emd, security_deposit, sd_initial, sd_from_bills, tender_fee, time_limit, defect_liability, defect_liability_after]}
   - {key: dates, title: Dates and pre-bid meeting, fields: [bid_start, bid_end, prebid, opening_at, opening_place, validity_days]}
   - {key: requirements, title: Bidder documents and criteria, fields: [requirements]}
   - {key: standard, title: Standard entries, fields: [boq_unit]}

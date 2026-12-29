@@ -2097,12 +2097,18 @@
       "name": "doc",
       "required": false,
       "schema": {
-       "default": "dtp",
-       "enum": [
-        "dtp",
-        "notice"
-       ],
-       "type": "string"
+       "anyOf": [
+        {
+         "enum": [
+          "dtp",
+          "notice"
+         ],
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ]
       }
      }
     ],
@@ -9068,13 +9074,20 @@
     "key": {
      "type": "string"
     },
+    "sections": {
+     "items": {
+      "type": "string"
+     },
+     "type": "array"
+    },
     "title": {
      "type": "string"
     }
    },
    "required": [
     "key",
-    "title"
+    "title",
+    "sections"
    ],
    "type": "object"
   },
@@ -11344,7 +11357,7 @@
     },
     "work_types": {
      "items": {
-      "$ref": "#/components/schemas/WorkTypeOption"
+      "type": "string"
      },
      "type": "array"
     }

@@ -466,6 +466,26 @@ def _setup() -> Setup:
     return setup
 
 
+def test_text_at_the_edge_of_a_page_is_found() -> None:
+    foot = "Signature of Contractor No. of Corrections Executive Engineer"
+    top = "{} For Dy.Ex.Engineer\n" + foot + "\n"
+    # Page 2 starts with its own number; an item of a table goes over to page 3, below the
+    # repeated heading; the footer's words are also in the text
+    pages = [
+        top.format(1) + "first",
+        top.format(2) + "2. Rule two of the Executive Engineer\n7 Supplying and erecting a pole "
+        "of nine metres Each 100.00",
+        top.format(3) + "No Item Unit Rate with its foundation and all fittings",
+    ]
+    read = Read.of("dtp", pages, _setup())
+    assert read.has("2. Rule two of the Executive Engineer")
+    item_text = "Supplying and erecting a pole of nine metres with its foundation and all fittings"
+    assert read.has(item_text)
+    assert not read.has(item_text.replace("nine metres with", "nine metres painted with"))
+    assert not read.has(item_text.replace("nine", "ten"))
+    assert not read.has("first Rule two, which is not so")
+
+
 def test_an_empty_page_is_a_mistake() -> None:
     foot = "Signature of Contractor No. of Corrections Executive Engineer"
     pages = [f"{n} For Dy.Ex.Engineer\n{text}\n{foot}" for n, text in enumerate(("a", "", "c"), 1)]

@@ -1,0 +1,12 @@
+key: ei
+title: Electrical installation (EI)
+# Time limit: 3 months in 3 of 3 tenders (15.9 to 38.0 lakh). CONFIRM for larger works.
+# Clause 20: 12 months after commissioning for EI in 3 of 3; from completion the time limit is added (15).
+time_limit: {value: 3, unit: months}
+defect_liability: {value: 12, unit: months}
+after_commissioning: {value: 12, unit: months}
+words: []
+requirements:
+  - {code: C2, check: pwd_registration, title: "Scanned copy of valid Registered Electrical Contractor appropriate Class issued by Public Works Electrical Department, Government of Maharashtra.", documents: [pwd_registration_certificate]}
+  # The published text names no number of years; the app counts 5 when it checks the certificates.
+  - {code: C4, check: similar_works, title: "Bidder must have satisfactorily completed one similar type of work in Govt. of Maharashtra/Govt. of India/Semi Govt./PSU. Work completion certificate from competent authority should be attached. (Rank not below the Executive Engineer)", documents: [work_completion_certificate], params: {similar_work_definition: electrical installation, one_work_percent: 30, two_works_percent: 30}, limits: {one_work_percent: [20, 100]}}

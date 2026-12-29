@@ -161,10 +161,11 @@ def _setup_view(draft: TenderDraft, template: TenderTemplate) -> dict[str, Any]:
         return {}
     fields, steps = _fields_and_steps(template)
     entries, items = draft.fields or {}, values.get("items") or {}
+    limits = {r.code: r.limits for r in setup.requirements()}
     sub_works = []
     for work in setup.sub_works:
         rows = items.get(work.key) or []
-        parsed, problem = parse_items(rows)
+        parsed, problem = parse_items(rows, credits=True)
         sub_works.append(
             SubWorkRead(
                 work_type=work.key, title=work.title, items_count=len(rows),
@@ -178,7 +179,7 @@ def _setup_view(draft: TenderDraft, template: TenderTemplate) -> dict[str, Any]:
             dtp_format=setup.format.key,
             office=setup.office.key,
             office_name=setup.office.name,
-            work_types=[_work_option(w) for w in setup.work_types],
+            work_types=[w.key for w in setup.work_types],
         ),
         "form_fields": fields,
         "steps": steps,
@@ -190,7 +191,11 @@ def _setup_view(draft: TenderDraft, template: TenderTemplate) -> dict[str, Any]:
             for name, ruled in calculate(values, setup).items()
         },
         "sub_works": sub_works,
-        "requirements": values.get("requirements") or [],
+        "requirements": [
+            {**row, "included": row.get("included") is not False,
+             "limits": limits.get(row.get("code"), {})}
+            for row in values.get("requirements") or []
+        ],
     }  # fmt: skip
 
 
@@ -291,7 +296,10 @@ async def setup_options(session: AsyncSession, user: User) -> list[SetupOption]:
             division=d.id,
             title=d.title,
             yours=any(word.lower() in name for word in d.department_words),
-            formats=[FormatOption(key=f.key, title=f.title) for f in list_formats(d.id)],
+            formats=[
+                FormatOption(key=f.key, title=f.title, sections=[s.key for s in f.sections])
+                for f in list_formats(d.id)
+            ],
             offices=[OfficeOption(key=o.key, name=o.name, format=o.format) for o in d.offices],
             work_types=[_work_option(w) for w in list_work_types(d.id)],
         )
@@ -602,7 +610,7 @@ async def download(
 
 
 async def check_upload(
-    draft_id: uuid.UUID, doc: str, file: UploadFile, session: AsyncSession, user: User
+    draft_id: uuid.UUID, doc: str | None, file: UploadFile, session: AsyncSession, user: User
 ) -> UploadChecks:
     """Check a DTP or notice the officer edited in Word against the newest version. The file is
     only read: it is not stored and does not replace the approved documents."""
@@ -620,7 +628,7 @@ async def check_upload(
     record_audit(
         session, action="tender_draft.upload_checked", entity_type="tender_draft",
         entity_id=draft.id, actor=user,
-        after={"document": doc, "version": versions[-1].number, "bytes": len(data),
+        after={"document": found[0]["document"], "version": versions[-1].number, "bytes": len(data),
                "failed": sorted({c["check"] for c in found if not c["ok"]})},
     )  # fmt: skip
     await session.commit()

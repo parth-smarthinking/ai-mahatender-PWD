@@ -1,0 +1,162 @@
+# DTP format A of Nashik: the template of Est. 3123 and 3132 (notice 21 of 2026-27).
+# The text is in the clauses table; its first version is clauses_A.txt.
+
+key: A
+title: Format A (Nashik)
+style: format_A.docx
+header: "| Page Deputy Engineer"  # "4 | Page", then the words at the right
+footer: Contractor No. of Correction Executive Engineer
+
+fields:
+  - {name: notice_no, label: E-tender notice number, type: text, pattern: '^[0-9]{1,4}$', example: "21"}
+  - {name: financial_year, label: Financial year, type: text, pattern: '^20[0-9]{2}-[0-9]{2}$', example: "2026-27"}
+  - {name: estimate_no, label: Estimate number, type: text, max_length: 30, example: 1234/2026-27}
+  - name: call_no
+    label: Call number
+    type: text
+    pattern: '^[1-9]$'
+    default: "1"
+    help: 2 for a second call; it is then printed after the name of work and the notice number.
+  - {name: name_of_work, label: Name of work, type: text, max_length: 165, help: The BOQ has room for 179 characters including the estimate number.}
+  - name: class_of_contractor
+    label: Eligibility of contractor (notice column 7)
+    type: text
+    max_length: 300
+    example: "Class A & The Contractor should have Experience of Similar type of work"
+    help: "Seen: Class A for 38.0 lakh; Class B & Above for 15.9 and 17.7 lakh. The limit is not written in the tenders."
+  - name: time_limit
+    label: Time limit for completion
+    type: text
+    pattern: '^[0-9]{1,3} (Days?|Months?|Years?)$'
+    example: 3 Months
+  - name: defect_liability
+    label: Defect liability period from completion
+    type: text
+    pattern: '^(NIL|[0-9]{1,3} (Days?|Months?|Years?))$'
+    example: 15 Months
+    help: The usual period with the time limit added.
+  - name: defect_liability_after
+    label: Defect liability period after commissioning
+    type: text
+    pattern: '^(NIL|[0-9]{1,3} (Days?|Months?|Years?))$'
+    example: 12 Months
+  # The DTPs print a second pair of periods for the LED fittings in an EI work. No rule works them out.
+  - name: led_liability
+    label: LED fittings - defect liability from completion
+    type: text
+    pattern: '^[0-9]{1,3} (Days?|Months?|Years?)$'
+    default: 39 Months
+    help: "36 months with the time limit added: change it when the time limit is not 3 months."
+  - name: led_liability_after
+    label: LED fittings - defect liability after commissioning (replacement warranty)
+    type: text
+    pattern: '^[0-9]{1,3} (Days?|Months?|Years?)$'
+    default: 36 Months
+  - {name: items, label: Items of work (Schedule B), type: items, help: "Amounts, rates in words and totals are worked out for you. Old material credited to the department has a negative rate."}
+  - {name: estimated_cost, label: Amount put to tender (Rs.), type: amount, help: The total of Schedule B rounded to the rupee.}
+  - {name: emd, label: Earnest money deposit (Rs.), type: amount}
+  - {name: security_deposit, label: "Security deposit, total (Rs.)", type: amount}
+  - {name: sd_initial, label: Security deposit paid in cash (Rs.), type: amount}
+  - {name: sd_from_bills, label: Security deposit deducted from current bills (Rs.), type: amount}
+  - {name: tender_fee, label: "Tender fee, GST included (Rs.)", type: amount}
+  - {name: bid_start, label: Tender download and submission starts, type: datetime}
+  - {name: bid_end, label: Tender download and submission ends, type: datetime}
+  - {name: opening_at, label: "Tender opening (technical and financial), date and time", type: datetime}
+  - {name: opening_place, label: Place of tender opening, type: text, max_length: 150, default: "Executive Engineer, Nashik Electrical Division, P.W.D., Nashik, Untwadi Road, Nashik."}
+  - {name: validity_days, label: Validity of the offer (days), type: text, pattern: '^[0-9]{2,3}$', default: "60"}
+  # 2021-22 in Est. 3123 and 3132, 2022-23 in Est. 5627. CONFIRM
+  - {name: dsr_year, label: Year of the Schedule of Rates (clause 38), type: text, pattern: '^20[0-9]{2}-[0-9]{2}$', default: "2021-22", example: "2022-23"}
+  - {name: boq_unit, label: BOQ unit, type: text, pattern: '^[A-Za-z.]{1,4}$', default: each}
+  - {name: requirements, label: Bidder documents and criteria, type: requirements}
+
+steps:
+  - {key: identity, title: Tender identity, fields: [notice_no, financial_year, estimate_no, call_no]}
+  - {key: work, title: Work details, help: "Name of work in English, as it should be printed on all three documents.", fields: [name_of_work, class_of_contractor]}
+  - {key: items, title: Items of work (Schedule B), fields: [items]}
+  - {key: money, title: Cost and deposits, help: Worked out by the division's rules. Change one only if this tender differs., fields: [estimated_cost, emd, security_deposit, sd_initial, sd_from_bills, tender_fee, time_limit, defect_liability, defect_liability_after, led_liability, led_liability_after]}
+  - {key: dates, title: Dates, fields: [bid_start, bid_end, opening_at, opening_place, validity_days]}
+  - {key: requirements, title: Bidder documents and criteria, fields: [requirements]}
+  - {key: standard, title: Standard entries, fields: [dsr_year, boq_unit]}
+
+# In printing order. The index is made from this list and the pages the sections really start on.
+sections:
+  - {key: cover, title: Cover, in_index: false}
+  - {key: papers, title: B-1 Tender Document, in_index: false}
+  - {key: index, title: Index, in_index: false}
+  - {key: notice, title: Tender Notice}
+  - {key: procedure, title: Tendering Procedure & Special Instructions to the Contractors/Bidders for the e-submission of the bids online through this eProcurement Portal.}
+  - {key: envelope_1, title: Details of documents required In Technical Envelope (Envelope no1)}
+  - {key: b1_form, title: Percentage Rate Tender & Contract Work}
+  - {key: conditions, title: Condition of contract}
+  - {key: bank_guarantee, title: Performance Guarantee / Bank Guarantee Bond}
+  - {key: general_conditions, title: General Condition of Contract}
+  - {key: additional_conditions, title: Additional Condition of Contract}
+  - {key: declaration, title: Declaration of Contractor}
+  - {key: self_declaration, title: Self Declaration}
+  - {key: self_attestation, title: Self Declaration for Self Attestation}
+  - {key: undertaking, title: Undertaking}
+  - {key: site_visit, title: Site Visit Survey Report}
+  - {key: affidavits, title: Affidavit Format}
+  - {key: integrity_pact, title: Integrity Pact}
+  - {key: schedule_a, title: Schedule - A}
+  - {key: schedule_b, title: Schedule - B and technical specifications}
+  - {key: materials, title: List of Preferred Material Make}
+
+schedule_b:
+  columns:
+    - {key: number, title: "No", width: 5}
+    - {key: quantity, title: Quantity, width: 10}
+    - {key: item, title: Item of Work, width: 40}
+    - {key: rate, title: "Estimated Rates (Rs) In Figures", width: 11}
+    - {key: rate_words, title: "Estimated Rates (Rs) In Words", width: 15}
+    - {key: unit, title: Unit, width: 7}
+    - {key: amount, title: Amount, width: 12}
+  # No published tender has more than one kind of work, so these two headings are the app's own
+  sub_work: "Sub-Work {n}: {title}"
+  sub_total: "Total of Sub-Work {n}"
+  total: TOTAL AMOUNT
+  say: Rounded to
+  words: "TOTAL AMOUNT (in words) {words}"
+  words_upper: true
+
+# Clause 20: 3 months and 12 months, 15 from completion (3 of 3 tenders).
+time_limit_added_to: defect_liability
+
+# No usual text: the class depends on the cost and the limit is not known.
+eligibility: ""
+
+# "lift" as in "all leads and lifts" has nothing to do with a lift.
+allowed_phrases: [leads and lifts, lead and lift]
+
+boq:
+  file: boq.xls
+  title: BOQ (version 3.0, percentage)
+  rows: single
+  title_room: 182  # 179 in the cells; the app counts "Est. No. .. : ..", 3 more
+  # Made from the BOQ of Est. 3132 (backend/scripts/make_blanks.py)
+  cells:
+    - {cell: [4, 0], field: name_of_work, text: "Est.No.{estimate_no}: {name_of_work}{call_text}"}
+    - {cell: [12, 1], field: name_of_work, text: "Est.No.{estimate_no}: {name_of_work}{call_text}"}
+    - {cell: [12, 3], field: quantity, number: 1}
+    - {cell: [12, 4], field: boq_unit, text: "{boq_unit}"}
+    - {cell: [12, 5], field: estimated_cost, number: "{estimated_cost_number}"}
+
+# Appendix-1: asked of the bidders in every tender, whatever the work.
+requirements:
+  - {code: C1, check: licence_valid, title: "Scanned copy of valid Electrical Contractor License issued by I.E.& L Deptt. Government of Maharashtra.", documents: [electrical_contractor_licence]}
+  # No amount and no percentage is asked in 3 of 3 tenders
+  - {code: C3, title: "Annual turnover Certificate of last Five Preceding years certified by C.A. (Showing UDIN Number)", documents: [turnover_ca_certificate]}
+  - {code: C5, check: bid_capacity, title: "Work done & work in hand in the prescribed format for last Five years to calculate Bid capacity, as below", documents: [bid_capacity_statement], params: {M: 2}}
+  - {code: C6, check: gst_registration, title: Scanned copy of G.S.T. Registration Certificate, documents: [gst_registration_certificate]}
+  - {code: C7, check: pan, title: Scanned copy of original PAN Card & AADHAAR Card & They must be Linked., documents: [pan_details, AADHAAR Card]}
+  - {code: X1, check: tender_fee, title: Tender fee paid online, documents: [tender_fee_receipt]}
+  - {code: X2, check: earnest_money, title: Earnest money paid online, documents: [emd_receipt]}
+  - {code: X3, title: "Scanned copy of original partnership deed in case of partnership firm and attested copies, memorandum and article of association and copy power of attorney in case of registered company (Copy of Registered Certificate with the Registrar of Company, Maharashtra State must be attached.) (if applicable)", documents: [Partnership deed or company papers]}
+  - {code: X4, title: Details of work tendered for & in hand as per Statement No. I (Work order copy for works in hand must be attached), documents: ["Statement No. I, with work orders"]}
+  - {code: X5, title: "Details of Technical Personnel on the roll of the Bidder who will be exclusively spared for this work as per Statement No. IV, with affidavit on Rs. 500 bond as per GR on Dt.07/12/2023", documents: [Statement No. IV, Affidavit on Rs. 500 bond]}
+  - {code: X6, title: Declaration of Contractor on letter head (Prescribed form attached), documents: [Declaration of Contractor]}
+  - {code: X7, title: Self-declaration on letter head for the tender document (Prescribed form attached), documents: [Self-Declaration]}
+  - {code: X8, title: Self-declaration on letter head for self-attestation (Prescribed form attached), documents: [Self-Declaration for Self-Attestation]}
+  - {code: X9, title: "Undertaking on letter head that the bidder has not been Blacklisted / Banned / Suspended by any government / semi government authority (Prescribed form attached)", documents: [Undertaking]}
+  - {code: X10, title: "Affidavit on Rs.100/- Stamp Paper - Regarding Documents. It is mandatory to submit the original Stamp Paper to this office before opening of the tender, otherwise Tender will not be opened.", documents: [Affidavit on Rs. 100/- stamp paper]}
+  - {code: X11, title: "The interested bidder should visit the site and submit site visit report with Geo-Tag Photos in given format Self attested to avoid any conflicts while executing this work. (Prescribed form attached)", documents: [Site visit report with Geo-Tag photos]}

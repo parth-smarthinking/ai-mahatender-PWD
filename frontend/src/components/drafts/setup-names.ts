@@ -1,4 +1,4 @@
-import type { CalculatedName, DraftSetup, SetupOptions } from "@/lib/drafts-api";
+import type { CalculatedName, Draft, DraftSetup, SetupOptions } from "@/lib/drafts-api";
 import { formatINR } from "@/lib/format";
 
 /** "bid_capacity" -> "Bid capacity", "ei" -> "EI": for a key that has no name of its own. */
@@ -9,7 +9,7 @@ export function wordsOf(key: string): string {
 
 /** A calculated value: "15719" -> "₹15,719"; "36 Months" stays as it is. */
 export function moneyText(name: CalculatedName, value: string): string {
-  return name !== "time_limit" && name !== "defect_liability" && /^\d+(\.\d+)?$/.test(value) ? formatINR(Number(value)) : value;
+  return name !== "time_limit" && !name.startsWith("defect_liability") && /^\d+(\.\d+)?$/.test(value) ? formatINR(Number(value)) : value;
 }
 
 export interface WorkName {
@@ -22,6 +22,9 @@ export interface SetupNames {
   office: string;
   works: WorkName[]; // in the order they were picked
 }
+
+/** The kinds of work that have items of their own (a maintenance contract has none). */
+export const subWorkNames = (draft: Pick<Draft, "sub_works">): WorkName[] => (draft.sub_works ?? []).map((w) => ({ key: w.work_type, title: w.title }));
 
 /** A draft's setup in words. */
 export function setupNames(setup: DraftSetup, options: SetupOptions[] | undefined): SetupNames {

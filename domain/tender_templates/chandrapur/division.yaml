@@ -1,0 +1,35 @@
+# Public Works (Electrical) Division, Chandrapur: its office, money rules and place names.
+# Found in two published tenders only (notice 44 of 2026-27, Est. 389 and 390), both maintenance
+# contracts and both second calls. CONFIRM marks what they do not prove.
+
+id: chandrapur
+title: Public Works (Electrical) Division, Chandrapur
+department_words: [chandrapur]  # in the name of the officers' department
+
+offices:
+  - key: chandrapur
+    format: A
+    name: P.W. Electrical Sub-Division, Chandrapur       # DTP page 2; the only one seen
+    signature: Deputy Engineer, P.W. Electrical Sub-Division, Chandrapur
+    site_area: P.W. Electrical Sub-Division, Chandrapur
+    fee_wording: "Rs. {fee}/- (Including GST @ 18%)"
+    emd_rounding: hundred    # 2 of 2: 1% of 10,67,782 is 10,700; of 8,25,266 it is 8,300
+    money_style: indian      # 10,67,782/-
+
+money_rules:
+  emd_percent: 1
+  security_deposit: {percent: 2, round_up_to: 1000}   # 2 of 2: 22,000 and 17,000
+  sd_split: half_initial_half_bills                   # 2 of 2: 11,000 + 11,000, 8,500 + 8,500
+  tender_fee_slabs:          # before GST. Seen: 500 at 8.25 and 10.68 lakh
+    - {upto: 5000000, fee: 500}
+    - {upto: null, fee: 1000}   # CONFIRM: no tender above 50 lakh was seen
+  gst_percent: 18
+
+# Sites of past tenders. None of them may be printed in a tender that is not for it.
+place_names:
+  - Govt Hospital
+  - Medical College
+  - District Jail
+  - Section No2
+  - Section No.1
+  - Section No.2

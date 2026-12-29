@@ -190,7 +190,8 @@ _AMOUNT_FORMS = ("words", "number", "2dp", "words_bare", "plain")
 _MOMENT_FORMS = ("date", "time", "stamp", "slash", "dots", "hhmm")
 _YEAR_FORMS = ("long", "spaced", "dot")
 _OFFICE = ("division_title", "office_name", "office_signature", "office_site_area",
-           "tender_fee_wording", "call_text")  # fmt: skip
+           "tender_fee_wording", "call_text", "notice_no_3", "time_limit_words",
+           "time_limit_months", "last_five_years")  # fmt: skip
 
 
 def setup_tokens(setup: Setup, values: dict[str, Any]) -> dict[str, str]:
@@ -211,6 +212,19 @@ def setup_tokens(setup: Setup, values: dict[str, Any]) -> dict[str, str]:
         base = (Decimal(fee) * 100 / gst).quantize(Decimal("0.01"))
         out["tender_fee_wording"] = office.fee_wording.format(
             fee=fee, fee_base=f"{base:.2f}".removesuffix(".00")
+        )
+    period = re.fullmatch(r"(\d{1,3}) (Day|Month|Year)s?", str(values.get("time_limit") or ""))
+    if period:  # "120 Days": "One Hundred Twenty Days" and "4 Months"
+        number = int(period[1])
+        out["time_limit_words"] = (
+            f"{in_words(Decimal(number)).removesuffix(' Only')} {period[0].split()[1]}"
+        )
+        months = {"Day": round(number / 30), "Month": number, "Year": number * 12}[period[2]]
+        out["time_limit_months"] = f"{months} Month{'' if months == 1 else 's'}"
+    if re.fullmatch(r"20\d{2}-\d{2}", year := str(values.get("financial_year") or "")):
+        first = int(year[:4]) - 5  # the years a bidder can have accounts of
+        out["last_five_years"] = ", ".join(
+            f"{y}-{(y + 1) % 100:02d}" for y in range(first, first + 5)
         )
     call = str(values.get("call_no") or "1")
     suffix = {"2": "nd", "3": "rd"}.get(call, "th")
@@ -399,12 +413,20 @@ def _rule_warnings(
     return out
 
 
+def asked(values: dict[str, Any]) -> list[dict[str, Any]]:
+    """The bidder documents and criteria that are asked for: the form also keeps the usual ones
+    the officer unticked ("included": false), so that they can be ticked again."""
+    return [r for r in values.get("requirements") or [] if r.get("included") is not False]
+
+
 def _requirements_problem(raw: Any, setup: Setup | None) -> str | None:
     """What is wrong with the rows of bidder documents and criteria, naming the row."""
     if raw in (None, "", []):
         return "Missing"
     if not isinstance(raw, list) or len(raw) > 60:
         return "Not a list of documents and criteria"
+    if all(isinstance(r, dict) and r.get("included") is False for r in raw):
+        return "Ask for at least one document or criterion"
     limits = {r.code: r.limits for r in setup.requirements()} if setup else {}
     seen: set[str] = set()
     for number, row in enumerate(raw, start=1):
@@ -417,6 +439,8 @@ def _requirements_problem(raw: Any, setup: Setup | None) -> str | None:
         if code in seen:
             return f"{where}: the code {code} is used twice"
         seen.add(code)
+        if row.get("included") is False:
+            continue  # not asked for: its limits don't matter until it is ticked again
         if not title or len(title) > 500:
             return f"{where}: write what is asked for, in at most 500 characters"
         check, params = row.get("check"), row.get("params") or {}

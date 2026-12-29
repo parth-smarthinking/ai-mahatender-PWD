@@ -57,9 +57,11 @@ export interface SetupOptions {
   division: string;
   title: string;
   yours: boolean;
-  formats: { key: string; title: string }[];
+  formats: { key: string; title: string; sections: string[] }[]; // the sections a clause can stand in, in printing order
   offices: { key: string; name: string; format: string }[]; // the office decides the DTP format
-  work_types: { key: string; title: string; manpower: boolean }[];
+  // sub_work false (a maintenance contract): it only says how another kind of work is done, and has no items
+  work_types: { key: string; title: string; manpower: boolean; sub_work: boolean }[];
+  template_key?: string; // a division without a setup yet: its tenders start from this older form
 }
 
 export interface DraftSetup {
@@ -69,12 +71,12 @@ export interface DraftSetup {
   work_types: string[]; // in the order they were picked: the DTP prints them in this order
 }
 
-export const CALCULATED_NAMES = ["emd", "security_deposit", "sd_initial", "sd_from_bills", "tender_fee", "time_limit", "defect_liability"] as const;
+export const CALCULATED_NAMES = ["emd", "security_deposit", "sd_initial", "sd_from_bills", "tender_fee", "time_limit", "defect_liability", "defect_liability_after"] as const;
 export type CalculatedName = (typeof CALCULATED_NAMES)[number];
 
 /** A value the backend works out by a rule ("1% of estimated cost"), unless the officer changed it. */
 export interface CalculatedValue {
-  value: string;
+  value: string | null;
   rule: string;
   overridden: boolean;
 }
@@ -83,7 +85,7 @@ export interface SubWork {
   work_type: string;
   title: string;
   items_count: number;
-  subtotal: string;
+  subtotal: string | null; // null while a row is not complete
 }
 
 /** One document or criterion asked of the bidders. */
@@ -160,7 +162,7 @@ export interface Draft {
   // Only a draft with a setup has these
   setup?: DraftSetup | null;
   steps?: TemplateStep[]; // of the DTP format and of each kind of work, merged
-  form_fields?: TemplateField[]; // what the steps' names mean (label, type). Not in the contract yet: see load-draft.ts
+  form_fields?: TemplateField[]; // what the steps' names mean (label, type)
   calculated?: Partial<Record<CalculatedName, CalculatedValue>>;
   sub_works?: SubWork[];
   requirements?: RequirementRow[];

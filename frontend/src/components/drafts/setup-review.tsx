@@ -43,7 +43,7 @@ export function SubWorksReview({ draft, works, d }: { draft: Draft; works: SubWo
     return {
       title: official?.title ?? w.title,
       count: official?.items_count ?? w.rows.length,
-      subtotal: official && Number.isFinite(amount) ? amount : itemsTotal(w.rows).total,
+      subtotal: official?.subtotal != null && Number.isFinite(amount) ? amount : itemsTotal(w.rows).total,
     };
   });
   return (
@@ -95,7 +95,7 @@ export function RequirementsReview({ rows, dict }: { rows: RequirementRow[]; dic
           <span className="block text-[0.75rem] text-muted-foreground">
             {[
               ...r.documents.map((x) => docTypes[x] ?? (/^[a-z\d_]+$/.test(x) ? wordsOf(x) : x)),
-              ...Object.entries(r.params).map(([k, v]) => (r.custom && k === "note" ? String(v) : `${paramNames[k] ?? wordsOf(k)}: ${v}`)),
+              ...Object.entries(r.params).map(([k, v]) => (r.custom && k === "note" ? String(v) : `${paramNames[k] ?? wordsOf(k)}: ${k === "percent_of" ? (paramNames[v] ?? v) : v}`)),
             ].join(" · ")}
           </span>
         </li>

@@ -192,9 +192,10 @@ async def download(
 @router.post("/{draft_id}/check-upload", response_model=UploadChecks)
 async def check_upload(
     draft_id: uuid.UUID, session: SessionDep, user: Officer, file: Annotated[UploadFile, File()],
-    doc: Literal["dtp", "notice"] = "dtp",
+    doc: Literal["dtp", "notice"] | None = None,
 ) -> UploadChecks:  # fmt: skip
-    """The same checks for a document the officer edited in Word. The file is not stored."""
+    """The same checks for a document the officer edited in Word. Without `doc`, the file's own
+    text tells whether it is the DTP or the notice. The file is not stored."""
     return await service.check_upload(draft_id, doc, file, session, user)
 
 

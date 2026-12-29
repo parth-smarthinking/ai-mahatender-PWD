@@ -4,6 +4,43 @@ Every change made to the project, newest first: what changed, in which file, and
 
 ---
 
+## 2026-12-29: Five more divisions make their tenders from clauses
+
+Dhule, Nashik, Kolhapur, Chandrapur and Amravati have their own folder in `domain/tender_templates/`,
+each made from that division's own published tenders: offices, money rules, form, kinds of work,
+clauses and a list of what was corrected (`corrections_A.md`). **No division has proofread its text.**
+Nanded keeps its older form.
+
+- Load the clauses of each: `python scripts/import_clauses.py dhule A ../domain/tender_templates/dhule/clauses_A.txt`
+  (the same for `nashik`, `kolhapur`, `chandrapur`, `amravati`).
+- **Text that is struck out** in the published DTPs is not printed as valid (Chandrapur clauses 11 and
+  54, Amravati clauses 11 and 12, Kolhapur's solar condition).
+- **Turnover** can be a share of the work's value in one year (Amravati), counted as the bid check does.
+- **Checks**: text that starts a page with its own number, and a table row split over two pages, are found.
+- `tests/test_golden_divisions.py` makes eight of their published tenders again.
+
+---
+
+## 2026-12-29: The create-tender screens work with the clause backend
+
+The new screens (setup, calculated values, sub-works, bidder documents, clauses) and the backend did
+not agree in several places; a draft with a setup made the drafts pages fail. Now they do:
+
+- **Divisions**: one list. A division without a setup yet starts its older form.
+- **A maintenance contract alone** can't be started: the screen says to choose the maintained work too.
+  It has no table of items.
+- **Periods** (time limit, defect liability) are in "Cost and deposits" only, with their rule.
+- **Bidder documents**: an unticked one stays in the form (`included: false`) and is left out of the DTP
+  and the checklist; the allowed limits are shown; the note of an own requirement is printed.
+- **Edited Word file**: `check-upload` tells by itself whether it is the DTP or the notice.
+- **Waiting times**: Generate and Approve wait up to 3 minutes (approval gave up after 8 seconds). If
+  LibreOffice is missing, the officer reads that, not "the system is not reachable".
+- `setup.work_types` is a list of keys; `setup-options` gives the sections of each format.
+- For other divisions the engine also knows: a deposit counted from the EMD, a liability period with the
+  time limit added, a Schedule B with other columns (rates in words), credit items (negative rates).
+
+---
+
 ## 2026-12-29: Create tender from clauses, as Word files (backend)
 
 A new draft is no longer one past tender's PDF with values stamped on it. The officer picks a

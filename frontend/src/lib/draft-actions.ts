@@ -18,6 +18,8 @@ import { listDepartments } from "./users";
 */
 
 const OFFICERS: Role[] = ["admin", "tender_officer"];
+// Making the documents takes about 10 s; the backend itself gives up on one after 2 minutes
+const MAKE_WAIT_MS = 180_000;
 const AI_WAIT_MS = 60_000; // the AI takes 10-20 s to read the text; leave room for a slow day
 
 export type DraftState = ActionState & {
@@ -39,6 +41,8 @@ function failed(err: unknown, values?: Record<string, string>): DraftState {
   if (err instanceof ApiError) {
     if (err.status === 422 || err.status === 400) return { error: "invalid", detail: err.detail, values };
     if (err.status === 409 || err.status === 404) return { error: "conflict", detail: err.detail, values };
+    // Something the backend needs is missing or busy (LibreOffice, storage): it says what
+    if (err.status === 503) return { error: "conflict", detail: err.detail, values };
     if (err.status === 403 || err.status === 401) return { error: "forbidden", values };
   }
   return { error: "offline", values };
@@ -195,13 +199,13 @@ export async function chooseDraftValue(_prev: DraftState, formData: FormData): P
   return { ok: true };
 }
 
-/** Make the three documents from the current values (about a second), then show the new version. */
+/** Make the three documents from the current values, then show the new version. */
 export async function generateDraft(_prev: DraftState, formData: FormData): Promise<DraftState> {
   const { token, locale } = await officer(formData);
   const id = text(formData, "draft_id");
   let version: { number: number };
   try {
-    version = await apiFetch<{ number: number }>(`/tender-drafts/${id}/generate`, { method: "POST", token, timeoutMs: 30_000 });
+    version = await apiFetch<{ number: number }>(`/tender-drafts/${id}/generate`, { method: "POST", token, timeoutMs: MAKE_WAIT_MS });
   } catch (err) {
     // 422 has a structured detail: {message, errors, conflicts} or {field, message}
     if (err instanceof ApiError && err.status === 422) {
@@ -225,6 +229,7 @@ export async function approveDraftVersion(_prev: DraftState, formData: FormData)
       method: "POST",
       token,
       json: { confirm: true },
+      timeoutMs: MAKE_WAIT_MS, // the final files are made without the draft mark
     });
   } catch (err) {
     return failed(err);
@@ -245,7 +250,7 @@ export async function checkFinalWord(_prev: DraftState, formData: FormData): Pro
       method: "POST",
       token,
       multipart,
-      timeoutMs: AI_WAIT_MS, // the backend turns the file into pages first
+      timeoutMs: MAKE_WAIT_MS, // the backend turns the file into pages first
     });
     return { ok: true, checks };
   } catch (err) {

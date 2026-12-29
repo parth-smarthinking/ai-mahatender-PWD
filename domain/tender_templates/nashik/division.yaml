@@ -1,0 +1,49 @@
+# Nashik Electrical Division: its offices, money rules and place names.
+# Found in 3 published tenders: Est. 3123 and 3132 (notice 21 of 2026-27, one template) and Est. 5627
+# (notice 22, an older template). Those marked CONFIRM are not checked against a Government Resolution.
+
+id: nashik
+title: Nashik Electrical Division, P.W.D., Nashik
+department_words: [nashik]
+
+offices:   # only those seen; other sub-divisions are added here when the division names them
+  - key: nashik
+    format: A
+    name: Nashik Electrical Sub Division, P.W.D., Nashik
+    signature: Deputy Engineer, Nashik Electrical Sub Division, P.W.D., Nashik.
+    site_area: Nashik Electrical Sub Division, Nashik
+    fee_wording: "Rs.{fee}/-"
+    emd_rounding: hundred    # 2 of 3; Est. 5627 printed 15900 where the rule gives 16000
+    money_style: plain       # 3802475/-
+  - key: malegaon
+    format: A
+    name: Malegaon Electrical Sub Division, P.W.D., Malegaon
+    signature: Deputy Engineer, Malegaon Electrical Sub Division, P.W.D., Malegaon.
+    site_area: Malegaon Electrical Sub Division, Malegaon
+    fee_wording: "Rs.{fee}/-"
+    emd_rounding: hundred
+    money_style: plain
+
+money_rules:
+  emd_percent: 1
+  security_deposit: {of: emd, percent: 200, round_up_to: 1}   # 3 of 3: twice the earnest money
+  sd_split: half_initial_half_bills                           # 3 of 3: the earnest money amount each
+  # Before GST. Rs. 590 (500 + 18%) is printed for 15.9, 17.7 and 38.0 lakh; no larger work was seen.
+  # Rs. 1000 above 50 lakh is what Dhule charges (1180 from 61.0 lakh). CONFIRM
+  tender_fee_slabs:
+    - {upto: 5000000, fee: 500}
+    - {upto: null, fee: 1000}
+  gst_percent: 18
+
+# Sites of past tenders and other divisions. None of them may be printed in a tender that is not for it.
+place_names:
+  - Dindori
+  - Surgana
+  - Satana
+  - Malegaon
+  - Sub District Magistrate Office
+  - Dhule
+  - Nandurbar
+  - Shahada
+  - Akrani
+  - Toranmal

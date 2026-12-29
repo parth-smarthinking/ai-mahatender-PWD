@@ -5,6 +5,7 @@ stops the version from becoming a tender; a "warning" only needs a look, so it s
 """
 
 import io
+import itertools
 import re
 import unicodedata
 from collections.abc import Iterable
@@ -59,7 +60,23 @@ class Read:
         return "".join(self.bare)
 
     def has(self, text: str) -> bool:
-        return squash(text) in (self.word if _MARATHI.search(text) else self.flat)
+        wanted = squash(text)
+        if _MARATHI.search(text):
+            return wanted in self.word
+        return wanted in self.flat or self._over_two_pages(wanted)
+
+    def _over_two_pages(self, wanted: str) -> bool:
+        """Whether it starts on one page and ends on the next. In a table row that is split,
+        the other cells and the repeated heading stand between the halves. Nothing may be
+        missing: both halves together are the whole text."""
+        for page, following in itertools.pairwise(self.bare):
+            low, high = 0, len(wanted)  # the longest beginning that is on this page
+            while low < high:
+                middle = (low + high + 1) // 2
+                low, high = (middle, high) if wanted[:middle] in page else (low, middle - 1)
+            if low >= 12 and any(wanted[n:] in following for n in range(low, low // 2, -1)):
+                return True
+        return False
 
     @classmethod
     def of(cls, name: str, pages: list[str], setup: Setup, docx: bytes = b"") -> "Read":
@@ -68,8 +85,10 @@ class Read:
         for number, page in enumerate(pages, start=1):
             text = squash(page)
             for piece in repeated:
-                text = text.replace(f"{number}{piece}", "").replace(f"{piece}{number}", "")
-                text = text.replace(piece, "")
+                # Header and footer are read first, each once; the page number stands before the
+                # header. A number after them is the text's own: "18." may start page 18.
+                own = f"{number}{piece}"
+                text = text.replace(own if own in text else piece, "", 1)
             bare.append(text)
         return cls(name, pages, bare, squash(word_text(docx)) if docx else "")
 
@@ -82,6 +101,15 @@ def word_text(docx: bytes) -> str:
     """All the text of a Word file's body, in order."""
     body = Document(io.BytesIO(docx)).element.body
     return "".join(t.text or "" for t in body.iter(qn("w:t")))
+
+
+def which_document(docx: bytes, clauses: list[Printed], tokens: dict[str, str]) -> str:
+    """Whether an edited Word file is the DTP or the notice: only the DTP has other clauses
+    than the notice's."""
+    text = squash(word_text(docx))
+    others = [c for c in clauses if c.section != "notice" and c.locked]
+    found = sum(any(squash(p) in text for p in _pieces(c, tokens) if len(p) > 40) for c in others)
+    return "dtp" if found * 5 > len(others) else "notice"
 
 
 def _pieces(clause: Printed, tokens: dict[str, str]) -> list[str]:

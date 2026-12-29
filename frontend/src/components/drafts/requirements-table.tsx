@@ -181,6 +181,22 @@ export function RequirementsTable({
                       {Object.keys(r.params).length === 0 && "–"}
                       {Object.entries(r.params).map(([param, value]) => {
                         if (r.custom && param === "note") return <span key={param} className="text-muted-foreground">{value}</span>;
+                        if (param === "percent_of") {
+                          return (
+                            <label key={param} className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.75rem]">
+                              <span className="basis-full text-muted-foreground">{paramNames[param]}</span>
+                              <select
+                                suppressHydrationWarning
+                                value={value}
+                                disabled={!r.on}
+                                onChange={(e) => change(r.code, { params: { ...r.params, [param]: e.target.value } })}
+                                className="pk-input h-9"
+                              >
+                                {["estimated_cost", "yearly_value"].map((v) => <option key={v} value={v}>{paramNames[v] ?? v}</option>)}
+                              </select>
+                            </label>
+                          );
+                        }
                         const limit = r.limits?.[param];
                         const number = typeof (initial.find((x) => x.code === r.code)?.params[param] ?? value) === "number";
                         return (

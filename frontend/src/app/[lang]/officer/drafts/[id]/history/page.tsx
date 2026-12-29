@@ -4,6 +4,7 @@ import { DraftHeader } from "@/components/drafts/draft-header";
 import { shortTitle, when } from "@/components/drafts/draft-meta";
 import { DraftIcon, type DraftIconName } from "@/components/drafts/icons";
 import { loadDraft } from "@/components/drafts/load-draft";
+import { wordsOf } from "@/components/drafts/setup-names";
 import { getDictionary, getLocale, type Dictionary } from "@/i18n/dictionaries";
 import { allItems, asItems, itemsTotal } from "@/lib/draft-items";
 import { getDraftHistory, type HistoryEntry, type TemplateField } from "@/lib/drafts-api";
@@ -108,12 +109,20 @@ const looks: Record<string, [kind: string, icon: DraftIconName]> = {
   "tender_draft.created": ["created", "newPaper"],
   "tender_draft.ai_read": ["ai", "spark"],
   "tender_draft.fields_changed": ["changed", "pencil"],
+  "tender_draft.setup_changed": ["changed", "pencil"],
+  "tender_draft.upload_checked": ["created", "search"],
   "tender_draft.generated": ["generated", "makePaper"],
   "tender_draft.approved": ["approved", "shield"],
   "tender_draft.downloaded": ["downloaded", "download"],
 };
 
 const record = (v: unknown) => (v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : {});
+
+/** "dtp" -> "DTP", "dtp_docx" -> "DTP (Word)". */
+function fileName(key: string, d: Dictionary["drafts"]): string {
+  const [names, doc]: [Record<string, string>, string] = key.endsWith("_docx") ? [d.downloadWord, key.slice(0, -5)] : [d.doc, key];
+  return names[doc] ?? key;
+}
 
 /** The fields that an entry changed. ("settled_conflicts" is a note of the backend, not a field.) */
 const changedIn = (e: HistoryEntry) => Object.keys({ ...e.before, ...e.after }).filter((name) => name !== "settled_conflicts");
@@ -185,7 +194,20 @@ function details(entry: HistoryEntry, fields: TemplateField[], template: string,
         ...(tender ? [[h.tender, <span key="tender" className="font-mono">{tender}</span>] as [string, ReactNode]] : []),
       ];
     case "tender_draft.downloaded":
-      return [[d.doc[after.document as keyof typeof d.doc] ?? String(after.document), version]];
+      return [[fileName(String(after.document), d), version]];
+    case "tender_draft.upload_checked": {
+      const failed = (after.failed as string[] | undefined) ?? [];
+      const checks: Record<string, string> = d.checkNames;
+      return [
+        [fileName(String(after.document), d), version],
+        ...(failed.length ? [[h.checksFailed, failed.map((c) => checks[c] ?? wordsOf(c)).join(", ")] as [string, ReactNode]] : []),
+      ];
+    }
+    case "tender_draft.setup_changed":
+      return [
+        ...(before.office !== after.office ? [[d.setup.office, wordsOf(String(after.office))] as [string, ReactNode]] : []),
+        [d.setup.works, ((after.work_types as string[] | undefined) ?? []).map(wordsOf).join(", ")],
+      ];
     case "tender_draft.created":
       return [[d.template, shortTitle(template)], ...Object.entries(record(after.defaults)).map(([name, v]): [string, string] => [labelOf(name), value(name, record(v).value)])];
     default:

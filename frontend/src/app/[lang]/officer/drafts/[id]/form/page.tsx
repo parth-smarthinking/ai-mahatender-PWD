@@ -10,7 +10,7 @@ import { moneyRows } from "@/components/drafts/money-rows";
 import { MoneyStep } from "@/components/drafts/money-step";
 import { ProgressPanel } from "@/components/drafts/progress-panel";
 import { SetupBar } from "@/components/drafts/setup-bar";
-import type { SetupNames } from "@/components/drafts/setup-names";
+import { subWorkNames, type SetupNames } from "@/components/drafts/setup-names";
 import { ClausesReview, MoneyReview, RequirementsReview, SetupReview, SubWorksReview } from "@/components/drafts/setup-review";
 import { SourceBadge } from "@/components/drafts/source-badge";
 import { StepForm } from "@/components/drafts/step-form";
@@ -108,7 +108,7 @@ export default async function DraftStepsPage({ params, searchParams }: PageProps
                   draft,
                   money ? step.fields.filter((f) => !calculated.includes(f)) : step.fields,
                   (_name, value) => check || value !== "",
-                  names?.works,
+                  names && subWorkNames(draft),
                 )}
                 labels={{ ...d, ...s, docTypes: dict.docTypes, paramNames: dict.paramNames }}
                 errors={dict.actionErrors}
@@ -116,7 +116,7 @@ export default async function DraftStepsPage({ params, searchParams }: PageProps
                 {money && (
                   <MoneyStep
                     rows={moneyRows(draft, d.money.names, check)}
-                    costHref={noCost ? `${stepHref(stepOf(template, "estimated_cost"))}#field-estimated_cost` : null}
+                    costHref={noCost ? `${stepHref(stepOf(template, "items"))}#field-items` : null}
                     labels={d.money}
                   />
                 )}
@@ -172,7 +172,7 @@ function Review({
             </Link>
           </h3>
           {isMoneyStep(draft, st) ? <MoneyReview draft={draft} d={d} /> : <dl>
-            {toFormFields(template, draft, st.fields, undefined, names?.works).map((f) => (
+            {toFormFields(template, draft, st.fields, undefined, names && subWorkNames(draft)).map((f) => (
               <div key={f.name} className="dr-row">
                 <dt className="dr-rowName">{f.label}</dt>
                 <dd className="dr-value">

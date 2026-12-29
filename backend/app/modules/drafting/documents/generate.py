@@ -30,7 +30,7 @@ from app.modules.drafting.documents.pdf_export import Layout, measure, to_pdf
 from app.modules.drafting.documents.pdf_fill import FillError, fill_pdf, pdf_text
 from app.modules.drafting.documents.schedule import Drawn, draw_estimate_pages, pick_pages, splice
 from app.modules.drafting.documents.template import DocumentDef, TenderTemplate
-from app.modules.drafting.documents.values import parse_amount, printable, setup_tokens
+from app.modules.drafting.documents.values import asked, parse_amount, printable, setup_tokens
 from app.modules.drafting.documents.xls_fill import fill_xls, has_macros, read_cells
 
 PREVIEW_WATERMARK = "DRAFT - NOT APPROVED"
@@ -115,9 +115,7 @@ def generate_word(
         pages = {PAGES: f"{layout.pages:02d}"}
         pages |= {f"{PAGE_OF}{s.key}": str(layout.starts.get(s.key, 0) or "-")
                   for s in setup.format.sections}  # fmt: skip
-        content = docx_build.Content(
-            setup, works, values.get("requirements") or [], {**tokens, **pages}, layout
-        )
+        content = docx_build.Content(setup, works, asked(values), {**tokens, **pages}, layout)
         try:
             docx = docx_build.build(text, style, content, watermark, marked=measured)
         except BlankError as exc:
@@ -158,13 +156,16 @@ def generate_word(
 
 
 def check_docx(
-    template: TenderTemplate, values: dict[str, Any], clauses: list[Printed], doc: str, data: bytes
-) -> list[dict[str, Any]]:
-    """The checks for a DTP or notice that was edited in Word. Its pages may have moved, so
-    clauses with page numbers in them are left out."""
+    template: TenderTemplate, values: dict[str, Any], clauses: list[Printed],
+    doc: str | None, data: bytes,
+) -> list[dict[str, Any]]:  # fmt: skip
+    """The checks for a DTP or notice that was edited in Word (None: tell which). Its pages may
+    have moved, so clauses with page numbers in them are left out."""
     setup = template.setup
     assert setup is not None
     only_text(data)
+    if doc is None:
+        doc = checks.which_document(data, clauses, setup_tokens(setup, values))
     text = [c for c in clauses if doc == "dtp" or c.section == "notice"]
     text = [c for c in text if not any(n == PAGES or n.startswith(PAGE_OF) for n in blanks(c.text))]
     read = checks.Read.of(doc, pdf_text(to_pdf(data)), setup, data)

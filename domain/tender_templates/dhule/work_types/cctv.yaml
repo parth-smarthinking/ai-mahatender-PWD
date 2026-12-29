@@ -1,0 +1,12 @@
+key: cctv
+title: CCTV
+# Time limit: 120 days in the 1 tender seen (12.7 lakh). CONFIRM
+# Liability: its clause 20 prints 60 months, Additional Condition 4 says 36 months and 35 says 12 months
+# for EI. No page names a period for CCTV itself: 12 as for EI. CONFIRM
+time_limit: {value: 120, unit: days}
+defect_liability: {value: 12, unit: months}  # the time limit is added to it (time_limit_added_to)
+after_commissioning: {value: 12, unit: months}
+words: [CCTV, NVR, DVR, surveillance camera, dome camera, bullet camera]
+requirements:
+  - {code: C2, check: pwd_registration, title: "Scanned copy of valid Registered Electrical Contractor in appropriate Class issued by Public Works Electrical Department, Government of Maharashtra.", documents: [pwd_registration_certificate]}
+  - {code: C4, check: similar_works, title: "Bidder must have satisfactorily completed one similar type of work in Govt. of Maharashtra/Govt. of India/Semi Govt./PSU. Work completion certificate from competent authority should be attached. (Rank not below the Executive Engineer)", documents: [work_completion_certificate], params: {similar_work_definition: CCTV system, one_work_percent: 30, two_works_percent: 30, similar_work_lookback_years: 5}, limits: {one_work_percent: [20, 100]}}

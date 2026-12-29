@@ -42,6 +42,7 @@ class TemplateRead(BaseModel):
 class FormatOption(BaseModel):
     key: str
     title: str
+    sections: list[str]  # where a clause can stand, in printing order
 
 
 class OfficeOption(BaseModel):
@@ -133,7 +134,7 @@ class SetupRead(BaseModel):
     dtp_format: str
     office: str
     office_name: str
-    work_types: list[WorkTypeOption]  # in the order picked
+    work_types: list[str]  # their keys, in the order picked
 
 
 class CalculatedRead(BaseModel):

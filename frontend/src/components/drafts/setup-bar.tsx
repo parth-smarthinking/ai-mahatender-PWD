@@ -29,6 +29,7 @@ type BarLabels = SetupLabels & {
   sureText: string;
   sureYes: string;
   dropped: string;
+  droppedItems: string; // "Items of {work}"
 };
 
 /** On top of every step: what the tender is set up for, and "Change" until the first version is made. */
@@ -55,6 +56,7 @@ export function SetupBar({
 }) {
   const [open, setOpen] = useState(false);
   const [dropped, setDropped] = useState<string[]>([]);
+  const titleOf = (key: string) => names.works.find((w) => w.key === key)?.title ?? wordsOf(key);
 
   return (
     <section aria-label={labels.title} className="flex flex-col gap-2.5">
@@ -94,7 +96,7 @@ export function SetupBar({
                 errors={errors}
                 onSaved={(fields) => {
                   // The names as they were before the change: the new form no longer has these fields
-                  setDropped(fields.map((f) => fieldLabels[f] ?? wordsOf(f)));
+                  setDropped(fields.map((f) => (f.startsWith("items.") ? fill(labels.droppedItems, { work: titleOf(f.slice(6)) }) : (fieldLabels[f] ?? wordsOf(f)))));
                   setOpen(false);
                 }}
               />

@@ -1,0 +1,10 @@
+key: transformer
+title: Transformer and supply arrangement
+# Seen once, as sub-work B of Est. 131206, whose clause 20 has the periods of the electrical installation
+# for the whole tender. The table of liability periods adds a 60 months replacement warranty for it. CONFIRM
+time_limit: {value: 120, unit: days}
+defect_liability: {value: 12, unit: months}
+after_commissioning: {value: 12, unit: months}
+words: [transformer]
+requirements:
+  - {code: C4, check: similar_works, title: "One similar type of work (SITC of E.I. Work) satisfactorily completed in Govt. of Maharashtra / Govt. of India / Semi Govt. / PSU", documents: [work_completion_certificate], params: {similar_work_definition: "SITC of E.I. Work", one_work_percent: 30, two_works_percent: 30, similar_work_lookback_years: 5}, limits: {one_work_percent: [20, 100]}}

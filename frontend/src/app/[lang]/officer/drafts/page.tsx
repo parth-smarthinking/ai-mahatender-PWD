@@ -10,7 +10,7 @@ import { TemplatePicker } from "@/components/drafts/template-picker";
 import { WorkChips } from "@/components/drafts/work-chips";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import { getCurrentUser } from "@/lib/auth";
-import { getDraftAi, getSetupOptions, listDrafts, listDraftTemplates } from "@/lib/drafts-api";
+import { getDraftAi, getSetupOptions, listDrafts, listDraftTemplates, type SetupOptions } from "@/lib/drafts-api";
 
 import "@/components/drafts/drafts.css";
 
@@ -75,6 +75,12 @@ async function Start({ office, admin, upload }: { office: string; admin: boolean
       fields: t.fields.length,
     }))
     .sort((a, b) => a.search.localeCompare(b.search));
+  // A division without a setup yet is in the same list, and starts its older form
+  const older: SetupOptions[] = choices
+    .filter((t) => !setups?.some((o) => t.key.startsWith(`${o.division}_b1_`)))
+    .map((t) => ({ division: t.key, title: t.title, yours: t.yours, formats: [], offices: [], work_types: [], template_key: t.key }));
+  const divisions = [...(setups ?? []), ...older].sort((a, b) => a.title.localeCompare(b.title));
+  const own = divisions.filter((o) => o.yours);
   const first = choices.find((t) => t.yours) ?? (choices.length === 1 ? choices[0] : undefined);
 
   return (
@@ -93,7 +99,7 @@ async function Start({ office, admin, upload }: { office: string; admin: boolean
           {setups ? (
             <SetupForm
               locale={locale}
-              options={admin ? setups : setups.filter((o) => o.yours)}
+              options={admin || own.length === 0 ? divisions : own}
               admin={admin}
               aiOn={aiOn === true}
               uploadHref={upload}

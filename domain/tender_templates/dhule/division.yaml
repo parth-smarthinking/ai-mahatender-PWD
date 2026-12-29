@@ -1,0 +1,50 @@
+# Dhule Electrical Division: its offices, money rules and place names.
+# Found in 6 published tenders of one notice (26 of 2026-27): Est. 2185, 2640, 2538, 2321, 2325 and 2296.
+# Those marked CONFIRM are not checked against a Government Resolution.
+
+id: dhule
+title: Dhule Electrical Division, P.W.D., Dhule
+department_words: [dhule]
+
+offices:   # only the one seen; other sub-divisions are added here when the division names them
+  - key: nandurbar
+    format: A
+    name: Electrical Sub Division, P.W.D., Nandurbar
+    signature: Deputy Engineer, Electrical Sub Division, P.W.D., Nandurbar.
+    site_area: P.W.(Elect), Sub-Div. Nandurbar
+    fee_wording: "Rs.{fee}/-"
+    emd_rounding: hundred    # 6 of 6
+    money_style: plain       # 7190211/-
+
+money_rules:
+  emd_percent: 1
+  security_deposit: {of: emd, percent: 200, round_up_to: 1}   # 6 of 6: twice the earnest money
+  sd_split: half_initial_half_bills                           # 6 of 6: the earnest money amount each
+  # Before GST. 590 (500 + 18%) for 12.7 to 42.4 lakh, 1180 (1000 + 18%) for 61.0 and 71.9 lakh. The
+  # limit lies between 42.4 and 61.0 lakh and is not written anywhere. CONFIRM
+  tender_fee_slabs:
+    - {upto: 5000000, fee: 500}
+    - {upto: null, fee: 1000}
+  gst_percent: 18
+
+# Sites of past tenders and other divisions. None of them may be printed in a tender that is not for it.
+# ("Nashik" alone is the seat of the Chief Engineer on form B-1.)
+place_names:
+  - Kedareshwar
+  - Kedareswar
+  - Prakasha
+  - Shahada
+  - Akrani
+  - Toranmal
+  - Dhadgaon
+  - Circuit House
+  - Sarthak Rest House
+  - Sports Complex
+  - Nandurbar
+  - N.bar
+  - Nashik Electrical Division
+  - Nashik Electrical Sub Division
+  - Untwadi
+  - Malegaon
+  - Dindori
+  - Surgana

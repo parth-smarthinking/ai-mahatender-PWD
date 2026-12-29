@@ -1,0 +1,19 @@
+key: fire
+title: Fire fighting and fire alarm
+# Seen once, as a part of Est. 1540: 300 days for all eight sub-works together; clause 20: 18 months from
+# completion or 12 after commissioning (LED fittings 42 / 36: two fields of the form). CONFIRM
+time_limit: {value: 300, unit: days}
+defect_liability: {value: 18, unit: months}
+after_commissioning: {value: 12, unit: months}
+eligibility: "MOU on Stamp paper of Rs. 100/- valid upto DLP & Signed by Both Parties with an Agency having valid Fire Fighting License of the Class \"A to D\" in (A) Fire Fighting System installation such as hydrants, Sprinklers, Pumping etc., (B) Detection & Fire Suppression system etc., (C) Passive protection such as cable protection, fire doors etc. issued by Director, Maharashtra Fire Services Mumbai, Government of Maharashtra"
+words: [fire fighting, fire alarm, hydrant, sprinkler, wet riser]
+fields:
+  - {name: fire_amount, label: "Amount of the fire fighting work, for its payment schedule (Rs.)", type: text, pattern: '^[0-9]{3,10}$', example: "755842", help: The total of this kind of work in Schedule B rounded to the rupee.}
+steps:
+  - {key: fire, title: Fire fighting details, fields: [fire_amount]}
+requirements:
+  # Class "A" in Est. 1540 (Rs. 1.38 crore); the class for smaller works is not known. CONFIRM
+  - {code: C6, check: pwd_registration, title: "Valid Registered Electrical Contractor with the Public Work Department, Government of Maharashtra", documents: [pwd_registration_certificate], params: {required_class: A}}
+  - {code: C8, title: "Contractor's/ OEM's/ MOU Holder's valid Fire Fighting License of the Class \"A to D\" in (A) Fire Fighting System installation such as hydrants, Sprinklers, Pumping etc. (B) Detection & Fire Suppression system etc. (C) Passive protection such as cable protection, fire doors etc. issued by Director, Maharashtra Fire Services Mumbai, Government of Maharashtra", documents: [Fire services licence]}
+  - {code: C13, check: similar_works, title: Similar type of work executed in last Five financial years including this current financial year, documents: [work_completion_certificate, Statement II with supporting certificates], params: {similar_work_definition: Fire Fighting & Fire Alarm, one_work_percent: 80, two_works_percent: 50, three_works_percent: 40, similar_work_lookback_years: 5}, limits: {one_work_percent: [20, 100]}}
+  - {code: C23, title: "MOU on stamp paper of Rs. 100/- valid upto DLP with the Agency having the valid Fire Fighting License of the Class \"A to D\"", documents: [MOU as per format]}

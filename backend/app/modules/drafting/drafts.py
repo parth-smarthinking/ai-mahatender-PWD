@@ -72,7 +72,11 @@ def with_rules(fields: dict[str, Any], template: TenderTemplate) -> dict[str, An
     said to the AI, stays; a value whose rule no longer gives one (no items yet) goes."""
     if template.setup is None:
         return fields
-    ruled = calculate({n: e.get("value") for n, e in fields.items()}, template.setup)
+    given = {
+        n: e.get("value") for n, e in fields.items()
+        if not (n in CALCULATED and e["source"] == "rule")
+    }  # fmt: skip
+    ruled = calculate(given, template.setup)
     out = {n: e for n, e in fields.items() if not (n in CALCULATED and e["source"] == "rule")}
     for name, found in ruled.items():
         if name not in out:

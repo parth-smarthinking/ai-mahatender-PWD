@@ -1,0 +1,52 @@
+# Amravati Electrical Division (Nagpur Regional Electrical Circle): offices, money rules, place names.
+# Found in only 2 published tenders: Est. 527/EE/AMT/2025-26 (one lift, Rs. 21,95,180, notice 49) and
+# Est. 1540/EE/BLD/2025-26 (eight sub-works, Rs. 1,37,88,596, notice 52). CONFIRM: not yet checked
+# against a Government Resolution or with the division.
+
+id: amravati
+title: Amravati Electrical Division, P.W.D., Amravati
+department_words: [amravati]  # in the name of the officers' department
+
+offices:
+  - key: amravati              # AMT in the estimate number
+    format: A
+    name: P.W. Electrical Sub-Division, Amravati
+    signature: Deputy Engineer, P.W. Electrical Sub-Division, Amravati
+    site_area: P.W. Electrical Sub-Division, Amravati
+    fee_wording: "Rs. {fee}/- (Including GST)"
+    emd_rounding: hundred      # 21951.80 -> 22,000
+    money_style: indian        # 21,95,180/-
+  - key: buldhana              # BLD in the estimate number
+    format: A
+    name: P.W. Electrical Sub-Division, Buldhana
+    signature: Deputy Engineer, P.W. Electrical Sub-Division, Buldhana
+    site_area: P.W. Electrical Sub-Division, Buldhana
+    fee_wording: "Rs. {fee}/- (Including GST)"
+    emd_rounding: hundred      # 1,37,885.96 -> 1,37,900
+    money_style: indian        # 1,37,88,596/-
+
+money_rules:
+  emd_percent: 1                                        # 2 of 2
+  security_deposit: {percent: 2, round_up_to: 1000}     # 2 of 2: 44,000 and 2,76,000
+  sd_split: half_initial_half_bills                     # 2 of 2
+  tender_fee_slabs:   # before GST. Seen: 590 with GST at 21.95 lakh, 1180 at 1.38 crore. The limit is CONFIRM
+    - {upto: 5000000, fee: 500}
+    - {upto: null, fee: 1000}
+  gst_percent: 18
+
+# Places of past tenders and offices of other divisions. None may be printed in a tender that is not for it.
+place_names:
+  - Model Degree College
+  - Birsingpur
+  - Birsinghpur
+  - Gynac OT
+  - Gynic OT
+  - District Civil Hospital
+  - G.M.C. Premises
+  - existing hospital
+  - Hospital authority
+  - Nashik Elect. Division
+  - Mumbai Electrical Division
+  - Brihan Mumbai Municipal Corporation
+  - Brian Mumbai Municipal Corporation
+  - Inspector of Lifts, Mumbai

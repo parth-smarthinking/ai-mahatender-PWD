@@ -91,7 +91,7 @@ async def test_values_are_worked_out_and_can_be_changed(
 ) -> None:
     draft = await start(api, officer)
     assert draft["template_key"] == "south_mumbai/A" and draft["setup"]["dtp_format"] == "A"
-    assert [w["key"] for w in draft["setup"]["work_types"]] == ["ei", "cctv"]
+    assert draft["setup"]["work_types"] == ["ei", "cctv"]
     steps = [s["key"] for s in draft["steps"]]
     assert steps.index("cctv") == steps.index("work") + 1
     assert {f["name"] for f in draft["form_fields"]} == {n for s in draft["steps"]
@@ -155,7 +155,9 @@ async def test_the_setup_can_change_before_the_first_documents(
 ) -> None:
     draft = await start(api, officer)
     draft = await save(api, officer, draft, {**FACTS, "cctv_cameras": "24", "items": ITEMS})
-    rows = [*draft["requirements"], {"code": "X90", "title": "My own", "custom": True}]
+    assert draft["requirements"][0]["included"] is True and "limits" in draft["requirements"][0]
+    own = {"code": "X90", "title": "My own", "custom": True}
+    rows = [{**draft["requirements"][0], "included": False}, *draft["requirements"][1:], own]
     draft = await save(api, officer, draft, {"requirements": rows})
     url = f"{BASE}/{draft['id']}/setup"
     changed = await api.patch(
@@ -233,7 +235,16 @@ async def test_from_setup_to_approved_documents(
     api: httpx.AsyncClient, officer: dict[str, str], db_session: AsyncSession, clauses: None
 ) -> None:
     draft = await start(api, officer)
-    draft = await save(api, officer, draft, {**FACTS, "items": ITEMS})
+    # One usual requirement is unticked, and the officer adds one of their own with a note
+    unticked = next(r for r in draft["requirements"] if r["check"] is None)
+    own = {"code": "U1", "title": "OEM authorisation", "check": None, "custom": True,
+           "documents": ["OEM letter"],
+           "params": {"note": "Dated within three months."}}  # fmt: skip
+    rows = [{**r, "included": r["code"] != unticked["code"]} for r in draft["requirements"]]
+    facts = {**FACTS, "items": ITEMS, "requirements": [*rows, own]}
+    draft = await save(api, officer, draft, facts)
+    kept = {r["code"]: r["included"] for r in draft["requirements"]}
+    assert kept[unticked["code"]] is False and kept["U1"] is True
     base = f"{BASE}/{draft['id']}"
     made = await api.post(f"{base}/generate", headers=officer)
     assert made.status_code == 201, made.text
@@ -251,7 +262,7 @@ async def test_from_setup_to_approved_documents(
     assert tender is not None and tender.completion_months == 6
     query = select(Criterion).where(Criterion.tender_id == tender.id)
     criteria = {c.code: c for c in await db_session.scalars(query)}
-    assert set(criteria) == {r["code"] for r in draft["requirements"]}
+    assert set(criteria) == {code for code, asked in kept.items() if asked}
     assert {c.source for c in criteria.values()} == {"draft_form"}
     assert criteria["C3"].params == {"percent_of_estimated_cost": 75, "turnover_years": 5}
     assert criteria["X2"].params["required_amount"] == 5118.0
@@ -277,6 +288,12 @@ async def test_from_setup_to_approved_documents(
     final = await api.get(f"{link}/dtp", headers=officer)
     text = " ".join(pdf_text(final.content))
     assert "NOT APPROVED" not in text and "ADDED LATER" not in text
+    assert "Dated within three months." in " ".join(text.split())
+    # The notice is told from the DTP by its text
+    notice = await api.get(f"{link}/notice?format=docx", headers=officer)
+    same = await api.post(f"{base}/check-upload", headers=officer,
+                          files={"file": ("any.docx", notice.content)})  # fmt: skip
+    assert same.json()["ok"] and {c["document"] for c in same.json()["checks"]} == {"notice"}
     word = await api.get(f"{link}/dtp?format=docx", headers=officer)
     assert word.headers["content-disposition"].endswith("Notice31_dtp.docx")
     assert (await api.get(f"{link}/boq?format=docx", headers=officer)).status_code == 404

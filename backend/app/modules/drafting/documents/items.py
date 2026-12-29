@@ -76,9 +76,9 @@ def _whole_words(whole: int, plural: bool = False) -> str:
 def rate_words(rate: Decimal) -> str:
     """100.80 -> "Rs one hundred And eighty paisa only"; 20190 -> "Rs twenty thousand one
     hundred ninety Only" (the way the division's estimate software prints a rate)."""
-    whole = int(rate)
-    paise = int((rate - whole) * 100)
-    text = f"Rs {_whole_words(whole)}"
+    whole = int(abs(rate))
+    paise = int((abs(rate) - whole) * 100)
+    text = f"Rs {'minus ' if rate < 0 else ''}{_whole_words(whole)}"
     return f"{text} And {_below_thousand(paise)} paisa only" if paise else f"{text} Only"
 
 
@@ -99,17 +99,23 @@ def rounded(amount: Decimal) -> int:
     return int(amount.quantize(Decimal("1"), ROUND_HALF_UP))
 
 
-def _number(raw: Any, places: int) -> Decimal:
+def _number(raw: Any, places: int, credit: bool = False) -> Decimal:
     value = Decimal(str(raw).replace(",", "").strip())
-    if not value.is_finite() or value <= 0 or value >= Decimal("1e10"):
+    if (
+        not value.is_finite()
+        or value == 0
+        or (value < 0 and not credit)
+        or abs(value) >= Decimal("1e10")
+    ):
         raise InvalidOperation
     if value != value.quantize(Decimal(1).scaleb(-places)):
         raise InvalidOperation
     return value
 
 
-def parse_items(raw: Any) -> tuple[list[Item], str | None]:
-    """The rows as typed, checked. Returns (items, error); the error names the row."""
+def parse_items(raw: Any, *, credits: bool = False) -> tuple[list[Item], str | None]:
+    """The rows as typed, checked. Returns (items, error); the error names the row. With
+    `credits` a rate may be below 0: old material the contractor takes, off the total."""
     if not isinstance(raw, list) or not raw:
         return [], "Add at least one item"
     if len(raw) > MAX_ITEMS:
@@ -139,7 +145,7 @@ def parse_items(raw: Any) -> tuple[list[Item], str | None]:
         except (InvalidOperation, ValueError):
             return [], f"Item {index}: quantity must be more than 0, with at most 3 decimals"
         try:
-            rate = _number(row.get("rate"), 2)
+            rate = _number(row.get("rate"), 2, credits)
         except (InvalidOperation, ValueError):
             return [], f"Item {index}: rate must be more than 0, in rupees with at most 2 decimals"
         items.append(
@@ -161,10 +167,12 @@ def parse_sub_works(raw: Any, work_types: list[str]) -> tuple[dict[str, list[Ite
         return {}, f"{unknown[0]}: this kind of work is not part of the tender"
     works: dict[str, list[Item]] = {}
     for key in work_types:
-        items, problem = parse_items(raw.get(key))
+        items, problem = parse_items(raw.get(key), credits=True)
         if problem:
             return {}, f"{key}: {problem}"
         works[key] = items
+    if grand_total(works) < 1:
+        return {}, "The credits are more than the rest: the total must be at least Rs. 1"
     return works, None
 
 

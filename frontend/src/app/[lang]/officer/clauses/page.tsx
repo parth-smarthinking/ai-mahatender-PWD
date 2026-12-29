@@ -58,8 +58,8 @@ export default async function ClausesPage({ searchParams }: PageProps<"/[lang]/o
   const values = { division: division.division, format: format.key, section: text("section"), work: text("work_type"), off: text("off") === "1" };
   const works = Object.fromEntries(division.work_types.map((w) => [w.key, w.title]));
   const names: Record<string, string> = c.sections;
-  // The usual sections, in printing order, and any other that this format has
-  const sections = [...new Set([...Object.keys(names), ...all.map((x) => x.section)])].map((key) => ({ key, title: names[key] ?? wordsOf(key) }));
+  // The sections of this format, in printing order, and any other a clause still stands in
+  const sections = [...new Set([...format.sections, ...all.map((x) => x.section)])].map((key) => ({ key, title: names[key] ?? wordsOf(key) }));
   const list = all.filter((x) => (values.off || x.active) && (!values.section || x.section === values.section) && (!values.work || x.labels.includes(values.work)));
 
   const open = text("clause");

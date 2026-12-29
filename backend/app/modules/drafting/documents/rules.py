@@ -1,11 +1,12 @@
 """Values code works out from the officer's facts: the amounts, the fee and the usual periods.
 
-The rules were found in 43 published South Mumbai tenders; the numbers in them (percentages,
+The rules were found in the published tenders of each division; the numbers in them (percentages,
 steps, slabs) are the division's own, in division.yaml. Each value comes with its rule in words,
 for the officer, who may put another value in its place.
 """
 
 import math
+import re
 from dataclasses import dataclass
 from decimal import ROUND_CEILING, ROUND_HALF_UP, Decimal
 from typing import Any
@@ -50,6 +51,15 @@ def _period(works: list[WorkType], which: str, what: str) -> Calculated:
     return Calculated(longest.text if longest.value else NIL, rule)
 
 
+def _months(text: Any) -> int | None:
+    """ "120 Days" -> 4, "1 Year" -> 12; None for anything else."""
+    found = re.fullmatch(r"(\d{1,3}) (Day|Month|Year)s?", str(text or "").strip())
+    if not found:
+        return None
+    number = int(found[1])
+    return {"Day": round(number / 30), "Month": number, "Year": number * 12}[found[2]]
+
+
 def calculate(values: dict[str, Any], setup: Setup) -> dict[str, Calculated]:
     """What the rules give for these values. The amounts need a complete Schedule B; without
     one only the periods are known."""
@@ -61,6 +71,14 @@ def calculate(values: dict[str, Any], setup: Setup) -> dict[str, Calculated]:
             kinds, "after_commissioning", "liability period after commissioning"
         ),
     }
+    if name := setup.format.time_limit_added_to:
+        # The officer's own time limit counts, if they gave one
+        limit = _months(values.get("time_limit") or out["time_limit"].value)
+        usual = _months(out[name].value)
+        if limit is not None and usual:
+            out[name] = Calculated(
+                f"{usual + limit} Months", f"{out[name].rule}, with the time limit added"
+            )
     works, problem = parse_sub_works(values.get("items"), [w.key for w in setup.sub_works])
     if problem:
         return out
@@ -70,16 +88,18 @@ def calculate(values: dict[str, Any], setup: Setup) -> dict[str, Calculated]:
 
     rounding = setup.office.emd_rounding
     step = {"rupee": "to the nearest rupee"}.get(rounding, f"up to the next Rs. {_STEP[rounding]}")
+    emd = _emd(cost, money.emd_percent, rounding)
     out["emd"] = Calculated(
-        str(_emd(cost, money.emd_percent, rounding)),
+        str(emd),
         f"{money.emd_percent:g}% of the estimated cost, {step}",
     )
     sd = money.security_deposit
-    deposit = _up(cost * Decimal(str(sd.percent)) / 100, sd.round_up_to)
-    out["security_deposit"] = Calculated(
-        str(deposit),
-        f"{sd.percent:g}% of the estimated cost, up to the next Rs. {sd.round_up_to}",
-    )
+    base, of = (emd, "earnest money") if sd.of == "emd" else (cost, "estimated cost")
+    deposit = _up(base * Decimal(str(sd.percent)) / 100, sd.round_up_to)
+    rule = f"{sd.percent:g}% of the {of}, up to the next Rs. {sd.round_up_to}"
+    if sd.of == "emd" and sd.percent == 200:
+        rule = "Twice the earnest money, about 2% of the estimated cost"
+    out["security_deposit"] = Calculated(str(deposit), rule)
     first = (deposit + 1) // 2
     out["sd_initial"] = Calculated(str(first), "Half of the security deposit, paid at the start")
     out["sd_from_bills"] = Calculated(

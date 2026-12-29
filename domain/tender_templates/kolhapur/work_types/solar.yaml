@@ -1,0 +1,11 @@
+key: solar
+title: Solar PV system, with solar street lights
+# Seen once, as sub-work C of Est. 131206 (3 kWp on grid, solar street lights, high mast). Clause 20 of that
+# tender has only the periods of the electrical installation; the 5 years of the solar plant stand in the
+# table of liability periods. So 12 months here. CONFIRM, above all before a tender for solar alone.
+time_limit: {value: 120, unit: days}
+defect_liability: {value: 12, unit: months}
+after_commissioning: {value: 12, unit: months}
+words: [photovoltaic, solar PV]
+requirements:
+  - {code: C4, check: similar_works, title: "One similar type of work (SITC of E.I. Work) satisfactorily completed in Govt. of Maharashtra / Govt. of India / Semi Govt. / PSU", documents: [work_completion_certificate], params: {similar_work_definition: "SITC of E.I. Work", one_work_percent: 30, two_works_percent: 30, similar_work_lookback_years: 5}, limits: {one_work_percent: [20, 100]}}

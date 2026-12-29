@@ -1,0 +1,11 @@
+key: street_light
+title: Solar street light
+# Seen once, alone (Est. 133631): clause 20 "60 Months for Solar Street Light Unit" from completion, 64 after
+# commissioning (120 days added). In a tender together with an electrical installation the longest period
+# counts for both sentences of clause 20: see corrections_A.md. CONFIRM
+time_limit: {value: 120, unit: days}
+defect_liability: {value: 60, unit: months}
+after_commissioning: {value: 60, unit: months}
+words: [solar street light]
+requirements:
+  - {code: C4, check: similar_works, title: "One similar type of work (SITC of E.I. / Solar On Grid Street light Work) satisfactorily completed in Govt. of Maharashtra / Govt. of India / Semi Govt. / PSU", documents: [work_completion_certificate], params: {similar_work_definition: "SITC of E.I. / Solar On Grid Street light Work", one_work_percent: 30, two_works_percent: 30, similar_work_lookback_years: 5}, limits: {one_work_percent: [20, 100]}}

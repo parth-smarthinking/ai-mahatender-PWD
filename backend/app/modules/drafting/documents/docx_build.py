@@ -29,6 +29,7 @@ from app.modules.drafting.documents.items import (
     Item,
     figure,
     grand_total,
+    rate_words,
     rounded,
     total,
     total_words,
@@ -217,36 +218,38 @@ class _Writer:
                 for d in row.get("documents") or []
             ]
             wanted = str(row["title"]) + _asked(row, self.content.tokens)
+            if note := row.get("custom") and str((row.get("params") or {}).get("note") or ""):
+                wanted += f"\n{note}"  # the officer's own requirement, explained by them
             lines.append([[Run(str(number))], [Run(wanted)], [Run("\n".join(papers) or "-")]])
         self.table(lines, [9, 56, 35], [CENTRE, LEFT, LEFT], header=1)
 
     def schedule_b(self) -> None:
         works, setup = self.content.works, self.content.setup
         titles = {w.key: w.title for w in setup.work_types}
-        head = ("Sr. No.", "Quantity", "Item of work", "Rate (Rs.)", "Unit", "Amount (Rs.)")
-        widths = [7, 10, 47, 13, 9, 14]
-        aligns = [CENTRE, RIGHT, LEFT, RIGHT, CENTRE, RIGHT]
+        form = setup.format.schedule_b
+        keys = [c.key for c in form.columns]
+        aligns = [_ALIGN[k] for k in keys]
         several = len(works) > 1
         for number, (key, items) in enumerate(works.items(), start=1):
             if several:
-                p = self.paragraph([Run(f"Sub-Work {number}: {titles[key]}", True)], LEFT)
+                p = self.paragraph(
+                    [Run(form.sub_work.format(n=number, title=titles[key]), True)], LEFT
+                )
                 p.paragraph_format.keep_with_next = True
-            lines = [[[_bold(h)] for h in head]]
-            for item in items:
-                lines.append(
-                    [[Run(str(item.number))], [Run(figure(item.quantity, 3))],
-                     [Run(item.description)], [Run(figure(item.rate))], [Run(item.unit)],
-                     [Run(figure(item.amount))]]
-                )  # fmt: skip
-            name = f"Total of Sub-Work {number}" if several else "Total"
-            lines.append([[], [], [_bold(name)], [], [], [_bold(figure(total(items)))]])
-            self.table(lines, widths, aligns, header=1, size=SMALL)
+            lines = [[[_bold(c.title)] for c in form.columns]]
+            lines += [[[Run(_cell(item, k))] for k in keys] for item in items]
+            name = form.sub_total.format(n=number) if several else form.total
+            last = {"item": name, "amount": figure(total(items))}
+            lines.append([[_bold(last[k])] if k in last else [] for k in keys])
+            self.table(lines, [c.width for c in form.columns], aligns, header=1, size=SMALL)
         exact = grand_total(works)
         if several:
-            self.closing("Grand total of all sub-works", exact)
+            self.closing(form.grand_total, exact)
         say = rounded(exact)
-        self.closing("Say", Decimal(say))
-        self.closing_line(total_words(say).capitalize())
+        self.closing(form.say, Decimal(say))
+        words = total_words(say)
+        words = words if form.words_upper else words.capitalize()
+        self.closing_line(form.words.format(words=words))
         self.specifications(works, titles if several else {})
 
     def closing(self, label: str, amount: Decimal) -> None:
@@ -282,6 +285,22 @@ class _Writer:
         out = io.BytesIO()
         self.doc.save(out)
         return out.getvalue()
+
+
+_ALIGN = {"number": CENTRE, "quantity": RIGHT, "item": LEFT, "rate": RIGHT, "rate_words": LEFT,
+          "unit": CENTRE, "amount": RIGHT}  # fmt: skip
+
+
+def _cell(item: Item, column: str) -> str:
+    return {
+        "number": lambda: str(item.number),
+        "quantity": lambda: figure(item.quantity, 3),
+        "item": lambda: item.description,
+        "rate": lambda: figure(item.rate),
+        "rate_words": lambda: rate_words(item.rate),
+        "unit": lambda: item.unit,
+        "amount": lambda: figure(item.amount),
+    }[column]()
 
 
 def _is_heading(runs: list[Run]) -> bool:
@@ -331,6 +350,14 @@ def _repeat(row: Any) -> None:
     row._tr.get_or_add_trPr().append(OxmlElement("w:tblHeader"))
 
 
+def _years(tokens: dict[str, str]) -> Decimal | None:
+    """The time limit in years, as the bid checks count it (TenderFacts.years)."""
+    found = re.fullmatch(r"(\d{1,3}) (Day|Month|Year)s?", tokens.get("time_limit", ""))
+    if not found or not int(found[1]):
+        return None
+    return Decimal(found[1]) / {"Day": 365, "Month": 12, "Year": 1}[found[2]]
+
+
 def _asked(row: dict[str, Any], tokens: dict[str, str]) -> str:
     """The limits of a requirement in words, worked out for this tender's estimated cost."""
     params, check = row.get("params") or {}, row.get("check")
@@ -344,6 +371,9 @@ def _asked(row: dict[str, Any], tokens: dict[str, str]) -> str:
     if check in ("average_turnover", "maximum_turnover") and percent:
         years = params.get("turnover_years")
         text = f": at least {share(percent)}"
+        if params.get("percent_of") == "yearly_value" and (part := _years(tokens)):
+            amount = rounded(cost / part * Decimal(str(percent)) / 100)
+            text = f": at least {percent:g}% of this work's value in one year (Rs. {amount}/-)"
         return text + (f", in the last {years:g} years" if years else "")
     if check in ("similar_works", "verified_experience"):
         names = (("one_work_percent", "one work"), ("two_works_percent", "two works"),

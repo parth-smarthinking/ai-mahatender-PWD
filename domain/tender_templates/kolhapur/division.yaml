@@ -1,0 +1,41 @@
+# Kolhapur Electrical Division: its office, money rules and place names.
+# Found in the division's 3 published B-1 tenders (notice 35 of 2026-27: Est. 132408, 133631, 131206).
+# Those marked CONFIRM are not proved by them, or not checked against a Government Resolution.
+
+id: kolhapur
+title: Public Work (Electrical) Division, Kolhapur
+department_words: [kolhapur]  # in the name of the officers' department
+
+# Only the sub-division the documents name (Schedule B of Est. 132408; all 3 works are in Satara district).
+offices:
+  - key: satara
+    format: A
+    name: P.W. Electrical Sub Division, Satara
+    signature: Deputy Engineer, P.W. Electrical Sub Division, Satara
+    site_area: P.W. Electrical Sub Division, Satara
+    fee_wording: "Rs. {fee}/- (Including GST)"   # 3 of 3
+    emd_rounding: hundred    # 2 of 2 (the third is exempt from earnest money)
+    money_style: plain       # 3837310/-
+
+money_rules:
+  emd_percent: 1                                      # 2 of 2
+  security_deposit: {percent: 2, round_up_to: 1000}   # 2 of 2 ordinary tenders
+  sd_split: half_initial_half_bills                   # 21500 + 21500, 38500 + 38500
+  tender_fee_slabs:          # before GST. Seen: 500 up to 38.4 lakh. Nothing seen above 50 lakh. CONFIRM
+    - {upto: 5000000, fee: 500}
+    - {upto: null, fee: 1000}
+  gst_percent: 18
+
+# Places of past tenders, and the wrong office of the published DTPs. None of them may be printed in a
+# tender that is not for it. "Pune" alone is not listed: the Pune Regional Electrical Circle is meant.
+place_names:
+  - Medha
+  - Jawali
+  - Nira River
+  - Padegaon
+  - Khandala
+  - Nimsod
+  - Khatav
+  - Primary Health Centre
+  - Division Pune
+  - Division, Pune

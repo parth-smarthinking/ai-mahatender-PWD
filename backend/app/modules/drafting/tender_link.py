@@ -31,7 +31,7 @@ from app.models import Criterion, Document, Tender, TenderDraft, TenderDraftVers
 from app.models.enums import CriterionMethod, TenderSource, TenderStatus
 from app.modules.drafting.documents.generate import CONTENT_TYPES
 from app.modules.drafting.documents.template import TenderTemplate
-from app.modules.drafting.documents.values import parse_amount, parse_datetime
+from app.modules.drafting.documents.values import asked, parse_amount, parse_datetime
 from app.modules.jobs.service import new_job
 from app.modules.tenders.locking import lock_tender
 from app.modules.tenders.regions import guess_region
@@ -163,8 +163,8 @@ async def _set_criteria(
 ) -> None:
     """The draft criteria from the form's bidder documents and criteria. They are written again
     only when that list changed: until then, what the officer edited in the checklist stays."""
-    rows = (version.values or {}).get("requirements")
-    if not isinstance(rows, list) or tender.status not in _OPEN:
+    rows = asked(version.values or {})
+    if not rows or tender.status not in _OPEN:
         return
     applied = (tender.details or {}).get("draft_requirements")
     if applied == rows:

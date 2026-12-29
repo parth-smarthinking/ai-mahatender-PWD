@@ -1,0 +1,12 @@
+key: street_light
+title: Street light and LED
+# Time limit: 180 days in 2 of 2 tenders (61.0 and 71.9 lakh). CONFIRM: it may depend on the cost.
+# Liability by kind of work, decided by the user: 36 months for street lights, as in Additional Conditions
+# 4 and 35 of all 6 DTPs. Clause 20 prints 60 months after commissioning for every work (6 of 6). CONFIRM
+time_limit: {value: 180, unit: days}
+defect_liability: {value: 36, unit: months}  # the time limit is added to it (time_limit_added_to)
+after_commissioning: {value: 36, unit: months}
+words: [street light, streetlight]
+requirements:
+  - {code: C2, check: pwd_registration, title: "Scanned copy of valid Registered Electrical Contractor in appropriate Class issued by Public Works Electrical Department, Government of Maharashtra.", documents: [pwd_registration_certificate]}
+  - {code: C4, check: similar_works, title: "Bidder must have satisfactorily completed one similar type of work in Govt. of Maharashtra/Govt. of India/Semi Govt./PSU. Work completion certificate from competent authority should be attached. (Rank not below the Executive Engineer)", documents: [work_completion_certificate], params: {similar_work_definition: street light work, one_work_percent: 30, two_works_percent: 30, similar_work_lookback_years: 5}, limits: {one_work_percent: [20, 100]}}
