@@ -4,6 +4,35 @@ Every change made to the project, newest first: what changed, in which file, and
 
 ---
 
+## 2026-12-29: Create tender from clauses, as Word files (backend)
+
+A new draft is no longer one past tender's PDF with values stamped on it. The officer picks a
+division, an office and one or more kinds of work; the DTP is built from standard clauses and
+comes as Word and PDF. Old drafts keep the old way until they are finished.
+
+- **New tables** `clauses` and `clause_labels`: run `alembic upgrade head` (`6c1e8f4a2d95`), then
+  `python scripts/import_clauses.py south_mumbai A ../domain/tender_templates/south_mumbai/clauses_A.txt`
+  and the same with `B` and `clauses_B.txt`.
+- **LibreOffice** is needed for the PDFs (it is in the Dockerfile; `SOFFICE_PATH` if it is elsewhere).
+- **A division's files**: `domain/tender_templates/south_mumbai/` (offices, money rules, form, kinds
+  of work, Word style, BOQ). Another division is another folder.
+- **Worked out by rule**: estimated cost, EMD, security deposit, fee, periods. The officer may change
+  them (a warning, not a block), except the estimated cost, which is the Schedule B total.
+- **Checks** on the finished files: every value and the locked legal text, places and words of other
+  tenders, the index against the real pages, empty pages, the BOQ amount. A failed one blocks
+  approval.
+- **Proof**: `tests/test_golden_tenders.py` makes eight published tenders again and compares the
+  text (the published text is in `tests/fixtures/published/`). It needs LibreOffice, else it is skipped.
+- **API**: `GET /tender-drafts/setup-options`, `PATCH .../setup`, `POST .../check-upload`,
+  `?format=docx` on downloads, and `/clauses` for admins.
+- The tender made from a draft gets its checklist from the form's bidder documents.
+
+Only South Mumbai has clauses: format A (City, Malabar Hill, Navin Vidhan Bhavan) and format B
+(Mantralaya). The division has not proofread the text: `corrections_A.md` and `corrections_B.md` in
+`domain/tender_templates/south_mumbai/` list what differs from the published DTPs.
+
+---
+
 ## 2026-12-24: Upload tender with any files, and scans that are not lost
 
 **Upload tender.** The three boxes (DTP, notice, BOQ) are gone. The officer adds one PDF or

@@ -482,6 +482,278 @@
     ]
    }
   },
+  "/api/v1/clauses": {
+   "get": {
+    "operationId": "list_clauses_api_v1_clauses_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "division",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "format",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "section",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      }
+     },
+     {
+      "in": "query",
+      "name": "work_type",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/ClauseRead"
+         },
+         "type": "array"
+        }
+       }
+      }
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "tags": [
+     "standard clauses"
+    ]
+   },
+   "post": {
+    "operationId": "create_clause_api_v1_clauses_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ClauseCreate"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ClauseRead"
+        }
+       }
+      }
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "tags": [
+     "standard clauses"
+    ]
+   }
+  },
+  "/api/v1/clauses/preview": {
+   "post": {
+    "operationId": "preview_api_v1_clauses_preview_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PreviewRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/ClauseRead"
+         },
+         "type": "array"
+        }
+       }
+      }
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "tags": [
+     "standard clauses"
+    ]
+   }
+  },
+  "/api/v1/clauses/{clause_id}": {
+   "patch": {
+    "operationId": "update_clause_api_v1_clauses__clause_id__patch",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "clause_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ClauseUpdate"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ClauseRead"
+        }
+       }
+      }
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "tags": [
+     "standard clauses"
+    ]
+   }
+  },
+  "/api/v1/clauses/{clause_id}/history": {
+   "get": {
+    "operationId": "history_api_v1_clauses__clause_id__history_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "clause_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/ClauseHistoryItem"
+         },
+         "type": "array"
+        }
+       }
+      }
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "tags": [
+     "standard clauses"
+    ]
+   }
+  },
   "/api/v1/criteria-templates": {
    "get": {
     "operationId": "list_templates_api_v1_criteria_templates_get",
@@ -1666,6 +1938,33 @@
     ]
    }
   },
+  "/api/v1/tender-drafts/setup-options": {
+   "get": {
+    "operationId": "setup_options_api_v1_tender_drafts_setup_options_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/SetupOption"
+         },
+         "type": "array"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "tags": [
+     "create tender with AI"
+    ]
+   }
+  },
   "/api/v1/tender-drafts/templates": {
    "get": {
     "operationId": "templates_api_v1_tender_drafts_templates_get",
@@ -1756,6 +2055,73 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/DraftRead"
+        }
+       }
+      }
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "tags": [
+     "create tender with AI"
+    ]
+   }
+  },
+  "/api/v1/tender-drafts/{draft_id}/check-upload": {
+   "post": {
+    "operationId": "check_upload_api_v1_tender_drafts__draft_id__check_upload_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "draft_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "doc",
+      "required": false,
+      "schema": {
+       "default": "dtp",
+       "enum": [
+        "dtp",
+        "notice"
+       ],
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "$ref": "#/components/schemas/Body_check_upload_api_v1_tender_drafts__draft_id__check_upload_post"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/UploadChecks"
         }
        }
       }
@@ -1979,6 +2345,60 @@
     ]
    }
   },
+  "/api/v1/tender-drafts/{draft_id}/setup": {
+   "patch": {
+    "operationId": "update_setup_api_v1_tender_drafts__draft_id__setup_patch",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "draft_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SetupUpdate"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DraftRead"
+        }
+       }
+      }
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "tags": [
+     "create tender with AI"
+    ]
+   }
+  },
   "/api/v1/tender-drafts/{draft_id}/versions/{number}": {
    "get": {
     "operationId": "get_version_api_v1_tender_drafts__draft_id__versions__number__get",
@@ -2120,6 +2540,25 @@
       "required": true,
       "schema": {
        "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "format",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "enum": [
+          "pdf",
+          "docx"
+         ],
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ]
       }
      }
     ],
@@ -6749,6 +7188,18 @@
    },
    "type": "object"
   },
+  "Body_check_upload_api_v1_tender_drafts__draft_id__check_upload_post": {
+   "properties": {
+    "file": {
+     "contentMediaType": "application/octet-stream",
+     "type": "string"
+    }
+   },
+   "required": [
+    "file"
+   ],
+   "type": "object"
+  },
   "Body_login_api_v1_auth_login_post": {
    "properties": {
     "client_id": {
@@ -7057,6 +7508,32 @@
    ],
    "type": "object"
   },
+  "CalculatedRead": {
+   "properties": {
+    "overridden": {
+     "type": "boolean"
+    },
+    "rule": {
+     "type": "string"
+    },
+    "value": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    }
+   },
+   "required": [
+    "value",
+    "rule",
+    "overridden"
+   ],
+   "type": "object"
+  },
   "ChecklistItem": {
    "properties": {
     "id": {
@@ -7139,6 +7616,211 @@
    ],
    "type": "object"
   },
+  "ClauseCreate": {
+   "properties": {
+    "active": {
+     "default": true,
+     "type": "boolean"
+    },
+    "division": {
+     "maxLength": 60,
+     "type": "string"
+    },
+    "format": {
+     "maxLength": 20,
+     "type": "string"
+    },
+    "labels": {
+     "items": {
+      "type": "string"
+     },
+     "maxItems": 20,
+     "type": "array"
+    },
+    "locked": {
+     "default": false,
+     "type": "boolean"
+    },
+    "match_all": {
+     "default": false,
+     "type": "boolean"
+    },
+    "section": {
+     "maxLength": 60,
+     "type": "string"
+    },
+    "sort_order": {
+     "anyOf": [
+      {
+       "maximum": 1000000.0,
+       "minimum": 0.0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "text": {
+     "maxLength": 60000,
+     "minLength": 1,
+     "type": "string"
+    },
+    "title": {
+     "maxLength": 300,
+     "minLength": 1,
+     "type": "string"
+    }
+   },
+   "required": [
+    "division",
+    "format",
+    "section",
+    "title",
+    "text"
+   ],
+   "type": "object"
+  },
+  "ClauseHistoryItem": {
+   "properties": {
+    "action": {
+     "type": "string"
+    },
+    "after": {
+     "anyOf": [
+      {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "at": {
+     "format": "date-time",
+     "type": "string"
+    },
+    "before": {
+     "anyOf": [
+      {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "by": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    }
+   },
+   "required": [
+    "at",
+    "by",
+    "action",
+    "before",
+    "after"
+   ],
+   "type": "object"
+  },
+  "ClausePreview": {
+   "properties": {
+    "labels": {
+     "items": {
+      "type": "string"
+     },
+     "type": "array"
+    },
+    "section": {
+     "type": "string"
+    },
+    "title": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "section",
+    "title",
+    "labels"
+   ],
+   "type": "object"
+  },
+  "ClauseRead": {
+   "properties": {
+    "active": {
+     "type": "boolean"
+    },
+    "blanks": {
+     "items": {
+      "type": "string"
+     },
+     "type": "array"
+    },
+    "division": {
+     "type": "string"
+    },
+    "format": {
+     "type": "string"
+    },
+    "id": {
+     "format": "uuid",
+     "type": "string"
+    },
+    "labels": {
+     "items": {
+      "type": "string"
+     },
+     "type": "array"
+    },
+    "locked": {
+     "type": "boolean"
+    },
+    "match_all": {
+     "type": "boolean"
+    },
+    "section": {
+     "type": "string"
+    },
+    "sort_order": {
+     "type": "integer"
+    },
+    "text": {
+     "type": "string"
+    },
+    "title": {
+     "type": "string"
+    },
+    "updated_at": {
+     "format": "date-time",
+     "type": "string"
+    }
+   },
+   "required": [
+    "id",
+    "division",
+    "format",
+    "section",
+    "sort_order",
+    "title",
+    "text",
+    "locked",
+    "match_all",
+    "active",
+    "labels",
+    "blanks",
+    "updated_at"
+   ],
+   "type": "object"
+  },
   "ClauseReference": {
    "properties": {
     "document_id": {
@@ -7160,6 +7842,102 @@
     "page",
     "reference"
    ],
+   "type": "object"
+  },
+  "ClauseUpdate": {
+   "properties": {
+    "active": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "labels": {
+     "anyOf": [
+      {
+       "items": {
+        "type": "string"
+       },
+       "maxItems": 20,
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "locked": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "match_all": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "section": {
+     "anyOf": [
+      {
+       "maxLength": 60,
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "sort_order": {
+     "anyOf": [
+      {
+       "maximum": 1000000.0,
+       "minimum": 0.0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "text": {
+     "anyOf": [
+      {
+       "maxLength": 60000,
+       "minLength": 1,
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "title": {
+     "anyOf": [
+      {
+       "maxLength": 300,
+       "minLength": 1,
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    }
+   },
    "type": "object"
   },
   "CompanyIn": {
@@ -7886,8 +8664,48 @@
       }
      ]
     },
+    "division": {
+     "anyOf": [
+      {
+       "maxLength": 60,
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "dtp_format": {
+     "anyOf": [
+      {
+       "maxLength": 20,
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "office": {
+     "anyOf": [
+      {
+       "maxLength": 60,
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
     "template_key": {
-     "type": "string"
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
     },
     "text": {
      "anyOf": [
@@ -7899,11 +8717,15 @@
        "type": "null"
       }
      ]
+    },
+    "work_types": {
+     "items": {
+      "type": "string"
+     },
+     "maxItems": 12,
+     "type": "array"
     }
    },
-   "required": [
-    "template_key"
-   ],
    "type": "object"
   },
   "DraftRead": {
@@ -7918,6 +8740,18 @@
       }
      ]
     },
+    "calculated": {
+     "additionalProperties": {
+      "$ref": "#/components/schemas/CalculatedRead"
+     },
+     "type": "object"
+    },
+    "clauses_preview": {
+     "items": {
+      "$ref": "#/components/schemas/ClausePreview"
+     },
+     "type": "array"
+    },
     "conflicts": {
      "items": {
       "additionalProperties": true,
@@ -7929,6 +8763,12 @@
      "format": "date-time",
      "type": "string"
     },
+    "dropped_fields": {
+     "items": {
+      "type": "string"
+     },
+     "type": "array"
+    },
     "errors": {
      "additionalProperties": {
       "type": "string"
@@ -7938,6 +8778,12 @@
     "fields": {
      "additionalProperties": true,
      "type": "object"
+    },
+    "form_fields": {
+     "items": {
+      "$ref": "#/components/schemas/TemplateField"
+     },
+     "type": "array"
     },
     "id": {
      "format": "uuid",
@@ -7965,11 +8811,40 @@
     "ready_to_generate": {
      "type": "boolean"
     },
+    "requirements": {
+     "items": {
+      "additionalProperties": true,
+      "type": "object"
+     },
+     "type": "array"
+    },
     "revision": {
      "type": "integer"
     },
+    "setup": {
+     "anyOf": [
+      {
+       "$ref": "#/components/schemas/SetupRead"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
     "status": {
      "$ref": "#/components/schemas/DraftStatus"
+    },
+    "steps": {
+     "items": {
+      "$ref": "#/components/schemas/TemplateStep"
+     },
+     "type": "array"
+    },
+    "sub_works": {
+     "items": {
+      "$ref": "#/components/schemas/SubWorkRead"
+     },
+     "type": "array"
     },
     "template_key": {
      "type": "string"
@@ -8089,6 +8964,16 @@
         "type": "array"
        },
        {
+        "additionalProperties": {
+         "items": {
+          "additionalProperties": true,
+          "type": "object"
+         },
+         "type": "array"
+        },
+        "type": "object"
+       },
+       {
         "type": "null"
        }
       ]
@@ -8175,6 +9060,21 @@
     "found",
     "documents",
     "percent"
+   ],
+   "type": "object"
+  },
+  "FormatOption": {
+   "properties": {
+    "key": {
+     "type": "string"
+    },
+    "title": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "key",
+    "title"
    ],
    "type": "object"
   },
@@ -8828,6 +9728,25 @@
    ],
    "type": "object"
   },
+  "OfficeOption": {
+   "properties": {
+    "format": {
+     "type": "string"
+    },
+    "key": {
+     "type": "string"
+    },
+    "name": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "key",
+    "name",
+    "format"
+   ],
+   "type": "object"
+  },
   "Overall": {
    "enum": [
     "QUALIFIED",
@@ -9101,6 +10020,32 @@
     "checked_at",
     "result",
     "files"
+   ],
+   "type": "object"
+  },
+  "PreviewRequest": {
+   "properties": {
+    "division": {
+     "maxLength": 60,
+     "type": "string"
+    },
+    "format": {
+     "maxLength": 20,
+     "type": "string"
+    },
+    "work_types": {
+     "items": {
+      "type": "string"
+     },
+     "maxItems": 12,
+     "minItems": 1,
+     "type": "array"
+    }
+   },
+   "required": [
+    "division",
+    "format",
+    "work_types"
    ],
    "type": "object"
   },
@@ -10340,6 +11285,117 @@
    },
    "type": "object"
   },
+  "SetupOption": {
+   "properties": {
+    "division": {
+     "type": "string"
+    },
+    "formats": {
+     "items": {
+      "$ref": "#/components/schemas/FormatOption"
+     },
+     "type": "array"
+    },
+    "offices": {
+     "items": {
+      "$ref": "#/components/schemas/OfficeOption"
+     },
+     "type": "array"
+    },
+    "title": {
+     "type": "string"
+    },
+    "work_types": {
+     "items": {
+      "$ref": "#/components/schemas/WorkTypeOption"
+     },
+     "type": "array"
+    },
+    "yours": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "division",
+    "title",
+    "yours",
+    "formats",
+    "offices",
+    "work_types"
+   ],
+   "type": "object"
+  },
+  "SetupRead": {
+   "properties": {
+    "division": {
+     "type": "string"
+    },
+    "division_title": {
+     "type": "string"
+    },
+    "dtp_format": {
+     "type": "string"
+    },
+    "office": {
+     "type": "string"
+    },
+    "office_name": {
+     "type": "string"
+    },
+    "work_types": {
+     "items": {
+      "$ref": "#/components/schemas/WorkTypeOption"
+     },
+     "type": "array"
+    }
+   },
+   "required": [
+    "division",
+    "division_title",
+    "dtp_format",
+    "office",
+    "office_name",
+    "work_types"
+   ],
+   "type": "object"
+  },
+  "SetupUpdate": {
+   "properties": {
+    "office": {
+     "anyOf": [
+      {
+       "maxLength": 60,
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "revision": {
+     "type": "integer"
+    },
+    "work_types": {
+     "anyOf": [
+      {
+       "items": {
+        "type": "string"
+       },
+       "maxItems": 12,
+       "minItems": 1,
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    }
+   },
+   "required": [
+    "revision"
+   ],
+   "type": "object"
+  },
   "ShortfallCreate": {
    "properties": {
     "email": {
@@ -10753,6 +11809,36 @@
     "id",
     "page",
     "alike"
+   ],
+   "type": "object"
+  },
+  "SubWorkRead": {
+   "properties": {
+    "items_count": {
+     "type": "integer"
+    },
+    "subtotal": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "title": {
+     "type": "string"
+    },
+    "work_type": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "work_type",
+    "title",
+    "items_count",
+    "subtotal"
    ],
    "type": "object"
   },
@@ -11508,6 +12594,25 @@
    ],
    "type": "object"
   },
+  "UploadChecks": {
+   "properties": {
+    "checks": {
+     "items": {
+      "additionalProperties": true,
+      "type": "object"
+     },
+     "type": "array"
+    },
+    "ok": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "ok",
+    "checks"
+   ],
+   "type": "object"
+  },
   "UserCreate": {
    "properties": {
     "company_id": {
@@ -11750,6 +12855,15 @@
     "draft_revision": {
      "type": "integer"
     },
+    "files": {
+     "additionalProperties": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "type": "object"
+    },
     "inserted": {
      "additionalProperties": {
       "items": {
@@ -11825,6 +12939,29 @@
     "checks_ok",
     "approved_at",
     "current"
+   ],
+   "type": "object"
+  },
+  "WorkTypeOption": {
+   "properties": {
+    "key": {
+     "type": "string"
+    },
+    "manpower": {
+     "type": "boolean"
+    },
+    "sub_work": {
+     "type": "boolean"
+    },
+    "title": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "key",
+    "title",
+    "manpower",
+    "sub_work"
    ],
    "type": "object"
   }

@@ -143,6 +143,10 @@ class Settings(BaseSettings):
         else "tesseract"
     )
 
+    # Word -> PDF. Empty: `soffice` from the PATH, or LibreOffice's usual place on Windows.
+    soffice_path: str = ""
+    pdf_convert_timeout: float = 120  # seconds for one document
+
     @model_validator(mode="after")
     def _local_mailpit(self) -> "Settings":
         # Match the former Compose defaults for local .env files without an SMTP host.

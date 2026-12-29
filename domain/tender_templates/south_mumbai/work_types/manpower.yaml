@@ -1,0 +1,12 @@
+key: manpower
+title: Manpower (operators, technicians)
+# 12 of 12 tenders: 6 months, no defect liability
+time_limit: {value: 6, unit: months}
+defect_liability: {value: 0, unit: months}
+after_commissioning: {value: 0, unit: months}
+manpower: true
+eligibility: registration as electrical contractor in the appropriate class
+words: [outsourcing agency, manpower resource]
+requirements:
+  - {code: C2, title: "Valid DDR registration certificate / registered electrical contractor certificate in the appropriate class, issued by the Public Works Electrical Department, Government of Maharashtra", documents: [pwd_registration_certificate]}
+  - {code: C4, check: similar_works, title: Similar work satisfactorily completed in Government buildings, documents: [work_completion_certificate], params: {similar_work_definition: supply of electrical operators or technicians, one_work_percent: 30, two_works_percent: 30, similar_work_lookback_years: 5}, limits: {one_work_percent: [20, 100]}}

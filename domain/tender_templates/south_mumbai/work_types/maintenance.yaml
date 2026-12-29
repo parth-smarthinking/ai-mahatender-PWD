@@ -1,0 +1,16 @@
+key: maintenance
+title: Maintenance contract (AMC)
+# Picked together with what is maintained, e.g. lift. 8 tenders: 3 years in 5, 1 year in 2, 6 months in
+# 1; clause 20 NIL in 5, 2 or 3 months in 3. CONFIRM
+time_limit: {value: 3, unit: years}
+defect_liability: {value: 0, unit: months}
+after_commissioning: {value: 0, unit: months}
+sub_work: false
+sets_periods: true
+words: [AMC, comprehensive maintenance]
+by_format:
+  B: {defect_liability: {value: 3, unit: months}, after_commissioning: {value: 3, unit: months}}  # 2 of 2
+requirements:
+  # Mantralaya only (Est. 1023, lifts, and 1556, CCTV)
+  - {code: X30, title: "Valid solvency certificate of at least 20% of the tender amount from a Scheduled Bank, not issued before 12 months from the date of opening of tender", documents: [Solvency certificate], formats: [B]}
+  - {code: X31, title: Local Response Center in Mumbai / Thane Municipal Corporation Area, documents: [Details of the Local Response Center], formats: [B]}

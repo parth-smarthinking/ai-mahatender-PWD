@@ -11,8 +11,16 @@ from decimal import Decimal, InvalidOperation
 from typing import Any
 from zoneinfo import ZoneInfo
 
-from app.modules.drafting.documents.items import parse_items, rounded, total
-from app.modules.drafting.documents.template import TenderTemplate
+from app.criteria.checks import CHECKS, validate_params
+from app.modules.drafting.documents.items import (
+    grand_total,
+    parse_items,
+    parse_sub_works,
+    rounded,
+    total,
+)
+from app.modules.drafting.documents.rules import calculate
+from app.modules.drafting.documents.template import FieldDef, Setup, TenderTemplate
 
 IST = ZoneInfo("Asia/Kolkata")
 
@@ -88,10 +96,13 @@ def parse_datetime(raw: Any) -> datetime:
 _PERIOD = re.compile(r"^\s*(\d{1,3})\s*(day|month|year)s?\s*$", re.IGNORECASE)
 
 
+_PERIODS = ("completion_period", "time_limit", "defect_liability", "defect_liability_after")
+
+
 def tidy(name: str, value: str) -> str:
     """Formatting only, never a new value: "4 months" -> "4 Months"."""
     value = re.sub(r"\s+", " ", value).strip()
-    if name == "completion_period" and (m := _PERIOD.match(value)):
+    if name in _PERIODS and (m := _PERIOD.match(value)):
         count = int(m.group(1))
         return f"{count} {m.group(2).capitalize()}{'' if count == 1 else 's'}"
     return value
@@ -111,7 +122,9 @@ def printable(values: dict[str, Any]) -> dict[str, str]:
     Each amount has several printed forms, because divisions print them differently:
     35,00,604 (Indian) / 3500604 (plain) / 3500604.00 (2dp) / words."""
     out: dict[str, str] = {
-        k: str(v) for k, v in values.items() if v not in (None, "") and not isinstance(v, list)
+        k: str(v)
+        for k, v in values.items()
+        if v not in (None, "") and not isinstance(v, list | dict)
     }
     for name in AMOUNTS:
         if values.get(name) not in (None, ""):
@@ -172,6 +185,56 @@ def printable(values: dict[str, Any]) -> dict[str, str]:
     return out
 
 
+# The other forms `printable` gives a value, by the type of its field.
+_AMOUNT_FORMS = ("words", "number", "2dp", "words_bare", "plain")
+_MOMENT_FORMS = ("date", "time", "stamp", "slash", "dots", "hhmm")
+_YEAR_FORMS = ("long", "spaced", "dot")
+_OFFICE = ("division_title", "office_name", "office_signature", "office_site_area",
+           "tender_fee_wording", "call_text")  # fmt: skip
+
+
+def setup_tokens(setup: Setup, values: dict[str, Any]) -> dict[str, str]:
+    """`printable` for a composed template: amounts the way the office writes them, and the
+    office's own names."""
+    out = printable(values)
+    office = setup.office
+    if office.money_style == "plain":
+        for name in AMOUNTS:
+            if f"{name}_plain" in out:
+                out[name] = out[f"{name}_plain"]
+    out["division_title"] = setup.division.title
+    out["office_name"] = office.name
+    out["office_signature"] = office.signature
+    out["office_site_area"] = office.site_area
+    if fee := out.get("tender_fee_plain"):
+        gst = 100 + Decimal(str(setup.division.money_rules.gst_percent))
+        base = (Decimal(fee) * 100 / gst).quantize(Decimal("0.01"))
+        out["tender_fee_wording"] = office.fee_wording.format(
+            fee=fee, fee_base=f"{base:.2f}".removesuffix(".00")
+        )
+    call = str(values.get("call_no") or "1")
+    suffix = {"2": "nd", "3": "rd"}.get(call, "th")
+    out["call_text"] = "" if call == "1" else f" ({call}{suffix} Call)"
+    return out
+
+
+def setup_blanks(fields: list[FieldDef]) -> set[str]:
+    """Every {blank} a clause may use when these fields are on the form (see `setup_tokens`)."""
+    out = {*_OFFICE, "work_title", "name_of_work_upper", "name_of_work_bare"}
+    for f in fields:
+        if f.type in ("items", "requirements"):
+            continue
+        out.add(f.name)
+        if f.type == "amount":
+            out |= {f"{f.name}_{form}" for form in _AMOUNT_FORMS}
+        elif f.type == "datetime":
+            stem = f.name.removesuffix("_at")
+            out |= {f"{stem}_{form}" for form in _MOMENT_FORMS}
+        elif f.name == "financial_year":
+            out |= {f"{f.name}_{form}" for form in _YEAR_FORMS}
+    return out
+
+
 # --- checking ------------------------------------------------------------------------------
 
 
@@ -193,6 +256,17 @@ def check_values(
 
     for f in template.fields:
         raw = values.get(f.name)
+        if f.type == "requirements":
+            if problem := _requirements_problem(raw, template.setup):
+                errors[f.name] = problem
+            continue
+        if f.type == "items" and template.setup:
+            titles = {w.key: w.title for w in template.setup.sub_works}
+            _, problem = parse_sub_works(raw, list(titles))
+            if problem:
+                key, colon, rest = problem.partition(":")
+                errors[f.name] = f"{titles.get(key, key)}:{rest}" if colon else problem
+            continue
         if f.type == "items":
             if raw in (None, "", []):
                 if f.required:
@@ -278,11 +352,87 @@ def check_values(
     # Items: the amount put to tender is the Schedule B total, rounded to the rupee.
     items_field = next((f for f in template.fields if f.type == "items"), None)
     if items_field and items_field.name not in errors and values.get(items_field.name):
-        items, _ = parse_items(values[items_field.name])
-        expected = rounded(total(items))
+        if template.setup:
+            works, _ = parse_sub_works(
+                values[items_field.name], [w.key for w in template.setup.sub_works]
+            )
+            expected = rounded(grand_total(works))
+        else:
+            items, _ = parse_items(values[items_field.name])
+            expected = rounded(total(items))
         if cost and cost != expected and "estimated_cost" not in errors:
             errors["estimated_cost"] = (
                 f"Must equal the Schedule B total, rounded: Rs. {indian(Decimal(expected))}"
             )
 
+    if template.setup:
+        warnings += _rule_warnings(template, values, parsed, errors)
     return errors, warnings
+
+
+def _rule_warnings(
+    template: TenderTemplate, values: dict[str, Any], parsed: dict[str, Any], errors: dict[str, str]
+) -> list[dict[str, str]]:
+    """The officer's value differs from the division's rule. Special cases exist, so it only
+    warns; the estimated cost is the exception, it must be the Schedule B total."""
+    assert template.setup is not None
+    out: list[dict[str, str]] = []
+    for name, ruled in calculate(values, template.setup).items():
+        given = values.get(name)
+        if name == "estimated_cost" or name in errors or given in (None, ""):
+            continue
+        same = parsed[name] == Decimal(ruled.value) if name in parsed else given == ruled.value
+        if not same:
+            shown = indian(Decimal(ruled.value)) if name in parsed else ruled.value
+            prefix = "Rs. " if name in parsed else ""
+            out.append({"field": name, "message": f"The rule gives {prefix}{shown}: {ruled.rule}."})
+    halves = [parsed[n] for n in ("sd_initial", "sd_from_bills") if n in parsed]
+    if (
+        len(halves) == 2
+        and "security_deposit" in parsed
+        and sum(halves) != parsed["security_deposit"]
+    ):
+        out.append(
+            {"field": "sd_from_bills",
+             "message": "The two parts of the security deposit do not add up to it."}
+        )  # fmt: skip
+    return out
+
+
+def _requirements_problem(raw: Any, setup: Setup | None) -> str | None:
+    """What is wrong with the rows of bidder documents and criteria, naming the row."""
+    if raw in (None, "", []):
+        return "Missing"
+    if not isinstance(raw, list) or len(raw) > 60:
+        return "Not a list of documents and criteria"
+    limits = {r.code: r.limits for r in setup.requirements()} if setup else {}
+    seen: set[str] = set()
+    for number, row in enumerate(raw, start=1):
+        if not isinstance(row, dict):
+            return f"Row {number}: not a row"
+        code, title = str(row.get("code") or "").strip(), str(row.get("title") or "").strip()
+        where = f"Row {number}" + (f" ({title[:60]})" if title else "")
+        if not re.fullmatch(r"[A-Z][A-Z0-9]{0,9}", code):
+            return f"{where}: give it a code such as C1 or X2"
+        if code in seen:
+            return f"{where}: the code {code} is used twice"
+        seen.add(code)
+        if not title or len(title) > 500:
+            return f"{where}: write what is asked for, in at most 500 characters"
+        check, params = row.get("check"), row.get("params") or {}
+        documents = row.get("documents") or []
+        if check is not None and check not in CHECKS:
+            return f"{where}: unknown check '{check}'"
+        if not isinstance(params, dict) or not isinstance(documents, list):
+            return f"{where}: not in the expected form"
+        if not all(isinstance(d, str) and 0 < len(d.strip()) <= 200 for d in documents):
+            return f"{where}: each document needs a name of at most 200 characters"
+        if problems := validate_params(check, params):
+            return f"{where}: {problems[0]}"
+        if check is None and not documents and not row.get("custom"):
+            return f"{where}: say which document proves it"
+        for name, (low, high) in limits.get(code, {}).items():
+            value = params.get(name)
+            if isinstance(value, int | float) and not low <= value <= high:
+                return f"{where}: {name.replace('_', ' ')} must be from {low:g} to {high:g}"
+    return None

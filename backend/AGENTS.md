@@ -10,4 +10,5 @@ Keep architecture refactors in this repository backend-only while the frontend i
 - Whether a technical result still stands is decided only in `app/modules/evaluation/validity.py`; rank and money only in `app/modules/pricing/`.
 - Lock the tender (`app/modules/tenders/locking.py`) before changing it, its checklist, bids or prices.
 - Files named in `READING_CODE` or `CHECKING_CODE` are part of the key of every saved AI reading. Moving one is free; any other edit means that files are read and paid for again.
+- The text of a DTP is in the `clauses` table, never in code; a division's numbers, offices and fields are in `domain/tender_templates/<division>/`. Every generated version keeps the clauses it printed, so approve from those, never from the table.
 - The rules above are tested: `test_architecture.py`, `test_contracts.py`, `test_code_version.py`.

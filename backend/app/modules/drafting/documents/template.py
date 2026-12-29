@@ -1,26 +1,47 @@
 """A tender template version: what the officer must give and where each value is printed.
 
-Templates live in domain/tender_templates/<id>_v<version>/template.yaml next to the blank
-files. A version never changes once used; a new format is a new folder.
+Two kinds:
+  * the old ones, domain/tender_templates/<id>_v<version>/template.yaml next to blank files made
+    from one real tender; values are stamped on them. Only drafts begun with one still use it.
+  * composed ones (`compose`): a division's DTP format joined with the kinds of work picked for
+    one draft (division.py). Their text comes from the clauses table.
 """
 
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from functools import cache
 from pathlib import Path
 from typing import Any
 
 import yaml
 
-from app.core.config import get_settings
+from app.modules.drafting.documents.division import (
+    Division,
+    DtpFormat,
+    Office,
+    Requirement,
+    WorkType,
+    division_folder,
+    load_division,
+    load_format,
+    load_work_type,
+    templates_dir,
+)
 from app.modules.drafting.documents.items import COLUMNS
+
+ENGINE_STAMP, ENGINE_WORD = "stamp", "word"
+# Fields a rule fills in (rules.py); the officer may put another value in their place.
+CALCULATED = (
+    "estimated_cost", "emd", "security_deposit", "sd_initial", "sd_from_bills", "tender_fee",
+    "time_limit", "defect_liability", "defect_liability_after",
+)  # fmt: skip
 
 
 @dataclass(frozen=True)
 class FieldDef:
     name: str
     label: str
-    type: str  # text | amount | datetime
+    type: str  # text | amount | datetime | items | requirements
     required: bool = True
     default: str | None = None
     pattern: str | None = None
@@ -57,6 +78,56 @@ class StepDef:
 
 
 @dataclass(frozen=True)
+class Setup:
+    """What the officer picked at the start of a draft."""
+
+    division: Division
+    format: DtpFormat
+    office: Office
+    work_types: list[WorkType]  # in the order picked
+
+    @property
+    def sub_works(self) -> list[WorkType]:
+        """Those with their own items, each a part of Schedule B."""
+        return [w for w in self.work_types if w.sub_work]
+
+    @property
+    def labels(self) -> set[str]:
+        """The clause labels these kinds of work have."""
+        extra = {"manpower"} if any(w.manpower for w in self.work_types) else set()
+        return {w.key for w in self.work_types} | extra
+
+    def requirements(self) -> list[Requirement]:
+        """The format's papers and those of every kind of work, each code once, with the
+        stricter limit."""
+        out: dict[str, Requirement] = {}
+        for item in [
+            *self.format.requirements,
+            *(r for w in self.work_types for r in w.requirements),
+        ]:
+            known = out.get(item.code)
+            out[item.code] = item if known is None else _stricter(known, item)
+        # C1, C2 .. before X1, X2 ..: the bidder must submit them in the order they are listed
+        return sorted(out.values(), key=lambda r: (r.code[0], int(r.code[1:] or 0), r.code))
+
+
+# A higher number asks more of a bidder, except for these.
+_LOWER_IS_STRICTER = ("M", "similar_work_lookback_years")
+
+
+def _stricter(a: Requirement, b: Requirement) -> Requirement:
+    params = {**b.params, **a.params}
+    for name in a.params.keys() & b.params.keys():
+        pair = (a.params[name], b.params[name])
+        if all(isinstance(x, int | float) and not isinstance(x, bool) for x in pair):
+            params[name] = min(pair) if name in _LOWER_IS_STRICTER else max(pair)
+        elif all(isinstance(x, str) for x in pair) and pair[0] != pair[1]:
+            params[name] = " or ".join(pair)  # e.g. what counts as similar work
+    documents = list(dict.fromkeys([*a.documents, *b.documents]))
+    return a.model_copy(update={"params": params, "documents": documents})
+
+
+@dataclass(frozen=True)
 class TenderTemplate:
     id: str
     version: int
@@ -71,10 +142,17 @@ class TenderTemplate:
     steps: list[StepDef] = field(default_factory=list)
     # characters the BOQ has for "Est. No. .. : name of work" (checked before generating)
     title_room: int | None = None
+    setup: Setup | None = None  # only for a composed template
 
     @property
     def key(self) -> str:
+        if self.setup:
+            return f"{self.setup.division.id}/{self.setup.format.key}"
         return f"{self.id}_v{self.version}"
+
+    @property
+    def engine(self) -> str:
+        return ENGINE_WORD if self.setup else ENGINE_STAMP
 
     def field(self, name: str) -> FieldDef:
         return next(f for f in self.fields if f.name == name)
@@ -98,10 +176,6 @@ class TenderTemplate:
         return (self.folder / self.documents[doc].file).read_bytes()
 
 
-def templates_dir() -> Path:
-    return Path(get_settings().domain_dir) / "tender_templates"
-
-
 @cache
 def load_tender_template(key: str) -> TenderTemplate | None:
     """key = "<id>_v<version>", e.g. "south_mumbai_b1_v1"."""
@@ -112,9 +186,7 @@ def load_tender_template(key: str) -> TenderTemplate | None:
     if not path.is_file():
         return None
     raw = yaml.safe_load(path.read_text(encoding="utf-8"))
-    fields = [
-        FieldDef(**f, columns=COLUMNS if f["type"] == "items" else None) for f in raw["fields"]
-    ]
+    fields = field_defs(raw["fields"])
     steps = _steps(raw, [f.name for f in fields], key)
     return TenderTemplate(
         id=raw["id"],
@@ -142,6 +214,69 @@ def load_tender_template(key: str) -> TenderTemplate | None:
         blocks=raw.get("blocks", {}),
         warnings=raw.get("warnings", []),
         title_room=raw.get("title_room"),
+    )
+
+
+def field_defs(raw: list[dict[str, Any]]) -> list[FieldDef]:
+    return [FieldDef(**f, columns=COLUMNS if f["type"] == "items" else None) for f in raw]
+
+
+def compose(division: str, fmt: str, office: str, work_types: list[str]) -> TenderTemplate | None:
+    """The form and the documents for one draft's setup. None if any part of it is unknown, or
+    the office uses another format."""
+    found_division, found_format = load_division(division), load_format(division, fmt)
+    if found_division is None or found_format is None:
+        return None
+    found_office = found_division.office(office)
+    works = [w for w in (load_work_type(division, k) for k in work_types) if w is not None]
+    if (
+        found_office is None
+        or found_office.format != found_format.key
+        or not any(w.sub_work for w in works)
+        or len(works) != len(work_types)
+        or len(set(work_types)) != len(work_types)
+    ):
+        return None
+    works = [w.in_format(fmt) for w in works]
+    setup = Setup(found_division, found_format, found_office, works)
+    key = f"{division}/{fmt}"
+    fields = field_defs([*found_format.fields, *(f for w in works for f in w.fields)])
+    if found_format.eligibility:
+        licences = " & ".join(dict.fromkeys(w.eligibility for w in works if w.eligibility))
+        usual = found_format.eligibility.format(licences=licences)
+        fields = [
+            replace(f, default=usual) if f.name == "class_of_contractor" else f for f in fields
+        ]
+    names = [f.name for f in fields]
+    if len(names) != len(set(names)):
+        raise ValueError(f"{key} with {work_types}: a field is defined twice")
+    if missing := {*CALCULATED, "items", "requirements"} - set(names):
+        raise ValueError(f"{key}: format_{fmt}.yaml has no field {sorted(missing)}")
+    # The questions of each kind of work come after the format's own "work" step.
+    steps = list(found_format.steps)
+    at = next((i + 1 for i, s in enumerate(steps) if s["key"] == "work"), len(steps))
+    steps[at:at] = [s for w in works for s in w.steps]
+    boq = found_format.boq
+    return TenderTemplate(
+        id=division,
+        version=1,
+        title=f"{found_division.title} - {found_format.title}",
+        division=found_division.title,
+        work_category="pwd_electrical",
+        folder=division_folder(division),
+        fields=fields,
+        steps=_steps({"steps": steps}, names, key),
+        documents={
+            "dtp": DocumentDef("dtp", "Draft Tender Paper (DTP)", "", "pdf"),
+            "dtp_docx": DocumentDef("dtp_docx", "Draft Tender Paper (Word)", "", "docx"),
+            "notice": DocumentDef("notice", "E-tender notice", "", "pdf"),
+            "notice_docx": DocumentDef("notice_docx", "E-tender notice (Word)", "", "docx"),
+            "boq": DocumentDef("boq", boq.title, boq.file, "xls", cells=boq.cells),
+        },
+        blocks={},
+        warnings=[],
+        title_room=boq.title_room,
+        setup=setup,
     )
 
 

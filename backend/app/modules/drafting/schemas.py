@@ -4,7 +4,7 @@ import uuid
 from datetime import datetime
 from typing import Any
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 from app.models import DraftStatus
 
@@ -39,10 +39,61 @@ class TemplateRead(BaseModel):
     steps: list[TemplateStep]  # the form, a few fields per screen; covers every field once
 
 
+class FormatOption(BaseModel):
+    key: str
+    title: str
+
+
+class OfficeOption(BaseModel):
+    key: str
+    name: str
+    format: str
+
+
+class WorkTypeOption(BaseModel):
+    key: str
+    title: str
+    manpower: bool
+    sub_work: bool  # False: only says how the others are done; at least one other is needed
+
+
+class SetupOption(BaseModel):
+    """What can be picked for one division at the start of a draft."""
+
+    division: str
+    title: str
+    yours: bool  # the officer's own division
+    formats: list[FormatOption]
+    offices: list[OfficeOption]
+    work_types: list[WorkTypeOption]
+
+
 class DraftCreate(BaseModel):
-    template_key: str
+    """Either a setup (division, office, kinds of work) or the key of an old format."""
+
+    template_key: str | None = None
+    division: str | None = Field(default=None, max_length=60)
+    dtp_format: str | None = Field(default=None, max_length=20)  # default: the office's own
+    office: str | None = Field(default=None, max_length=60)
+    work_types: list[str] = Field(default_factory=list, max_length=12)
     text: str | None = Field(default=None, max_length=20000)
     department_id: uuid.UUID | None = None  # admins only; officers use their own
+
+    @model_validator(mode="after")
+    def _one_kind(self) -> "DraftCreate":
+        setup = (self.division, self.office, self.work_types)
+        if self.template_key:
+            if any(setup):
+                raise ValueError("give either template_key or division, office and work_types")
+        elif not all(setup):
+            raise ValueError("give division, office and at least one of work_types")
+        return self
+
+
+class SetupUpdate(BaseModel):
+    revision: int
+    office: str | None = Field(default=None, max_length=60)
+    work_types: list[str] | None = Field(default=None, min_length=1, max_length=12)
 
 
 class ReadText(BaseModel):
@@ -50,8 +101,9 @@ class ReadText(BaseModel):
 
 
 class FieldsUpdate(BaseModel):
-    # text for most fields; a list of rows for an "items" field (see tender_docs/items.py)
-    values: dict[str, str | list[dict[str, Any]] | None]
+    # text for most fields; a list of rows for "requirements" and an old draft's "items"; with a
+    # setup, "items" is {kind of work: rows} (see documents/items.py)
+    values: dict[str, str | list[dict[str, Any]] | dict[str, list[dict[str, Any]]] | None]
     revision: int  # the draft revision you edited; a newer one means someone else changed it
 
 
@@ -75,6 +127,34 @@ class DraftTender(BaseModel):
     reference_no: str
 
 
+class SetupRead(BaseModel):
+    division: str
+    division_title: str
+    dtp_format: str
+    office: str
+    office_name: str
+    work_types: list[WorkTypeOption]  # in the order picked
+
+
+class CalculatedRead(BaseModel):
+    value: str | None
+    rule: str  # in words, for the officer
+    overridden: bool  # the value is the officer's, not the rule's
+
+
+class SubWorkRead(BaseModel):
+    work_type: str
+    title: str
+    items_count: int
+    subtotal: str | None  # None while a row is not complete
+
+
+class ClausePreview(BaseModel):
+    section: str
+    title: str
+    labels: list[str]
+
+
 class DraftRead(BaseModel):
     id: uuid.UUID
     template_key: str
@@ -94,6 +174,15 @@ class DraftRead(BaseModel):
     updated_at: datetime
     tender: DraftTender | None = None  # in the Tenders section (made on the first Generate)
     tender_problem: str | None = None  # why it is not in Tenders yet
+    # Only for a draft with a setup:
+    setup: SetupRead | None = None
+    form_fields: list[TemplateField] = Field(default_factory=list)
+    steps: list[TemplateStep] = Field(default_factory=list)
+    calculated: dict[str, CalculatedRead] = Field(default_factory=dict)
+    sub_works: list[SubWorkRead] = Field(default_factory=list)
+    requirements: list[dict[str, Any]] = Field(default_factory=list)
+    clauses_preview: list[ClausePreview] = Field(default_factory=list)  # not in the list of drafts
+    dropped_fields: list[str] = Field(default_factory=list)  # after a change of setup
 
 
 class VersionRead(BaseModel):
@@ -104,10 +193,16 @@ class VersionRead(BaseModel):
     values: dict[str, Any]
     # per document: [{field, label, page | cell, text}]
     inserted: dict[str, list[dict[str, Any]]]
-    checks: list[dict[str, Any]]
+    checks: list[dict[str, Any]]  # {document, check, ok, detail, level, page, line}
     previews: list[str]  # documents with a watermarked preview (dtp, notice)
     approved_at: datetime | None
     downloads: list[str]  # documents with a final file (after approval)
+    files: dict[str, list[str]] = Field(default_factory=dict)  # their kinds: {"dtp": ["docx", ..]}
+
+
+class UploadChecks(BaseModel):
+    ok: bool
+    checks: list[dict[str, Any]]
 
 
 class HistoryItem(BaseModel):

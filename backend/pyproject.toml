@@ -33,6 +33,7 @@ dependencies = [
     "reportlab>=4.4",  # the technical evaluation report (PDF)
     "uharfbuzz>=0.45",  # joins Marathi letters in those PDFs
     "openpyxl>=3.1",  # the price comparative statement (Excel); also tools/generate_samples.py
+    "python-docx>=1.1",  # the DTP and notice as Word files (drafting/documents/docx_build.py)
 ]
 
 [project.optional-dependencies]
@@ -70,7 +71,7 @@ strict = true
 plugins = ["pydantic.mypy"]
 
 [[tool.mypy.overrides]]
-module = ["boto3", "boto3.*", "botocore", "botocore.*", "celery", "celery.*", "pypdfium2", "pypdfium2.*", "olefile", "xlrd", "reportlab", "reportlab.*", "openpyxl", "openpyxl.*", "rapidocr", "rapidocr.*"]
+module = ["boto3", "boto3.*", "botocore", "botocore.*", "celery", "celery.*", "pypdfium2", "pypdfium2.*", "olefile", "xlrd", "reportlab", "reportlab.*", "openpyxl", "openpyxl.*", "docx", "docx.*", "rapidocr", "rapidocr.*"]
 ignore_missing_imports = true
 
 [[tool.mypy.overrides]]

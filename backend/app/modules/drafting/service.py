@@ -5,6 +5,7 @@ import logging
 import uuid
 from collections.abc import Iterator
 from dataclasses import dataclass
+from typing import Any
 
 from fastapi import UploadFile
 from sqlalchemy import select
@@ -14,11 +15,30 @@ from app.core.config import get_settings
 from app.core.problems import BadGateway, Conflict, Invalid, NotFound, TooLarge, UnsupportedFile
 from app.infrastructure.ai.llm import LLMClient, LLMError
 from app.infrastructure.storage.s3 import Storage
-from app.models import AuditLog, DraftStatus, TenderDraft, TenderDraftVersion, User, UserRole
-from app.modules.drafting.documents.generate import PREVIEW_WATERMARK, generate
+from app.models import (
+    AuditLog,
+    Department,
+    DraftStatus,
+    TenderDraft,
+    TenderDraftVersion,
+    User,
+    UserRole,
+)
+from app.modules.drafting.documents.assemble import clauses_for
+from app.modules.drafting.documents.division import (
+    WorkType,
+    list_divisions,
+    list_formats,
+    list_work_types,
+    load_division,
+)
+from app.modules.drafting.documents.generate import PREVIEW_WATERMARK, check_docx, produce
+from app.modules.drafting.documents.items import figure, parse_items, total
 from app.modules.drafting.documents.pdf_fill import FillError
+from app.modules.drafting.documents.rules import calculate
 from app.modules.drafting.documents.template import (
     TenderTemplate,
+    compose,
     list_tender_templates,
     load_tender_template,
 )
@@ -28,27 +48,40 @@ from app.modules.drafting.drafts import (
     AfterCommit,
     apply_intake,
     approve_version,
+    change_setup,
     make_version,
     new_fields,
     plain_values,
     questions,
+    saved_clauses,
     set_fields,
+    template_of,
 )
 from app.modules.drafting.intake import read_tender_details
 from app.modules.drafting.schemas import (
     Approve,
+    CalculatedRead,
+    ClausePreview,
     DraftCreate,
     DraftRead,
     DraftTender,
     FieldsUpdate,
+    FormatOption,
     HistoryItem,
+    OfficeOption,
     ReadText,
+    SetupOption,
+    SetupRead,
+    SetupUpdate,
+    SubWorkRead,
     TemplateField,
     TemplateRead,
     TemplateStep,
     TranscriptRead,
+    UploadChecks,
     VersionRead,
     VersionSummary,
+    WorkTypeOption,
 )
 from app.modules.drafting.tender_link import tender_of, tender_problem
 from app.modules.jobs.service import JobQueue
@@ -73,10 +106,17 @@ class StoredFile:
     chunks: Iterator[bytes]
 
 
-def _template(key: str) -> TenderTemplate:
-    template = load_tender_template(key)
+def _template(draft: TenderDraft) -> TenderTemplate:
+    template = template_of(draft)
     if template is None:
         raise NotFound("Template not found")
+    return template
+
+
+def _composed(division: str, fmt: str, office: str, work_types: list[str]) -> TenderTemplate:
+    template = compose(division, fmt, office, work_types)
+    if template is None:
+        raise Invalid("Unknown division, office or kind of work, or one picked twice")
     return template
 
 
@@ -107,9 +147,68 @@ async def _version(session: AsyncSession, draft: TenderDraft, number: int) -> Te
     return version
 
 
-async def _view(session: AsyncSession, draft: TenderDraft) -> DraftRead:
-    template = _template(draft.template_key)
+def _fields_and_steps(t: TenderTemplate) -> tuple[list[TemplateField], list[TemplateStep]]:
+    return (
+        [TemplateField(**f.__dict__) for f in t.fields],
+        [TemplateStep(**s.__dict__) for s in t.steps],
+    )
+
+
+def _setup_view(draft: TenderDraft, template: TenderTemplate) -> dict[str, Any]:
+    """The parts of DraftRead that only a draft with a setup has."""
+    setup, values = template.setup, plain_values(draft)
+    if setup is None:
+        return {}
+    fields, steps = _fields_and_steps(template)
+    entries, items = draft.fields or {}, values.get("items") or {}
+    sub_works = []
+    for work in setup.sub_works:
+        rows = items.get(work.key) or []
+        parsed, problem = parse_items(rows)
+        sub_works.append(
+            SubWorkRead(
+                work_type=work.key, title=work.title, items_count=len(rows),
+                subtotal=None if problem else figure(total(parsed)),
+            )
+        )  # fmt: skip
+    return {
+        "setup": SetupRead(
+            division=setup.division.id,
+            division_title=setup.division.title,
+            dtp_format=setup.format.key,
+            office=setup.office.key,
+            office_name=setup.office.name,
+            work_types=[_work_option(w) for w in setup.work_types],
+        ),
+        "form_fields": fields,
+        "steps": steps,
+        "calculated": {
+            name: CalculatedRead(
+                value=values.get(name), rule=ruled.rule,
+                overridden=(entries.get(name) or {}).get("source") != "rule",
+            )
+            for name, ruled in calculate(values, setup).items()
+        },
+        "sub_works": sub_works,
+        "requirements": values.get("requirements") or [],
+    }  # fmt: skip
+
+
+def _work_option(work: WorkType) -> WorkTypeOption:
+    return WorkTypeOption(
+        key=work.key, title=work.title, manpower=work.manpower, sub_work=work.sub_work
+    )
+
+
+async def _view(session: AsyncSession, draft: TenderDraft, *, clauses: bool = True) -> DraftRead:
+    template = _template(draft)
     errors, warnings = check_values(template, plain_values(draft))
+    extra = _setup_view(draft, template)
+    if template.setup and clauses:
+        extra["clauses_preview"] = [
+            ClausePreview(section=c.section, title=c.title, labels=list(c.labels))
+            for c in await clauses_for(session, template.setup)
+        ]
     versions = await _versions(session, draft)
     approved = next((v.number for v in versions if v.id == draft.approved_version_id), None)
     tender = await tender_of(session, draft)
@@ -142,6 +241,7 @@ async def _view(session: AsyncSession, draft: TenderDraft) -> DraftRead:
         updated_at=draft.updated_at,
         tender=DraftTender(id=tender.id, reference_no=tender.reference_no) if tender else None,
         tender_problem=await tender_problem(session, draft, versions[-1] if versions else None),
+        **extra,
     )
 
 
@@ -151,10 +251,10 @@ async def _ai_read(
     if llm is None:
         raise Conflict("AI is switched off; fill in the form")
     try:
-        intake = await read_tender_details(llm, _template(draft.template_key), text)
+        intake = await read_tender_details(llm, _template(draft), text)
     except LLMError as exc:
         raise BadGateway(f"AI could not read it: {exc}") from exc
-    apply_intake(session, draft, intake, text, user)
+    apply_intake(session, draft, intake, text, user, _template(draft))
 
 
 async def _after_commit(storage: Storage, queue: JobQueue, after: AfterCommit) -> None:
@@ -176,10 +276,26 @@ async def templates(_user: User) -> list[TemplateRead]:
             division=t.division,
             version=t.version,
             documents={k: d.title for k, d in t.documents.items()},
-            fields=[TemplateField(**f.__dict__) for f in t.fields],
-            steps=[TemplateStep(**s.__dict__) for s in t.steps],
+            fields=_fields_and_steps(t)[0],
+            steps=_fields_and_steps(t)[1],
         )
         for t in list_tender_templates()
+    ]
+
+
+async def setup_options(session: AsyncSession, user: User) -> list[SetupOption]:
+    department = await session.get(Department, user.department_id) if user.department_id else None
+    name = department.name.lower() if department else ""
+    return [
+        SetupOption(
+            division=d.id,
+            title=d.title,
+            yours=any(word.lower() in name for word in d.department_words),
+            formats=[FormatOption(key=f.key, title=f.title) for f in list_formats(d.id)],
+            offices=[OfficeOption(key=o.key, name=o.name, format=o.format) for o in d.offices],
+            work_types=[_work_option(w) for w in list_work_types(d.id)],
+        )
+        for d in list_divisions()
     ]
 
 
@@ -217,7 +333,21 @@ async def transcribe(
 async def create_draft(
     body: DraftCreate, session: AsyncSession, user: User, llm: LLMClient | None
 ) -> DraftRead:
-    template = _template(body.template_key)
+    if body.template_key:
+        old = load_tender_template(body.template_key)
+        if old is None:
+            raise NotFound("Template not found")
+        template = old
+    else:
+        division = load_division(body.division or "")
+        office = division.office(body.office or "") if division else None
+        template = _composed(
+            body.division or "",
+            body.dtp_format or (office.format if office else ""),
+            body.office or "",
+            body.work_types,
+        )
+    setup = template.setup
     department_id = user.department_id
     if user.role is UserRole.ADMIN and body.department_id:
         department_id = body.department_id
@@ -228,6 +358,10 @@ async def create_draft(
         department_id=department_id,
         created_by_id=user.id,
         template_key=template.key,
+        division=setup.division.id if setup else None,
+        dtp_format=setup.format.key if setup else None,
+        office=setup.office.key if setup else None,
+        work_types=[w.key for w in setup.work_types] if setup else [],
         fields=new_fields(template),
         ai_notes={},
         revision=1,
@@ -240,7 +374,11 @@ async def create_draft(
         entity_type="tender_draft",
         entity_id=draft.id,
         actor=user,
-        after={"template": template.key, "defaults": new_fields(template)},
+        after={
+            "template": template.key,
+            "defaults": new_fields(template),
+            **({"office": draft.office, "work_types": draft.work_types} if setup else {}),
+        },
     )
     if body.text and body.text.strip():
         await _ai_read(session, llm, draft, body.text.strip(), user)
@@ -253,7 +391,7 @@ async def list_drafts(session: AsyncSession, user: User) -> list[DraftRead]:
     query = select(TenderDraft).order_by(TenderDraft.updated_at.desc())
     if user.role is not UserRole.ADMIN:
         query = query.where(TenderDraft.department_id == user.department_id)
-    return [await _view(session, d) for d in await session.scalars(query)]
+    return [await _view(session, d, clauses=False) for d in await session.scalars(query)]
 
 
 async def get_draft(draft_id: uuid.UUID, session: AsyncSession, user: User) -> DraftRead:
@@ -277,21 +415,57 @@ async def update_fields(
     draft = await _draft(session, user, draft_id)
     if body.revision != draft.revision:
         raise Conflict("The draft changed since you loaded it; reload and retry")
-    template = _template(draft.template_key)
-    unknown = set(body.values) - {f.name for f in template.fields}
+    template = _template(draft)
+    types = {f.name: f.type for f in template.fields}
+    unknown = set(body.values) - set(types)
     if unknown:
         raise Invalid(f"Unknown fields: {unknown}")
-    set_fields(session, draft, body.values, user)
+    kinds = {w.key for w in template.setup.sub_works} if template.setup else set()
+    for name, value in body.values.items():
+        by_work = types[name] == "items" and template.setup is not None
+        wanted = dict if by_work else list if types[name] in ("items", "requirements") else str
+        if value is not None and not isinstance(value, wanted):
+            raise Invalid(f"{name}: not in the expected form")
+        if isinstance(value, dict) and (other := set(value) - kinds):
+            raise Invalid(f"items: not a kind of work of this tender: {', '.join(sorted(other))}")
+    set_fields(session, draft, body.values, user, template)
     await session.commit()
     await session.refresh(draft)
     return await _view(session, draft)
+
+
+async def update_setup(
+    draft_id: uuid.UUID, body: SetupUpdate, session: AsyncSession, user: User
+) -> DraftRead:
+    """Another office or other kinds of work, until the first documents are made."""
+    draft = await _draft(session, user, draft_id)
+    if body.revision != draft.revision:
+        raise Conflict("The draft changed since you loaded it; reload and retry")
+    old = _template(draft)
+    if old.setup is None:
+        raise Conflict("This draft uses an old format, which has no setup to change")
+    if await _versions(session, draft):
+        raise Conflict("Documents were already made with this setup; start a new draft instead")
+    division = old.setup.division
+    office = division.office(body.office or old.setup.office.key)
+    new = _composed(
+        division.id,
+        office.format if office else "",
+        office.key if office else "",
+        body.work_types or [w.key for w in old.setup.work_types],
+    )
+    dropped = change_setup(session, draft, old, new, user)
+    await session.commit()
+    await session.refresh(draft)
+    view = await _view(session, draft)
+    return view.model_copy(update={"dropped_fields": dropped})
 
 
 async def generate_documents(
     draft_id: uuid.UUID, session: AsyncSession, user: User, storage: Storage, queue: JobQueue
 ) -> VersionRead:
     draft = await _draft(session, user, draft_id)
-    template = _template(draft.template_key)
+    template = _template(draft)
     errors, _ = check_values(template, plain_values(draft))
     conflicts = (draft.ai_notes or {}).get("conflicts")
     if errors or conflicts:
@@ -326,8 +500,19 @@ def _version_view(
         checks=version.checks,
         previews=[d for d in version.preview_files if template.documents[d].format == "pdf"],
         approved_at=version.approved_at,
-        downloads=sorted((version.final_files or {}).keys()),
+        downloads=sorted(d for d in version.final_files or {} if not d.endswith(_WORD)),
+        files=_kinds(template, version),
     )
+
+
+_WORD = "_docx"  # "dtp_docx" is the Word file of "dtp"
+
+
+def _kinds(template: TenderTemplate, version: TenderDraftVersion) -> dict[str, list[str]]:
+    out: dict[str, list[str]] = {}
+    for doc in sorted(version.final_files or {}):
+        out.setdefault(doc.removesuffix(_WORD), []).append(template.documents[doc].format)
+    return out
 
 
 async def get_version(
@@ -335,7 +520,7 @@ async def get_version(
 ) -> VersionRead:
     draft = await _draft(session, user, draft_id)
     version = await _version(session, draft, number)
-    return _version_view(_template(draft.template_key), draft, version)
+    return _version_view(_template(draft), draft, version)
 
 
 async def preview(
@@ -343,7 +528,7 @@ async def preview(
 ) -> StoredFile:
     """The watermarked preview PDF. The BOQ is shown cell by cell in the version instead."""
     draft = await _draft(session, user, draft_id)
-    template = _template(draft.template_key)
+    template = _template(draft)
     version = await _version(session, draft, number)
     if doc not in version.preview_files or template.documents[doc].format != "pdf":
         raise NotFound("No preview for this document")
@@ -353,7 +538,9 @@ async def preview(
         return StoredFile(name, "pdf", storage.iter_chunks(key))
     # Only the newest preview is kept: an older one is made again from its saved values.
     try:
-        made = await asyncio.to_thread(generate, template, version.values, PREVIEW_WATERMARK)
+        made = await asyncio.to_thread(
+            produce, template, version.values, PREVIEW_WATERMARK, saved_clauses(version)
+        )
     except (FillError, XlsFillError) as exc:
         raise Conflict(str(exc)) from exc
     return StoredFile(name, "pdf", iter([made.files[doc]]))
@@ -371,7 +558,7 @@ async def approve(
     if not body.confirm:
         raise Invalid("Confirm the review first")
     draft = await _draft(session, user, draft_id)
-    template = _template(draft.template_key)
+    template = _template(draft)
     version = await _version(session, draft, number)
     if version.draft_revision != draft.revision:
         raise Conflict(
@@ -391,13 +578,16 @@ async def approve(
 
 
 async def download(
-    draft_id: uuid.UUID, number: int, doc: str, session: AsyncSession, user: User, storage: Storage
-) -> StoredFile:
+    draft_id: uuid.UUID, number: int, doc: str, session: AsyncSession, user: User,
+    storage: Storage, kind: str | None = None,
+) -> StoredFile:  # fmt: skip
     draft = await _draft(session, user, draft_id)
-    template = _template(draft.template_key)
+    template = _template(draft)
     version = await _version(session, draft, number)
     if version.final_files is None:
         raise Conflict("Approve this version before downloading")
+    if kind == "docx" and not doc.endswith(_WORD):
+        doc += _WORD
     if doc not in version.final_files:
         raise NotFound("No such document")
     fmt = template.documents[doc].format
@@ -408,7 +598,33 @@ async def download(
     )  # fmt: skip
     await session.commit()
     chunks = storage.iter_chunks(version.final_files[doc])
-    return StoredFile(f"Notice{notice}_{doc}.{fmt}", fmt, chunks)
+    return StoredFile(f"Notice{notice}_{doc.removesuffix(_WORD)}.{fmt}", fmt, chunks)
+
+
+async def check_upload(
+    draft_id: uuid.UUID, doc: str, file: UploadFile, session: AsyncSession, user: User
+) -> UploadChecks:
+    """Check a DTP or notice the officer edited in Word against the newest version. The file is
+    only read: it is not stored and does not replace the approved documents."""
+    draft = await _draft(session, user, draft_id)
+    template = _template(draft)
+    versions = await _versions(session, draft)
+    clauses = saved_clauses(versions[-1]) if versions else None
+    if template.setup is None or not clauses:
+        raise Conflict("Make the documents first; then an edited Word file can be checked")
+    limit = get_settings().max_upload_mb * 1024 * 1024
+    data = await file.read(limit + 1)
+    if len(data) > limit:
+        raise TooLarge(f"The file is larger than {get_settings().max_upload_mb} MB")
+    found = await asyncio.to_thread(check_docx, template, versions[-1].values, clauses, doc, data)
+    record_audit(
+        session, action="tender_draft.upload_checked", entity_type="tender_draft",
+        entity_id=draft.id, actor=user,
+        after={"document": doc, "version": versions[-1].number, "bytes": len(data),
+               "failed": sorted({c["check"] for c in found if not c["ok"]})},
+    )  # fmt: skip
+    await session.commit()
+    return UploadChecks(ok=all(c["ok"] for c in found), checks=found)
 
 
 async def history(draft_id: uuid.UUID, session: AsyncSession, user: User) -> list[HistoryItem]:

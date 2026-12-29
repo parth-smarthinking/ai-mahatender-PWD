@@ -20,6 +20,7 @@ from app.core.middleware import request_context_middleware
 from app.infrastructure.queue.celery_queue import publish
 from app.modules.bids import router as bids
 from app.modules.checklists import router as criteria
+from app.modules.clauses import router as clauses
 from app.modules.dashboard import router as dashboard
 from app.modules.documents import router as documents
 from app.modules.documents import tender_router as tender_documents
@@ -95,6 +96,7 @@ def create_app() -> FastAPI:
     api_v1.include_router(price.router)
     api_v1.include_router(bidder.router)
     api_v1.include_router(tender_drafts.router)
+    api_v1.include_router(clauses.router)
     api_v1.include_router(dashboard.router)
     app.include_router(api_v1)
 

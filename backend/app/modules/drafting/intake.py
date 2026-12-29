@@ -97,8 +97,14 @@ def intake_schema(template: TenderTemplate) -> dict[str, Any]:
 
 
 def _readable(template: TenderTemplate) -> list[Any]:
-    """Fields the AI may read from text: single values only, not an items table."""
-    return [f for f in template.fields if f.type != "items"]
+    """Fields the AI may read from text: single values only, not a table. With a setup the
+    estimated cost is the total of Schedule B, so it is not read either."""
+    return [
+        f
+        for f in template.fields
+        if f.type not in ("items", "requirements")
+        and not (template.setup and f.name == "estimated_cost")
+    ]
 
 
 def _field_list(template: TenderTemplate) -> str:

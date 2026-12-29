@@ -1,5 +1,8 @@
 """Make the DTP, notice and BOQ for one set of confirmed values, then prove they agree.
 
+`produce` is the way in: `generate_word` for a draft with a setup (clauses -> Word -> PDF),
+`generate` for the older drafts whose values are stamped on one old tender's PDF.
+
 Generating is pure code: no AI touches the documents. Afterwards each file is read back with
 a different reader than the one that wrote it, and every check is reported:
 
@@ -13,11 +16,21 @@ from dataclasses import dataclass, field
 from decimal import Decimal
 from typing import Any
 
-from app.modules.drafting.documents.items import parse_items
+from app.infrastructure.office.convert import only_text
+from app.modules.drafting.documents import checks, docx_build
+from app.modules.drafting.documents.assemble import Printed, values_used
+from app.modules.drafting.documents.items import (
+    grand_total,
+    parse_items,
+    parse_sub_works,
+    rounded,
+)
+from app.modules.drafting.documents.markup import PAGE_OF, PAGES, BlankError, blanks
+from app.modules.drafting.documents.pdf_export import Layout, measure, to_pdf
 from app.modules.drafting.documents.pdf_fill import FillError, fill_pdf, pdf_text
 from app.modules.drafting.documents.schedule import Drawn, draw_estimate_pages, pick_pages, splice
 from app.modules.drafting.documents.template import DocumentDef, TenderTemplate
-from app.modules.drafting.documents.values import parse_amount, printable
+from app.modules.drafting.documents.values import parse_amount, printable, setup_tokens
 from app.modules.drafting.documents.xls_fill import fill_xls, has_macros, read_cells
 
 PREVIEW_WATERMARK = "DRAFT - NOT APPROVED"
@@ -45,7 +58,11 @@ STANDARD_CLOSING = [
     "ABOVE / BELOW / AT PAR of the estimated rates in schedule of rates on the work to be "
     "carried out as above. (Duly signed by the Contractor)",
 ]
-CONTENT_TYPES = {"pdf": "application/pdf", "xls": "application/vnd.ms-excel"}
+CONTENT_TYPES = {
+    "pdf": "application/pdf",
+    "xls": "application/vnd.ms-excel",
+    "docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+}
 
 
 @dataclass
@@ -54,6 +71,7 @@ class Generated:
     # per document: [{field, page | cell, text}] — what was written where (for the preview)
     inserted: dict[str, list[dict[str, Any]]] = field(default_factory=dict)
     checks: list[dict[str, Any]] = field(default_factory=list)
+    printed: list[dict[str, Any]] | None = None  # every clause as printed (generate_word)
 
     @property
     def ok(self) -> bool:
@@ -62,6 +80,117 @@ class Generated:
 
 def _flat(text: str) -> str:
     return re.sub(r"\s+", " ", text).strip()
+
+
+def produce(
+    template: TenderTemplate, values: dict[str, Any], watermark: str | None = None,
+    clauses: list[Printed] | None = None,
+) -> Generated:  # fmt: skip
+    """All the documents of a draft, by the engine of its template."""
+    if template.setup:
+        return generate_word(template, values, clauses or [], watermark)
+    return generate(template, values, watermark)
+
+
+def generate_word(
+    template: TenderTemplate, values: dict[str, Any], clauses: list[Printed],
+    watermark: str | None = None,
+) -> Generated:  # fmt: skip
+    """The DTP and the notice from their clauses, as Word and PDF, and the BOQ.
+
+    The DTP is laid out twice: the first copy only tells on which page each section starts and
+    how many pages there are, which the second one prints in its index and certificate."""
+    setup = template.setup
+    assert setup is not None
+    notice = [c for c in clauses if c.section == "notice"]
+    if not notice:
+        raise FillError(None, f"{template.title} has no clauses yet: they must be imported first")
+    works, problem = parse_sub_works(values.get("items"), [w.key for w in setup.sub_works])
+    if problem:
+        raise FillError("items", problem)
+    tokens = setup_tokens(setup, values)
+    style = template.folder / setup.format.style
+
+    def build(text: list[Printed], layout: Layout, *, measured: bool = False) -> _Built:
+        pages = {PAGES: f"{layout.pages:02d}"}
+        pages |= {f"{PAGE_OF}{s.key}": str(layout.starts.get(s.key, 0) or "-")
+                  for s in setup.format.sections}  # fmt: skip
+        content = docx_build.Content(
+            setup, works, values.get("requirements") or [], {**tokens, **pages}, layout
+        )
+        try:
+            docx = docx_build.build(text, style, content, watermark, marked=measured)
+        except BlankError as exc:
+            raise FillError(_field_of(exc.name, template), str(exc)) from exc
+        return _Built(docx, to_pdf(docx), content)
+
+    # Three digits everywhere, so that the real numbers can't need more room than these.
+    guess = Layout(100, {s.key: 100 for s in setup.format.sections if _used(s.key, clauses)})
+    layout = measure(build(clauses, guess, measured=True).pdf)
+    dtp, short = build(clauses, layout), build(notice, layout)
+
+    out = Generated(printed=[c.saved(dtp.content.tokens) for c in clauses])
+    out.files = {"dtp": dtp.pdf, "dtp_docx": dtp.docx, "notice": short.pdf,
+                 "notice_docx": short.docx}  # fmt: skip
+    documents = []
+    for name, made, text in (("dtp", dtp, clauses), ("notice", short, notice)):
+        read = checks.Read.of(name, pdf_text(made.pdf), setup, made.docx)
+        documents.append((read, text))
+        shown = made.content.tokens
+        out.inserted[name] = [
+            {"field": _field_of(n, template) or n, "page": read.page_of(shown[n]), "text": shown[n]}
+            for n in values_used(text)
+            if shown[n].strip()
+        ]
+        out.checks += checks.text_checks(read, text, shown, made.content.printed)
+        out.checks += checks.foreign_words(read, values, setup)
+        out.checks.append(checks.page_check(read))
+    out.checks.append(checks.index_check(layout, documents[0][0], clauses, dtp.content.tokens))
+    out.checks += checks.consistent(documents, tokens)
+
+    blank = template.blank("boq")
+    boq, cells = fill_xls(blank, template.documents["boq"].cells, tokens)
+    out.files["boq"], out.inserted["boq"] = boq, cells
+    back = read_cells(boq, [tuple(c["cell"]) for c in cells] + [(1, 0)])
+    stamp = read_cells(blank, [(1, 0)])[(1, 0)]
+    out.checks += checks.boq_check(cells, back, stamp, has_macros(boq), rounded(grand_total(works)))
+    return out
+
+
+def check_docx(
+    template: TenderTemplate, values: dict[str, Any], clauses: list[Printed], doc: str, data: bytes
+) -> list[dict[str, Any]]:
+    """The checks for a DTP or notice that was edited in Word. Its pages may have moved, so
+    clauses with page numbers in them are left out."""
+    setup = template.setup
+    assert setup is not None
+    only_text(data)
+    text = [c for c in clauses if doc == "dtp" or c.section == "notice"]
+    text = [c for c in text if not any(n == PAGES or n.startswith(PAGE_OF) for n in blanks(c.text))]
+    read = checks.Read.of(doc, pdf_text(to_pdf(data)), setup, data)
+    return [
+        *checks.text_checks(read, text, setup_tokens(setup, values), []),
+        *checks.foreign_words(read, values, setup),
+    ]
+
+
+@dataclass(frozen=True)
+class _Built:
+    docx: bytes
+    pdf: bytes
+    content: docx_build.Content
+
+
+def _used(section: str, clauses: list[Printed]) -> bool:
+    return any(c.section == section for c in clauses)
+
+
+def _field_of(blank: str, template: TenderTemplate) -> str | None:
+    """The form's field a blank belongs to: {emd_words} is the EMD, {opening_date} the opening."""
+    names = sorted((f.name for f in template.fields), key=len, reverse=True)
+    return next(
+        (n for n in names if blank == n or blank.startswith(f"{n.removesuffix('_at')}_")), None
+    )
 
 
 def generate(

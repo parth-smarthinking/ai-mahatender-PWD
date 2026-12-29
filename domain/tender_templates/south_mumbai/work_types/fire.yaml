@@ -1,0 +1,13 @@
+key: fire
+title: Fire fighting and fire alarm
+# New and renovation works: 6 months in 16 of 22 tenders. Clause 20: 12 months from completion or 18
+# after commissioning wherever a period is printed (6 of 6); the City office prints NIL. CONFIRM
+time_limit: {value: 6, unit: months}
+defect_liability: {value: 12, unit: months}
+after_commissioning: {value: 18, unit: months}
+eligibility: License of Fire Fighting System & Detection System
+words: [fire fighting, fire alarm, hydrant, sprinkler, wet riser]
+requirements:
+  # Asked instead of the PWD registration (Est. 7046)
+  - {code: C4, check: similar_works, title: Similar work satisfactorily completed in Government buildings, documents: [work_completion_certificate], params: {similar_work_definition: fire fighting or fire alarm system, one_work_percent: 30, two_works_percent: 30, similar_work_lookback_years: 5}, limits: {one_work_percent: [20, 100]}}
+  - {code: X22, title: "Valid Fire Fighting & Detection System License issued by Directorate of Fire Services, Government of Maharashtra", documents: [Fire services licence]}

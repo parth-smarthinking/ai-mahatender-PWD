@@ -415,13 +415,11 @@ async def test_a_shape_within_the_limit_is_sent_as_it_is(claude: Any) -> None:
 
 
 def test_every_answer_shape_of_the_app_fits_claude() -> None:
-    from pathlib import Path as FilePath
-
-    from app.core.config import REPO_ROOT
     from app.criteria.doc_types import extraction_schema, load_document_types
     from app.criteria.template import load_template
     from app.infrastructure.ai.llm import CLAUDE_MAX_UNIONS, _fewer_nulls, _unions
-    from app.modules.drafting.documents.template import load_tender_template
+    from app.modules.drafting.documents.division import list_divisions, list_work_types
+    from app.modules.drafting.documents.template import compose, list_tender_templates
     from app.modules.drafting.intake import intake_schema
     from app.modules.evaluation import match
     from app.pipelines import find_parts, tender_requirements
@@ -434,9 +432,15 @@ def test_every_answer_shape_of_the_app_fits_claude() -> None:
     template = load_template("pwd_electrical")
     assert template is not None
     shapes.append(nit_schema(template))
-    for folder in sorted((REPO_ROOT / "domain" / "tender_templates").iterdir()):
-        tender = load_tender_template(FilePath(folder).name)
-        assert tender is not None
+    tenders = [*list_tender_templates()]
+    assert tenders
+    for division in list_divisions():  # the longest form there can be: every kind of work
+        works = [w.key for w in list_work_types(division.id)]
+        for office in division.offices:
+            composed = compose(division.id, office.format, office.key, works)
+            assert composed is not None
+            tenders.append(composed)
+    for tender in tenders:
         shapes.append(intake_schema(tender))
     for shape in shapes:
         sent = _fewer_nulls(shape)[0] if _unions(shape) > CLAUDE_MAX_UNIONS else shape

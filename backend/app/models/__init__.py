@@ -2,6 +2,7 @@
 which is what Alembic compares against the database."""
 
 from app.models.base import Base
+from app.models.clause import Clause, ClauseLabel
 from app.models.enums import (
     BidStatus,
     CriterionMethod,
@@ -34,6 +35,8 @@ __all__ = [
     "BidShortfall",
     "BidSignature",
     "BidStatus",
+    "Clause",
+    "ClauseLabel",
     "Company",
     "Criterion",
     "CriterionMethod",

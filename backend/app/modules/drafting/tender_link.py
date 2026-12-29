@@ -7,6 +7,9 @@ The tender's values come from the draft's values (exact, no AI). Its documents a
 `documents` that point to the draft's own stored files: each file is stored once, and the
 draft owns it (storage.is_draft_file), so deleting a tender document never deletes the file.
 
+A draft with a setup also gives the tender its technical checklist: the bidder documents and
+criteria on its form become draft criteria, which the officer confirms as for any tender.
+
 The documents then go through the same steps as an uploaded tender file (document.inspect),
 so the checklist, bidders and verification work exactly as for an uploaded tender.
 """
@@ -21,9 +24,11 @@ from typing import Any
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.criteria.doc_types import load_document_types
+from app.criteria.template import load_template
 from app.infrastructure.storage.s3 import DRAFT_FILES
-from app.models import Document, Tender, TenderDraft, TenderDraftVersion, User
-from app.models.enums import TenderSource
+from app.models import Criterion, Document, Tender, TenderDraft, TenderDraftVersion, User
+from app.models.enums import CriterionMethod, TenderSource, TenderStatus
 from app.modules.drafting.documents.generate import CONTENT_TYPES
 from app.modules.drafting.documents.template import TenderTemplate
 from app.modules.drafting.documents.values import parse_amount, parse_datetime
@@ -38,8 +43,8 @@ DOC_TYPES = {"dtp": "dtp", "notice": "nit", "boq": "boq"}
 DETAIL_FIELDS = (
     "notice_no", "financial_year", "estimate_no", "class_of_contractor", "contractor_class",
     "tender_fee", "security_deposit", "sd_initial", "sd_from_bills", "completion_period",
-    "completion_days", "bid_start", "bid_end", "prebid", "opening_at", "financial_opening_at",
-    "opening_place",
+    "completion_days", "time_limit", "defect_liability", "defect_liability_after", "bid_start",
+    "bid_end", "prebid", "opening_at", "financial_opening_at", "opening_place",
 )  # fmt: skip
 _PERIOD = re.compile(r"^\s*(\d{1,4})\s*(day|month|year)s?\s*$", re.IGNORECASE)
 
@@ -53,7 +58,7 @@ def completion_months(values: dict[str, Any]) -> int | None:
     months: float | None = None
     if str(values.get("completion_months") or "").strip().isdigit():
         months = int(str(values["completion_months"]).strip())
-    elif m := _PERIOD.match(str(values.get("completion_period") or "")):
+    elif m := _PERIOD.match(str(values.get("completion_period") or values.get("time_limit") or "")):
         count, unit = int(m.group(1)), m.group(2).lower()
         months = {"day": count / 30, "month": count, "year": count * 12}[unit]
     elif str(values.get("completion_days") or "").strip().isdigit():
@@ -149,6 +154,70 @@ async def tender_problem(
     return None
 
 
+# While the tender is in one of these, its criteria may still change.
+_OPEN = (TenderStatus.DRAFT, TenderStatus.PUBLISHED, TenderStatus.BID_CLOSED)
+
+
+async def _set_criteria(
+    session: AsyncSession, tender: Tender, version: TenderDraftVersion, actor: User
+) -> None:
+    """The draft criteria from the form's bidder documents and criteria. They are written again
+    only when that list changed: until then, what the officer edited in the checklist stays."""
+    rows = (version.values or {}).get("requirements")
+    if not isinstance(rows, list) or tender.status not in _OPEN:
+        return
+    applied = (tender.details or {}).get("draft_requirements")
+    if applied == rows:
+        return
+    existing = list(
+        await session.scalars(
+            select(Criterion).where(
+                Criterion.tender_id == tender.id, Criterion.checklist_id.is_(None)
+            )
+        )
+    )
+    others = {c.code for c in existing if c.source != "draft_form"}
+    for criterion in existing:
+        if criterion.source == "draft_form":
+            await session.delete(criterion)
+    await session.flush()
+    standard = load_template(tender.work_category)
+    known = {c.check: c for c in standard.criteria} if standard else {}
+    papers = load_document_types()
+    added = []
+    for order, row in enumerate(rows, start=1):
+        if row["code"] in others:
+            continue  # the officer has their own criterion with this code
+        check, params = row.get("check"), row.get("params") or {}
+        usual = known.get(check) if check else None
+        method = CriterionMethod.RULE if check else CriterionMethod.MANUAL
+        if standard and usual:  # with the defaults its check needs, e.g. how many years
+            params = {**standard.params_for(usual), **params}
+            method = usual.method
+        for paid, field in (("tender_fee", "tender_fee"), ("earnest_money", "emd")):
+            amount = _amount(version.values, field)
+            if check == paid and amount is not None and params.get("required_amount") is None:
+                params = {**params, "required_amount": float(amount)}
+        session.add(
+            Criterion(
+                tender_id=tender.id, code=row["code"], title=row["title"], check=check,
+                method=method,
+                params=params,
+                evidence_doc_types=[d for d in row.get("documents") or [] if d in papers],
+                rule_text=usual.rule_text if usual else None, source="draft_form",
+                sort_order=order,
+            )
+        )  # fmt: skip
+        added.append(row["code"])
+    tender.details = {**(tender.details or {}), "draft_requirements": rows}
+    record_audit(
+        session, action="criteria.set_from_draft", entity_type="tender", entity_id=tender.id,
+        actor=actor,
+        before={"criteria": [c.code for c in existing]} if existing else None,
+        after={"criteria": added, "version": version.number},
+    )  # fmt: skip
+
+
 def _filename(values: dict[str, Any], doc: str, fmt: str, number: int, final: bool) -> str:
     notice = str(values.get("notice_no") or "").strip()
     name = f"Notice{notice}_{doc}" if notice else doc
@@ -219,6 +288,8 @@ async def link_tender(
             after={**{k: str(v) for k, v in values.items()}, "version": version.number,
                    "approved": final},
         )  # fmt: skip
+
+    await _set_criteria(session, tender, version, actor)
 
     # The tender's generated documents now come from this version: the old rows go (their
     # files belong to the draft and stay), new rows point to this version's files.

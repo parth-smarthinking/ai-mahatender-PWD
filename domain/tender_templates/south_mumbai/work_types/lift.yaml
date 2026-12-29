@@ -1,0 +1,13 @@
+key: lift
+title: Lift
+# New and renovation works: 6 months in 16 of 22 tenders. Clause 20: 12 months from completion or 18
+# after commissioning wherever a period is printed (6 of 6); the City office prints NIL. CONFIRM
+time_limit: {value: 6, unit: months}
+defect_liability: {value: 12, unit: months}
+after_commissioning: {value: 18, unit: months}
+eligibility: Lift Contractor License
+words: [lift, elevator, hoistway]
+requirements:
+  # Asked instead of the PWD registration (Est. 3331 and 7045)
+  - {code: C4, check: similar_works, title: Similar work satisfactorily completed in Government buildings, documents: [work_completion_certificate], params: {similar_work_definition: lift installation or maintenance, one_work_percent: 30, two_works_percent: 30, similar_work_lookback_years: 5}, limits: {one_work_percent: [20, 100]}}
+  - {code: X21, title: "Valid Lift Contractor License issued by Industry, Energy & Labour Department, Government of Maharashtra", documents: [Lift contractor licence]}

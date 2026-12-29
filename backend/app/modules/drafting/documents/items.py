@@ -147,3 +147,26 @@ def parse_items(raw: Any) -> tuple[list[Item], str | None]:
                  specification)
         )  # fmt: skip
     return items, None
+
+
+# --- one Schedule B per kind of work --------------------------------------------------------
+
+
+def parse_sub_works(raw: Any, work_types: list[str]) -> tuple[dict[str, list[Item]], str | None]:
+    """The items of every kind of work ({work_type: rows}), in the order the works were picked.
+    Returns (items by work, error); the error starts with the work's key and a colon."""
+    if not isinstance(raw, dict) or not any(raw.values()):
+        return {}, "Missing"
+    if unknown := sorted(set(raw) - set(work_types)):
+        return {}, f"{unknown[0]}: this kind of work is not part of the tender"
+    works: dict[str, list[Item]] = {}
+    for key in work_types:
+        items, problem = parse_items(raw.get(key))
+        if problem:
+            return {}, f"{key}: {problem}"
+        works[key] = items
+    return works, None
+
+
+def grand_total(works: dict[str, list[Item]]) -> Decimal:
+    return sum((total(items) for items in works.values()), Decimal("0"))

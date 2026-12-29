@@ -1,0 +1,145 @@
+# DTP format B: Mantralaya sub-division (14 of the 42 DTPs seen).
+# The text is in the clauses table; its first version is clauses_B.txt.
+
+key: B
+title: Format B (Mantralaya)
+style: format_B.docx
+header: Dy.Engineer
+footer: ""
+
+fields:
+  - {name: notice_no, label: E-tender notice number, type: text, pattern: '^[0-9]{1,4}$', example: "31"}
+  - {name: financial_year, label: Financial year, type: text, pattern: '^20[0-9]{2}-[0-9]{2}$', example: "2026-27"}
+  - {name: estimate_no, label: Estimate number, type: text, max_length: 60, example: SR/MESD/MLA/1829/2026-27}
+  - name: call_no
+    label: Call number
+    type: text
+    pattern: '^[1-9]$'
+    default: "1"
+    help: 2 for a second call; it is then printed after the name of work and the notice number.
+  - {name: name_of_work, label: Name of work, type: text, max_length: 380}
+  - name: class_of_contractor
+    label: Class of contractor / eligibility (notice column 8)
+    type: text
+    max_length: 600
+  - name: time_limit
+    label: Time limit for completion
+    type: text
+    pattern: '^[0-9]{1,3} (Days?|Months?|Years?)$'
+    example: 6 Months
+  - name: defect_liability
+    label: Defect liability period from completion
+    type: text
+    pattern: '^(NIL|[0-9]{1,3} (Days?|Months?|Years?))$'
+    example: 12 Months
+  - name: defect_liability_after
+    label: Defect liability period after commissioning
+    type: text
+    pattern: '^(NIL|[0-9]{1,3} (Days?|Months?|Years?))$'
+    example: 18 Months
+  - {name: items, label: Items of work (Schedule B), type: items, help: One list for each kind of work. Amounts and totals are worked out for you.}
+  - {name: estimated_cost, label: Estimated cost put to tender (Rs.), type: amount, help: The total of Schedule B rounded to the rupee.}
+  - {name: emd, label: Earnest money deposit (Rs.), type: amount}
+  - {name: security_deposit, label: Security deposit (Rs.), type: amount}
+  - {name: sd_initial, label: Initial security deposit by BG / FDR (Rs.), type: amount}
+  - {name: sd_from_bills, label: Security deposit deducted from running bills (Rs.), type: amount}
+  - {name: tender_fee, label: "Tender fee, GST included (Rs.)", type: amount}
+  - {name: bid_start, label: Online bid preparation and submission starts, type: datetime}
+  - {name: bid_end, label: Online bid submission ends, type: datetime}
+  - {name: prebid, label: "Pre-bid meeting (date, time and place, or \"Not Applicable\")", type: text, max_length: 150, default: Not Applicable}
+  - {name: opening_at, label: "Tender opening (technical and financial), date and time", type: datetime}
+  - {name: opening_place, label: Place of tender opening, type: text, max_length: 150, default: "Office of the Executive Engineer, South Mumbai Electrical Division, P.W.D., Mumbai."}
+  - name: validity_days
+    label: Validity of the offer (days)
+    type: text
+    pattern: '^[0-9]{2,3}$'
+    default: "60"
+  - name: deposit_months
+    label: Security deposit receipt valid for at least (months)
+    type: text
+    pattern: '^[0-9]{1,3}$'
+    example: "18"
+    help: "Seen: 8 for a manpower work of 6 months, 18 for works of up to a year, 40 for a maintenance contract of 3 years."
+  - {name: boq_unit, label: BOQ unit, type: text, pattern: '^[A-Za-z.]{1,3}$', default: Nos}
+  - {name: requirements, label: Bidder documents and criteria, type: requirements}
+
+steps:
+  - {key: identity, title: Tender identity, fields: [notice_no, financial_year, estimate_no, call_no]}
+  - {key: work, title: Work details, help: "Name of work in English, as it should be printed on all three documents.", fields: [name_of_work, class_of_contractor, time_limit, defect_liability, defect_liability_after]}
+  - {key: items, title: Items of work (Schedule B), fields: [items]}
+  - {key: money, title: Cost and deposits, help: Worked out by the division's rules. Change one only if this tender differs., fields: [estimated_cost, emd, security_deposit, sd_initial, sd_from_bills, tender_fee, deposit_months]}
+  - {key: dates, title: Dates and pre-bid meeting, fields: [bid_start, bid_end, prebid, opening_at, opening_place, validity_days]}
+  - {key: requirements, title: Bidder documents and criteria, fields: [requirements]}
+  - {key: standard, title: Standard entries, fields: [boq_unit]}
+
+# In printing order. The index is made from this list and the pages the sections really start on.
+sections:
+  - {key: cover, title: Cover, in_index: false}
+  - {key: papers, title: B-1 Tender Papers, in_index: false}
+  - {key: index, title: Index, in_index: false}
+  - {key: notice, title: Brief Tender Notice}
+  - {key: time_schedule, title: E-Tender Time Schedule}
+  - {key: guidelines, title: Guidelines to Contractors of E-Tendering System}
+  - {key: detailed_notice, title: Detailed Tender Notice}
+  - {key: earnest_money, title: General Conditions of Tendering and Earnest Money}
+  - {key: procedure, title: Tendering Procedures}
+  - {key: bid_capacity, title: Bid Capacity}
+  - {key: tender_opening, title: "Submission, Opening and Acceptance of Tenders"}
+  - {key: security_deposit, title: Security Deposit and Additional Performance Security}
+  - {key: statements, title: Statements to be filled by the Contractor}
+  - {key: formats, title: "Formats for Undertaking, Affidavit, Declaration regarding Add. Security to be submitted in Envl. No. 1"}
+  - {key: bank_guarantee, title: Model Form of Bank Guarantee Bond}
+  - {key: b1_form, title: "Printed 'B-1' Agreement Form"}
+  - {key: conditions, title: Conditions of Contract}
+  - {key: schedule_a, title: "Schedule 'A'"}
+  - {key: schedule_a_conditions, title: "Condition of Schedule 'A'"}
+  - {key: special_conditions, title: Special Conditions and Material Testing}
+  - {key: drawings, title: Drawings}
+  - {key: general_conditions, title: General Condition of Contract}
+  - {key: specifications, title: Additional Technical Specifications}
+  - {key: integrity_pact, title: Integrity Pact}
+  - {key: affidavit_500, title: Format to be given on Rs. 500/- Stamp Paper}
+  - {key: site_visit, title: Site Visit Compliance Report}
+  - {key: manpower_conditions, title: Additional Conditions of Contract}
+  - {key: schedule_b, title: "Schedule 'B'"}
+
+# Notice column 8, with what each kind of work needs (its eligibility).
+eligibility: "1. Bidder shall have valid Electrical Contractor License issued by IE&L department Govt. of Maharashtra. 2. Bidder shall have valid {licences}. 3. Bidder shall have experience of completion of Similar Work in such type of Govt. Building."
+
+# "lift" as in "for all leads and lifts" has nothing to do with a lift.
+allowed_phrases: [leads and lifts, lead and lift]
+
+boq:
+  file: boq.xls
+  title: BOQ (version 4.0, percentage)
+  rows: single
+  title_room: 413
+  # Made from the BOQ of Est. 4337 with scripts/make_blanks.py: the longest name cells of all.
+  cells:
+    - {cell: [4, 0], field: name_of_work, text: "{work_title}{call_text}"}
+    - {cell: [12, 1], field: name_of_work, text: "{work_title}{call_text}"}
+    - {cell: [5, 0], field: notice_no, text: "Tender Notice No. {notice_no} of {financial_year}"}
+    - {cell: [12, 3], field: quantity, number: 1}
+    - {cell: [12, 4], field: boq_unit, text: "{boq_unit}"}
+    # NIC keeps a hidden copy of the unit in column 242
+    - {cell: [12, 242], field: boq_unit, text: "{boq_unit}"}
+    - {cell: [13, 242], field: boq_unit, text: "{boq_unit}"}
+    - {cell: [12, 5], field: estimated_cost, number: "{estimated_cost_number}"}
+
+# Asked of the bidders in every tender of this format, whatever the work (envelope No. 1).
+requirements:
+  - {code: C1, check: licence_valid, title: Valid Electrical Contractor Licence issued by I.E. & L. Department, documents: [electrical_contractor_licence]}
+  - {code: C3, check: average_turnover, title: Average annual turnover certified by a C.A., documents: [turnover_ca_certificate], params: {percent_of_estimated_cost: 75, turnover_years: 5}, limits: {percent_of_estimated_cost: [30, 100], turnover_years: [3, 7]}}
+  - {code: C5, check: bid_capacity, title: Available bid capacity, documents: [bid_capacity_statement], params: {M: 2}}
+  - {code: C6, check: gst_registration, title: G.S.T. registration certificate, documents: [gst_registration_certificate]}
+  - {code: C7, check: pan, title: PAN card, documents: [pan_details]}
+  - {code: X1, check: tender_fee, title: Tender fee paid online, documents: [tender_fee_receipt]}
+  - {code: X2, check: earnest_money, title: Earnest money paid online, documents: [emd_receipt]}
+  - {code: X3, title: "Partnership deed, memorandum and articles of association, and power of attorney (if applicable)", documents: [Partnership deed or company papers]}
+  - {code: X4, title: Works tendered for and in hand, documents: ["Form 1, with work orders"]}
+  - {code: X5, title: Technical personnel to be spared for this work, documents: ["Form 3, QR statement from bidcap.emahapwd.com"]}
+  - {code: X7, title: Declaration on letter head regarding additional performance security deposit, documents: [Declaration in the prescribed form]}
+  - {code: X8, title: That the documents submitted are not false or fraudulent, documents: [Affidavit on Rs. 100/- stamp paper]}
+  - {code: X9, title: Affidavit in the prescribed form, documents: [Affidavit on Rs. 500/- stamp paper]}
+  - {code: X10, title: "Not blacklisted, banned or suspended by any government or semi government authority", documents: [Undertaking on letter head]}
+  - {code: X11, title: Site visit before submission, documents: ["Site visit compliance report in the format of Annexure A, with geo-tagged photos"]}

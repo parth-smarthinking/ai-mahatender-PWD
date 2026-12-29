@@ -1,0 +1,86 @@
+# South Mumbai Electrical Division: its offices, money rules and place names.
+# The rules were found in 43 published tenders (notice 29 of 2026-27). Those marked CONFIRM are
+# not yet checked against a Government Resolution.
+
+id: south_mumbai
+title: South Mumbai Electrical Division, P.W.D., Mumbai
+department_words: [south mumbai]  # in the name of the officers' department
+
+offices:
+  - key: city
+    format: A
+    name: City Elect. Sub-Division, P.W.D., Mumbai
+    signature: Deputy Engineer, City Electrical Sub-Division
+    site_area: City Elect. Sub-Division, Mumbai
+    fee_wording: "Rs.{fee}/- (Rs.{fee_base}/- + 18% GST)"
+    emd_rounding: rupee      # 19 of 19 tenders
+    money_style: plain       # 857092/-
+  - key: malabar_hill
+    format: A
+    name: Malabar Hill Elect. Sub-Division, P.W.D., Mumbai
+    signature: Deputy Engineer, Malabar Hill Electrical Sub-Division
+    site_area: Malabar Hill Elect. Sub-Division, Mumbai
+    fee_wording: "Rs.{fee_base}/- + GST"
+    emd_rounding: hundred    # 8 of 8
+    money_style: indian      # 35,00,604/-
+  - key: navin_vidhan_bhavan
+    format: A
+    name: Navin Vidhan Bhavan Elect. Sub-Division, P.W.D., Mumbai
+    signature: Deputy Engineer, Navin Vidhan Bhavan Electrical Sub-Division
+    site_area: Navin Vidhan Bhavan Elect. Sub-Division, Mumbai
+    fee_wording: "Rs.{fee_base}/- + GST"
+    emd_rounding: hundred    # 2 of 2
+    money_style: indian
+
+  - key: mantralaya
+    format: B
+    name: Mantralaya Electrical Sub-Division, P.W.D., Mumbai
+    signature: Deputy Engineer, Mantralaya Electrical Sub-Division
+    site_area: Mantralaya Electrical Sub-Division, Mumbai
+    fee_wording: "Rs.{fee}/- (Rs.{fee_base}/- + 18% GST)"
+    emd_rounding: rupee      # 14 of 14
+    money_style: plain
+
+money_rules:
+  emd_percent: 1
+  security_deposit: {percent: 2, round_up_to: 1000}   # 43 of 43
+  # As in the 14 Mantralaya tenders. The City and Malabar Hill tenders print the EMD amount for
+  # each half, which does not add up to the security deposit. CONFIRM
+  sd_split: half_initial_half_bills
+  tender_fee_slabs:          # before GST. Seen: 500 up to 42.4 lakh, 1000 from 56.5 lakh. CONFIRM
+    - {upto: 5000000, fee: 500}
+    - {upto: null, fee: 1000}
+  gst_percent: 18
+
+# Sites and offices of past tenders. None of them may be printed in a tender that is not for it.
+place_names:
+  - Bombay High Court
+  - City Civil Court
+  - Small Causes Court
+  - St. George Hospital
+  - St. George's Hospital
+  - G.T. Hospital
+  - Cama Hospital
+  - Lok Bhavan
+  - Raj Bhavan
+  - Jal Kiran
+  - Jal Vihar
+  - Jal Lakshan
+  - Jal Sagar
+  - Jal Chintan
+  - Jal Bhushan
+  - Darbar Hall
+  - Sahyadri State Guest House
+  - Air India building
+  - Vibhawari
+  - Asawari
+  - Yashodhan
+  - Nilambari
+  - Sarang Building
+  - Navin Vidhan Bhavan
+  - Maharashtra Police Headquarter
+  - Malabar Hill Elect. Sub-Division
+  - Malbar Hill Elect. Sub-Division
+  - City Elect. Sub-Division
+  - Mantralaya Electrical Sub-Division
+  - Wakdewadi

@@ -1,0 +1,384 @@
+"""Build the DTP or the notice as a Word document from its clauses.
+
+The page size, fonts, header and footer come from the format's own .docx file, which anyone can
+change in Word. The clauses' markup (markup.py) becomes ordinary Word paragraphs and tables, so
+the officer can edit the result. Three tables are drawn here, from the values: Schedule B, the
+papers bidders must submit, and the index.
+"""
+
+import copy
+import io
+import re
+from collections.abc import Sequence
+from dataclasses import dataclass, field
+from decimal import Decimal
+from pathlib import Path
+from typing import Any
+
+import docx
+from docx.enum.table import WD_TABLE_ALIGNMENT
+from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.oxml import OxmlElement, parse_xml
+from docx.oxml.ns import nsdecls, qn
+from docx.shared import Emu, Pt, RGBColor
+from docx.text.paragraph import Paragraph
+
+from app.criteria.doc_types import load_document_types
+from app.modules.drafting.documents.assemble import Printed
+from app.modules.drafting.documents.items import (
+    Item,
+    figure,
+    grand_total,
+    rounded,
+    total,
+    total_words,
+)
+from app.modules.drafting.documents.markup import Block, Run, parse
+from app.modules.drafting.documents.pdf_export import Layout, mark
+from app.modules.drafting.documents.template import Setup
+
+LEFT, CENTRE, RIGHT, JUSTIFY = (
+    WD_ALIGN_PARAGRAPH.LEFT,
+    WD_ALIGN_PARAGRAPH.CENTER,
+    WD_ALIGN_PARAGRAPH.RIGHT,
+    WD_ALIGN_PARAGRAPH.JUSTIFY,
+)
+SMALL = Pt(9)
+INDENT = Pt(24)
+
+_WATERMARK = """
+<w:r {ns}><w:rPr><w:noProof/></w:rPr><w:pict>
+ <v:shapetype id="_x0000_t136" coordsize="21600,21600" o:spt="136" adj="10800"
+   path="m@7,l@8,m@5,21600l@6,21600e"><v:formulas>
+   <v:f eqn="sum #0 0 10800"/><v:f eqn="prod #0 2 1"/><v:f eqn="sum 21600 0 @1"/>
+   <v:f eqn="sum 0 0 @2"/><v:f eqn="sum 21600 0 @3"/><v:f eqn="if @0 @3 0"/>
+   <v:f eqn="if @0 21600 @1"/><v:f eqn="if @0 0 @2"/><v:f eqn="if @0 @4 21600"/>
+   </v:formulas><v:path textpathok="t" o:connecttype="rect"/><v:textpath on="t" fitshape="t"/>
+ </v:shapetype>
+ <v:shape id="DraftWatermark" o:spid="_x0000_s2049" type="#_x0000_t136" stroked="f"
+   fillcolor="#bfbfbf" style="position:absolute;margin-left:0;margin-top:0;width:480pt;
+   height:60pt;rotation:315;z-index:-251658752;mso-position-horizontal:center;
+   mso-position-horizontal-relative:margin;mso-position-vertical:center;
+   mso-position-vertical-relative:margin">
+   <v:fill opacity=".5"/><v:textpath style="font-family:Arial;font-size:1pt" string="{text}"/>
+ </v:shape></w:pict></w:r>"""
+_NS = (
+    nsdecls("w")
+    + ' xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office"'
+)
+
+
+@dataclass
+class Content:
+    """What the drawn tables show."""
+
+    setup: Setup
+    works: dict[str, list[Item]]
+    requirements: list[dict[str, Any]]
+    tokens: dict[str, str]
+    layout: Layout | None = None  # None while the pages are not known yet
+    printed: list[str] = field(default_factory=list)  # text of the drawn tables, for the checks
+
+
+class _Writer:
+    def __init__(self, style: Path, content: Content, marked: bool) -> None:
+        self.doc = docx.Document(str(style))
+        body = self.doc.element.body
+        for old in list(body):  # the style file's own sample text
+            if old.tag != qn("w:sectPr"):
+                body.remove(old)
+        self.content, self.marked = content, marked
+        self.new_page = False
+        page: Any = self.doc.sections[0]
+        self.width = int(page.page_width - page.left_margin - page.right_margin)
+
+    # --- paragraphs ---------------------------------------------------------------------
+
+    def paragraph(self, runs: list[Run], align: Any = JUSTIFY, size: Any = None) -> Any:
+        below_table = self._after_table()
+        p = self.doc.add_paragraph()
+        p.alignment = align
+        if self.new_page:
+            p.paragraph_format.page_break_before = True
+            self.new_page = False
+        elif below_table:
+            p.paragraph_format.space_before = Pt(8)
+        above = p._p.getprevious()
+        if align == RIGHT and above is not None and above.tag == qn("w:p"):
+            # The lines of a signature stay together, with the last line above them
+            Paragraph(above, p._parent).paragraph_format.keep_with_next = True
+        elif _is_heading(runs):
+            p.paragraph_format.keep_with_next = True  # a heading is never last on a page
+        _write(p, runs, size)
+        return p
+
+    def _after_table(self) -> bool:
+        last = self.doc.element.body[-1]  # the page settings always stand last
+        before = last.getprevious() if last.tag == qn("w:sectPr") else last
+        return before is not None and before.tag == qn("w:tbl")
+
+    def _spacer(self) -> None:
+        """A line of almost no height: Word needs one between two tables and after the last."""
+        p = self.doc.add_paragraph()
+        p.paragraph_format.space_after = p.paragraph_format.space_before = Pt(0)
+        p.paragraph_format.line_spacing = Pt(6)
+
+    def section(self, key: str) -> None:
+        """Marks where a section starts, in the copy whose pages are counted."""
+        if self.marked:
+            p = self.paragraph([], LEFT)
+            run = p.add_run(mark(key))
+            run.font.size, run.font.color.rgb = Pt(1), RGBColor(255, 255, 255)
+            p.paragraph_format.space_after = p.paragraph_format.space_before = Pt(0)
+            p.paragraph_format.line_spacing = Pt(1)
+            p.paragraph_format.keep_with_next = True
+
+    def block(self, block: Block) -> None:
+        if block.kind == "page":
+            self.new_page = True
+        elif block.kind == "drawn":
+            getattr(self, block.name)()
+        elif block.kind == "table":
+            self.table(block.rows)
+        elif block.kind == "heading":
+            p = self.paragraph([Run(r.text, True) for r in block.runs], CENTRE, Pt(13))
+            p.paragraph_format.keep_with_next = True
+        elif block.kind == "list":
+            p = self.paragraph([Run(f"{block.marker}\t"), *block.runs])
+            p.paragraph_format.keep_with_next = _is_heading(block.runs)
+            p.paragraph_format.left_indent = INDENT
+            p.paragraph_format.first_line_indent = -INDENT
+            p.paragraph_format.tab_stops.add_tab_stop(INDENT)
+        else:
+            align = {"centre": CENTRE, "right": RIGHT}.get(block.kind, JUSTIFY)
+            # A justified line that ends in a line break would be stretched over the page.
+            if align is JUSTIFY and any("\n" in r.text for r in block.runs):
+                align = LEFT
+            self.paragraph(block.runs, align)
+
+    # --- tables -------------------------------------------------------------------------
+
+    def table(
+        self, rows: list[list[list[Run]]], widths: Sequence[float] | None = None,
+        aligns: list[Any] | None = None, header: int = 0, size: Any = None,
+    ) -> Any:  # fmt: skip
+        """widths: shares of the page's width; without them they follow the text's length."""
+        columns = max(len(r) for r in rows)
+        if self.new_page:  # a table can't start a page by itself
+            self.paragraph([], LEFT, Pt(2))
+        elif self._after_table():
+            self._spacer()
+        made = self.doc.add_table(rows=0, cols=columns)
+        made.style, made.alignment, made.autofit = "Table Grid", WD_TABLE_ALIGNMENT.CENTER, False
+        shares = widths or _shares(rows, columns)
+        if widths is None and size is None and sum(shares) > LINE:
+            size = SMALL  # many narrow columns
+        sizes = [Emu(int(self.width * s / sum(shares))) for s in shares]
+        for column, size_of in zip(made.columns, sizes, strict=True):
+            column.width = size_of  # LibreOffice goes by the columns, Word by the cells
+        for number, cells in enumerate(rows):
+            row = made.add_row()
+            if _lines(cells, shares) <= MOST_LINES:
+                row._tr.get_or_add_trPr().append(OxmlElement("w:cantSplit"))
+            if number < header:
+                _repeat(row)
+            for i in range(columns):
+                cell, runs = row.cells[i], cells[i] if i < len(cells) else []
+                cell.width = sizes[i]
+                p = cell.paragraphs[0]
+                p.alignment = CENTRE if number < header else (aligns[i] if aligns else LEFT)
+                p.paragraph_format.space_after = p.paragraph_format.space_before = Pt(1)
+                p.paragraph_format.keep_with_next = number == 0  # never the heading row alone
+                _write(p, runs, size)
+                self.content.printed.append("".join(r.text for r in runs))
+        return made
+
+    def index_table(self) -> None:
+        layout, head = self.content.layout, ["Sr. No.", "Description", "From page", "To page"]
+        rows = [[_bold(h)] for h in head]
+        ends = layout.ends() if layout else {}
+        lines = [rows]
+        shown = [s for s in self.content.setup.format.sections if s.in_index]
+        if layout:
+            shown = [s for s in shown if s.key in layout.starts]
+        for number, section in enumerate(shown, start=1):
+            first = str(layout.starts[section.key]) if layout else "000"
+            last = str(ends[section.key]) if layout else "000"
+            lines.append([[Run(str(number))], [Run(section.title)], [Run(first)], [Run(last)]])
+        self.table(lines, [10, 66, 12, 12], [CENTRE, LEFT, CENTRE, CENTRE], header=1)
+
+    def requirements_table(self) -> None:
+        names = load_document_types()
+        lines = [[[_run] for _run in map(_bold, ("Sr. No.", "Required of the bidder",
+                                                 "Document to be submitted"))]]  # fmt: skip
+        for number, row in enumerate(self.content.requirements, start=1):
+            papers = [
+                names[d].name if d in names else str(d).replace("_", " ")
+                for d in row.get("documents") or []
+            ]
+            wanted = str(row["title"]) + _asked(row, self.content.tokens)
+            lines.append([[Run(str(number))], [Run(wanted)], [Run("\n".join(papers) or "-")]])
+        self.table(lines, [9, 56, 35], [CENTRE, LEFT, LEFT], header=1)
+
+    def schedule_b(self) -> None:
+        works, setup = self.content.works, self.content.setup
+        titles = {w.key: w.title for w in setup.work_types}
+        head = ("Sr. No.", "Quantity", "Item of work", "Rate (Rs.)", "Unit", "Amount (Rs.)")
+        widths = [7, 10, 47, 13, 9, 14]
+        aligns = [CENTRE, RIGHT, LEFT, RIGHT, CENTRE, RIGHT]
+        several = len(works) > 1
+        for number, (key, items) in enumerate(works.items(), start=1):
+            if several:
+                p = self.paragraph([Run(f"Sub-Work {number}: {titles[key]}", True)], LEFT)
+                p.paragraph_format.keep_with_next = True
+            lines = [[[_bold(h)] for h in head]]
+            for item in items:
+                lines.append(
+                    [[Run(str(item.number))], [Run(figure(item.quantity, 3))],
+                     [Run(item.description)], [Run(figure(item.rate))], [Run(item.unit)],
+                     [Run(figure(item.amount))]]
+                )  # fmt: skip
+            name = f"Total of Sub-Work {number}" if several else "Total"
+            lines.append([[], [], [_bold(name)], [], [], [_bold(figure(total(items)))]])
+            self.table(lines, widths, aligns, header=1, size=SMALL)
+        exact = grand_total(works)
+        if several:
+            self.closing("Grand total of all sub-works", exact)
+        say = rounded(exact)
+        self.closing("Say", Decimal(say))
+        self.closing_line(total_words(say).capitalize())
+        self.specifications(works, titles if several else {})
+
+    def closing(self, label: str, amount: Decimal) -> None:
+        self.closing_line(f"{label} Rs. {figure(amount)}")
+
+    def closing_line(self, text: str) -> None:
+        self.paragraph([Run(text, True)], RIGHT)
+        self.content.printed.append(text)
+
+    def specifications(self, works: dict[str, list[Item]], titles: dict[str, str]) -> None:
+        """The detailed specification of the items that have one."""
+        lines = [[[_bold(h)] for h in ("Item", "Specification code", "Technical specification")]]
+        for key, items in works.items():
+            for item in (i for i in items if i.specification):
+                name = f"{titles[key]} {item.number}" if titles else str(item.number)
+                lines.append([[Run(name)], [Run(item.spec_code or "-")], [Run(item.specification)]])
+        if len(lines) > 1:
+            p = self.paragraph([Run("Detailed technical specifications", True)], CENTRE)
+            p.paragraph_format.keep_with_next = True
+            self.table(lines, [12, 20, 68], [CENTRE, LEFT, LEFT], header=1, size=SMALL)
+
+    # --- the whole document -------------------------------------------------------------
+
+    def watermark(self, text: str) -> None:
+        for section in self.doc.sections:
+            header = section.header
+            p = header.paragraphs[0] if header.paragraphs else header.add_paragraph()
+            p._p.append(parse_xml(_WATERMARK.format(ns=_NS, text=text)))
+
+    def bytes(self) -> bytes:
+        if self._after_table():
+            self._spacer()
+        out = io.BytesIO()
+        self.doc.save(out)
+        return out.getvalue()
+
+
+def _is_heading(runs: list[Run]) -> bool:
+    return any(r.text.strip() for r in runs) and all(r.bold or not r.text.strip() for r in runs)
+
+
+def _bold(text: str) -> Run:
+    return Run(text, True)
+
+
+def _write(paragraph: Any, runs: list[Run], size: Any) -> None:
+    for run in runs:
+        made = paragraph.add_run(run.text)  # python-docx turns \n and \t into Word's own
+        made.bold = run.bold or None
+        if size is not None:
+            made.font.size = size
+
+
+LINE = 84  # characters of normal text on one line of the page
+MOST_LINES = 16  # a row with more may be split over two pages
+# An amount with its "/-" stays in one piece; a long number like SR/C/HA/12/2026-27 may be broken.
+_WORD = re.compile(r"[\d,.]+/-|[^\s/]+")
+
+
+def _shares(rows: list[list[list[Run]]], columns: int) -> list[float]:
+    """Each column has room for its longest word; what is left goes to the longest texts."""
+    texts = [
+        ["".join(r.text for r in row[i]) for row in rows if i < len(row)] for i in range(columns)
+    ]
+    words = [max((len(w) for t in column for w in _WORD.findall(t)), default=1) for column in texts]
+    least = [min(n, 24) * 1.15 + 3.5 for n in words]
+    whole = [min(max(map(len, column), default=1), 200) for column in texts]
+    left = max(LINE - sum(least), 0)
+    return [a + left * b / (sum(whole) or 1) for a, b in zip(least, whole, strict=True)]
+
+
+def _lines(cells: list[list[Run]], shares: Sequence[float]) -> float:
+    """About how many lines high a row is."""
+    whole = sum(shares)
+    return max(
+        (sum(len(r.text) for r in cell) / (LINE * share / whole)
+         for cell, share in zip(cells, shares, strict=False)), default=0,
+    )  # fmt: skip
+
+
+def _repeat(row: Any) -> None:
+    row._tr.get_or_add_trPr().append(OxmlElement("w:tblHeader"))
+
+
+def _asked(row: dict[str, Any], tokens: dict[str, str]) -> str:
+    """The limits of a requirement in words, worked out for this tender's estimated cost."""
+    params, check = row.get("params") or {}, row.get("check")
+    cost = Decimal(tokens["estimated_cost_number"])
+
+    def share(percent: Any) -> str:
+        amount = rounded(cost * Decimal(str(percent)) / 100)
+        return f"{percent:g}% of the estimated cost (Rs. {amount}/-)"
+
+    percent = params.get("percent_of_estimated_cost")
+    if check in ("average_turnover", "maximum_turnover") and percent:
+        years = params.get("turnover_years")
+        text = f": at least {share(percent)}"
+        return text + (f", in the last {years:g} years" if years else "")
+    if check in ("similar_works", "verified_experience"):
+        names = (("one_work_percent", "one work"), ("two_works_percent", "two works"),
+                 ("three_works_percent", "three works"))  # fmt: skip
+        parts, least = [], 1000.0
+        for key, name in names:
+            percent = params.get(key)
+            if percent and percent < least:  # two works as large as the one ask nothing new
+                parts.append(f"{name} of {share(percent)}")
+                least = percent
+        years = params.get("similar_work_lookback_years")
+        text = f": {', or '.join(parts)}" if parts else ""
+        return text + (f", completed in the last {years:g} years" if years and parts else "")
+    if check == "bid_capacity" and (m := params.get("M")):
+        return f": (A x N x {m:g}) - B, at least Rs. {rounded(cost)}/-"
+    if check == "pwd_registration" and (c := params.get("required_class")):
+        return f": class {c} or above"
+    return ""
+
+
+def build(
+    clauses: list[Printed], style: Path, content: Content,
+    watermark: str | None = None, marked: bool = False,
+) -> bytes:  # fmt: skip
+    """BlankError if a clause needs a value that is not there."""
+    writer = _Writer(style, content, marked)
+    current = None
+    for clause in clauses:
+        if clause.section != current:
+            section = content.setup.format.section(clause.section)
+            writer.new_page = current is not None and section is not None and section.page_break
+            writer.section(clause.section)
+            current = clause.section
+        for block in parse(clause.text, content.tokens):
+            writer.block(copy.copy(block))
+    if watermark:
+        writer.watermark(watermark)
+    return writer.bytes()

@@ -1,6 +1,7 @@
 """Create tender with AI: describe the tender, answer what's missing, review, approve.
 
 GET    /api/v1/tender-drafts/templates                         formats officers can use
+GET    /api/v1/tender-drafts/setup-options                     divisions, offices, kinds of work
 GET    /api/v1/tender-drafts/ai                                is the AI switched on?
 POST   /api/v1/tender-drafts/transcribe                        speech -> editable text
 POST   /api/v1/tender-drafts                                   start (optionally with text)
@@ -8,19 +9,22 @@ GET    /api/v1/tender-drafts                                   my department's d
 GET    /api/v1/tender-drafts/{id}                              values, questions, versions
 POST   /api/v1/tender-drafts/{id}/read                         AI reads more / corrected text
 PATCH  /api/v1/tender-drafts/{id}/fields                       officer sets or corrects values
+PATCH  /api/v1/tender-drafts/{id}/setup                        other office or kinds of work
 POST   /api/v1/tender-drafts/{id}/generate                     make DTP + notice + BOQ; the
                                                                draft's tender appears in Tenders
 GET    /api/v1/tender-drafts/{id}/versions/{n}                 what was inserted where, checks
 GET    /api/v1/tender-drafts/{id}/versions/{n}/preview/{doc}   watermarked PDF (dtp, notice)
 POST   /api/v1/tender-drafts/{id}/versions/{n}/approve         officer approves this version
 GET    /api/v1/tender-drafts/{id}/versions/{n}/download/{doc}  final file, approved only
+                                                               (?format=docx: the Word file)
+POST   /api/v1/tender-drafts/{id}/check-upload                 the officer's edited Word file
 GET    /api/v1/tender-drafts/{id}/history                      every change, who and when
 
 For tender officers and admins, within their own department.
 """
 
 import uuid
-from typing import Annotated
+from typing import Annotated, Literal
 from urllib.parse import quote
 
 from fastapi import APIRouter, Depends, File, UploadFile, status
@@ -41,8 +45,11 @@ from app.modules.drafting.schemas import (
     FieldsUpdate,
     HistoryItem,
     ReadText,
+    SetupOption,
+    SetupUpdate,
     TemplateRead,
     TranscriptRead,
+    UploadChecks,
     VersionRead,
 )
 from app.modules.identity.dependencies import require_roles
@@ -76,6 +83,12 @@ def _stream(file: service.StoredFile) -> StreamingResponse:
 @router.get("/templates", response_model=list[TemplateRead])
 async def templates(_user: Officer) -> list[TemplateRead]:
     return await service.templates(_user)
+
+
+@router.get("/setup-options", response_model=list[SetupOption])
+async def setup_options(session: SessionDep, user: Officer) -> list[SetupOption]:
+    """What a new draft is started with: its division, office and kinds of work."""
+    return await service.setup_options(session, user)
 
 
 @router.get("/ai", response_model=AiState)
@@ -126,6 +139,14 @@ async def update_fields(
     return await service.update_fields(draft_id, body, session, user)
 
 
+@router.patch("/{draft_id}/setup", response_model=DraftRead)
+async def update_setup(
+    draft_id: uuid.UUID, body: SetupUpdate, session: SessionDep, user: Officer
+) -> DraftRead:
+    """Only until the first documents are made. Values without a place any more are dropped."""
+    return await service.update_setup(draft_id, body, session, user)
+
+
 @router.post(
     "/{draft_id}/generate", response_model=VersionRead, status_code=status.HTTP_201_CREATED
 )
@@ -163,9 +184,18 @@ async def approve(
 @router.get("/{draft_id}/versions/{number}/download/{doc}")
 async def download(
     draft_id: uuid.UUID, number: int, doc: str, session: SessionDep, user: Officer,
-    storage: StorageDep,
+    storage: StorageDep, format: Literal["pdf", "docx"] | None = None,
 ) -> StreamingResponse:  # fmt: skip
-    return _stream(await service.download(draft_id, number, doc, session, user, storage))
+    return _stream(await service.download(draft_id, number, doc, session, user, storage, format))
+
+
+@router.post("/{draft_id}/check-upload", response_model=UploadChecks)
+async def check_upload(
+    draft_id: uuid.UUID, session: SessionDep, user: Officer, file: Annotated[UploadFile, File()],
+    doc: Literal["dtp", "notice"] = "dtp",
+) -> UploadChecks:  # fmt: skip
+    """The same checks for a document the officer edited in Word. The file is not stored."""
+    return await service.check_upload(draft_id, doc, file, session, user)
 
 
 @router.get("/{draft_id}/history", response_model=list[HistoryItem])
