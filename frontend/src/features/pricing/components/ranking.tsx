@@ -93,7 +93,6 @@ export function RankingList({ ranking, estimate, base, dict }: { ranking: Rankin
                     </span>
                   )}
                 </span>
-                <span className="block text-[0.78125rem] text-muted-foreground">{r.noCity}</span>
                 <span className="pr-track" aria-hidden>
                   <span style={{ width: share(Number(row.total)), background: bar(row.rank) }} />
                   <i style={{ left: share(estimate) }} />
@@ -106,7 +105,6 @@ export function RankingList({ ranking, estimate, base, dict }: { ranking: Rankin
                   {Number(row.over_lowest) > 0 && ` · +${formatINR(Number(row.over_lowest))}`}
                 </span>
               </span>
-              <span className="pk-chip pr-chip pk-grey">{r.noAi}</span>
               <Icon name="next" size={1.125} className="ml-auto text-[#8a877f] lg:ml-0" />
             </Link>
             {row.unusually_low && (
@@ -125,24 +123,13 @@ export function RankingList({ ranking, estimate, base, dict }: { ranking: Rankin
   );
 }
 
-/** The same bidders beside each other, one line per question. */
-export function Comparison({ order, bids, base, dict }: { order: PriceRank[]; bids: PricedBid[]; base: string; dict: Dictionary }) {
+/** The same bidders' prices beside each other. */
+export function Comparison({ order, base, dict }: { order: PriceRank[]; base: string; dict: Dictionary }) {
   const r = dict.results;
-  const checks = new Map(bids.map((bid) => [bid.id, bid.checks]));
-  const missing = <span className="text-muted-foreground">{r.notAvailable}</span>; // the AI does not rate bidders yet
-  const met = (id: string) => {
-    const all = checks.get(id) ?? [];
-    return fill(r.checksCount, { met: all.filter((c) => c.status === "met").length, total: all.length });
-  };
   const rows: { label: string; className?: string; cell: (row: PriceRank) => React.ReactNode; tone?: (row: PriceRank) => string | false }[] = [
     { label: r.row.quoted, className: "font-mono font-bold", cell: (row) => formatINR(Number(row.total)) },
     { label: r.row.vsEstimate, cell: (row) => versus(row.percent, dict), tone: (row) => row.unusually_low && "text-warning" },
     { label: r.row.diffL1, className: "font-mono", cell: (row) => (Number(row.over_lowest) > 0 ? `+${formatINR(Number(row.over_lowest))}` : "—") },
-    { label: r.row.checks, cell: (row) => met(row.bid_id) },
-    { label: r.row.similarWork, cell: () => missing },
-    { label: r.row.capacity, cell: () => missing },
-    { label: r.row.price, cell: () => missing },
-    { label: r.row.ai, cell: () => missing },
   ];
   return (
     <section aria-labelledby="compare" className="flex flex-col gap-3">

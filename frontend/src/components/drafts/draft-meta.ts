@@ -65,6 +65,8 @@ export function toFormFields(
       example: f.example,
       help: f.help,
       maxLength: f.max_length,
+      options: f.options ?? undefined,
+      meeting: f.widget === "meeting",
       value,
       source: v?.source ?? null,
       quote: v?.quote ?? null,

@@ -22,6 +22,8 @@ PAGES = "dtp_pages"  # how many pages the finished DTP has
 PAGE_OF = "page_"  # page_<section>: the page that section starts on
 
 _BLANK = re.compile(r"\{([a-z][a-z0-9_]*)\}")
+# A value with what is read as part of it: "Rs. {emd}/-", "{validity_days} days"
+_VALUE = re.compile(r"((?:Rs\.?\s*)?\{[a-z][a-z0-9_]*\}(?:\s*/-)?(?:\s+[Dd]ays?\b)?)")
 # "1." "1.25" "2)" "(a)" "iv)" "-", but not a line that starts with a plain number ("60 days")
 _LIST = re.compile(
     r"^(\d{1,3}(?:\.\d{1,3}){1,3}[.)]?|\(?\d{1,3}[.)]|\(?[a-zA-Z][.)]|\(?[ivx]{1,5}[.)]|[-•])\s+"
@@ -42,6 +44,7 @@ class BlankError(ValueError):
 class Run:
     text: str
     bold: bool = False
+    value: str = ""  # the blank it was filled into, or the field a drawn table took it from
 
 
 @dataclass
@@ -56,8 +59,8 @@ class Block:
     def text(self) -> str:
         """As it is printed, for comparing with a finished document."""
         parts = [self.marker] if self.marker else []
-        parts += [r.text for r in self.runs]
-        parts += [r.text for row in self.rows for cell in row for r in cell]
+        parts.append("".join(r.text for r in self.runs))
+        parts += ["".join(r.text for r in cell) for row in self.rows for cell in row]
         return " ".join(parts)
 
 
@@ -98,7 +101,13 @@ def fill(text: str, tokens: Mapping[str, str]) -> str:
 def _runs(text: str, tokens: Mapping[str, str]) -> list[Run]:
     """The markup is read before the values go in, so a value can't be taken for markup."""
     pieces = [(piece, i % 2 == 1) for i, piece in enumerate(text.split("**")) if piece]
-    return [Run(fill(piece, tokens), bold) for piece, bold in pieces]
+    out = []
+    for piece, bold in pieces:
+        for i, part in enumerate(_VALUE.split(piece)):
+            if part:
+                name = blanks(part)[0] if i % 2 else ""
+                out.append(Run(fill(part, tokens), bold, name))
+    return out
 
 
 def parse(text: str, tokens: Mapping[str, str]) -> Iterator[Block]:

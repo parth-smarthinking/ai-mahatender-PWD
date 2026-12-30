@@ -8,6 +8,7 @@ import { fill, formatINR } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 import { DraftIcon } from "./icons";
+import { Meeting, type MeetingLabels } from "./meeting";
 import { ItemsBySubWork, type SubWorkItems, type SubWorkLabels } from "./items-by-subwork";
 import { ItemsTable, type ItemsLabels } from "./items-table";
 import { RequirementsTable, type RequirementLabels } from "./requirements-table";
@@ -21,6 +22,8 @@ export interface FormField {
   example: string | null;
   help: string | null;
   maxLength: number | null;
+  options?: { value: string; label: string }[]; // a drop-down instead of a box
+  meeting?: boolean; // applicable or not, then the date, time and place
   value: string; // "" for the tables, whose rows are in the next three
   rows?: ItemRow[]; // the items of work: one table,
   subWorks?: SubWorkItems[]; // or one per kind of work, in a draft with a setup
@@ -40,6 +43,8 @@ export interface FieldLabels {
   amountHint: string;
   dateHint: string;
   sure: string;
+  choose: string;
+  meeting: MeetingLabels;
   source: Record<FieldSource, string>;
   sourceHint: Record<FieldSource, string>;
   items: ItemsLabels;
@@ -80,13 +85,31 @@ function useField(f: FormField) {
   return { id, amount, take, area, input: { ...area, ...kind, ref } };
 }
 
+/** The box of a field with fixed answers. A value from before that is not in the list stays in it. */
+function Choice({ f, area, labels }: { f: FormField; area: ReturnType<typeof useField>["area"]; labels: FieldLabels }) {
+  const box = { id: area.id, name: area.name, defaultValue: area.defaultValue, "data-source": area["data-source"], "aria-invalid": area["aria-invalid"], "aria-describedby": area["aria-describedby"] };
+  const options = f.options ?? [];
+  const known = !f.value || options.some((o) => o.value === f.value);
+  return (
+    <select {...box} suppressHydrationWarning className="pk-input dr-short">
+      <option value="">{labels.choose}</option>
+      {!known && <option value={f.value}>{f.value}</option>}
+      {options.map((o) => (
+        <option key={o.value} value={o.value}>
+          {o.label}
+        </option>
+      ))}
+    </select>
+  );
+}
+
 /** The line under a box: what is wrong, or what to confirm, or the words the AI read it from, or how to fill it. */
 function Hint({ f, labels, short }: { f: FormField; labels: FieldLabels; short?: boolean }) {
   const help = [
     !f.required && labels.optional,
     f.type === "amount" && labels.amountHint,
     f.type === "datetime" && labels.dateHint,
-    f.example && fill(labels.example, { example: f.example }),
+    f.example && !f.options && !f.meeting && fill(labels.example, { example: f.example }),
     f.help,
   ].filter(Boolean);
   return (
@@ -154,6 +177,10 @@ export function DraftField({ f, labels }: { f: FormField; labels: FieldLabels })
             </button>
           )}
         </div>
+      ) : f.meeting ? (
+        <Meeting id={id} name={`f:${f.name}`} value={f.value} maxLength={f.maxLength ?? 150} invalid={!!f.error} labels={labels.meeting} />
+      ) : f.options ? (
+        <Choice f={f} area={area} labels={labels} />
       ) : (f.maxLength ?? 0) > 120 ? (
         <textarea {...area} rows={3} className="pk-input" />
       ) : (
@@ -186,7 +213,11 @@ export function DraftRow({ f, labels }: { f: FormField; labels: FieldLabels }) {
       </label>
       <span className="dr-value">
         <input type="hidden" name={`was:${f.name}`} value={f.value} />
-        {f.value.includes("\n") ? (
+        {f.meeting ? (
+          <Meeting id={id} name={`f:${f.name}`} value={f.value} maxLength={f.maxLength ?? 150} invalid={!!f.error} labels={labels.meeting} />
+        ) : f.options ? (
+          <Choice f={f} area={area} labels={labels} />
+        ) : f.value.includes("\n") ? (
           <textarea {...area} rows={3} className="pk-input" />
         ) : (
           <input {...input} style={style} className={cn("pk-input", f.type === "amount" && "font-mono")} />

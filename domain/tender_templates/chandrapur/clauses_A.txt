@@ -178,9 +178,9 @@ Tender Forms can be purchased from the e-Tendering Portal of Public Works Depart
 
 1.2 **B PRE-TENDER CONFERENCE:** {prebid}
 
-1.2.1 Not applicable
+1.2.1 {prebid_rule_1}
 
-1.2.2 Not applicable
+1.2.2 {prebid_rule_2}
 
 1.2.3 The tender submitted by the tenderer shall be based on the clarification, additional facility offered (if any) by the Department, and this tender shall be unconditional. Conditional tenders shall be summarily REJECTED.
 

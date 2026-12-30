@@ -626,6 +626,7 @@
   /* ---------- Process panel ---------- */
 
   .hm-panel {
+    border: 1.5px solid rgb(44 110 104 / 55%);
     border-radius: 30px;
   }
 

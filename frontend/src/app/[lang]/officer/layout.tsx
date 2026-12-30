@@ -13,11 +13,11 @@ async function navGroups({ admin = false } = {}): Promise<NavGroup[]> {
       title: groups.work,
       items: [
         { href: base, label: dict.nav.home, icon: "home" },
+        // The old sample-data page /officer/nit was replaced by this one and now leads here.
+        { href: `${base}/drafts`, label: dict.nav.drafts, icon: "drafts" },
         { href: `${base}/tenders`, label: dict.nav.tenders, icon: "tenders" },
         { href: `${base}/evaluations`, label: dict.nav.evaluations, icon: "evaluations" },
         { href: `${base}/reports`, label: dict.nav.reports, icon: "reports" },
-        // The old sample-data page /officer/nit was replaced by this one and now leads here.
-        { href: `${base}/drafts`, label: dict.nav.drafts, icon: "drafts" },
       ],
     },
     { title: groups.support, items: [{ href: `${base}/help`, label: dict.nav.help, icon: "help" }] },

@@ -128,9 +128,13 @@ async def dashboard_dates(
 
 @router.get("/activity", response_model=ActivityList)
 async def dashboard_activity(
-    session: SessionDep, user: Staff, limit: Annotated[int, Query(ge=1, le=20)] = 4
+    session: SessionDep,
+    user: Staff,
+    limit: Annotated[int, Query(ge=1, le=20)] = 4,
+    mine_today: bool = False,
 ) -> ActivityList:
-    return await home.activity(session, user, limit)
+    """The latest first. `mine_today`: only what the user finished today (in India)."""
+    return await home.activity(session, user, limit, mine_today)
 
 
 @router.get("/prices", response_model=PriceTenderPage)

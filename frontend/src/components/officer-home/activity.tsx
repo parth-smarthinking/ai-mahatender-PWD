@@ -32,11 +32,23 @@ function ago(iso: string, now: number, a: Dictionary["officer"]["activity"]): st
   return `${day}, ${formatTime(iso)}`;
 }
 
-function sentence(item: ActivityItem, a: Dictionary["officer"]["activity"]): string {
+function template(item: ActivityItem, a: Dictionary["officer"]["activity"]): string {
   if (item.kind === "ai_read") return item.number ? a.kinds.ai_read : a.kinds.ai_readNoCount;
   if (item.kind !== "finalized") return a.kinds[item.kind];
   if (item.status === "qualified") return a.kinds.finalized_qualified;
   return item.status === "disqualified" ? a.kinds.finalized_disqualified : a.kinds.finalized_other;
+}
+
+/** "You finalised Firm A as qualified", with the names in bold. */
+export function sentence(item: ActivityItem, dict: Dictionary): React.ReactNode {
+  const a = dict.officer.activity;
+  return rich(template(item, a), {
+    by: item.by_me ? a.you : (item.by ?? a.system),
+    tender: <b>{item.reference_no}</b>,
+    bidder: <b>{item.company}</b>,
+    notice: item.notice_no ? fill(dict.officer.pipeline.notice, { n: item.notice_no }) : a.aDraft,
+    n: item.number,
+  });
 }
 
 export function RecentActivity({ items, now, dict }: { items: ActivityItem[]; now: number; dict: Dictionary }) {
@@ -49,13 +61,7 @@ export function RecentActivity({ items, now, dict }: { items: ActivityItem[]; no
           <li key={i} className="oh-step">
             <i style={{ background: dots[item.kind] }} aria-hidden />
             <span className="min-w-0">
-              {rich(sentence(item, a), {
-                by: item.by_me ? a.you : (item.by ?? a.system),
-                tender: <b>{item.reference_no}</b>,
-                bidder: <b>{item.company}</b>,
-                notice: item.notice_no ? fill(dict.officer.pipeline.notice, { n: item.notice_no }) : a.aDraft,
-                n: item.number,
-              })}
+              {sentence(item, dict)}
               <small>{ago(item.at, now, a)}</small>
             </span>
           </li>

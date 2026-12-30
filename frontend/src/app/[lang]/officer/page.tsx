@@ -1,15 +1,11 @@
-import Link from "next/link";
-
 import { RecentActivity } from "@/components/officer-home/activity";
-import { AllDates, DatesStrip } from "@/components/officer-home/dates";
 import { daysSince, Decisions } from "@/components/officer-home/decisions";
-import { withDemoDates } from "@/components/officer-home/demo-dates";
 import { Pipeline } from "@/components/officer-home/pipeline";
 import { UnderEvaluation } from "@/components/officer-home/under-evaluation";
-import { IconTile, LineIcon, Panel } from "@/components/paper";
+import { LineIcon } from "@/components/paper";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import { getCurrentUser } from "@/lib/auth";
-import { getActivity, getAttention, getDates, getPipeline, getSummary, getUnderEvaluation, type Summary } from "@/lib/dashboard-api";
+import { getActivity, getAttention, getDoneToday, getPipeline, getSummary, getUnderEvaluation, type Summary } from "@/lib/dashboard-api";
 import { fill, formatLongDay } from "@/lib/format";
 
 import "@/components/officer-home/officer-home.css";
@@ -20,21 +16,19 @@ export async function generateMetadata() {
 
 /** Everything here is live: six small requests to the backend, whatever the number of tenders. */
 export default async function OfficerHome() {
-  const [dict, locale, user, summary, attention, dates, stages, tenders, activity] = await Promise.all([
+  const [dict, locale, user, summary, attention, done, stages, tenders, activity] = await Promise.all([
     getDictionary(),
     getLocale(),
     getCurrentUser(),
     getSummary(),
     getAttention(),
-    getDates(),
+    getDoneToday(),
     getPipeline(),
     getUnderEvaluation(),
     getActivity(),
   ]);
   const o = dict.officer;
   const now = new Date();
-  const base = `/${locale}/officer`;
-  const mayAdd = user?.role !== "evaluator"; // evaluators are read-only
 
   const stats = [
     { label: o.stats.activeTenders, value: summary.active_tenders, colour: "#1f3a5f" },
@@ -51,7 +45,7 @@ export default async function OfficerHome() {
             <LineIcon name="building" className="size-3.5 shrink-0" />
             {user?.office?.[locale] ?? dict.desk.allOffices} · {formatLongDay(now.toISOString(), locale)}
           </span>
-          <h1>{fill(o.greeting, { name: user?.fullName ?? "" })}</h1>
+          <h1 className="sr-only">{dict.nav.home}</h1>
           <p>{waiting(summary, now.getTime(), o.waiting)}</p>
         </div>
         <dl className="oh-stats">
@@ -64,42 +58,17 @@ export default async function OfficerHome() {
         </dl>
       </section>
 
-      <DatesStrip dates={withDemoDates(dates, now)} dict={dict} locale={locale} />
-      <Pipeline stages={stages} dict={dict} locale={locale} />
+      <Pipeline stages={stages} now={now.getTime()} dict={dict} locale={locale} />
 
       <div className="oh-columns">
         <div>
-          <Decisions items={attention} now={now.getTime()} dict={dict} locale={locale} />
+          <Decisions items={attention} done={done} now={now.getTime()} dict={dict} locale={locale} />
           <UnderEvaluation tenders={tenders} now={now.getTime()} dict={dict} locale={locale} />
         </div>
         <div>
-          <Panel id="quick-actions" title={o.quick.title}>
-            <div className="oh-quick">
-              <Link href={`${base}/drafts`}>
-                <IconTile icon="spark" colour="teal" />
-                {dict.nav.drafts}
-              </Link>
-              {mayAdd && (
-                <Link href={`${base}/tenders/upload`}>
-                  <IconTile icon="upload" colour="navy" />
-                  {o.quick.upload}
-                </Link>
-              )}
-              <Link href={`${base}/evaluations`}>
-                <IconTile icon="rupee" colour="gold" />
-                {dict.nav.evaluations}
-              </Link>
-              <Link href={`${base}/reports`}>
-                <IconTile icon="checklist" colour="green" />
-                {dict.nav.reports}
-              </Link>
-            </div>
-          </Panel>
           <RecentActivity items={activity} now={now.getTime()} dict={dict} />
         </div>
       </div>
-
-      <AllDates dates={dates} dict={dict} />
     </div>
   );
 }

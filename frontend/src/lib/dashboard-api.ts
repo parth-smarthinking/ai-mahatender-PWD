@@ -50,21 +50,16 @@ export interface TenderOverview {
 export interface PipelineStage {
   stage: Stage;
   total: number;
-  newest: { id: string; reference: string | null; title: string | null }[];
+  newest: {
+    id: string;
+    reference: string | null;
+    title: string | null;
+    bids_close: string | null;
+    bidders: number | null;
+  }[];
 }
 
-export interface ImportantDate {
-  kind: "shortfall_reply" | "bid_end" | "prebid" | "opening" | "technical_opening" | "price_opening";
-  on: string; // YYYY-MM-DD, in India
-  at: string | null;
-  days_left: number;
-  is_new: boolean;
-  tender_id: string;
-  reference_no: string;
-  title: string;
-  bid_id: string | null;
-  company: string | null;
-}
+export const MOST_DONE = 20;
 
 export interface ActivityItem {
   kind:
@@ -81,6 +76,9 @@ export interface ActivityItem {
   at: string;
   by: string | null;
   by_me: boolean;
+  tender_id: string | null;
+  bid_id: string | null;
+  draft_id: string | null;
   reference_no: string | null;
   company: string | null;
   notice_no: string | null;
@@ -92,8 +90,10 @@ const get = async <T,>(path: string): Promise<T> => apiFetch<T>(`/dashboard${pat
 
 export const getSummary = () => get<Summary>("/summary");
 export const getAttention = async () => (await get<{ items: AttentionItem[] }>("/attention?limit=50")).items;
-export const getDates = async () => (await get<{ items: ImportantDate[] }>("/dates?days=21")).items;
 export const getActivity = async () => (await get<{ items: ActivityItem[] }>("/activity?limit=4")).items;
+
+/** What the signed-in person finished today, the latest first. */
+export const getDoneToday = async () => (await get<{ items: ActivityItem[] }>(`/activity?mine_today=true&limit=${MOST_DONE}`)).items;
 
 /** Tenders in their technical evaluation that have bids, the newest first. */
 export async function getUnderEvaluation(most = 5): Promise<TenderOverview[]> {
@@ -102,7 +102,7 @@ export async function getUnderEvaluation(most = 5): Promise<TenderOverview[]> {
 }
 
 /** One request for a page: the side panel shows a number of it, the home all of it. */
-export const getPipeline = cache(async () => (await get<{ stages: PipelineStage[] }>("/pipeline?newest=2")).stages);
+export const getPipeline = cache(async () => (await get<{ stages: PipelineStage[] }>("/pipeline?newest=10")).stages);
 
 /** One tender with its state and its bids by result; the caller has checked that it exists. */
 export const getTenderOverview = cache(async (id: string) => get<TenderOverview>(`/tenders/${id}`));

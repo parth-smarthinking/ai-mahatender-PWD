@@ -795,6 +795,15 @@
        "minimum": 1,
        "type": "integer"
       }
+     },
+     {
+      "in": "query",
+      "name": "mine_today",
+      "required": false,
+      "schema": {
+       "default": false,
+       "type": "boolean"
+      }
      }
     ],
     "responses": {
@@ -1923,6 +1932,49 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/AiState"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "tags": [
+     "create tender with AI"
+    ]
+   }
+  },
+  "/api/v1/tender-drafts/read-items": {
+   "post": {
+    "operationId": "read_items_file_api_v1_tender_drafts_read_items_post",
+    "requestBody": {
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "$ref": "#/components/schemas/Body_read_items_file_api_v1_tender_drafts_read_items_post"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ItemsFileRead"
+        }
+       }
+      }
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
         }
        }
       }
@@ -7198,6 +7250,7 @@
    "properties": {
     "file": {
      "contentMediaType": "application/octet-stream",
+     "format": "binary",
      "type": "string"
     }
    },
@@ -7258,11 +7311,25 @@
    ],
    "type": "object"
   },
+  "Body_read_items_file_api_v1_tender_drafts_read_items_post": {
+   "properties": {
+    "file": {
+     "contentMediaType": "application/octet-stream",
+     "format": "binary",
+     "type": "string"
+    }
+   },
+   "required": [
+    "file"
+   ],
+   "type": "object"
+  },
   "Body_read_tender_papers_api_v1_tenders_read_papers_post": {
    "properties": {
     "files": {
      "items": {
       "contentMediaType": "application/octet-stream",
+      "format": "binary",
       "type": "string"
      },
      "type": "array"
@@ -7277,6 +7344,7 @@
    "properties": {
     "audio": {
      "contentMediaType": "application/octet-stream",
+     "format": "binary",
      "type": "string"
     }
    },
@@ -7300,6 +7368,7 @@
     },
     "file": {
      "contentMediaType": "application/octet-stream",
+     "format": "binary",
      "type": "string"
     }
    },
@@ -7312,6 +7381,7 @@
    "properties": {
     "file": {
      "contentMediaType": "application/octet-stream",
+     "format": "binary",
      "type": "string"
     }
    },
@@ -7335,6 +7405,7 @@
     },
     "file": {
      "contentMediaType": "application/octet-stream",
+     "format": "binary",
      "type": "string"
     }
    },
@@ -7358,6 +7429,7 @@
     },
     "file": {
      "contentMediaType": "application/octet-stream",
+     "format": "binary",
      "type": "string"
     },
     "item": {
@@ -7434,6 +7506,7 @@
     "files": {
      "items": {
       "contentMediaType": "application/octet-stream",
+      "format": "binary",
       "type": "string"
      },
      "type": "array"
@@ -7506,6 +7579,7 @@
     },
     "file": {
      "contentMediaType": "application/octet-stream",
+     "format": "binary",
      "type": "string"
     }
    },
@@ -9333,6 +9407,78 @@
    ],
    "type": "object"
   },
+  "ItemsFileRead": {
+   "properties": {
+    "file_total": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "notes": {
+     "items": {
+      "$ref": "#/components/schemas/ItemsNote"
+     },
+     "type": "array"
+    },
+    "rows": {
+     "items": {
+      "additionalProperties": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "type": "object"
+     },
+     "type": "array"
+    },
+    "total": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "rows",
+    "notes",
+    "total",
+    "file_total"
+   ],
+   "type": "object"
+  },
+  "ItemsNote": {
+   "properties": {
+    "item": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "kind": {
+     "type": "string"
+    },
+    "text": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "kind",
+    "item",
+    "text"
+   ],
+   "type": "object"
+  },
   "JobRead": {
    "properties": {
     "created_at": {
@@ -9929,6 +10075,27 @@
   },
   "PipelineItem": {
    "properties": {
+    "bidders": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "bids_close": {
+     "anyOf": [
+      {
+       "format": "date-time",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
     "id": {
      "format": "uuid",
      "type": "string"
@@ -12064,6 +12231,22 @@
     "name": {
      "type": "string"
     },
+    "options": {
+     "anyOf": [
+      {
+       "items": {
+        "additionalProperties": {
+         "type": "string"
+        },
+        "type": "object"
+       },
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
     "pattern": {
      "anyOf": [
       {
@@ -12079,6 +12262,16 @@
     },
     "type": {
      "type": "string"
+    },
+    "widget": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
     }
    },
    "required": [

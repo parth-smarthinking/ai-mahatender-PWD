@@ -61,6 +61,10 @@ now printed as "Clause 11 : Deleted" and "Clause 54 : DELETED", without the stru
 - **Page 89**: the empty column without a heading is left out.
 - **Schedule B** is drawn from the officer's items, upright instead of across the page, with a line
   "Say Rs. ..." and the amount in words by the app.
+- **Pre-tender conference** (1.2.1, 1.2.2): "Not applicable" as published while no conference is held. If
+  one is held, the two lines say that tenderers may attend and that clarifications are published on the
+  portal and form part of the tender. No published DTP of the division has this text. **Confirm the words**
+- **Envelope No. 1, registration**: names the class chosen on the form ("Class B & above").
 - **BOQ**: "Est. No." instead of "Estimate No.", so that the name fits. The BOQ of Est. 390 gave
   notice No. 40; now it is the tender's own.
 - The margin notes of the conditions stand above their clauses. Cover, memorandum, statements and

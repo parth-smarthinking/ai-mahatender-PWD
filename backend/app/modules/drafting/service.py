@@ -34,6 +34,7 @@ from app.modules.drafting.documents.division import (
 )
 from app.modules.drafting.documents.generate import PREVIEW_WATERMARK, check_docx, produce
 from app.modules.drafting.documents.items import figure, parse_items, total
+from app.modules.drafting.documents.items_excel import ItemsFileError, read_items
 from app.modules.drafting.documents.pdf_fill import FillError
 from app.modules.drafting.documents.rules import calculate
 from app.modules.drafting.documents.template import (
@@ -68,6 +69,8 @@ from app.modules.drafting.schemas import (
     FieldsUpdate,
     FormatOption,
     HistoryItem,
+    ItemsFileRead,
+    ItemsNote,
     OfficeOption,
     ReadText,
     SetupOption,
@@ -336,6 +339,26 @@ async def transcribe(
     )
     await session.commit()
     return TranscriptRead(text=result.text)
+
+
+async def read_items_file(file: UploadFile) -> ItemsFileRead:
+    """Schedule B from the officer's Excel file. Nothing is stored: the rows go back to the form."""
+    limit = get_settings().max_upload_mb * 1024 * 1024
+    data = await file.read(limit + 1)
+    if len(data) > limit:
+        raise TooLarge(f"The file is larger than {get_settings().max_upload_mb} MB")
+    if not data.startswith((b"PK\x03\x04", b"\xd0\xcf\x11\xe0")):  # .xlsx, .xls
+        raise UnsupportedFile("Choose an Excel file (.xls or .xlsx)")
+    try:
+        found = await asyncio.to_thread(read_items, data)
+    except ItemsFileError as exc:
+        raise Invalid(str(exc)) from exc
+    return ItemsFileRead(
+        rows=found.rows,
+        notes=[ItemsNote(kind=n.kind, item=n.item, text=n.text) for n in found.notes],
+        total=figure(found.total),
+        file_total=None if found.file_total is None else figure(found.file_total),
+    )
 
 
 async def create_draft(

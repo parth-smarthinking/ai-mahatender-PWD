@@ -274,7 +274,7 @@ def test_markup() -> None:
         "drawn",
     ]  # fmt: skip
     assert [(r.text, r.bold) for r in blocks[3].runs] == [
-        ("One ", False), ("bold 8571", True), (" word\nsecond line", False),
+        ("One ", False), ("bold ", True), ("8571", True), (" word\nsecond line", False),
     ]  # fmt: skip
     assert (blocks[4].marker, blocks[5].marker) == ("(a)", "1.2")
     assert blocks[7].rows[0][0][0].text == "a\nb"

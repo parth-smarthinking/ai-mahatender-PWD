@@ -194,6 +194,38 @@ _OFFICE = ("division_title", "office_name", "office_signature", "office_site_are
            "time_limit_months", "last_five_years")  # fmt: skip
 
 
+NOT_APPLICABLE = "Not Applicable"
+# 1.2.1 and 1.2.2 of a DTP whose conference is held. CONFIRM: no such DTP was seen
+_MEETING_RULES = (
+    "The pre-tender conference will be held on the date, at the time and place stated above. "
+    "Tenderers may attend it and ask for clarification of the tender.",
+    "The clarifications and additional facilities given after the conference, if any, will be "
+    "published on the portal https://mahatenders.gov.in and will form part of the tender.",
+)
+_MEETING = re.compile(r"(\d{2})\.(\d{2})\.(\d{4}) at (\d{2})\.(\d{2}) Hours, .*\w.*")
+
+
+def meeting_start(text: str) -> datetime | None:
+    """When a meeting written as "05.01.2027 at 11.00 Hours, <place>" starts."""
+    if not (found := _MEETING.fullmatch(text)):
+        return None
+    day, month, year, hour, minute = map(int, found.groups())
+    try:
+        return datetime(year, month, day, hour, minute, tzinfo=IST)
+    except ValueError:
+        return None
+
+
+# How the list of papers names the class, until the tender's own class is put there
+CLASS_ASKED = "the class asked for in the tender notice"
+
+
+def class_wanted(values: dict[str, Any]) -> str:
+    """B-1 -> "Class B-1 & above"; empty if this tender's class is not such a short name."""
+    chosen = str(values.get("class_of_contractor") or "").strip()
+    return f"Class {chosen} & above" if re.fullmatch(r"[A-E](-[0-9])?", chosen) else ""
+
+
 def setup_tokens(setup: Setup, values: dict[str, Any]) -> dict[str, str]:
     """`printable` for a composed template: amounts the way the office writes them, and the
     office's own names."""
@@ -203,6 +235,10 @@ def setup_tokens(setup: Setup, values: dict[str, Any]) -> dict[str, str]:
         for name in AMOUNTS:
             if f"{name}_plain" in out:
                 out[name] = out[f"{name}_plain"]
+    if meeting := out.get("prebid"):
+        held = meeting.lower() != NOT_APPLICABLE.lower()
+        for n, rule in enumerate(_MEETING_RULES, start=1):
+            out[f"prebid_rule_{n}"] = rule if held else "Not applicable"
     out["division_title"] = setup.division.title
     out["office_name"] = office.name
     out["office_signature"] = office.signature
@@ -244,6 +280,8 @@ def setup_blanks(fields: list[FieldDef]) -> set[str]:
         elif f.type == "datetime":
             stem = f.name.removesuffix("_at")
             out |= {f"{stem}_{form}" for form in _MOMENT_FORMS}
+        elif f.name == "prebid":
+            out |= {f"prebid_rule_{n}" for n in range(1, len(_MEETING_RULES) + 1)}
         elif f.name == "financial_year":
             out |= {f"{f.name}_{form}" for form in _YEAR_FORMS}
     return out
@@ -316,6 +354,11 @@ def check_values(
                 errors[f.name] = (
                     f'"{old[0]}" is from the old tender. Enter your own estimate number.'
                 )
+            elif f.widget == "meeting" and text != NOT_APPLICABLE:
+                if held := meeting_start(text):
+                    parsed[f.name] = held
+                else:
+                    errors[f.name] = "Give the date, the time and the place of the conference"
         elif f.type == "amount":
             try:
                 amount = parse_amount(text)
@@ -350,6 +393,8 @@ def check_values(
         errors["bid_end"] = "Must be after the bid submission start"
     if end and opening and opening < end:
         errors["opening_at"] = "Must not be before the bid submission end"
+    if end and (meeting := parsed.get("prebid")) and meeting >= end:
+        errors["prebid"] = "Must be before the bid submission end"
     now = now or datetime.now(IST)
     if end and end < now:
         warnings.append({"field": "bid_end", "message": "The bid submission end is in the past."})
@@ -415,8 +460,12 @@ def _rule_warnings(
 
 def asked(values: dict[str, Any]) -> list[dict[str, Any]]:
     """The bidder documents and criteria that are asked for: the form also keeps the usual ones
-    the officer unticked ("included": false), so that they can be ticked again."""
-    return [r for r in values.get("requirements") or [] if r.get("included") is not False]
+    the officer unticked ("included": false), so that they can be ticked again. The class of
+    contractor is named as the officer chose it."""
+    rows = [r for r in values.get("requirements") or [] if r.get("included") is not False]
+    if not (wanted := class_wanted(values)):
+        return rows
+    return [{**r, "title": str(r.get("title") or "").replace(CLASS_ASKED, wanted)} for r in rows]
 
 
 def _requirements_problem(raw: Any, setup: Setup | None) -> str | None:

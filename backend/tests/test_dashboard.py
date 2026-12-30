@@ -429,7 +429,7 @@ async def test_a_page_does_not_cost_more_with_more_tenders(
 
     paths = [
         *("/summary", "/attention", "/tenders", "/tenders?limit=5&stage=technical"),
-        *("/pipeline", "/dates", "/activity"),
+        *("/pipeline", "/dates", "/activity", "/activity?mine_today=true"),
     ]
     statuses = [BidStatus.QUALIFIED, BidStatus.UNDER_EVALUATION]
     await make_tender(db_session, office["mine"], statuses)
@@ -649,6 +649,17 @@ async def test_where_every_tender_stands(
         "id": str(working.id),
         "reference": "24",
         "title": "Fire alarm, Worli",
+        "bids_close": None,
+        "bidders": None,
+    }
+    # When the bids close or closed, and how many have bid (a withdrawn bid does not count)
+    seen = {i["reference"]: i for s in stages[1:] for i in s["newest"]}
+    assert datetime.fromisoformat(seen["OPEN/2"]["bids_close"]) == soon
+    assert datetime.fromisoformat(seen["CLOSED"]["bids_close"]) == past
+    assert {name: seen[name]["bidders"] for name in ("OPEN/2", "BIDS IN", "CLOSED")} == {
+        "OPEN/2": 0,
+        "BIDS IN": 1,
+        "CLOSED": 0,
     }
     for stage, total in (("bids_open", 3), ("technical", 2), ("prices", 1)):
         assert (await get(api, office, "mine", f"/tenders?stage={stage}"))["total"] == total
@@ -773,6 +784,24 @@ async def test_what_was_done_lately(
     ]
     assert items[0]["by"] is None and items[1]["by"] == me.full_name
     assert len((await get(api, office, "me", "/activity"))["items"]) == 4
+
+    # What I finished today: not yesterday's work, not a colleague's, not the AI's reading
+    path = "/activity?limit=20&mine_today=true"
+    assert (await get(api, office, "me", path))["items"] == []
+    midnight = datetime.combine(datetime.now(IST).date(), datetime.min.time(), IST)
+    for action, about, actor, at in (
+        ("tender_draft.approved", working.id, me, midnight),
+        ("tender_draft.generated", working.id, me, midnight - timedelta(seconds=1)),
+        ("price.ranked", made.tender.id, None, midnight),
+        ("document.identified_by_ai", files[0].id, me, midnight),
+    ):
+        log(action, about, actor)
+        entry = next(e for e in db_session.new if isinstance(e, AuditLog))
+        entry.created_at = at
+        await db_session.flush()
+    await db_session.commit()
+    done = (await get(api, office, "me", path))["items"]
+    assert [(i["kind"], i["draft_id"]) for i in done] == [("draft_approved", str(working.id))]
     assert [i["kind"] for i in (await get(api, office, "other", "/activity"))["items"]] == [
         "ranked"
     ]

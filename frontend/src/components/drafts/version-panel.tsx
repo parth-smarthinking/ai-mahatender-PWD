@@ -81,7 +81,10 @@ export function VersionPanel({
         {version.previews.includes(doc) ? (
           <>
             <div className="flex flex-wrap items-center justify-between gap-2 text-[0.78125rem] text-muted-foreground">
-              <span>{d.previewNote}</span>
+              <span>
+                {d.previewNote}
+                {word && ` ${d.previewYellow}`}
+              </span>
               <a href={fileUrl("preview", doc)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 font-semibold text-primary underline">
                 {d.openPreview} <DraftIcon name="newTab" size={0.875} />
               </a>

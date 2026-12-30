@@ -58,6 +58,8 @@ STANDARD_CLOSING = [
     "ABOVE / BELOW / AT PAR of the estimated rates in schedule of rates on the work to be "
     "carried out as above. (Duly signed by the Contractor)",
 ]
+# Printed in bold wherever they stand, like every amount and date
+PERIODS = ("time_limit", "defect_liability", "defect_liability_after", "validity_days", "prebid")
 CONTENT_TYPES = {
     "pdf": "application/pdf",
     "xls": "application/vnd.ms-excel",
@@ -110,12 +112,23 @@ def generate_word(
         raise FillError("items", problem)
     tokens = setup_tokens(setup, values)
     style = template.folder / setup.format.style
+    fields = {n: _field_of(n, template) for n in tokens}
+    kinds = {f.name: f.type for f in template.fields}
+    important = frozenset(
+        n for n, f in fields.items() if f and (kinds[f] in ("amount", "datetime") or f in PERIODS)
+    )
+    # A final document has no watermark, and no yellow either
+    entered = frozenset(n for n, f in fields.items() if f or n in ("call_text", "work_title"))
+    entered |= {docx_build.ITEMS, docx_build.REQUIREMENTS}
 
     def build(text: list[Printed], layout: Layout, *, measured: bool = False) -> _Built:
         pages = {PAGES: f"{layout.pages:02d}"}
         pages |= {f"{PAGE_OF}{s.key}": str(layout.starts.get(s.key, 0) or "-")
                   for s in setup.format.sections}  # fmt: skip
-        content = docx_build.Content(setup, works, asked(values), {**tokens, **pages}, layout)
+        content = docx_build.Content(
+            setup, works, asked(values), {**tokens, **pages}, layout,
+            important=important, entered=entered, highlight=watermark is not None,
+        )  # fmt: skip
         try:
             docx = docx_build.build(text, style, content, watermark, marked=measured)
         except BlankError as exc:

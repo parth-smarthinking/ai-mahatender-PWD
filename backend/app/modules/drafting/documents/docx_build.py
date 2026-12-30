@@ -10,14 +10,14 @@ import copy
 import io
 import re
 from collections.abc import Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
 import docx
 from docx.enum.table import WD_TABLE_ALIGNMENT
-from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_COLOR_INDEX
 from docx.oxml import OxmlElement, parse_xml
 from docx.oxml.ns import nsdecls, qn
 from docx.shared import Emu, Pt, RGBColor
@@ -37,6 +37,7 @@ from app.modules.drafting.documents.items import (
 from app.modules.drafting.documents.markup import Block, Run, parse
 from app.modules.drafting.documents.pdf_export import Layout, mark
 from app.modules.drafting.documents.template import Setup
+from app.modules.drafting.documents.values import class_wanted
 
 LEFT, CENTRE, RIGHT, JUSTIFY = (
     WD_ALIGN_PARAGRAPH.LEFT,
@@ -79,6 +80,9 @@ class Content:
     tokens: dict[str, str]
     layout: Layout | None = None  # None while the pages are not known yet
     printed: list[str] = field(default_factory=list)  # text of the drawn tables, for the checks
+    important: frozenset[str] = frozenset()  # blanks printed in bold: amounts, dates, periods
+    entered: frozenset[str] = frozenset()  # blanks filled from the form
+    highlight: bool = False  # mark what comes from the form in yellow (drafts only)
 
 
 class _Writer:
@@ -110,8 +114,17 @@ class _Writer:
             Paragraph(above, p._parent).paragraph_format.keep_with_next = True
         elif _is_heading(runs):
             p.paragraph_format.keep_with_next = True  # a heading is never last on a page
-        _write(p, runs, size)
+        self.write(p, runs, size)
         return p
+
+    def write(self, paragraph: Any, runs: list[Run], size: Any) -> None:
+        for run in runs:
+            made = paragraph.add_run(run.text)  # python-docx turns \n and \t into Word's own
+            made.bold = run.bold or run.value in self.content.important or None
+            if self.content.highlight and run.value in self.content.entered:
+                made.font.highlight_color = WD_COLOR_INDEX.YELLOW
+            if size is not None:
+                made.font.size = size
 
     def _after_table(self) -> bool:
         last = self.doc.element.body[-1]  # the page settings always stand last
@@ -142,7 +155,7 @@ class _Writer:
         elif block.kind == "table":
             self.table(block.rows)
         elif block.kind == "heading":
-            p = self.paragraph([Run(r.text, True) for r in block.runs], CENTRE, Pt(13))
+            p = self.paragraph([replace(r, bold=True) for r in block.runs], CENTRE, Pt(13))
             p.paragraph_format.keep_with_next = True
         elif block.kind == "list":
             p = self.paragraph([Run(f"{block.marker}\t"), *block.runs])
@@ -190,7 +203,7 @@ class _Writer:
                 p.alignment = CENTRE if number < header else (aligns[i] if aligns else LEFT)
                 p.paragraph_format.space_after = p.paragraph_format.space_before = Pt(1)
                 p.paragraph_format.keep_with_next = number == 0  # never the heading row alone
-                _write(p, runs, size)
+                self.write(p, runs, size)
                 self.content.printed.append("".join(r.text for r in runs))
         return made
 
@@ -217,10 +230,12 @@ class _Writer:
                 names[d].name if d in names else str(d).replace("_", " ")
                 for d in row.get("documents") or []
             ]
-            wanted = str(row["title"]) + _asked(row, self.content.tokens)
-            if note := row.get("custom") and str((row.get("params") or {}).get("note") or ""):
-                wanted += f"\n{note}"  # the officer's own requirement, explained by them
-            lines.append([[Run(str(number))], [Run(wanted)], [Run("\n".join(papers) or "-")]])
+            wanted = _limits_bold(str(row["title"]) + _asked(row, self.content.tokens),
+                                  self.content.tokens)  # fmt: skip
+            if row.get("custom"):  # the officer's own requirement, explained by them
+                note = str((row.get("params") or {}).get("note") or "")
+                wanted = [Run(row["title"] + (f"\n{note}" if note else ""), False, REQUIREMENTS)]
+            lines.append([[Run(str(number))], wanted, [Run("\n".join(papers) or "-")]])
         self.table(lines, [9, 56, 35], [CENTRE, LEFT, LEFT], header=1)
 
     def schedule_b(self) -> None:
@@ -237,7 +252,10 @@ class _Writer:
                 )
                 p.paragraph_format.keep_with_next = True
             lines = [[[_bold(c.title)] for c in form.columns]]
-            lines += [[[Run(_cell(item, k))] for k in keys] for item in items]
+            lines += [
+                [[Run(_cell(item, k), False, ITEMS if k in _TYPED else "")] for k in keys]
+                for item in items
+            ]
             name = form.sub_total.format(n=number) if several else form.total
             last = {"item": name, "amount": figure(total(items))}
             lines.append([[_bold(last[k])] if k in last else [] for k in keys])
@@ -265,7 +283,8 @@ class _Writer:
         for key, items in works.items():
             for item in (i for i in items if i.specification):
                 name = f"{titles[key]} {item.number}" if titles else str(item.number)
-                lines.append([[Run(name)], [Run(item.spec_code or "-")], [Run(item.specification)]])
+                lines.append([[Run(name)], [Run(item.spec_code or "-", False, ITEMS)],
+                              [Run(item.specification, False, ITEMS)]])  # fmt: skip
         if len(lines) > 1:
             p = self.paragraph([Run("Detailed technical specifications", True)], CENTRE)
             p.paragraph_format.keep_with_next = True
@@ -291,6 +310,24 @@ _ALIGN = {"number": CENTRE, "quantity": RIGHT, "item": LEFT, "rate": RIGHT, "rat
           "unit": CENTRE, "amount": RIGHT}  # fmt: skip
 
 
+# What the officer typed of an item; the rest is worked out
+_TYPED = ("quantity", "item", "rate", "unit")
+ITEMS, REQUIREMENTS = "items", "requirements"  # the fields the drawn tables show
+
+_LIMIT = (r"\d+(?:\.\d+)?% of [^(,]{1,60}\(Rs\. [\d,.]+/-\)|Rs\. [\d,.]+/-"
+          r"|last [\d.]+ years|class [A-E][-\d]* or above")  # fmt: skip
+
+
+def _limits_bold(text: str, tokens: dict[str, str]) -> list[Run]:
+    """What is asked of a bidder, with its amounts, years and class in bold."""
+    wanted = class_wanted(tokens)
+    pattern = f"({re.escape(wanted)}|{_LIMIT})" if wanted else f"({_LIMIT})"
+    return [
+        Run(part, i % 2 == 1, REQUIREMENTS if i % 2 else "")
+        for i, part in enumerate(re.split(pattern, text)) if part
+    ]  # fmt: skip
+
+
 def _cell(item: Item, column: str) -> str:
     return {
         "number": lambda: str(item.number),
@@ -309,14 +346,6 @@ def _is_heading(runs: list[Run]) -> bool:
 
 def _bold(text: str) -> Run:
     return Run(text, True)
-
-
-def _write(paragraph: Any, runs: list[Run], size: Any) -> None:
-    for run in runs:
-        made = paragraph.add_run(run.text)  # python-docx turns \n and \t into Word's own
-        made.bold = run.bold or None
-        if size is not None:
-            made.font.size = size
 
 
 LINE = 84  # characters of normal text on one line of the page

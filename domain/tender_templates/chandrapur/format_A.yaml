@@ -21,7 +21,12 @@ fields:
     label: Class of contractor (PWD electrical registration)
     type: text
     pattern: '^[A-E](-[0-9])?$'
-    example: B-1
+    # The DTP itself adds "& above". These classes are the ones seen in published tenders.
+    options:
+      - {value: A, label: Class A & above}
+      - {value: B, label: Class B & above}
+      - {value: B-1, label: Class B-1 & above}
+      - {value: C, label: Class C & above}
     help: 'Printed as "registered in Class B-1 & above". The two tenders seen ask for C (Rs. 8.25 lakh) and B-1 (Rs. 10.68 lakh).'
   - name: time_limit
     label: Time limit for completion
@@ -47,7 +52,7 @@ fields:
   - {name: tender_fee, label: "Tender fee, GST included (Rs.)", type: amount}
   - {name: bid_start, label: Tender available from (online), type: datetime}
   - {name: bid_end, label: Online bid submission ends, type: datetime}
-  - {name: prebid, label: "Pre-bid conference (date, time and venue, or \"Not Applicable\")", type: text, max_length: 150, default: Not Applicable}
+  - {name: prebid, label: Pre-tender (pre-bid) conference, type: text, widget: meeting, max_length: 150, default: Not Applicable, example: "05.01.2027 at 11.00 Hours, Office of the Executive Engineer, Chandrapur"}
   - {name: opening_at, label: "Tender opening, date and time", type: datetime, help: Printed in the notice. The rest of the DTP refers to the online schedule on the portal.}
   - {name: validity_days, label: Validity of the offer (days), type: text, pattern: '^[0-9]{2,3}$', default: "60"}
   - {name: work_no, label: Work number in the notice, type: text, pattern: '^[0-9]{2}$', default: "01", help: Printed on the cover.}

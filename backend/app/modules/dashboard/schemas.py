@@ -131,6 +131,8 @@ class PipelineItem(BaseModel):
     id: uuid.UUID  # of the tender, or of the draft
     reference: str | None  # a draft: its notice number, if it has one
     title: str | None
+    bids_close: datetime | None = None  # a draft has none yet
+    bidders: int | None = None  # not the withdrawn ones; none for a draft
 
 
 class PipelineStage(BaseModel):

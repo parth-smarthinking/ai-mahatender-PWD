@@ -1,12 +1,15 @@
 import Link from "next/link";
 
 import { IdTag } from "@/components/page-header";
-import { Chip, IconTile, Panel, type ChipColour } from "@/components/paper";
+import { Chip, IconTile, LineIcon, Panel, type ChipColour } from "@/components/paper";
 import { Button } from "@/components/ui/button";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
-import type { AttentionItem } from "@/lib/dashboard-api";
-import { fill } from "@/lib/format";
+import { MOST_DONE, type ActivityItem, type AttentionItem } from "@/lib/dashboard-api";
+import { fill, formatTime } from "@/lib/format";
+import { cn } from "@/lib/utils";
+
+import { sentence } from "./activity";
 
 const level = {
   high: { chip: "red", bar: "#b3261e" },
@@ -43,15 +46,33 @@ export function daysSince(iso: string, now: number): number {
   return Math.floor((now - Date.parse(iso)) / 86_400_000);
 }
 
-export function Decisions({ items, now, dict, locale }: { items: AttentionItem[]; now: number; dict: Dictionary; locale: Locale }) {
+/** The longer it has waited, the warmer the colour. */
+const waitColour = (days: number) => (days >= 7 ? "pk-red" : days >= 3 ? "pk-amber" : "pk-grey");
+
+function hrefOf(item: ActivityItem, base: string): string {
+  if (item.draft_id) return `${base}/drafts/${item.draft_id}`;
+  if (item.kind === "ranked" || item.kind === "boq_uploaded") return `${base}/evaluations/${item.tender_id}`;
+  return `${base}/tenders/${item.tender_id}${item.bid_id ? `/bids/${item.bid_id}` : ""}`;
+}
+
+/** What waits for the officer, and below it what they finished today. */
+export function Decisions({ items, done, now, dict, locale }: { items: AttentionItem[]; done: ActivityItem[]; now: number; dict: Dictionary; locale: Locale }) {
   const d = dict.officer.decisions;
   return (
     <Panel
       id="decisions"
       title={d.title}
       icon={<IconTile icon="warning" colour="amber" />}
-      end={items.length > 0 && <Chip colour="red">{fill(d.count, { n: items.length })}</Chip>}
+      end={
+        <span className="flex flex-wrap gap-1.5">
+          <span className={cn("pk-chip", items.length > 0 ? "pk-red" : "pk-grey")}>{fill(d.count, { n: items.length })}</span>
+          <span className={cn("pk-chip", done.length > 0 ? "pk-green" : "pk-grey")}>
+            {fill(d.doneCount, { n: done.length === MOST_DONE ? `${MOST_DONE}+` : done.length })}
+          </span>
+        </span>
+      }
     >
+      <h3 className="oh-part">{d.pending}</h3>
       {items.length === 0 ? (
         <p className="oh-empty">{d.none}</p>
       ) : (
@@ -61,13 +82,14 @@ export function Decisions({ items, now, dict, locale }: { items: AttentionItem[]
             const days = item.since ? daysSince(item.since, now) : 0;
             const waiting = days > 0 ? (days === 1 ? d.sinceOne : fill(d.since, { n: days })) : "";
             return (
-              <li key={`${item.kind}-${item.bid_id}`} className="oh-todo">
+              <li key={`${item.kind}-${item.bid_id}`} className="oh-todo" data-level={r.level}>
                 <i style={{ background: level[r.level].bar }} aria-hidden />
                 <div className="min-w-0">
                   <h3>{r.text}</h3>
                   <p className="oh-note">
                     <IdTag>{item.reference_no}</IdTag>
-                    <span className="min-w-0">{[r.note, waiting].filter(Boolean).join(" · ")}</span>
+                    <span className="min-w-0">{r.note}</span>
+                    {waiting && <span className={cn("oh-wait", waitColour(days))}>{waiting}</span>}
                   </p>
                 </div>
                 <Chip colour={level[r.level].chip} className="justify-self-start">
@@ -79,6 +101,22 @@ export function Decisions({ items, now, dict, locale }: { items: AttentionItem[]
               </li>
             );
           })}
+        </ul>
+      )}
+      <h3 className="oh-part border-t">{d.done}</h3>
+      {done.length === 0 ? (
+        <p className="oh-empty">{d.doneNone}</p>
+      ) : (
+        <ul className="max-h-[18rem] overflow-y-auto">
+          {done.map((item, i) => (
+            <li key={i}>
+              <Link href={hrefOf(item, `/${locale}/officer`)} className="oh-done">
+                <LineIcon name="tick" className="size-4 shrink-0 text-success" />
+                <span className="min-w-0 flex-1">{sentence(item, dict)}</span>
+                <span className="font-mono text-xs text-muted-foreground">{formatTime(item.at)}</span>
+              </Link>
+            </li>
+          ))}
         </ul>
       )}
     </Panel>

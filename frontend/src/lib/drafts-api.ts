@@ -31,6 +31,8 @@ export interface TemplateField {
   help: string | null;
   max_length: number | null;
   pattern: string | null;
+  options?: { value: string; label: string }[] | null; // the answers to pick from
+  widget?: string | null; // "meeting": applicable or not, then its date, time and place
   columns?: ItemColumn[] | null; // only for type "items"
 }
 

@@ -7,6 +7,7 @@ import { fill, formatINR } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 import { DraftIcon } from "./icons";
+import { ItemsUpload, type ItemsUploadLabels } from "./items-upload";
 
 export interface ItemsLabels {
   item: string; // "Item {n}"
@@ -19,6 +20,7 @@ export interface ItemsLabels {
   putToTender: string; // "Amount put to tender = total rounded to the rupee: {amount}"
   spec: string;
   calcNote: string;
+  upload: ItemsUploadLabels;
 }
 
 type Row = Record<(typeof ITEM_KEYS)[number], string> & { key: number };
@@ -27,6 +29,16 @@ type Row = Record<(typeof ITEM_KEYS)[number], string> & { key: number };
 const nextKey = (rows: Row[]) => Math.max(-1, ...rows.map((r) => r.key)) + 1;
 
 const blank = (key: number): Row => ({ key, description: "", quantity: "", unit: "", rate: "", spec_code: "", specification: "" });
+
+const toRow = (r: ItemRow, key: number): Row => ({
+  key,
+  description: r.description ?? "",
+  quantity: String(r.quantity ?? ""),
+  unit: r.unit ?? "",
+  rate: String(r.rate ?? ""),
+  spec_code: r.spec_code ?? "",
+  specification: r.specification ?? "",
+});
 
 /** Rows as the backend wants them: trimmed strings, empty optional boxes as null, trailing blank rows left out. */
 function toSend(rows: Omit<Row, "key">[]): ItemRow[] {
@@ -68,15 +80,7 @@ export function ItemsTable({
   onRows?: (rows: ItemRow[]) => void;
 }) {
   const [rows, setAll] = useState<Row[]>(() => {
-    const loaded = initial.map((r, i) => ({
-      key: i,
-      description: r.description ?? "",
-      quantity: String(r.quantity ?? ""),
-      unit: r.unit ?? "",
-      rate: String(r.rate ?? ""),
-      spec_code: r.spec_code ?? "",
-      specification: r.specification ?? "",
-    }));
+    const loaded = initial.map(toRow);
     return loaded.length ? loaded : [blank(0)];
   });
   const [was] = useState(() => JSON.stringify(toSend(rows)));
@@ -96,6 +100,12 @@ export function ItemsTable({
       const copy = [...rs];
       [copy[i], copy[i + by]] = [copy[i + by], copy[i]];
       return copy;
+    });
+  /** Items read from an Excel file: instead of the rows, or after them (blank rows at the end go). */
+  const putIn = (read: ItemRow[], replace: boolean) =>
+    setRows((rs) => {
+      const first = nextKey(rs);
+      return [...(replace ? [] : rs.slice(0, toSend(rs).length)), ...read.map((r, i) => toRow(r, first + i))];
     });
   const box = (r: Row, field: (typeof ITEM_KEYS)[number]) => ({
     value: r[field],
@@ -123,6 +133,8 @@ export function ItemsTable({
           <DraftIcon name="warning" /> {error}
         </p>
       )}
+
+      <ItemsUpload count={toSend(rows).length} onRows={putIn} labels={labels.upload} />
 
       {rows.map((r, i) => {
         const n = i + 1;

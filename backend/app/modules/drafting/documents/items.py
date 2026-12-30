@@ -14,7 +14,7 @@ MAX_ITEMS = 300
 # What the form shows for each row (also sent to the screen with the template).
 COLUMNS: list[dict[str, Any]] = [
     {"name": "description", "label": "Item of work", "type": "text", "required": True,
-     "max_length": 2000},
+     "max_length": 6000},  # the longest item of a published BOQ has 3,133 letters
     {"name": "quantity", "label": "Quantity", "type": "number", "required": True},
     {"name": "unit", "label": "Unit", "type": "text", "required": True, "max_length": 12,
      "example": "Each"},

@@ -48,6 +48,10 @@ class FieldDef:
     max_length: int | None = None
     example: str | None = None
     help: str | None = None
+    # type "text": the values to pick from, [{value, label}]; a drop-down instead of a box
+    options: list[dict[str, str]] | None = None
+    # type "text": "meeting" asks applicable or not, then the date, time and place
+    widget: str | None = None
     # type "items": the columns of each row (see tender_docs/items.py)
     columns: list[dict[str, Any]] | None = None
 

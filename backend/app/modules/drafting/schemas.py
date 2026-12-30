@@ -19,6 +19,8 @@ class TemplateField(BaseModel):
     help: str | None
     max_length: int | None
     pattern: str | None
+    options: list[dict[str, str]] | None = None  # a drop-down: [{value, label}]
+    widget: str | None = None  # "meeting": applicable or not, then date, time and place
     columns: list[dict[str, Any]] | None  # type "items": each row's columns
 
 
@@ -204,6 +206,21 @@ class VersionRead(BaseModel):
 class UploadChecks(BaseModel):
     ok: bool
     checks: list[dict[str, Any]]
+
+
+class ItemsNote(BaseModel):
+    kind: str  # see documents/items_excel.py
+    item: int | None  # the row of the table it is about; None: not taken
+    text: str
+
+
+class ItemsFileRead(BaseModel):
+    """Schedule B read from an Excel file: not saved, the officer checks it first."""
+
+    rows: list[dict[str, str | None]]
+    notes: list[ItemsNote]
+    total: str
+    file_total: str | None  # the total printed in the file
 
 
 class HistoryItem(BaseModel):

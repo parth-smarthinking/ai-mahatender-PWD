@@ -9,7 +9,7 @@ from collections.abc import Iterator
 from datetime import UTC, date, datetime, timedelta
 from typing import Any, get_args
 
-from sqlalchemy import and_, case, func, literal, or_, select
+from sqlalchemy import and_, case, func, literal, null, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import (
@@ -63,17 +63,31 @@ async def pipeline(session: AsyncSession, user: User, newest: int) -> Pipeline:
         for row in await session.execute(
             select(numbered).where(numbered.c.place <= newest).order_by(numbered.c.place)
         ):
-            item = PipelineItem(id=row.id, reference=row.reference, title=row.title)
+            item = PipelineItem(
+                id=row.id,
+                reference=row.reference,
+                title=row.title,
+                bids_close=row.bids_close,
+                bidders=row.bidders,
+            )
             found.setdefault(row.stage, (row.total, []))[1].append(item)
         return found
 
     stage = stage_of()
+    bidders = (
+        select(func.count(Bid.id))
+        .where(Bid.tender_id == Tender.id, Bid.status != BidStatus.WITHDRAWN)
+        .correlate(Tender)
+        .scalar_subquery()
+    )
     tenders = await by_stage(
         select(
             Tender.id,
             Tender.reference_no.label("reference"),
             Tender.title,
             Tender.created_at.label("made"),
+            Tender.bid_submission_end.label("bids_close"),
+            bidders.label("bidders"),
             stage.label("stage"),
         ).where(of_department(user, Tender), stage.is_not(None))
     )
@@ -83,6 +97,8 @@ async def pipeline(session: AsyncSession, user: User, newest: int) -> Pipeline:
             _draft_value("notice_no").label("reference"),
             _draft_value("name_of_work").label("title"),
             TenderDraft.updated_at.label("made"),
+            null().label("bids_close"),
+            null().label("bidders"),
             literal("drafting").label("stage"),
         ).where(of_department(user, TenderDraft), TenderDraft.status != DraftStatus.APPROVED)
     )
@@ -247,10 +263,17 @@ SHOWN = {
 }
 
 
-async def activity(session: AsyncSession, user: User, limit: int) -> ActivityList:
+async def activity(
+    session: AsyncSession, user: User, limit: int, mine_today: bool = False
+) -> ActivityList:
     """The latest steps from the audit log. The same step about the same thing is shown once
     (a bidder's ten files that the AI read are one line)."""
     about, what = AuditLog.entity_id, AuditLog.entity_type
+    shown, mine = set(SHOWN), []
+    if mine_today:
+        shown.remove("document.identified_by_ai")  # the AI's work, whoever uploaded the file
+        midnight = datetime.combine(datetime.now(IST).date(), datetime.min.time(), IST)
+        mine = [AuditLog.actor_user_id == user.id, AuditLog.created_at >= midnight]
     rows = await session.execute(
         select(
             AuditLog.action,
@@ -274,7 +297,8 @@ async def activity(session: AsyncSession, user: User, limit: int) -> ActivityLis
         .outerjoin(Tender, Tender.id == case((what == "tender", about), else_=Bid.tender_id))
         .outerjoin(TenderDraft, and_(what == "tender_draft", TenderDraft.id == about))
         .where(
-            AuditLog.action.in_(SHOWN),
+            AuditLog.action.in_(shown),
+            *mine,
             # What it was about is still there, and belongs to the user's department
             or_(
                 Tender.id.is_not(None) & of_department(user, Tender),

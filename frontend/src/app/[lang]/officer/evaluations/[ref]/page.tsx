@@ -100,7 +100,7 @@ export default async function PriceTenderPage({ params }: Props) {
       <Tiles order={ranking.order} others={others} estimate={tender.estimatedCost} dict={dict} />
       <div className="flex flex-col gap-[1.375rem]">
         <RankingList ranking={ranking} estimate={tender.estimatedCost} base={base} dict={dict} />
-        <Comparison order={ranking.order} bids={bids} base={base} dict={dict} />
+        <Comparison order={ranking.order} base={base} dict={dict} />
         <ItemTable
           rows={rows}
           bidders={ranking.order.map((row) => row.company)}

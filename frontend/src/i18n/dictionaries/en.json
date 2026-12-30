@@ -153,7 +153,6 @@
     "other": "Other document"
   },
   "officer": {
-    "greeting": "Namaskar, {name}",
     "waiting": {
       "none": "Nothing waits for your decision right now.",
       "one": "1 item waits for your decision today.",
@@ -166,30 +165,6 @@
       "bidsReceived": "Bids received",
       "needAttention": "Need your attention",
       "qualified": "Qualified so far"
-    },
-    "dates": {
-      "title": "Important dates",
-      "viewAll": "View all",
-      "paused": "Paused",
-      "new": "New",
-      "none": "No dates in the next 3 weeks",
-      "all": "All important dates",
-      "hint": "Next 3 weeks · from tender papers and letters to bidders",
-      "date": "Date",
-      "event": "Event",
-      "tenderId": "Tender ID",
-      "daysLeft": "Days left",
-      "today": "Today",
-      "day": "1 day",
-      "days": "{n} days",
-      "kinds": {
-        "shortfall_reply": "Shortfall reply due, {company}",
-        "bid_end": "Bid submission ends, {title}",
-        "prebid": "Pre-bid meeting, {title}",
-        "opening": "Opening of bids, {time}",
-        "technical_opening": "Envelope 1 (technical) opening, {time}",
-        "price_opening": "Envelope 2 (price) opening, {time}"
-      }
     },
     "pipeline": {
       "title": "Tender pipeline",
@@ -206,7 +181,12 @@
       "notRecorded": "Not recorded yet",
       "notice": "Notice {n}",
       "noNumber": "No number yet",
-      "noName": "Name of work not given yet"
+      "noName": "Name of work not given yet",
+      "closes": "Bids close {date}",
+      "closed": "Bids closed {date}",
+      "bidder": "1 bidder",
+      "bidders": "{n} bidders",
+      "more": "{n} more ›"
     },
     "decisions": {
       "title": "Your decisions today",
@@ -230,7 +210,11 @@
       "uploadBoqAction": "Upload BOQ",
       "letterFailed": "The shortfall email to {name} could not be sent",
       "letterFailedNote": "Check the address and send it again",
-      "openLetter": "Open letter"
+      "openLetter": "Open letter",
+      "pending": "Pending",
+      "done": "Completed today",
+      "doneNone": "You have not completed anything yet today.",
+      "doneCount": "{n} completed"
     },
     "evaluation": {
       "title": "Under evaluation · AI result so far",
@@ -248,10 +232,6 @@
       "nUnchecked": "{n} not checked yet",
       "bids": "bids",
       "bid": "bid"
-    },
-    "quick": {
-      "title": "Quick actions",
-      "upload": "Upload tender"
     },
     "activity": {
       "title": "Recent activity",
@@ -1473,6 +1453,13 @@
       "rule": "Worked out by the division's rules"
     },
     "sure": "{pct}% sure",
+    "choose": "Choose",
+    "meeting": {
+      "no": "Not applicable",
+      "yes": "Applicable",
+      "when": "Date and time",
+      "place": "Place"
+    },
     "optional": "Optional",
     "example": "For example: {example}",
     "amountHint": "Rupees, digits only",
@@ -1500,6 +1487,7 @@
       "boq": "BOQ"
     },
     "previewNote": "Draft preview, stamped “DRAFT - NOT APPROVED”.",
+    "previewYellow": "Yellow marks the values from your form, so you can check them. The approved documents have no yellow.",
     "openPreview": "Open in a new tab",
     "boqNote": "The BOQ is an Excel file, so there is no preview. These are the cells that were filled.",
     "insertedTitle": "Values inserted",
@@ -1644,7 +1632,34 @@
       "total": "Total of the items",
       "putToTender": "Amount put to tender (total rounded to the rupee)",
       "spec": "Specification code / technical specification (optional)",
-      "calcNote": "A preview: the system works out the final amounts and the rates in words."
+      "calcNote": "A preview: the system works out the final amounts and the rates in words.",
+      "upload": {
+        "button": "Upload Schedule B (Excel)",
+        "reading": "Reading the file ...",
+        "hint": ".xls or .xlsx, with a heading row: Description, Quantity, Unit, Rate. The items fill the table below; you can still correct them.",
+        "ask": "{n} items were read from {file}. The table already has items. What should happen to them?",
+        "replace": "Replace them",
+        "addAfter": "Add the new ones after them",
+        "cancel": "Cancel",
+        "done": "{n} items were put in from {file}. Check them, then save.",
+        "total": "Total worked out: {total}.",
+        "same": "It matches the total in the file.",
+        "differs": "The total in the file is {file}. Check the items.",
+        "look": "Please look at these:",
+        "signedOut": "Your sign-in has ended. Sign in again, then choose the file once more.",
+        "failed": "The file could not be read. Try again.",
+        "notes": {
+          "left_out": "Not taken, it has no quantity and rate: {text}",
+          "no_description": "Item {item}: no description ({text})",
+          "no_quantity": "Item {item}: no quantity ({text})",
+          "no_unit": "Item {item}: no unit ({text})",
+          "no_rate": "Item {item}: no rate, or 0 ({text})",
+          "too_long": "Item {item}: a text is too long to save, shorten it ({text})",
+          "letters": "Item {item}: has letters that can't be printed, use English letters ({text})",
+          "amount_differs": "Item {item}: quantity × rate is not the amount in the file ({text})",
+          "other_tables": "More sheets with items in this file: {text}. Only the first one was read."
+        }
+      }
     },
     "useTotal": "Use Schedule B total",
     "stack": {
@@ -2023,21 +2038,11 @@
       "quoted": "Quoted amount",
       "vsEstimate": "vs estimate",
       "diffL1": "More than L1",
-      "similarWork": "Similar work",
-      "capacity": "Bid capacity",
-      "price": "Price check",
-      "checks": "Requirements met",
-      "ai": "AI assessment"
+      "price": "Price check"
     },
     "why": "Why this position",
     "positionRanked": "{rank} of {total} qualified bidders, ranked by quoted price.",
     "positionSealed": "Qualified. The ranking is made once prices are opened.",
-    "aiTitle": "AI assessment",
-    "aiHint": "Compares this bidder's past work and capacity with this tender. It explains and warns; it doesn't change the price order.",
-    "concerns": "Concerns",
-    "noConcerns": "The AI does not look for concerns yet.",
-    "checksTitle": "Document check (from Technical Evaluation)",
-    "checksCount": "{met} of {total} met",
     "decisionPending": "L1 is recommended because it is the lowest qualified price. Choosing another bidder needs a written reason. The decision is not recorded in this system yet.",
     "estimate": "Estimate {amount}",
     "searchHint": "Tender ID, name of work or bidder",
@@ -2080,9 +2085,6 @@
     "below": "{pct}% below estimate",
     "above": "{pct}% above estimate",
     "lowNote": "Unusually low: {pct}% below the estimate. Ask for additional performance security as per the government order.",
-    "noCity": "City not recorded",
-    "noAi": "No AI assessment",
-    "notAvailable": "Not available",
     "barNote": "Black line on each bar = estimated cost ({amount})",
     "items": {
       "title": "Item-wise comparison",
@@ -2094,11 +2096,9 @@
       "estimated": "Estimated rate",
       "total": "Total"
     },
-    "aiMissing": "The AI does not assess this yet.",
     "priceBelow": "{pct}% below the estimate.",
     "priceAbove": "{pct}% above the estimate.",
     "lowestItem": "The rate of item {n} is {pct}% below the estimated rate.",
-    "noChecks": "The documents of this bidder are not checked yet.",
     "outcome": {
       "qualified": "Qualified",
       "disqualified": "Disqualified",

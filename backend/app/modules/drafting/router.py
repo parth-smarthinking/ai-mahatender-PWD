@@ -4,6 +4,7 @@ GET    /api/v1/tender-drafts/templates                         formats officers 
 GET    /api/v1/tender-drafts/setup-options                     divisions, offices, kinds of work
 GET    /api/v1/tender-drafts/ai                                is the AI switched on?
 POST   /api/v1/tender-drafts/transcribe                        speech -> editable text
+POST   /api/v1/tender-drafts/read-items                        Schedule B from an Excel file
 POST   /api/v1/tender-drafts                                   start (optionally with text)
 GET    /api/v1/tender-drafts                                   my department's drafts
 GET    /api/v1/tender-drafts/{id}                              values, questions, versions
@@ -44,6 +45,7 @@ from app.modules.drafting.schemas import (
     DraftRead,
     FieldsUpdate,
     HistoryItem,
+    ItemsFileRead,
     ReadText,
     SetupOption,
     SetupUpdate,
@@ -102,6 +104,12 @@ async def transcribe(
 ) -> TranscriptRead:
     """Turn a recording into text. The recording is not stored anywhere."""
     return await service.transcribe(session, user, llm, audio)
+
+
+@router.post("/read-items", response_model=ItemsFileRead)
+async def read_items_file(_user: Officer, file: Annotated[UploadFile, File()]) -> ItemsFileRead:
+    """The items of an estimate in Excel, for the form's table. The file is not stored."""
+    return await service.read_items_file(file)
 
 
 # --- drafts ---------------------------------------------------------------------------------
