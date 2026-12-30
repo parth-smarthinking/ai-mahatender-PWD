@@ -1,0 +1,14 @@
+key: lift
+title: Lift
+short: Lift
+# Est. 537/WAR/2026-27 (Rs. 10.47 lakh, 6 passengers, 2nd call): 100 days; clause 20: 18 months from
+# completion or 12 after commissioning
+time_limit: {value: 100, unit: days}
+defect_liability: {value: 18, unit: months}
+after_commissioning: {value: 12, unit: months}
+eligibility: "The Reputed Original Lift manufacturer having License of Govt. of Maharashtra of more than 300 units variable speed per Annum."
+words: [lift, elevator, hoistway]
+not_asked: [C2]  # a lift alone asks for the maker's licence, not for the class of the contractor
+requirements:
+  - {code: X17, title: Valid Certificates as Original Lift Manufacturer (OEM), documents: [Certificate of Original Lift Manufacturer]}
+  - {code: X18, title: Valid certificate as Licensed Lift Manufacturer of Govt. of Maharashtra of more than 300 units variable speed per Annum, documents: [Lift manufacturer licence]}

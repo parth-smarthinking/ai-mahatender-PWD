@@ -2,7 +2,8 @@ key: transformer
 title: Transformer and supply arrangement
 # Seen once, as sub-work B of Est. 131206, whose clause 20 has the periods of the electrical installation
 # for the whole tender. The table of liability periods adds a 60 months replacement warranty for it. CONFIRM
-time_limit: {value: 120, unit: days}
+# Time limit 100 days in 7 of the division's 10 transformer works of 2026 (list of its tenders).
+time_limit: {value: 100, unit: days}
 defect_liability: {value: 12, unit: months}
 after_commissioning: {value: 12, unit: months}
 words: [transformer]

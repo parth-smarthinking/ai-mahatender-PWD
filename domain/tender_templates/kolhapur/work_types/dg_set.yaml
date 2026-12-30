@@ -1,0 +1,11 @@
+key: dg_set
+title: D.G. set
+short: DG Set
+# Est. 112114-6 (200 KVA, Rs. 27.8 lakh): clause 20, 12 months for "Electrical Installation, DG, Pump", as
+# in the table of periods. Time limit 100 days in 4 of 4 D.G. set tenders of 2026
+time_limit: {value: 100, unit: days}
+defect_liability: {value: 12, unit: months}
+after_commissioning: {value: 12, unit: months}
+words: [D.G. Set, DG set, diesel generator]
+requirements:
+  - {code: C4, check: similar_works, title: "One similar type of work (SITC of {works} Work) satisfactorily completed in Govt. of Maharashtra / Govt. of India / Semi Govt. / PSU", documents: [work_completion_certificate], params: {similar_work_definition: "SITC of DG Set Work", one_work_percent: 30, two_works_percent: 30, similar_work_lookback_years: 5}, limits: {one_work_percent: [20, 100]}}

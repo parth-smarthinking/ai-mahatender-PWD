@@ -4,6 +4,7 @@ import { Suspense, type ReactNode } from "react";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import { getCurrentUser, type Role } from "@/lib/auth";
 
+import { KeepSignedIn } from "./keep-signed-in";
 import { LanguageSwitcher, LanguageSwitcherStatic } from "./language-switcher";
 import { NavLinks, NavLinksStatic, type NavGroup } from "./nav-links";
 import { PageLoaderView } from "./page-skeleton";
@@ -58,6 +59,7 @@ export async function AppShell({
 
   return (
     <div className="flex min-h-svh">
+      <KeepSignedIn />
       <SidebarFrame
         brand={brand}
         labels={{ collapse: dict.nav.collapse, expand: dict.nav.expand, menu: dict.nav.menu, title: dict.app.name }}

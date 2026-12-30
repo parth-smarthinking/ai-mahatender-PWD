@@ -72,15 +72,15 @@ sections:
   - {key: cover, title: Cover, in_index: false}
   - {key: papers, title: B-1 Tender Papers, in_index: false}
   - {key: index, title: Index, in_index: false}
-  - {key: notice, title: Brief Tender Notice}
-  - {key: guidelines, title: Guidelines to Contractors on the operations of E-Tendering System}
-  - {key: envelope_1, title: Envelope No. 1 Documents}
-  - {key: procedure, title: Tendering Procedures}
-  - {key: statements, title: Statements to be filled by the Contractor}
-  - {key: bank_guarantee, title: Model Form of Bank Guarantee Bond}
-  - {key: declaration, title: Declaration of Contractor}
+  - {key: notice, title: Brief Tender Notice, number: "1"}
+  - {key: guidelines, title: Guidelines to Contractors on the operations of E-Tendering System, number: "1"}
+  - {key: envelope_1, title: Envelope No. 1 Documents, number: "1"}
+  - {key: procedure, title: Tendering Procedures, number: "2"}
+  - {key: statements, title: Statements to be filled by the Contractor, number: "2"}
+  - {key: bank_guarantee, title: Model Form of Bank Guarantee Bond, number: "2"}
+  - {key: declaration, title: Declaration of Contractor, number: "2"}
   - {key: b1_form, title: "Printed 'B-1' Agreement Form"}
-  - {key: conditions, title: Conditions of Contract}
+  - {key: conditions, title: Conditions of Contract, in_index: false}  # part of the printed B-1 form
   - {key: schedule_a, title: "Schedule 'A'"}
   - {key: special_conditions, title: Special Conditions of Contract}
   - {key: materials, title: List of Approved Materials & Terms & Conditions}
@@ -135,3 +135,227 @@ requirements:
   - {code: X9, title: Affidavit in the prescribed form, documents: [Affidavit on Rs. 500/- stamp paper]}
   - {code: X10, title: "Not blacklisted, banned or suspended by any government or semi government authority", documents: [Undertaking on letter head]}
   - {code: X11, title: Site visit before submission, documents: [Site visit report signed by the bidder and the Engineer-in-charge]}
+schedule_b:
+  columns:
+    - {key: number, title: Sr. No., width: 32}
+    - {key: quantity, title: Quantity, width: 50}
+    - {key: item, title: Item Description, width: 470}
+    - {key: rate, title: "Rate in Figure (Rs.)", width: 72}
+    - {key: unit, title: Unit Per, width: 56}
+    - {key: amount, title: Amount Rs., width: 72}
+  total: "Total Rs.:"
+  say: "Say Rs. :"
+  words: "Total Amount In Words {words}"
+
+# Fonts, spacing and tables as measured in the published DTPs (est. 4316 and five others: all the
+# same). The PDFs are A4 pages printed at 94%; the lengths here are those of the A4 page, in points.
+# Kept: the red words of the notice. Left out: the yellow marker on some "/-", a leftover.
+look:
+  emblem: emblem.png
+  front: [cover, papers, index]
+  default:
+    font: Palatino Linotype
+    size: 12
+    line: 16.6
+    after: 10
+    indent: 36
+    under: true
+    heading: {size: 14, underline: true, after: 14}
+    right: 260
+  sections:
+    cover:
+      emblem: 113
+      heading: {size: 20, underline: false, after: 9, left: 28}
+      centre: {size: 18, after: 0, left: 28}
+      line: 22
+      tables:
+        - {kind: plain, left: 48.6, widths: [126.4, 15, 252], heights: [97, 33, 50, 118], size: 12, small: 10, line: 12, pad: 0}
+    papers:
+      emblem: 45
+      line: 12
+      after: 0
+      heading: {size: 10, bold: false, underline: false, after: 0, left: 28}
+      centre: {size: 10, after: 0, left: 28}
+      tables:
+        - {kind: plain, left: 29.4, widths: [171.3, 15, 235], size: 12, small: 9, line: 12, pad: 0,
+           heights: [72, 27, 53, 46, 24, 56, 26, 53, 54, 32, 27, 27, 60]}
+    index:
+      shape: index
+      size: 10
+      line: 13
+      heading: {size: 14}
+      tables:
+        - {left: -16, widths: [19.7, 54.6, 256.7, 50, 50, 71], size: 10, small: 10, line: 15.5, after: 24, fill: BFBFBF}
+        - {kind: plain, left: 20, widths: [215, 215], size: 10, line: 12.5, aligns: cc}
+    notice:
+      font: Times New Roman
+      size: 12
+      small: 10
+      line: 15.6
+      heading: {size: 10, bold: false, underline: false, line: 13, after: 0}
+      centre: {size: 10, line: 11.5, after: 0}
+      right: 225
+      under: false
+      tables:
+        - {left: -5.8, widths: [32.6, 89.9, 58.3, 49.7, 40.3, 40.2, 54.8, 138.8], size: 10, line: 12.5, head: 1,
+           aligns: clcccccl, middle: true, after: 12}
+    guidelines:
+      font: Times New Roman
+      size: 11
+      line: 15.3
+      after: 9.5
+      indent: 33
+      under: true
+      heading: {size: 11, underline: false, after: 16, rule: 5B9BD5}
+    envelope_1:
+      size: 10.5
+      line: 13.5
+      after: 6
+      heading: {size: 11, underline: false, after: 6}
+      tables:
+        - {left: -6, widths: [32, 463], size: 10, line: 12.5, head: 1, aligns: cj, after: 8}
+    procedure:
+      line: 13.8
+      after: 4.5
+      nested: 36
+      underline_headings: true
+    statements:
+      shape: turned
+      stamp: SPECIMAN FORM
+      size: 10
+    bank_guarantee:
+      size: 9.5
+      line: 13.5
+      after: 9.5
+      hanging: false
+      under: false
+      bold_numbers: true
+      heading: {size: 10, underline: true, after: 9}
+      centre: {size: 9.5, bold: true, after: 8}
+    declaration:
+      bold: true
+      heading: {size: 14, bold: false, underline: false, after: 34}
+      tables:
+        - {kind: plain, left: 0, widths: [62, 405], size: 10, line: 11.5, pad: 0, after: 34}
+      right: 230
+    b1_form:
+      centre: {bold: true, size: 12}
+      heading: {size: 12, underline: false}
+    conditions:
+      shape: notes
+      heading: {size: 12, underline: true, after: 10}
+      tables:
+        - {kind: plain, left: -5.4, widths: [149.6, 333.4], size: 9.5, line: 13}
+      indent: 0
+      under: false
+    schedule_a:
+      heading: {size: 12, underline: false, after: 28}
+      under: false
+      tables:
+        - {left: -6.4, widths: [115, 61.4, 45, 72.7, 98.9, 91.4], size: 11, line: 17, head: 2, aligns: cccccc,
+           middle: true, heights: [0, 0, 266], after: 4}
+    special_conditions: {underline_headings: true}
+    materials:
+      underline_headings: true
+      under: false
+      tables:
+        - {left: -6.4, widths: [52, 225, 98, 109], size: 10.5, line: 14, head: 1, aligns: cccc, heights: [26, 94], after: 4}
+    performance_guarantee:
+      size: 10.5
+      line: 13.1
+      after: 0
+      under: false
+      indent: 0
+      heading: {size: 11, font: Arial, underline: false, after: 12}
+      centre: {after: 12}
+    integrity_pact:
+      font: Calibri
+      size: 11
+      line: 14
+      after: 12
+      indent: 28
+      heading: {size: 12, underline: false, after: 6}
+      centre: {after: 10}
+      tables:
+        - {kind: plain, left: 0, widths: [252, 213], size: 11, line: 15, pad: 0}
+    drawings:
+      size: 11
+      line: 15.5
+      after: 12
+      first_line: 36
+      underline_headings: true
+      heading: {size: 14, bold: false, underline: false, after: 30}
+    affidavits:
+      font: Calibri
+      line: 17
+      after: 12
+      heading: {size: 13, underline: true, after: 12}
+      centre: {after: 8}
+      small: 10
+      tables:
+        - {kind: plain, left: 0, widths: [235, 230], size: 12, line: 20, pad: 0}
+    undertakings:
+      font: Times New Roman
+      line: 15
+      after: 9
+      under: false
+      heading: {size: 12, underline: true, after: 10}
+      right: 230
+      tables:
+        - {kind: plain, left: 0, widths: [225, 235], size: 12, line: 26, pad: 0}
+    additional_conditions:
+      shape: numbered
+      size: 10
+      line: 12.4
+      after: 0
+      indent: 16
+      under: false
+      heading: {size: 10, underline: true, after: 8}
+      tables:
+        - {left: -6.4, widths: [34, 454.4], size: 10, line: 12.4}
+    manpower_conditions:
+      font: Calibri
+      size: 10.5
+      line: 13.4
+      after: 1
+      indent: 22
+      heading: {size: 10.5, bold: false, after: 8}
+    schedule_b:
+      wide: true
+      font: Times New Roman
+      size: 10
+      line: 12.5
+      after: 2
+      heading: {size: 11, font: Arial, underline: false, after: 4}
+      indent: 18
+      tables:
+        - {kind: open, left: 0, widths: [32, 50, 470, 72, 56, 72], size: 9.5, line: 11.8, head: 1, aligns: clllcr, after: 6}
+        - {kind: plain, left: 60, widths: [330, 330], size: 10, line: 13, aligns: cc}
+  clauses:
+    "Form No. I: works tendered for and in hand":
+      tables: [{left: 0, widths: [36, 85, 57, 71, 63, 78, 63, 63, 72, 57], heights: [26, 36, 51, 43, 84, 26, 174], size: 10, line: 15}]
+    "Form No. II: similar works carried out":
+      tables: [{left: 0, widths: [40, 145, 75, 80, 77, 80, 60], heights: [26, 36, 51, 90, 27, 196], size: 10, line: 15}]
+    "Form No. III: technical personnel":
+      tables: [{left: 0, widths: [44, 151, 78, 71, 75, 82, 62], heights: [26, 36, 51, 90, 27, 208], size: 10, line: 17}]
+    "Bid capacity":
+      tables: [{left: -6, widths: [32, 463], size: 10, line: 12.5, aligns: cl, after: 6}]
+    "Form B-1: heading":
+      tables: [{kind: plain, left: 0, widths: [92, 14, 361], heights: [53, 53, 53, 53], size: 12, line: 16, pad: 0}]
+      right: 330
+      size: 10
+    "General rules and directions for the guidance of contractors": {indent: 36, hanging: false, bold_numbers: true, under: false, first_line: 36}
+    "General rules for online tenders": {size: 12, line: 15.6, indent: 36}
+    "Tender for works: memorandum":
+      heading: {size: 12, underline: true, after: 12}
+      tables: [{left: -5.8, widths: [149, 324], size: 11, line: 15, aligns: jj}]
+    "Tender for works: undertaking and acceptance":
+      tables: [{kind: plain, left: -5.8, widths: [149, 324], size: 11, line: 16, aligns: jj}]
+    "Integrity Pact: commitments and duration": {underline_headings: false}
+    "Undertaking: not blacklisted":
+      font: Palatino Linotype
+      size: 14
+      line: 21
+      heading: {size: 18, underline: false, after: 26}
+      right: 180
+      tables: [{kind: plain, left: 20, widths: [66, 370], size: 10, line: 12, pad: 0, after: 60}]

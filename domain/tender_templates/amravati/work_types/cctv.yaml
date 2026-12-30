@@ -2,7 +2,9 @@ key: cctv
 title: CCTV camera system
 # Seen once, as a part of Est. 1540: 300 days for all eight sub-works together; clause 20: 18 months from
 # completion or 12 after commissioning (LED fittings 42 / 36: two fields of the form). CONFIRM
-time_limit: {value: 300, unit: days}
+# Time limit alone: 180 days in 3 of 3 CCTV tenders of 2026
+# (list of its tenders).
+time_limit: {value: 180, unit: days}
 defect_liability: {value: 18, unit: months}
 after_commissioning: {value: 12, unit: months}
 eligibility: "Valid License of Electrical Contractor issued by Chief Electrical Inspector, Industries, Energy & Labour Department, Government of Maharashtra and Registration in Class \"A\" with PWD Government of Maharashtra"

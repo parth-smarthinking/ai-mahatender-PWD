@@ -6,17 +6,17 @@
 */
 
 import { ApiError, apiRaw } from "@/lib/api";
-import { getToken } from "@/lib/auth";
+import { getFreshToken } from "@/lib/auth";
 
 export async function POST(request: Request) {
-  const token = await getToken();
-  if (!token) return Response.json({ detail: "Not signed in" }, { status: 401 });
+  if (!(await getFreshToken())) return Response.json({ detail: "Not signed in" }, { status: 401 });
 
   const form = await request.formData();
   const outgoing = new FormData();
   for (const file of form.getAll("files")) {
     if (file instanceof File) outgoing.append("files", file, file.name);
   }
+  const token = await getFreshToken(); // asked again: a slow upload can outlast the token
   try {
     const res = await apiRaw("/tenders/read-papers", { method: "POST", body: outgoing, token });
     return new Response(res.body, { status: res.status, headers: { "Content-Type": "application/json" } });

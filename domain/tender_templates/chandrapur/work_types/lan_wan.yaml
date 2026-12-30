@@ -1,0 +1,14 @@
+key: lan_wan
+title: Sound system (public address) and LAN
+short: Sound System
+# Est. 670/CND/2026-27 (Rs. 15.34 lakh, CCTV and sound system): 180 days; clause 20: 18 months from
+# completion or 12 after commissioning. LAN cabling is seen only as items of that tender. CONFIRM
+time_limit: {value: 180, unit: days}
+defect_liability: {value: 18, unit: months}
+after_commissioning: {value: 12, unit: months}
+words: [sound system, public address system]
+requirements:
+  # 75% of the work's value in one year: Rs. 29,88,354 for Est. 640 (19,64,945 in 180 days) and
+  # Rs. 23,33,115 for Est. 670 (15,34,103 in 180 days)
+  - {code: C3, check: maximum_turnover, title: "Maximum Annual Turnover (in all classes of Electrical Engineering & Electromechanical works) during last Five Financial Years, issued by C.A. with outward No. & date & UDIN No.", documents: [turnover_ca_certificate], params: {percent_of_estimated_cost: 75, percent_of: yearly_value, turnover_years: 5}}
+  - {code: X14, title: Balance sheet & Profit & Loss Account of last Five financial years in support of Turnover Certificate, documents: [Balance sheet and Profit & Loss Account]}

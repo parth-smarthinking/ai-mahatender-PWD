@@ -76,7 +76,7 @@ Online percentage-rate tenders (e-Tenders) in "B-1" form for the following works
 
 | **Name of work** | **Estimated Cost Rs. (APT Amount)** | **(Online) Earnest money Rs.** | **Security Deposit Rs.** | **Time limit for completion of work** | **(Online) Tender cost Rs.** | **Eligibility of Contractor** |
 | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
-| Estimate No. {estimate_no}: {name_of_work}{call_text} | {estimated_cost}/- | {emd}/- | {security_deposit}/- | {time_limit} | {tender_fee_2dp} (Non- Refundable) | 1) Bidder should have Valid Electrical Contractor License issued by I.E.& L Deptt. and Registered Electrical Contractor {class_of_contractor} issued by Public Works Deptt. (Elect.),Govt. of Maharashtra & // 2) Bidder should have experience of similar type of work. (Details eligibility criteria in page no. {page_envelope_1} onwards) |
+| Estimate No. {estimate_no}: {name_of_work}{call_text} | {estimated_cost}/- | {emd}/- | {security_deposit}/- | {time_limit} | {tender_fee_2dp} (Non- Refundable) | 1) Bidder should have Valid Electrical Contractor License issued by I.E.& L Deptt. and Registered Electrical Contractor {class_of_contractor} issued by Public Works Deptt. (Elect.),Govt. of Maharashtra & // 2) Bidder should have experience of similar type of work. (Details eligibility criteria in page no. {page_envelope_1} onwards) {also_asked} |
 
 > Time Schedule / Key Dates
 
@@ -854,10 +854,10 @@ All works under or in course of execution or executed in pursuance of the contra
 
 The contractor shall give not Less than five days’ notice in writing to the Engineer-in-charge or his subordinate in charge of the work before covering up or otherwise placing beyond the reach of measurement any work in order that the same may be measured and correct dimensions thereof taken before the same is So covered and or placed beyond the reach of Measurement and shall not cover up or place beyond the reach of Measurement any work without the consent in writing of the Engineer-in-charge or his subordinate in charge of the work and if any work shall be covered up or placed beyond the reach of measurement without such notice having been given or consent obtained the same shall be uncovered at the contractors expense and in default thereof no payment or allowance shall be made for such work or for materials with which the same was executed.
 
-[[clause section=conditions title="Clause 20 - Liability for damage and imperfections: periods (electrical installation)" labels=ei,transformer,solar]]
+[[clause section=conditions title="Clause 20 - Liability for damage and imperfections: periods (electrical installation)" labels=ei,transformer,solar,hvac,cctv,dg_set,fire,lift,lan_wan]]
 **Clause 20 : Contractor liable for damage done and for imperfections. PWD Resolution No. CAT - 1087/CR-94/Bldg.-2 dtd. 14/6/89**
 
-If during the period of **{defect_liability} for Electrical Installation, {led_liability} for LED Fitting, switch & Socket, CCTV** from the date of completion as certified by the Engineer-in-charge pursuant to clause - 7 of the contract or **{defect_liability_after} for Electrical Installation, {led_liability_after} for LED Fitting, switch & Socket, CCTV** after commissioning the work, whichever is earlier in the opinion of the Executive Engineer, the said work is defective in any manner whatsoever the contractor shall forthwith on receipt of notice in that behalf from the Executive Engineer duly commence execution and completely carry out at his cost in every respect all the work that may be necessary for rectifying & setting right the defects specified therein including dismantling and reconstruction of unsafe portion strictly in accordance with and in the manner prescribed and under the supervision of the Executive Engineer.
+If during the period of **{periods}** from the date of completion as certified by the Engineer-in-charge pursuant to clause - 7 of the contract or **{periods_after}** after commissioning the work, whichever is earlier in the opinion of the Executive Engineer, the said work is defective in any manner whatsoever the contractor shall forthwith on receipt of notice in that behalf from the Executive Engineer duly commence execution and completely carry out at his cost in every respect all the work that may be necessary for rectifying & setting right the defects specified therein including dismantling and reconstruction of unsafe portion strictly in accordance with and in the manner prescribed and under the supervision of the Executive Engineer.
 
 [[clause section=conditions title="Clause 20 - Liability for damage and imperfections: periods (solar street light)" labels=street_light]]
 **Clause 20 : Contractor liable for damage done and for imperfections. PWD Resolution No. CAT - 1087/CR-94/Bldg.-2 dtd. 14/6/89**
@@ -1519,8 +1519,8 @@ If the contractor wishes to deposit security deposit by Bank Guarantee after ten
 
 2. Contractor shall prepare the bar chart of activities submit it to engineer in charge & strictly follow the time schedule.
 
-[[clause section=additional_conditions title="Additional condition (1) 3: free maintenance (electrical installation)" labels=ei,transformer,solar]]
-3. The Scope of work includes supply, installation testing and commissioning & providing free fully comprehensive maintenance including all equipment’s, spares of system & consumables for the period of {defect_liability} for Electrical Installation, {led_liability} for LED Fitting, switch & Socket, CCTV after commissioning the system.
+[[clause section=additional_conditions title="Additional condition (1) 3: free maintenance (electrical installation)" labels=ei,transformer,solar,hvac,cctv,dg_set,fire,lift,lan_wan]]
+3. The Scope of work includes supply, installation testing and commissioning & providing free fully comprehensive maintenance including all equipment’s, spares of system & consumables for the period of {periods} after commissioning the system.
 
 [[clause section=additional_conditions title="Additional condition (1) 3: free maintenance (solar street light)" labels=street_light]]
 3. The Scope of work includes supply, installation testing and commissioning & providing free fully comprehensive maintenance including all equipment’s, spares of system & consumables for the period of {defect_liability} for Solar Street Light Unit after commissioning the system.
@@ -1530,8 +1530,8 @@ If the contractor wishes to deposit security deposit by Bank Guarantee after ten
 
 5. Material used must be approved brands as per list.
 
-[[clause section=additional_conditions title="Additional condition (1) 6: replacement warranty (electrical installation)" labels=ei,transformer,solar]]
-6. Contractor shall produce manufactures certificate in regard with components specifications for all equipment’s along with catalogs & manuals. Free Replacement warranty/ Guaranty of defective equipment’s for the period of **{defect_liability} for Electrical Installation, {led_liability} for LED Fitting, switch & Socket, CCTV from the date of installations.**
+[[clause section=additional_conditions title="Additional condition (1) 6: replacement warranty (electrical installation)" labels=ei,transformer,solar,hvac,cctv,dg_set,fire,lift,lan_wan]]
+6. Contractor shall produce manufactures certificate in regard with components specifications for all equipment’s along with catalogs & manuals. Free Replacement warranty/ Guaranty of defective equipment’s for the period of **{periods} from the date of installations.**
 
 [[clause section=additional_conditions title="Additional condition (1) 6: replacement warranty (solar street light)" labels=street_light]]
 6. Contractor shall produce manufactures certificate in regard with components specifications for all equipment’s along with catalogs & manuals. Free Replacement warranty/ Guaranty of defective equipment’s for the period of **{defect_liability} for Solar Street Light Unit from the date of installations.**
@@ -1629,6 +1629,748 @@ Contractor has to attend emergency breakdown calls with skilled staff for 24x7 w
 
 23. It is mandatory for the contractor to get the necessary permission / approval for Electrical Inspector, IE&L Deptt Govt of Maharashtra after the completion of work on his own cost. No refund will be paid for this.
 
+[[clause section=additional_conditions title="Payment schedule: fire services" labels=fire]]
+**Payment Schedule: FIRE SERVICES**
+
+The contractor will be paid as per following schedule:-
+
+1) After Execution & provisional permission of the work as per schedule “B” :- 90 % of execution cost
+
+2) After obtaining of final permission from fire officer, Govt of Maharashtra :- 10 % of execution cost
+
+[[clause section=additional_conditions title="Payment schedule: lift services" labels=lift]]
+**Payment Schedule: LIFT SERVICES**
+
+The contractor will be paid as per following schedule:-
+
+1) After Execution & provisional permission of the work as per schedule “B” :- 90 % of execution cost
+
+2) After obtaining of final permission from Lift Inspector, Govt of Maharashtra :- 10 % of execution cost
+
+[[clause section=additional_conditions title="Lift: permission of the Lift Inspector" labels=lift]]
+It is mandatory for the contractor to get the necessary permission / approval for Lift Services from Lift Inspector, IE&L Deptt, Govt of Maharashtra after the completion of work on his own cost. No refund will be paid for this.
+
+[[clause section=additional_conditions title="Lift: special conditions 1 to 6 (scope, standards, drawings, responsibilities)" labels=lift]]
+===
+# SPECIAL CONDITIONS OF THE WORK (LIFT)
+
+**1.0 SCOPE OF WORK**
+
+This work includes the scope of dismantling the existing lift one by one where pair of lifts exists i.e. only Lift-1 will be dismantled & after SITC of new lift & associated electrical installation after handing over of lift-1, the another lift installation will be taken in hand for replacement
+
+These specifications cover the details of Passenger lifts including suitable Lift Machine, Brake release tools to be designed supplied, inspection as may be necessary before dispatch, delivery at site, installation, testing, commissioning and handing over with FCAMC (Fully comprehensive Annual maintenance contract) for 3 years after handing over for beneficial use
+
+These specifications shall be read in conjunction with the General Conditions of Contract , Additional Conditions of Contract.
+
+**2.0 GENERAL**
+
+The equipment and installation covered by these specifications shall conform to codes of practice in force and highest standards of workmanship and materials. This work shall be done in accordance with the provisions of the Local Lifts Authority rules and shall also conform to requirements of local municipal bye laws, and subsequent provisions, as also any state or local Act in force and latest Indian Standard 14665 and all latest applicable BIS, NBC 2016
+
+The Entire electrical installation shall be done in accordance with the Indian Electricity Act 2003, Safety Regulations 2010 as amended to-date. The Electrical wiring shall strictly comply with IS:732 and latest applicable BIS and NBC code. The electrical works shall also conform to PWD General Specification for Electrical Work as amended up to date.
+
+The Contractor shall follow all Statutory Requirements as well as best trade practices in the manufacture & installation of lifts. The Contractor shall arrange to obtain the statutory approval of the Inspectorate of Lifts as may be required for commissioning of the lifts and handover for operation after satisfactory tests.
+
+> **LIST OF STANDARDS**
+
+The following list records those standards which are acceptable as 'good practice' and 'accepted standards' in the fulfilment of the requirements of the code. The latest version of a standard shall be adopted at the time of enforcement of the code. The standards listed may be used by the Authority as a guide in conformance with the requirements of the referred clauses in the code.
+
+|  | IS No. | Title |
+| (1) | 14671:1999 | Code of practice for installation and maintenance of hydraulic lifts |
+| (2) | IS 17900( PART.II) : 2022 IS 17900( PART.I) : 2022 | Electric Traction Lifts Guidelines for outline dimensions of passenger, goods, service and hospital lifts Safety rules, Section 1 Passenger and goods lifts, Section 2 Service lifts Components, Section 1 Lift Buffers, Section 2 Lift Guide Rails and Guide Shoes, Section 3 Lift Carframe, Car, Counterweight and Suspension, Section 4 Lift Safety Gears and Governors, Section 5 Lift Retiring Cam, Section 6 Lift Doors and Locking Devices and Contacts, Section 7 Lift Machines and Brakes, Section 8 Lift Wire Ropes, Section 9 Controller and Operating Devices |
+
+| (3) | IS 17900( PART.II) : 2022 | Electric Traction lifts : Part 4 Components Section 1 Lift Buffers, Section 2 Lift Guide Rails and Guide Shoes, Section 3 Lift Carframe, Car, Counterweight and Suspension, Section 4 Lift Safety Gears and Governors, Section 5 Lift Retiring Cam, Section 6 Lift Doors and Locking Devices and Contacts, Section 7 Lift Machines and Brakes, Section 8 Lift Wire Ropes, Section 9 Controller and Operating Devices |
+| (4) | IS 17900( PART.I) & ( PART II ) : 2022 | Electric Traction Lifts : Part 2 Code of practice for installation, operation and maintenance, Section 1 Passenger and goods lifts, Section 2 Service lifts |
+| (5) | 962:1989 | Code of practice for architectural and building drawings (second revision) |
+| (6) | 3043:1987 | Code of practice for earthing |
+| (7) | IS/IEC 60529:2001 | Degrees of protection provided by enclosures (IP CODE) |
+| (8) | 14665 (Part 3/ Sec 1 & 2): 2000 | Electric Traction Lifts : Part 3 Safety rules, Section 1 Passenger and goods lifts, Section 2 Service lifts |
+| (9) | IS 15785 : 2009 | Code of practice for Installation and maintenance of lifts without conventional machine room |
+| (10) | IS 15330:2003 | Code of practice for Installation and maintenance of lifts for handicapped persons |
+| (11) | IS 8216:1976 | Guide For Inspection Of Wire Ropes |
+| (12) | NBC-2016 | National Building Code of India 2016 Volume-2 |
+| (13) | Lift ACT & Rules | Part 8 Building Services Section 5 & 5a Installation Of Lifts, The Maharashtra Lift, Escalators & Moving Walkway Act |
+| (14) | Local Authority Rules | And Relevant Rules The Development Control Regulations Of The Local Authority |
+
+**3.0 DRAWINGS**
+
+Before commencing work, the Contractor shall prepare and submit all drawings for individual lifts in required nos. necessary to show the general arrangement and details of lift installation, electrical etc. These drawings must be approved by the owner before installation and shall become part of the contract.
+
+The Contractor shall, within 10 days of receipt of a Letter of award of contract, submit 4(four) copies of all working drawings showing pit, hoistway and machine room layouts clearly indicating and specifying all connected structural, electrical and architectural works including imposed structural static/dynamic loads (including breaking load on guides, reaction of buffers on lift pits, reaction on support points in machine room, lift well etc.) and electrical ratings including calculations for selection of kW rating of motor. Within 10 days of receipt of letter of award of contract, the Contractor shall obtain from Site & PWD all the information he needs to prepare his drawings and shall have any interaction with the PWD to finalize all parameters and data for design. The Contractor will be responsible for any discrepancies, errors and omissions in the drawings or particulars submitted by him even if these have been approved by the PWD. On approval of these drawings (within 2 weeks of submission of full documentation), the Contractor shall submit 8(eight) copies of approved working drawings incorporating corrections / comments, if any, and shall immediately commence work.
+
+On completion of work, the contractor shall supply four sets of CD’s and 8 (eight) copies of the detailed wiring diagram, ‘As built’ drawings and equipment operation & maintenance manuals and original certificates from ‘Electrical Inspector(Lifts)/Inspector of Lifts’ for all the lifts. Further, a copy of such detailed diagram and a set of instructions for evacuation of passengers in case of breakdown of the lifts shall be framed and installed in the respective machine room by the Contractor.
+
+The Contractor shall carry out all the work strictly in accordance with drawings, details and instructions of PWD
+
+**4.0 WORKS TO BE ARRANGED BY PWD**
+
+The following items shall be provided to the Lift Contractor under instructions of the Department to suit the requirements of the lift Contractor.
+
+i. Hoistways, machine rooms and pits of specified dimensions (within normal building tolerances).
+
+ii. Floor, wall and ceiling finishes in hoistways, pits and machine rooms; including painting (except painting of equipment and materials supplied by lift Contractor) and waterproofing, as well as doors and windows in machine room.
+
+iii. Cables from main L.T. Panel Board through the hoistways terminating in and including individual Main Switches of required rating for 3 phase and single phase supply in Machine Rooms including necessary earthing, if not included schedule-B/in the scope of work
+
+iv. Free 3 phase power supply for group testing and commissioning of lifts after erection is completed.
+
+v. Lighting installation within machine rooms as required by the lift Contractor including 1-phase main switch with ELCB at machine room, if not included schedule-B/in the scope of work
+
+vi. The equipment shall be suitable to operate on 415 Volts 3 phase, 4 wires, 50 Hz. A.C. supply with a variation of +10% in Volts and +5% in frequency respectively. The supply for illumination and single phase equipment shall be 230 Volts A.C.
+
+vii. Lighting installation within hoist ways and pits as required by the lift Contractor including 1-phase main switch at machine room, if not included schedule-B/in the scope of work
+
+viii. Ventilation system of machine rooms with heavy duty exhaust fan in each machine room as per the requirement of NBC / BIS codes, if not included schedule-B/in the scope of work
+
+ix. Providing of hoisting beam in the machine room for hoisting of equipment during erection and to facilitate maintenance in future
+
+**5.0 LIFTS CONTRACTOR’S RESPONSIBILITIES :**
+
+**A: ANCILLARY WORKS**
+
+i. All cabling , wiring and earthing from 3 - phase main DB in machine room to Lift Contractor’s equipment.
+
+ii. All steel items i.e. machine beam/bases, pedestals/ bearing plate in the machine room, separators wherever required and buffer support channels, vertical iron ladder in lift and structural steel supports and brackets for the installation etc., to suit the sizes of the hoistways.
+
+iii. Sill tracks including sill supports, supporting protection at all landings. 
+
+iv. Screen guards, facia plates and other protection for installation.
+
+v. To carry out minor civil work, such as chipping & making openings in slabs , grouting of foundation bolts in shaft, pit and machine room, modification and making rail bracket, hall buttons indicators and laying of sills in positions. Or any other work required for smooth operation/ commissioning of lifts. All chiselling and cutting of pockets and making good.(All cutting shall be as approved by PWD).
+
+vi. Ensuring safety against accidents including barricading all openings and caution signs.
+
+vii. Scaffolding and other Tools & Tackles required for installation in the hoistway required for erection of lifts.
+
+viii. All other items necessary for satisfactory execution & completion of works, whether specified or not.
+
+ix. Power shall be provided at incoming of main DB for lifts. Main DB in the machine room shall be provided by the lift contractor. From main DB to lifts, cables shall be in the scope of lift contractor. However, lighting for machine room shall be done by others.
+
+x. Trap doors, floor gratings, steps / ladders and openings in machine rooms and ladders for pits as required by the lifts Contractor. Contractor shall furnish the details of these items in the layout drawing for lifts to be submitted after award of the job.
+
+xi. Temporary power supply connection(s) for erection work shall be arranged by the lift Contractor.
+
+**B: SOUND REDUCTION**
+
+The Contractor shall provide necessary sound reduction materials, such as rubber pads/ anti vibration pads of proper density to effectively isolate the machine from the machine beams and/or flooring.
+
+Noise level inside cars and in the machine room shall be maintained at minimum levels as laid down in the relevant codes and in any case not more than specified under PERFORMANCE PARAMETERS.
+
+**6.0 SUBMITTALS ‘ALONGWITH TENDER’ AND ‘POST AWARD’**
+
+(A) The following items are required to be submitted in duplicate **along with the Tender**.
+
+i. Catalogues with offered items highlighted.
+
+ii. List of imported components, if any.
+
+iii. Compliance Statement for guaranteed performance parameters given in Specification
+
+iv. Confirmation that offer submitted meets the technical specifications & scope of work and there are no deviations and exclusions
+
+v. The contractor shall specify in his offer the full capability of his system in this regard.
+
+(B) The successful contractor, **after award of the contract**, shall furnish following technical particulars of the equipment/devices for the approval by PWD.
+
+i) Single line/ schematic diagram of electronic control panel, lift & equipment etc.
+
+ii) Layout of Hoistway, Lift machine room, showing foundation details in the pit, machine room, electric control panel, Lift & equipment etc.
+
+iii) Earthing layout.
+
+iv) Inspection manual for equipment & accessories covered in the scope of supply (8 copies).
+
+v) Technical literature of operation, control and maintenance etc. (8 copies) alongwith CDS.
+
+vi) Schedule of scope of maintenance service during defect liability period and AMC.
+
+The technical parameters furnished by the tenderer would be examined in detail during design submission stage. All improvements considered necessary to meet the tender Technical Specifications would have to be incorporated without any additional cost to PWD with objective of providing high performance and safety Lifts.
+
+[[clause section=additional_conditions title="Lift: special conditions 7 (machine, control, safety, car, wiring)" labels=lift]]
+**7.0 MATERIALS**
+
+**7.1 TRACTION MACHINE**
+
+The machine shall be gearless traction type with motor (steel sheave shaft & Ferro molybdenum sheave), electro-mechanical type of brake and driving sheave mounted in proper alignment on a single heavy cast iron base or steel bed plate.
+
+The sheave shaft shall also be fitted with roller bearings to ensure proper alignment. All shafts shall be provided with well-designed keys.
+
+Rotating parts shall be statically and dynamically balanced.
+
+The drive sheave shall be designed with machined V-grooves to ensure adequate traction with minimum wear on rope. All sheaves including deflector sheaves, where used, shall conform to I. S. 14665 (Part 4 section3) Or Flat Pulley suitable size & strength belt
+
+Adequate and dustproof lubrication shall be provided for all moving parts The brake shall be suitably curved and provided with fire proof friction lining. The operation of brake shall be smooth, gradual and with minimum noise. The brake shall be designed to be of adequate size and strength to stop and hold the car at rest with rated load. The brake shall be capable of operation automatically by various safety devices, current failure and by the normal stopping of the car. The brake shall be released electrically. It shall also be possible to release the brake manually so as to move the lift car in short stops. Suitable Brake release tools (total 3 nos.) shall be supplied and stored in the machine rooms.
+
+For manual operation of lifts, up & down direction of the movement of the car shall be clearly marked on the motor or traction machine. A warning plate in bold signal red colour to switch off the mains supply before releasing the brake and operating the wheel shall be prominently displayed.
+
+The motor shall be suitable for 415 Volts +10% to –20%, 50 Hz. + 5%, 3 Phase A.C. Supply. AC Permanent Magnet Synchronous Machine(PMSM)The motor must be designed for arduous lift duty, rapid reversals and constantly repeated starts & stops as defined in the relevant codes of practice. All windings must be heavily insulated, adequately impregnated for tropical climate and mechanically strengthened and must be specifically designed to have a high starting torque and low starting current characteristics within the limits acceptable to electricity supply co. requirements and regulations The motor shall be designed in such a way as to withstand occasional overloading above its rated capacity and shall have overload protection. The motor shall have good speed regulation under different conditions of load and shall be designed to give a noiseless and vibration-free operation. Insulation shall be class F.
+
+**7.2 MOTOR CONTROL AND DRIVE**
+
+The lift motor shall be controlled by a alternating current variable voltage variable frequency (V.V.V.F.) micro-processor control system which shall control and monitor every aspect of lift operation at all stages of the car motion cycle on real time basis. The A.C. V.V.V.F. drive system shall control A.C. voltage and frequency concurrently with the hoist motor to regulate the lift’s actual performance to match closely the ideal speed pattern, obtain maximum efficiency of operation and provide a very smooth ride.
+
+Frequency shall range fully between zero and rated value.
+
+The Controller shall be provided with a self diagnostic programme to keep downtime to a minimum possible.
+
+The controller shall intelligently adjust door times in response to car calls, hall calls and “Door Open” button operation.
+
+An Inspector’s changeover test switch and set of test buttons shall be provided in the controller. Operation of the Inspector’s changeover switch shall make both the car and landing buttons inoperative and permit the lift to be operated in either direction from machine room for test purposes by pressing corresponding test buttons in the controller. It shall not, however, interfere with the emergency stop switches inside the car or on the top of the car.
+
+**7.3 GUIDES AND FASTENINGS**
+
+i. Guide-rails for car and counterweight shall consist of machined mild steel Tee sections, erected plumb, and securely fastened to the lift well framing by heavy steel brackets, suitably spaced, to limit deflection of guide rails to 3 mm under normal working conditions.
+
+ii. The guide-rails shall be of suitable section with ends tongued and grooved, forming matched joint and shall be connected with steel fish plates.
+
+iii. Guide-rails shall cover the full height of the hoistway and pit , such that it shall not be possible for any of the car or counter weights shoes to run off the guides.
+
+iv. Guides shall be designed to withstand the action of safety gear when stopping a counter weight or fully loaded car.
+
+v. The max. deviation from true plumb and alignment of guide rails shall be 2 mm.
+
+vi. All support framing shall be rigid and shall be designed to restrict displacement of the point of support of brackets to 3 mm under normal working conditions.
+
+vii. The whole guide rail installation, including expansion joints, shall be designed for a smooth ride.
+
+viii. The guide-rails shall be protected during storage and installation with a rust inhibiting coating which shall be cleaned off on completion of installation.
+
+ix. Guide-shoes shall be adjustable type & mounted so as to provide continuous contact with guide rails under all conditions.
+
+Guide shoes shall be provided at top and bottom of each side of car and counterweight and shall be designed for quiet operation.
+
+Additional guide shoes shall be provided on each side of buffer frame in case of oil buffers.
+
+Each lift shall be equipped with roller guides for up and down travel. There shall not be any metal-to-metal contact between Car and rail. Roller shall be mounted on ball bearings to provide quiet operation and excellent ride quality. (It is not required in case the design varies however the ride quality shall not be compromised for any other design).
+
+**7.4 SAFETY**
+
+In addition to other specifications, the lift shall be provided with safety devices as follows :-
+
+i. Against overload
+
+ii. Safety gear on car so that in the event of rope breaking or loosening, the car will be brought to rest immediately by means of grips on the guides.
+
+The over speeding car shall be automatically brought to a gradual stop on guide rails and power supply to the hoist motor shall be switched off.
+
+iii. Overspeed centrifugal governor operating the safety gear in case of over speeding of car in the down direction.
+
+iv. Car gate lock so that in the event of car gate being opened when passengers are in the car, the lift will be brought to rest.
+
+v. Over travel limit switches at top and bottom limits of travel to disconnect the power supply and apply brakes to stop the car within a defined safe distance in case of overtravel in either direction
+
+vi. Ultimate terminal switches to stop the car automatically within top & bottom clearances independently of normal over travel limit switches but with buffers operative.
+
+vii. Protective guards to counterweights in pit, rope sheaves and wherever required.
+
+viii. Toe guard apron to the car platform up 750mm in height
+
+**7.5 CAR**
+
+**a. Cabin Size**
+
+The internal clear dimensions of the cabin shall not be less than those specified in IS 14665-Part I, NBC 2016 for Lifts.
+
+**b. Frame and Safety Device**
+
+The car frame shall consist of mild steel channel/structural steel top and bottom securely riveted or bolted and substantially reinforced and braced so as to relieve the car enclosure of all strains when the safety device comes into action due to over speed or when the capacity loaded car is run on the buffer springs at normal speed. safety factor more than 5
+
+The safety device mounted on the bottom members of the frame operated by a centrifugal speed governor shall be arranged to bring the car to a gradual stop on the guide rails in the event of excessive descending speed; and provision shall be made to shut off the power supply to the motor.
+
+**c. Buffer :**
+
+Substantial spring or oil buffers (2 Nos.) selected according to speed, shall be furnished and installed in the pit under the car and counterweight. These buffers shall be mounted on RCC Pedestals in the pit. The car buffer spring must be of correct design to sustain the car with capacity load without damage should the car terminal limits become inoperative. The car buffers must be located symmetrically with reference to centre of car.
+
+The Contractor may alternatively offer oil type buffers. The plunger shall be mild steel, designed for a very high factor of safety and accurately machined. A toughened rubber bumper shall be fitted to the plunger top to cushion the impact of steel buffer plates attached under the car and the counterweight. An oil gauge shall be provided to check the oil level
+
+The car buffers must be located symmetrically with reference to centre of car. The Contractor may alternatively offer oil type buffers. The plunger shall be mild steel, designed for a very high factor of safety and accurately machined. A toughened rubber bumper shall be fitted to the plunger top to cushion the impact of steel buffer plates attached under the car and the counterweight. An oil gauge shall be provided to check the oil level oil buffers (2 Nos.) selected according to speed, shall be furnished and installed in the pit under the car and counterweight. These buffers shall be mounted on RCC/steel Pedestals on the pit floor. The car buffer spring must be of correct design to sustain the car with capacity load without damage to the car
+
+**d. Counterweight**
+
+The lift shall be suitably counter-balanced for smooth and economical operation. Cast iron weights shall be contained in a structural steel frame properly guided with suitable guide shoes (minimum 4 Nos). It shall be equal to the total weight of lift plus approx. 50% of the contract load. Substantial expanded metal counter-weight screen guard shall be furnished and installed at the bottom of hoist way, as required by Lift Inspector.
+
+**e. Hoisting and Governor Ropes**
+
+Bright steel wire ropes with fibre cores suitable for Lift duty as per BIS Code shall be used for hoisting ropes or Flat belts
+
+**Suspension wire rope:**
+
+Round strand steel wires ropes made from steel wire ropes having a tensile strength not less than 12.5 tonnes/cm2 and of good flexibility shall be used for lift. Lubrication between the strands shall be achieved by providing impregnated hemp core.
+
+**Suspension Belt :-**
+
+Flat Belt with strand steel wires made from steel wire having a tensile strength not less than 12.5 tonnes/cm2 and of good flexibility shall be used for lift.
+
+Not less than 3 independent suspension ropes shall be provided and designed to share load equally by means of adjustable shackle rods with equalizer springs at each end of hoisting ropes.
+
+Each rope shall have adequate section to provide a minimum factor of safety of 4 based on the max. force on the rope.
+
+Governor ropes shall be similar to hoisting ropes. Their ends shall be securely attached to the car and to the safety gear. The governor ropes shall be tensioned by a weight loaded device in the pit.
+
+The contractor shall submit the technical details and source of supply of ropes to the PWD as well as a certificate of performance of ropes from an approved test laboratory or Authority.
+
+Compensation for travel shall be provided for all lifts having a travel of more than 30m.
+
+**f. Enclosure**
+
+The car enclosure shall be of stainless steel (SS) sheet of 304 grade 1.5mm thick with mirror or hairline finish as specified.The cabin floor, roof and walls shall be free of distortion and undue deflection as per IS 14665 – Part 4, Section 3.
+
+**g. Brakes**
+
+D.C. brakes will be spring-applied and electrically released. They shall be designed to provide smooth stops under variable loads.
+
+**h. Doors**
+
+Provision shall be made for vertical and horizontal fine adjustment of doors as per the specifications given in IS ‘Power operated car doors on automatically operated lifts shall be so designed that their closing & opening is not likely to injure a person. The power operated car door shall be provided with a sensitive device which shall automatically initiate reopening of the door in the event of passenger being struck (or about to be struck) by the door, while crossing the entrance during closing movement. In order to achieve this it is desirable that all power operated doors have a full length (covering at least 1 600 mm of car door height
+
+from bottom) infra red light curtain safety to retract the door in the event of coming across any obstacle during closing of the door. The effect of the device may be neutralized:
+
+a) during the last 58 mm of travel of each door panel in the case of side opening of the door,
+
+b) when the panels are within 58 mm of each other in case of centre opening of doors,
+
+c) the force needed to prevent the door closing shall not exceed 150 N. This measurement shall not be made in the first third of the travel of the door, and
+
+d) during emergency fire operation phase 2.’.
+
+**i. Door Operators**
+
+The door operators shall be VVVF inverter controlled heavy duty A.C. motor, allowing variable opening and closing speeds, and full synchronization of car and landing doors.
+
+**j. Travelling Cables**
+
+The traveling cables shall be multi-core with high conductivity stranded conductors specifically designed for lift duty. The cables shall be provided with retaining straps and individual cable clamps.
+
+**k. Emergency Lighting**
+
+A self-contained, non-maintained emergency light with a trickle boost charger shall be provided.
+
+**l. Intercom**
+
+An Intercom system shall be provided between the car, main landing, machine room and Fire Console room linked to EPABX located at Admn. Bldg.
+
+**m. Manual Cranking Facility**
+
+Manual cranking facility shall be provided in the machine room to facilitate evacuation of passengers in case of power failure. The manual mode shall be in addition to automatic car failure operation specified elsewhere.
+
+**n. Emergency Stop Switch**
+
+A stop switch in the machine room / top of car shall be provided for use by maintenance crew to cancel all car and landing calls for a particular lift.
+
+**o. Maintenance Switch**
+
+On operation of the maintenance switch located on top of the car by the maintenance crew, the car shall travel at slow speed not exceeding 0.85 m / sec by continuous operation of a button.
+
+**p. Landing Door Interlocks**
+
+Electrical interlocks shall be provided to ensure that the car does not operate unless all doors are closed and unless the car reaches a landing zone.
+
+**q. Overload Warning Device(OWD)**
+
+An overload indicator with buzzer shall be provided in the cabin to indicate with audio-visual signal/announcement to the passengers that the car will not start as it is overloaded.
+
+**r. Other Features**
+
+All features specified in the BIS/NBC2016 and in the enclosed technical specifications shall be provided.
+
+**s. Lift for Disabled**
+
+All the Passengers lifts shall be suitable for use by disabled persons. The following additional facilities shall be provided in this lift:
+
+i. Full length handrails shall be provided on the rear and side wall panels.
+
+ii. The door closing time shall be set for min. 5 seconds and the door closing speed shall not exceed 0.25 m/sec.
+
+iii. The “door open” and “door closed” announcements shall be audibly made in the car.
+
+iv. Braille signs / buttons.
+
+**t. Operating Panels, Buttons & Switches**
+
+Main and secondary car operating panels, buttons and switches shall be located on one of the two front wall panels next to the car door and as specified in the Schedule of lifts & as per approved G.A. drawings.
+
+All buttons and switches shall be clearly legible with fade-proof text and figures, and shall be easily accessible, (especially for disabled persons in the lift designated for them). FPI in car and CPI at all landings are to be provided with up / down direction indicators with call registration facility
+
+A load plate giving the rated load of the lift shall be fitted in each lift car in a conspicuous position. For passenger lifts, the rated load shall be given in number of person and kg. For goods lifts, the rated load shall be given in kg or other convenient units and in persons. For the purpose of this clause, a person shall be regarded as weighing 68 kg.
+
+**7.6 ELECTRIC WIRING**
+
+Necessary insulated wiring to connect all parts of the equipment shall be furnished and installed. Insulated wiring shall be flame retardant and moisture resistant and shall be run in GI Trunking/G.S. conduits. All cables shall be flame – retardant with copper conductors.
+
+Trailing cables shall be PVC sheathed copper conductor multi-core ribbon type designed for lift service and shall be flame retardant and moisture resistant. They shall be flexible and shall be suitably suspended to relieve strains on individual conductors. All copper conductors shall be of appropriate gauge copper to avoid excessive voltage drop. All wires, cables, conduits, metal boxes, fittings and earthing shall comply with statutory requirements and BIS specifications.
+
+The controller unit comprising of the MCCB, 25KA, adjustable overload and phase reversal and phase failure protection, all the circuit elements, transformer, rectifier for D.C. control supply, inverter power pack, terminal blocks etc. shall be enclosed in an insect vermin proof, sheet steel floor or wall mounted cabinet with hinged doors at front or at both front and rear. Proper warning boards and danger plates shall be provided on both sides of the controller casing. Sheet steel used for controller cabinet shall not be less than 14 gauge and shall be properly braced, where necessary. Suitable gland plate shall be provided for cable entry. The battery for the charger unit shall be suitably placed in the machine room. Degree of protection of Enclosure shall be IP54. Enclosure shall have provision of earthing studs. Apart from lift controller enclosure, 7 distribution boards (3 Main DB + 4 DB) are required as per BOQ. Cables to incomer of these DB’s shall be terminated by others, whereas outgoing cables for lift shall be in the scope of lift contractor. Contractor shall furnish the sizes of cables alongwith KW rating of motors.
+
+**7.7 LIFT INTERFACE WITH INTELLIGENT BUILDING MANAGEMENT SYSTEM (IBMS)**
+
+Where required, a means to interface, monitor and control be provided by lift manufacturer, which should become the part of building management system. The following information and controls, but not limited to those, may be provided either through potential free contacts or building automation (BA) interface device suitable for providing necessary lift information over other accepted communication protocols. With potential free contacts only lift monitoring is possible. It shall not be possible to control the lift.
+
+**a) Monitoring signals**
+
+1) Floor position of the lift for each lift.
+
+2) Direction of travel for each lift.
+
+3) Load condition of each lift specially indicating overload status.
+
+4) Lift door status of each lift, whether open or closed.
+
+5) Lift modes such as attendant, automatic, independent operation, emergency fire service, seismic mode, emergency medical service and inspection mode for each lift.
+
+**b) Control signals**
+
+1) Bring the lift down to lobby floor in case of emergency or VIP movement.
+
+2) Park and shutdown lifts based on building and traffic requirements, so as to save power.
+
+3) Force the lift into emergency fire service, seismic mode or emergency medical service, etc through command from BA system based on respective sensors such as smoke detectors, seismic sensor, etc, input to BMS.
+
+**c) Reports.**
+
+Software tools may be developed to report out performance of each lift such as average response time, number starts per hour, average lift uptime, round trip time, etc. Flexibility to provide additional reports based on building requirements. The above mentioned requirement for potential free contacts, other standard protocols, etc, may be optional, if the full-fledged lift management system software is provided by lift manufacturer for monitoring and control of lifts in the building. This software may be custom built providing above mentioned requirements. The wiring between lift machine room to Building Management Systems shall be planned and carried out by the builder along with other wiring in the building
+
+[[clause section=additional_conditions title="Lift: special condition 7.8 (video surveillance in the car)" labels=lift,cctv match_all=yes]]
+**7.8 VIDEO SURVEILLANCE SYSTEM**
+
+**Closed circuit camera inside lifts for monitoring (CCTV)**
+
+Closed circuit camera is provided either by lift manufacturer or by third party supplier, inside the lift car for security purposes. Suitable warning mentioning “You are under CCTV surveillance” shall be posted inside the lift car. These cameras may be located at ceiling level and at any location which cannot be easily accessed, noticed or tampered with The cable used for connecting in car camera to monitoring system, provided by supplier, shall be of trailing grade. Ordinary co-axial or twisted pair wires shall not be lashed or tied along with trailing cables. Trailing cables are specialized cables used in lift applications. Wireless CCTV may also be considered alternatively. If the camera signal is disconnected, either because of fault or intentionally, the lift monitoring system should get an alert indicating the same. The Responsibility of monitoring, recording, organizing and maintaining CCTV shall be duly decided in advance The CCTV system components shall meet the following minimum specifications
+
+Camera: - IP based 2MP HD Indoor/Outdoor type Fixed Dome day/ night IR color camera with IP66 Rating. Camera mounted inside the Enclosure from OEM with necessary Bracket having following specs Camera having (1920 × 1080) resolution Up to 2 megapixel (1920 × 1080) resolution
+
+Standard video compression with high compression ratio, ROI (region of interest) encoding
+
+Progressive scan CMOS, capture motion video without incised margin
+
+Support dual stream, and the sub-stream for mobile surveillance High-performance and long service life Infrared LED, Approx. 10 to 30 meters IR range
+
+Two-way audio(-S)
+
+Audio I/O(-S)
+
+Support Wi-Fi(-W)
+
+IR cut filter with auto switch
+
+PoE (Power over Ethernet)
+
+Built-in Micro SD/SDHC/SDXC card slot, up to 128 GB Ingress Protection level: IP67
+
+Impact Protection: IEC60068-2-75 test, Eh, 20J; EN50102, up to IK10
+
+Other functions: rotate mode, alarm, mirror, reset button, etc Support smart function: Intrusion detection and line crossing detection
+
+Support VCA, which is compatible with NVR for the second time of video searching and analyzing
+
+NVR :- 4 channel Network Video recorder(NVR) unit with USB2.0 Optical Scroll Mouse having following Specifications key Features
+
+- 4 channels IP camera input
+
+- Third-party network cameras supported
+
+- Up to 5MP video recording
+
+- HDMI and VGA output up to 1920×1080P resolution
+
+- 4 independent PoE network interfaces
+
+- Plug & Play automatic installation and configuration
+
+- 2 SATA HDD interface up to 4TB each
+
+[[clause section=additional_conditions title="Lift: special conditions 7.9 to 12 (painting, features, fire protection, tests)" labels=lift]]
+**7.9 PAINTING**
+
+All exposed metal work furnished in these specifications, except as otherwise specified, shall be given one shop coat of anti- corrosive primer after approved surface treatment of metal surfaces and two coats of approved enamel paint of approved shade. After installation of Lifts, a final Touch-up Coat of paint shall be applied. All sheet steel work shall be painted with two coats of synthetic enamel paint of suitable shade both inside and outside over two coats of zinc primer.
+
+**8.0 WORKS TESTS**
+
+The following tests shall be carried out at Works. PWD shall be given notice of the time and procedure of the tests before they are carried out, and shall be given facilities for observing the tests at Works.
+
+a. High voltage works tests of equipment which is not already tested in accordance with appropriate IS codes.
+
+b. Buffer test.
+
+**9.0 STATUTORY APPROVALS**
+
+All statutory approvals from commencement to commissioning of lifts shall be obtained by the Contractor from the Electrical Inspector(Lifts) and / or other authorities. However, the PWD will provide all necessary assistance for providing documents, drawings and certificates pertaining to other contractors, if required. The contractor shall pay necessary fees in connection with the approval of installation of lifts.
+
+**10.0 FEATURES REQUIRED FOR LIFTS**
+
+(a) **Group / Independent / Attendant Operation**
+
+It shall be possible to group specified cars in a group wherever required with dynamic disposition of cars as required by the traffic pattern. A smart car dispatching system with ring communication shall be provided for optimum passenger comfort and lift performance under all traffic conditions. Any defective car shall be automatically eliminated from the group.
+
+Each car shall be provided with a keyswitch for independent operation housed in a service cabinet. In this mode, the lift shall respond only to car calls. Hall calls will not be registered. It should be possible for an attendant to operate any car.
+
+(b) **Fireman’s Switch**
+
+A fireman’s toggle switch shall be provided in a break glass for the specified lift at ground floor to enable firemen to bring the lift non- stop to ground floor from any location and to cancel hall calls until the car is operated on attendant control.
+
+(c) **Emergency Power Operation**
+
+In case of power failure, standby power equipment shall enable lifts to reach a pre-determined floor, in a pre-determined sequence, and then permit operation of one or more lifts on emergency power.
+
+A trickling battery shall be provided to supply power to light fixtures, fan, alarm and intercom.
+
+(d) **Profile Generator**
+
+A profile generator or similar device shall be provided to use the car at an optimum speed level and to improve levelling accuracy.
+
+(e) **Predictive Car Selection**
+
+Once a hall call is registered, a dynamic car algorithm shall transfer the call to an optimally selected car to provide the maximum traffic efficiency.
+
+(f) **Home Landing Facility**
+
+A car shall return to a pre-determined landing after the last call is answered.
+
+(g) **Door Safety**
+
+Multi-beam infrared / ultrasonic electronics curtains shall be provided to scan the doorway and reverse the door closing in case of any obstruction.
+
+(h) **Double Door Operation**
+
+If both up and down calls are registered at a hall which is the last registering hall in the direction of the car, the lift shall travel to that hall and open / close the doors. After this, the car shall reverse its travel and shall open / close the doors again unless no car calls are registered at that floor.
+
+(i) **Nudging Door Operation**
+
+When the doors remain open for more than a predetermined period, a buzzer shall sound and the door shall close automatically. The door sensing device shall be rendered inoperative but the Door Open button and the safety shoe shall remain operative.
+
+(j) **Selective floor Service**
+
+Programming for selective floors services shall be software driven.
+
+(k) **Manual Cranking & Slow speed Travel**
+
+A manual cranking facility shall be provided.
+
+Slow speed operation shall be possible from machine room.
+
+(l) **Auto Fan Off**
+
+In case no calls are registered for a pre-set time, the cabin fan shall be automatically switched off.
+
+(m) **Automatic Rescue Device (ARD)**
+
+In case of mains power failure and Lift control system failure, the Lift controllers own rechargeable and sealed maintenance free battery(SMF) power shall move the car to the nearest floor and the door shall open automatically for automatic rescue of passengers. A battery run-down indicator shall be provided. In case of mains failure, when the lift goes to ARD mode the Lift Car shall be equipped with audio-visual indication that the lift is in ARD mode for alerting the passengers
+
+**10.1 FIRE PROTECTION REQUIREMENTS FOR LIFTS**
+
+Fire Protection Requirements of Lifts in High Rise Buildings (Buildings of Height 15 m and Above): the requirements for Fire and Life safety of the NBC2016 are applicable to all lifts provided in buildings having height more than 15 m:
+
+a) All materials of constructions in load bearing elements, stairways and corridors and facades shall be non-combustible.
+
+b) The interior finishing materials shall be of very low flame spread type.
+
+c) Walls of the lift bank well enclosure for a lift or group of lifts shall have a fire rating of 120 min. The lift well shall have a vent at the top, of area not less than 0.2 m2 per lift.
+
+d) Lift landing doors shall be imperforate. Lift landing doors provided in the lift enclosure shall have a minimum fire resistance rating of 60 min.
+
+e) Lift car doors shall be imperforate.
+
+f) Telephone or other communication facilities shall be provided in the lift car and the lift main lobby. Communication system for lifts shall also be connected to the fire control room of the building if provided.
+
+g) Photo luminescent safety signs shall be posted and maintained on every floor at or near the lift indicating that in case of fire, occupants shall use the stairs unless instructed otherwise.
+
+j) The grounding operation may be initiated by individual switches for lifts or a common switch for a group of lifts or by a signal from fire alarm system of the building if available.
+
+k) The fireman’s lift is provided in a building for the purpose of aiding firefighters in evacuating trapped persons in the building and to take the equipment for fighting fire to upper levels with minimum delay. Some lifts out of all the lifts shall be identified as fireman’s lifts.
+
+To be effective in firefighting operation, the fireman’s lift shall have following requirements:
+
+i) The fireman’s lift may be used by the occupants in normal times.
+
+ii) The fireman’s lift shall be provided with a fireman’s switch. The switch shall be a two position (ON/OFF) switch fixed at the evacuation floor (normally main entrance floor) for enabling the lift to be put into fireman’s mode. The switch shall be situated in a glass-fronted box with suitable label and fixed adjacent to the lift at the entrance level. When the switch is on, landing call-points shall become inoperative and the lift shall be on the car control only or on a priority control device. When the switch is off, the lift will return to normal working.
+
+iii) The fireman’s lift shall be provided with an audio and visual signal in the car.
+
+iv) The fireman’s lift shall have a floor area of minimum 1.43 m2. It shall have loading capacity of not less than 544 kg (8 persons lift).
+
+v) The fireman’s lift shall be provided with power operated (automatic) doors of minimum 0.8mtr width.
+
+vi) The speed of the fireman’s lift shall be 1.0m/s or more such that it can reach the top floor from main floor/firefighter access level within 1 min. In case the building is zoned, the fireman’s lift shall operate from the lowest served landing to the topmost served landing in 1 min.
+
+vii) Reliable alternative source of power supply should be provided for all fireman lifts through a manually/automatically operated changeover switch. The route of wiring shall be safe from fire.
+
+viii) Suitable arrangements such as providing slope in the floor of lift lobby shall be made at all the landings to prevent water used during firefighting from entering the lift shafts.
+
+ix) The words “Fireman Lift” shall be conspicuously displayed in fluorescent paint on the lift landing.
+
+**Operational requirements of fireman’s lift —**
+
+The lift shall be provided with the following operational controls, phase I and phase II.
+
+a) Phase I— Return to evacuation floor — Shall start when the fireman’s switch at the evacuation floor is turned to the ON position or the signal from smoke detector (if provided by the Building Management System) is on. All lifts controlled by this switch shall cancel all existing car calls and separate from landing calls and no landing or car calls shall be registered. The audio and visual signal shall be turned on. All heat and smoke sensitive door reopening devices shall be rendered inoperative. If the lift is travelling towards the evacuation floor, it shall continue driving to that floor. If the lift is travelling away from the evacuation floor, it shall reverse its direction at the nearest possible floor without opening its doors and return nonstop to the evacuation floor. If the lift is standing at a floor other than the evacuation floor, it shall close the doors and start travelling non-stop to the evacuation floor. When at the evacuation floor, the lift shall park with doors open. The continuous audio signal is turned off after this return drive. NOTE — If the building is designed for alternative evacuation floor, in case of fire at main floor the lifts shall park at the alternative evacuation floor with doors open.
+
+b) Phase II— Operation of the lift shall be as defined below — The phase 2 is started after phase 1, if the fireman’s switch is ON. If the lifts are grounded by the smoke detector signal, for phase II to begin it shall be necessary to turn the fireman’s switch ON. The lift does not respond to landing calls but registers car calls. All heat and smoke sensitive door reopening devices are rendered inoperative. When the car call button is pressed, the doors start closing. If the button is released before the doors are fully closed, they re-open. The car call is registered only when the doors are fully closed. After registering a car call the lift starts driving to the call. If more than one car call is registered, only the nearest call is answered and the remaining calls will be cancelled at the first stop. At the floor the doors are opened by pushing the door open button. If the button is released before the doors are fully open, they re-close. The lift returns to normal service when it stands at the evacuation floor with doors open and the switch is turned OFF thereafter. The operation of fireman’s lift shall be by means of a full set of push buttons in the car. Other operating systems shall be rendered inoperative.
+
+**11.0 TESTS ON COMPLETION**
+
+The following tests shall be carried out to the satisfaction of the PWD. 
+
+i. Insulation resistance and earth test for all electrical apparatus.
+
+ii. Continuous operation of the lift under full load conditions and simulated starts and stops (150 nos. per hour each) for one hour at the end of which time the service temperature of the motor and the operating coils shall be tested. This shall be as per B.I.S. specification.
+
+iii. The car shall be loaded until the weight on the rope is twice the combined weight of the car and the specified load. The load must be carried on for about 30 minutes, without any sign of weakness, temporary set or permanent elongation of the suspension rope strands.
+
+iv. The following items shall be tested :
+
+a. Levelling accuracy at each landing in conditions of fully loaded and empty car.
+
+b. No load current and voltage readings both on ‘Up’ and ‘Down’ Circuits.
+
+c. Full load current and voltage readings both on ‘Up’ and ‘Down’ Circuits.
+
+d. One and a quarter load current and voltage readings both on ‘Up and ‘Down’ Circuits.
+
+e. Stalling current and voltage and time taken to operate overload.
+
+f. Overload protection.
+
+g. Gate sequence relays, if provided and installed.
+
+h. Car and landing door interlocks.
+
+i. Collective control and priority sequences, if installed.
+
+j. Safety gear mechanism for car and counterweight with fully loaded car and also with only 68 kg load.
+
+k. Speeds on Up and Down travel with full load, half load and empty car.
+
+l. Door contacts.
+
+m. Final terminal stopping device.
+
+n. Normal terminal stopping device.
+
+o. Car and counterweight buffers with contract load and contract speed.
+
+p. Operation of controllers.
+
+q. Manual operation of lift at mid-way travel.
+
+r. Emergency operation.
+
+**Testing of Lift Installation: Tests at site:**
+
+**(a) Leveling Test:**
+
+Accuracy of the floor leveling shall be tested with the lift empty and fully loaded. The lift shall be run to each floor while travelling both in upward and downward directions and the actual distance of car floor above, below landing floor shall be measured. In each case there shall not be any appreciable difference in these measurements for leveling at the floors when the car is empty and when it is fully loaded. The tolerances for levelling shall be as specified in the relevant Lift rules.
+
+**(b) Safety Gear Tests:**
+
+Instantaneous safety gear controlled by a governor should be tested with contract load and at contract speed, the governor being operated by hand. Two tests should be made, however, with wedge clamp or flexible clamp safeties, one with contract load in the car and the other with 68 kg (equivalent to one person) in the car. The stopping distance obtained should be compared with the specified figures and the guides, car platform, and safety gear should be carefully examined afterwards for signs of permanent distortion. Counterweight safety gear should be tripped by the counter weight governor and the stopping distance noted. In this case however the governor tripping speed may exceed that of the car safety governor but by not more than 10 percent.
+
+During the safety gear tests, car speed (from the governor or the main sheave) should be determined at the instant of tripping and compared with that stated in IS. The governor jaws and rope should be examined for any undue wear.
+
+**(c) Contract speed:**
+
+This should be measured with contract load in the car, with half load, with no load, and should not vary from the contract speed more than 10 percent. The convenient method is by counting the number of revolutions, made by the sheave or drum in a known time. Chalk mark on the sheave or drum and a stop watch will facilitate timing but care must be exercised to ensure that no acceleration or retardation periods are included. If the roping is 2:1 the sheave speed is twice the car speed. Alternatively, the speed can be measured by a tachometer applied directly to the shaft immediately below the sheave.
+
+**(d) Lift balance:**
+
+After the above test, some of the weight shall be removed until the remaining weights represent the figures specified. With this condition at half way travel the effort required to move the lift car in either direction with the help of winding wheel shall be as nearly as can be judged by the same.
+
+**(e) Car and landing doors interlock:**
+
+The lift shall not move with any door open. The car door relay contact and the retiring release cam must be tested. The workings of the door operation and the safety edges and light equipment if any provided shall also be examined.
+
+**(f) Controllers:**
+
+The operation of the contactors and interlocks shall be examined and it shall be ascertained whether all the requirements laid down in the specifications have been met.
+
+**(g) Normal terminal stopping switches:**
+
+These shall be tested by letting the car run to each terminal landing in turn, first with no load and then with contract load and by taking measurements, top and bottom over travels can be ascertained.
+
+**(h) Final terminal stopping switches:**
+
+The normal terminal stopping switches shall be disconnected for this test. It shall be ensured that these switches operate before the buffers are engaged.
+
+Tests on completion shall also be performed to the satisfaction of Inspector of Lifts and a certificate will be obtained from the ‘Lift Inspector’ by the contractor.
+
+**(i) Insulation Resistance:**
+
+This shall be measured (after removing the electronic PCB’s and their connection) between power and control lines and earth and shall not be less than 5 mega-ohms when measured with D.C voltage of 500 volts. The test shall be carried out with contactors so connected together as to ensure that all parts of every circuit are simultaneously tested.
+
+**(j) Earthing:**
+
+Earthing continuity of all conduits, switches, casing and similar metal work shall be tested.
+
+**(k) Ropes/Belts :**
+
+The size, number construction and fastenings of the ropes/Belts should be carefully examined and recorded.
+
+**(l) Buffers:**
+
+The car should be run on to its buffers at contract speed and with contract load in the car to test whether there is any permanent distortion of the car or buffers. The counter weight buffers should be tested similarly. Test report shall be intimated after testing at works.
+
+**Service Temperature Test:**
+
+A continuous run of one hour should be made with number of starts and stops to reproduce as nearly as practical the anticipated duty in service. (The standard duty cycle is for 180 starts per hour). It is very difficult in practice to carry out this test with alternate starts at full load and no load and it is necessary therefore to simulate these cycles. A suitable test for all motors except squirrel cage motors is to run the car up from the bottom landing with contract load and stop at each floor. From the top floor a nonstop run is made to the lowest floor and the upward journey with stop is then repeated. The time intervals between stops and starts at the floors should be uniform and such as to give about 150 starts in one hour.
+
+At the end of this run the temperatures of the armatures and fields of the motor and generator are recorded. The temperature rise should not exceed 55 deg C or 75 deg C for class A or B insulation respectively.
+
+**10.2 PERFORMANCE PARAMETERS**
+
+The following parameters shall be achieved in the installation :
+
+- Levelling Accuracy + 3 mm for 1.5 m/s speed
+
+- Jerk level 0.9 m/s3
+
+- Noise level in car 58 dB
+
+- Noise level at 1 M in machine room 60 dB
+
+- Max. car vibration 20 milli gals.
+
+**12.0 MEASUREMENTS:**
+
+Executed quantity will be counted on Job basis. (i.e. each)
+
+[[clause section=additional_conditions title="Lift: fully comprehensive annual maintenance" labels=lift]]
+**Conditions of Fully Comprehensive Annual Maintenance contract of Entire Lift installation**
+
+**SCOPE OF WORK**
+
+1. Stand by arrangement for maintenance shall have to be done by the contractor, in case of any BANDH OR STRIKE OR MAJOR BREAKDOWN so as to get on uninterrupted service.
+
+2. In case of fatal or non-fatal accident occurred to the workers during erection and maintenance of system, the Department will not be liable to pay for any compensation and it is duty of Contractor to observe all Labour Acts and Rules.
+
+3. The contractor has to maintain the entire Lift Installation during entire period of contract as per existing design in safe manner by adopting all precautions and observing safety rules in force.
+
+4. The Contractor has to attend emergency breakdown calls with skilled staff for 24x7 within 2 hours after intimation & fault shall be nullified before 12 hours after attendance of the fault failing to do so will impose the penalty of Rs. 500.00 per hour per Lift.
+
+5. The Contractor has to depute skilled staff for standby duty whenever needed/in case of emergency period or during Special period, the administration office/Engineer will intimate the period well in advance.
+
+6. The Contractor shall have to maintain and declare Service Centre within Corporation Area, so as to reach at break down site immediately with phone service or other facility round the clock. Documentary evidence of the service centre shall be furnished at the time of tendering & same shall be maintained for the period mentioned
+
+7. Contractor has to submit the list of skilled staff mentioning their qualifications, ages, experience and character with phone numbers.
+
+8. Works of repair or replacement of unserviceable operational parts or moving parts such as Gearless machine, governor, relays, switchgears etc.
+
+9. Replacement does not cover consumable items such as bulbs, distilled water, locks with keys etc.
+
+10. Complete Lift installation including LMR etc. shall be maintained neat and in clean manner.
+
+11. Painting shall be done once in a year for complete machinery including moving and not moving parts whenever found necessary as per instructions of engineer- in -charge.
+
+12. Preventive maintenance of Lift Machinery & batteries with accessories and upkeep the entire Lift Installation.
+
+13. Replacement of Faulty accessories on Control Panel Like Contactors/relays/ Electronic Cards, VFD etc. Rewinding of Electric motors as & when required
+
+14. Monthly regular servicing inspection and Testing shall be carried out with report in writing.
+
+15. Log Book has to be maintained by the Contractor at site in consultation with the Site Engineer.
+
+16. The Lift Installation shall be serviced as per the provisions in The Maharashtra Lift, escalator, moving walkways Act 2017 & relevant rules & as per Relevant IS
+
+17. Fully Comprehensive contract covers work of replacement of unserviceable /defective operational parts, moving parts switchgears related in the system, control cables and switchgears etc.
+
+18. The Contractor has to maintain cleanliness towards respective system, sufficient safety, ethics and politeness in behaviour by him/staff.
+
 [[clause section=performance_guarantee title="Performance bank guarantee: form" locked=yes]]
 # PERFORMANCE BANK GUARANTEE
 
@@ -1706,6 +2448,28 @@ I / We hereby give the undertaking that we have never been Black Listed / Banned
 I / We hereby give the undertaking that Tender fee and EMD amount is paid from my / our own bank account.
 
 | Name of Contractor: | Contractor Signature |
+
+[[clause section=undertaking title="Manufacturer's authorisation form" labels=cctv,hvac]]
+===
+# MANUFACTURER’S AUTHORIZATION FORM
+
+To:
+
+P.W. Division (Electrical)
+
+Kolhapur
+
+Name of Work: Estimate No. {estimate_no}: {name_of_work}
+
+WHEREAS [name of the Manufacturer] who are established and reputable manufacturers of [name and/or description of the goods] having factories at [address of factory]
+
+We hereby extend our full guarantee and warranty as per the conditions of contract for the goods offered for supply by the above firm against this invitation for Bids. Also, we will provide necessary technical support during the installation , commissioning testing and maintenance (defect liability / free AMC and useful life period) of the overall system.
+
+_______________________________________
+
+[signature for and on behalf of Manufacturer]
+
+Note: This letter of authority should be on the letterhead of the Manufacturer and should be signed by a person competent and having the power of attorney to bind the Manufacturer. It should be included by the Bidder in its bid.
 
 [[clause section=materials title="List of preferred materials" locked=yes]]
 # LIST OF PREFERRED MATERIALS FOR THIS WORKS

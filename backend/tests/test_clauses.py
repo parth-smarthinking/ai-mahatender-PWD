@@ -130,7 +130,7 @@ async def test_a_master_can_be_imported_again(
     forced = await import_master(db_session, "south_mumbai", "A", CLAUSES, overwrite=True)
     assert forced.updated == 1
     await db_session.flush()
-    assert clause.text.startswith("# GOVERNMENT")
+    assert "# GOVERNMENT OF MAHARASHTRA" in clause.text
     rows = await db_session.scalars(select(AuditLog).where(AuditLog.entity_id == clause.id))
     assert len(list(rows)) == 3
     fewer = await import_master(db_session, "south_mumbai", "A", CLAUSES[:-1])

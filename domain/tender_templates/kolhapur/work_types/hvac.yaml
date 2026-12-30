@@ -1,0 +1,14 @@
+key: hvac
+title: Air conditioning (HVAC)
+short: AC System
+# Est. 112114-4 (Rs. 25.4 lakh), 141045 (Rs. 18.5 lakh, with fans and lights) and 141044 (with EI). Time
+# limit 100 or 120 days. Liability 12 months in Est. 141044 and in the table of periods; clause 20 of
+# 112114 has 36. CONFIRM
+time_limit: {value: 100, unit: days}
+defect_liability: {value: 12, unit: months}
+after_commissioning: {value: 12, unit: months}
+words: [HVAC, VRF, VRV, chiller]
+requirements:
+  - {code: C4, check: similar_works, title: "One similar type of work (SITC of {works} Work) satisfactorily completed in Govt. of Maharashtra / Govt. of India / Semi Govt. / PSU", documents: [work_completion_certificate], params: {similar_work_definition: "SITC of AC System Work", one_work_percent: 30, two_works_percent: 30, similar_work_lookback_years: 5}, limits: {one_work_percent: [20, 100]}}
+  # Asked in Est. 112114, not in 141044 and 141045: untick it for a small work. CONFIRM
+  - {code: X14, title: "OEM or valid authorized dealer / distributor for AC units of the proposed make / brands OR valid Manufacturer's Authorization Form (MAF) for AC units of the proposed make / brands", documents: ["Dealership certificate, or MAF in the prescribed form"]}

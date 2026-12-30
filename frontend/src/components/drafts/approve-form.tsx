@@ -20,15 +20,18 @@ export function ApproveForm({
   version,
   labels,
   errors,
+  changed,
 }: {
   locale: Locale;
   draftId: string;
   version: number;
-  labels: { approveCheck: string; approve: string };
+  labels: { approveCheck: string; approve: string; acceptChanges: string };
+  changed?: boolean; // the Word files were edited: that is confirmed as well
   errors: Record<NonNullable<DraftState["error"]>, string>;
 }) {
   const [state, action, pending] = useActionState(approveDraftVersion, {});
   const [reviewed, setReviewed] = useState(false);
+  const [accepted, setAccepted] = useState(false);
   return (
     <form onSubmit={submitWithoutReset(action)} className="flex flex-col gap-3">
       <input type="hidden" name="locale" value={locale} />
@@ -38,7 +41,13 @@ export function ApproveForm({
         <input suppressHydrationWarning type="checkbox" checked={reviewed} onChange={(e) => setReviewed(e.target.checked)} className="my-[3px] mr-[3px] ml-1 size-[1.125rem] flex-none accent-primary" />
         {labels.approveCheck}
       </label>
-      <button type="submit" disabled={!reviewed || pending} className="pk-btn dr-approve">
+      {changed && (
+        <label className="flex items-center gap-2.5 text-[0.84375rem]">
+          <input suppressHydrationWarning type="checkbox" name="accept_changes" checked={accepted} onChange={(e) => setAccepted(e.target.checked)} className="my-[3px] mr-[3px] ml-1 size-[1.125rem] flex-none accent-primary" />
+          {labels.acceptChanges}
+        </label>
+      )}
+      <button type="submit" disabled={!reviewed || (changed && !accepted) || pending} className="pk-btn dr-approve">
         <DraftIcon name="shield" /> {labels.approve}
       </button>
       <FormError state={state} errors={errors} />

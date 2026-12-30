@@ -7,7 +7,7 @@
 */
 
 import { ApiError, apiRaw } from "@/lib/api";
-import { getToken } from "@/lib/auth";
+import { getFreshToken } from "@/lib/auth";
 
 const FIELDS = [
   "reviewed",
@@ -22,8 +22,7 @@ const FIELDS = [
 ] as const;
 
 export async function POST(request: Request) {
-  const token = await getToken();
-  if (!token) return Response.json({ detail: "Not signed in" }, { status: 401 });
+  if (!(await getFreshToken())) return Response.json({ detail: "Not signed in" }, { status: 401 });
 
   const form = await request.formData();
   const outgoing = new FormData();
@@ -36,6 +35,7 @@ export async function POST(request: Request) {
     if (value) outgoing.append(name, value);
   }
 
+  const token = await getFreshToken(); // asked again: a slow upload can outlast the token
   try {
     const res = await apiRaw("/tenders/upload", { method: "POST", body: outgoing, token });
     return new Response(res.body, { status: res.status, headers: { "Content-Type": "application/json" } });

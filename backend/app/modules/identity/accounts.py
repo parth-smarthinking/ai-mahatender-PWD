@@ -9,6 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.problems import BadRequest, Conflict, Invalid, NotFound
 from app.models import Company, Department, User, UserRole
+from app.modules.identity import sessions
 from app.modules.identity.schemas import UserCreate, UserUpdate
 from app.modules.identity.security import hash_password
 from app.services.audit import record_audit
@@ -74,6 +75,8 @@ async def update_user(
     before = _snapshot(user)
     for field, value in body.model_dump(exclude_unset=True).items():
         setattr(user, field, value)
+    if not user.is_active:
+        await sessions.end_all(session, user.id)  # activated again later, they sign in again
     after = _snapshot(user)
     if after != before:
         record_audit(

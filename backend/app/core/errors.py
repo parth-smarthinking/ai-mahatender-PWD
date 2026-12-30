@@ -14,6 +14,7 @@ logger = logging.getLogger(__name__)
 
 STATUS: dict[type[problems.Problem], int] = {
     problems.BadRequest: status.HTTP_400_BAD_REQUEST,
+    problems.Unauthorized: status.HTTP_401_UNAUTHORIZED,
     problems.Forbidden: status.HTTP_403_FORBIDDEN,
     problems.NotFound: status.HTTP_404_NOT_FOUND,
     problems.Conflict: status.HTTP_409_CONFLICT,

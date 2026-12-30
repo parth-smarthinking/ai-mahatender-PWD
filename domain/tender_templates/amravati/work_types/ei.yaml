@@ -2,7 +2,9 @@ key: ei
 title: Internal electrical installation
 # Seen once, as a part of Est. 1540: 300 days for all eight sub-works together; clause 20: 18 months from
 # completion or 12 after commissioning (LED fittings 42 / 36: two fields of the form). CONFIRM
-time_limit: {value: 300, unit: days}
+# Time limit alone: 100 days in 16 of the division's 26 electrical installations of 2026, 180 in 9
+# (list of its tenders).
+time_limit: {value: 100, unit: days}
 defect_liability: {value: 18, unit: months}
 after_commissioning: {value: 12, unit: months}
 eligibility: "Valid License of Electrical Contractor issued by Chief Electrical Inspector, Industries, Energy & Labour Department, Government of Maharashtra and Registration in Class \"A\" with PWD Government of Maharashtra"

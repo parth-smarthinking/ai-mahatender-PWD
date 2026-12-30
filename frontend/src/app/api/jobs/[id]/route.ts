@@ -4,12 +4,12 @@
 */
 
 import { ApiError, apiRaw } from "@/lib/api";
-import { getToken } from "@/lib/auth";
+import { getFreshToken } from "@/lib/auth";
 import { isUuid } from "@/lib/tenders-api";
 
 export async function GET(_request: Request, ctx: RouteContext<"/api/jobs/[id]">) {
   const { id } = await ctx.params;
-  const token = await getToken();
+  const token = await getFreshToken();
   if (!token) return Response.json({ detail: "Not signed in" }, { status: 401 });
   if (!isUuid(id)) return Response.json({ detail: "Not found" }, { status: 404 });
   try {

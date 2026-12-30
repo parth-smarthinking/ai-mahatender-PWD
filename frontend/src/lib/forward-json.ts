@@ -1,12 +1,12 @@
 import "server-only";
 
 import { ApiError, apiRaw } from "./api";
-import { getToken } from "./auth";
+import { getFreshToken } from "./auth";
 import { isUuid } from "./tenders-api";
 
 /** A GET of the backend passed on as JSON to a component in the browser, with the user's token. */
 export async function forwardJson(path: string, ids: string[]): Promise<Response> {
-  const token = await getToken();
+  const token = await getFreshToken();
   if (!token) return Response.json({ detail: "Not signed in" }, { status: 401 });
   if (!ids.every(isUuid)) return Response.json({ detail: "Not found" }, { status: 404 });
   try {

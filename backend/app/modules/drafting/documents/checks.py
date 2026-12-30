@@ -18,7 +18,7 @@ from docx.oxml.ns import qn
 
 from app.modules.drafting.documents.assemble import Printed, values_used
 from app.modules.drafting.documents.division import list_work_types
-from app.modules.drafting.documents.markup import Block, blanks, parse
+from app.modules.drafting.documents.markup import UNPRINTED, Block, blanks, parse
 from app.modules.drafting.documents.pdf_export import Layout
 from app.modules.drafting.documents.template import Setup
 
@@ -108,17 +108,17 @@ def which_document(docx: bytes, clauses: list[Printed], tokens: dict[str, str]) 
     than the notice's."""
     text = squash(word_text(docx))
     others = [c for c in clauses if c.section != "notice" and c.locked]
-    found = sum(any(squash(p) in text for p in _pieces(c, tokens) if len(p) > 40) for c in others)
+    found = sum(any(squash(p) in text for p in pieces(c, tokens) if len(p) > 40) for c in others)
     return "dtp" if found * 5 > len(others) else "notice"
 
 
-def _pieces(clause: Printed, tokens: dict[str, str]) -> list[str]:
+def pieces(clause: Printed, tokens: dict[str, str]) -> list[str]:
     """What must be found in the document: each paragraph, and each cell of a table by itself."""
     out: list[str] = []
     for block in parse(clause.text, tokens):
         if block.kind == "table":
             out += ["".join(r.text for r in cell) for row in block.rows for cell in row]
-        elif block.kind not in ("page", "drawn"):
+        elif block.kind not in UNPRINTED:
             out.append(Block("list", block.runs, block.marker).text)
     return [p for p in out if squash(p)]
 
@@ -127,7 +127,7 @@ def _missing(read: Read, clauses: Iterable[Printed], tokens: dict[str, str]) -> 
     return [
         f'{c.title}: "{" ".join(piece.split())[:120]}"'
         for c in clauses
-        for piece in _pieces(c, tokens)
+        for piece in pieces(c, tokens)
         if not read.has(piece)
     ]
 
@@ -269,9 +269,9 @@ def index_check(planned: Layout, read: Read, clauses: list[Printed], tokens: dic
         wrong.append(f"{len(read.pages)} pages instead of {planned.pages}")
     for section, start in planned.starts.items():
         first = next((c for c in clauses if c.section == section), None)
-        pieces = [p for p in _pieces(first, tokens) if not _MARATHI.search(p)] if first else []
+        found = [p for p in pieces(first, tokens) if not _MARATHI.search(p)] if first else []
         # the beginning is enough: the paragraph may go on on the next page
-        if pieces and squash(pieces[0])[:40] not in squash("".join(read.pages[start - 1 : start])):
+        if found and squash(found[0])[:40] not in squash("".join(read.pages[start - 1 : start])):
             wrong.append(f"{section} does not start on page {start}")
     return result(read.name, "index_matches_pages", not wrong, "; ".join(wrong) or None)
 

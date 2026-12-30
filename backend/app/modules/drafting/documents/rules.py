@@ -42,7 +42,7 @@ def _longest(periods: list[tuple[str, Period]]) -> tuple[str, Period]:
 
 
 def _period(works: list[WorkType], which: str, what: str) -> Calculated:
-    setting = [w for w in works if w.sets_periods]
+    setting = [w for w in works if w.sets_periods] or [w for w in works if not w.in_second_period]
     periods = [(w.title, getattr(w, which)) for w in setting or works]
     title, longest = _longest(periods)
     rule = f"Usual {what} for {title}"

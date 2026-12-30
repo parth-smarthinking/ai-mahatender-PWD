@@ -5,43 +5,49 @@
 # backend/app/modules/clauses/importing.py, the markup in .../drafting/documents/markup.py.
 
 [[clause section=cover title="Cover page"]]
+@30
+
 # GOVERNMENT OF MAHARASHTRA
 
-> **PUBLIC WORKS DEPARTMENT**
+# PUBLIC WORKS DEPARTMENT
 
-> **B-1 TENDER PAPERS**
+@14
 
-| **NAME OF WORK** | **{work_title}{call_text}** |
-| **AGREEMENT NO.** | B-1/ ________ /{financial_year} |
-| **ESTIMATED COST (PUT TO TENDER)** | **Rs. {estimated_cost}/-** |
-| **AGENCY** | M/s ______________________________ |
+| **NAME OF WORK** | **:** | ^^**{work_title}{call_text}**^^ |
+| **AGREEMENT NO** | **:** | **B-1/                    /{financial_year}** |
+| **ESTIMATED COST // (PUT TO TENDER)** | **:** | **Rs. {estimated_cost}/-** |
+| **AGENCY** | **:** | **M/s _________________________________ // // //      _________________________________ // // //      _________________________________** |
 
->> **EXECUTIVE ENGINEER,**
+> **EXECUTIVE ENGINEER,**
 
->> **SOUTH MUMBAI ELECTRICAL DIVISION, (P.W.D.), MUMBAI**
+> **SOUTH MUMBAI ELECTRICAL DIVISION,**
+
+> **(P.W.D.), MUMBAI**
 
 [[clause section=papers title="B-1 tender papers"]]
 # GOVERNMENT OF MAHARASHTRA
 
-> **PUBLIC WORKS DEPARTMENT**
+> PUBLIC WORKS DEPARTMENT
 
-> **B-1 TENDER PAPERS FOR**
+> **B-1**
 
-| **NAME OF WORK** | **{work_title}{call_text}** |
-| **TENDER NO.** | B-1/ ________ /{financial_year} |
-| **AGENCY** | ______________________________ |
-| **ESTIMATED COST (PUT TO TENDER)** | Rs. {estimated_cost}/- |
-| **ACCEPTED TENDER COST** | Rs. ______________________________ |
-| **WORK ORDER NO. AND DATE** | ______________________________ |
-| **TIME LIMIT** | {time_limit} |
-| **EXTENSION GRANTED IF ANY** | ______________________________ |
-| **DATE OF ACTUAL STARTING OF WORK** | ______________________________ |
-| **EARNEST MONEY** | Rs. {emd}/- |
-| **SECURITY DEPOSIT** | Rs. {security_deposit}/- |
-| **COST OF BLANK TENDER FORM** | {tender_fee_wording} |
-| **PLACE, DATE AND TIME OF TENDER OPENING** | {opening_place} // Date {opening_date} @ {opening_time} |
+> **TENDER PAPERS**
 
-Certified that this Draft Tender Paper contains pages 01 to {dtp_pages}.
+> **FOR**
+
+| ^^**NAME OF WORK**^^ | **:** | ^^**{work_title}{call_text}**^^ |
+| ^^**TENDER NO**^^ | **:** | **B-1/                    /{financial_year}** |
+| ^^**AGENCY**^^ | **:** | ______________________________________ |
+| ^^**ESTIMATED COST // (PUT TO TENDER)**^^ | **:** | **Rs. {estimated_cost}/-** |
+| ^^**ACCEPTED TENDER COST**^^ | **:** | **Rs.** _________________________________ |
+| ^^**WORK ORDER NO AND DATE**^^ | **:** | ______________________________________ |
+| ^^**TIME LIMIT**^^ | **:** | **{time_limit}** |
+| ^^**EXTENSION GRANTED IF ANY**^^ | **:** | ______________________________________ |
+| ^^**DATE OF ACTUAL STARTING OF WORK**^^ | **:** | ______________________________________ |
+| ^^**EARNEST MONEY**^^ | **:** | **Rs. {emd}/-** |
+| ^^**SECURITY DEPOSIT**^^ | **:** | **Rs. {security_deposit}/-** |
+| ^^**COST OF BLANK TENDER FORM**^^ | **:** | **{tender_fee_wording}** |
+| ^^**PLACE, DATE AND TIME OF TENDER OPENING**^^ | **:** | ^^**{opening_place}**^^ // **!!Date!! {opening_date} @ {opening_time}** |
 
 [[clause section=index title="Index"]]
 # INDEX
@@ -52,33 +58,37 @@ Certified that this Draft Tender Paper contains pages 01 to {dtp_pages}.
 
 Note:- The contractor should verify the documents mentioned in the Index and sign in token of verification.
 
-| Divisional Accounts Officer // South Mumbai Electrical Division // P.W.D., Mumbai. | Executive Engineer // South Mumbai Electrical Division // P.W.D., Mumbai. |
+| **Divisional Accounts Officer // South Mumbai Electrical Division // P.W.D., Mumbai.** | **Executive Engineer // South Mumbai Electrical Division // P.W.D., Mumbai.** |
 
 [[clause section=notice title="E-tender notice"]]
 # GOVERNMENT OF MAHARASHTRA
 
-> **PUBLIC WORKS DEPARTMENT**
+> PUBLIC WORKS DEPARTMENT
 
-> **MUMBAI REGIONAL ELECTRICAL CIRCLE**
+> MUMBAI REGIONAL ELECTRICAL CIRCLE
 
-> **EXECUTIVE ENGINEER, SOUTH MUMBAI P.W. (ELECTRICAL) DIVISION, MUMBAI.**
+> EXECUTIVE ENGINEER, SOUTH MUMBAI P.W. (ELECTRICAL) DIVISION, MUMBAI.
 
-> **E-TENDER NOTICE NO. {notice_no} of {financial_year}{call_text}**
+> E-TENDER NOTICE NO. {notice_no} of {financial_year}**{call_text}**
 
-Online percentage rate tenders (e-Tenders) in "B-1" form for the following works are invited by The Executive Engineer, South Mumbai Electrical Division, P. W. Dept, Mumbai, from the contractors, as mentioned in column No.8 and have the work experience of similar type of work carried out for Government of Maharashtra. The Name of work, Estimated cost, Earnest Money, Security Deposit, time limit for completion etc. as under:-
+@8
 
-| **Sr. No.** | **Name of work** | **Estimated cost Rs.** | **(Online) Earnest money Rs.** | **Security deposit Rs.** | **Time limit for completion of work** | **(Online) Tender cost Rs.** | **Class of Contractor** |
-| 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
-| 1 | {work_title}{call_text} | {estimated_cost}/- | {emd}/- | {security_deposit}/- | {time_limit} | {tender_fee_wording} (Non Refundable) | {class_of_contractor} |
+^^Online percentage rate tenders (e-Tenders) in "B-1" form for the following works are invited by The Executive Engineer, South Mumbai Electrical Division, P. W. Dept, Mumbai, from the contractors, as mentioned in column No.8 and have the work experience of similar type of work carried out for Government of Maharashtra. The Name of work, Estimated cost, Earnest Money, Security Deposit, time limit for completion etc. as under:-^^
 
-| **Sr. No.** | **Description** | **Start Date & Time** | **Expiry Date & Time** | **Remarks** |
-| 2 | Online Bid Preparation & submission | {bid_start_date} @ {bid_start_time} | {bid_end_date} @ {bid_end_time} | |
-| 3 | Prebid Meeting, Date & Place | {prebid} | | |
-| 4 | Tender Opening (Technical & Financial) | {opening_date} @ {opening_time} | | {opening_place} |
+| Sr. No. | Name of work | Estimated cost. Rs. | (Online) Earnest money Rs. | Security deposit Rs. | Time limit for completion of work | (Online) Tender cost Rs. | Class of Contractor |
+| **1** | **2** | **3** | **4** | **5** | **6** | **7** | **8** |
+| 1 | **{work_title}{call_text}** | {estimated_cost}/- | {emd}/- | {security_deposit}/- | {time_limit} | {tender_fee_wording} (Non Refundable) | {class_of_contractor} |
+| !!Sr. No.!! | !!Description!! | < | !!Start Date & Time!! | < | !!Expiry Date & Time!! | < | !!Remarks!! |
+| !!2!! | !!Online Bid Preparation & submission!! | < | {bid_start_date} @ {bid_start_time} | < | {bid_end_date} @ {bid_end_time} | < |  |
+| !!3!! | !!Prebid Meeting, Date & Place!! | < | {prebid} | < | < | < | < |
+| !!4!! | !!Tender Opening (Technical & Financial)!! | < | !!{opening_date}!! @ {opening_time} **{opening_place}** | < | < | < | < |
 
-Tender form, conditions of contract, specifications and contract drawings can be downloaded from the eTendering portal of Public Works Department, Government of Maharashtra i.e. https://www.mahatenders.gov.in after entering the details, payment of {tender_fee_wording} Tender fees should be paid online using payment gateway. The fees of tender document will be non refundable. Further information regarding the work can be obtained from the above office.
+===
+Tender form, conditions of contract, specifications and contract drawings can be downloaded from the eTendering portal of Public Works Department, Government of Maharashtra i.e. https://www.mahatenders.gov.in after entering the details, payment of !!{tender_fee_wording}!! Tender fees should be paid online using payment gateway. The fees of tender document will be non refundable. Further information regarding the work can be obtained from the above office.
 
-**NOTE.**
+@8
+
+**++NOTE.++**
 
 1) Detailed tender notice can be seen on the Notice Board in office of the Executive Engineer, South Mumbai Electrical Division, P.W.D. Mumbai (Copy of Notice can be obtained free of cost from the Executive Engineer's office on request)
 2) This e-Tender Notice Published web site www.mahatenders.gov.in
@@ -86,14 +96,17 @@ Tender form, conditions of contract, specifications and contract drawings can be
 4) The bidder shall submit hard copy envelope No.1 within 72 Hours after bid locking
 5) Its sole responsibility of contractor to pay GST to Govt. From time to time. Contractor shall produce all relevant details & upto date statement of GST payment and amount paid by contractor on account of GST shall be reimbursed to contractor after due verification by Engineer in charge. Contractor shall offer his rates in 'Bill of Quantities' excluding GST. Extra payment towards GST shall be paid by department as per Government circular in force.
 
->> **Executive Engineer**
+@14
 
->> **South Mumbai Electrical Division**
+>> Executive Engineer
 
->> **P.W.D. Mumbai**
+>> South Mumbai Electrical Division
+
+>> P.W.D. Mumbai
 
 [[clause section=guidelines title="Procedure for bidding on the portal"]]
 # Tendering Procedure & Special Instructions to the Contractors/Bidders for the e-submission of the bids online through this eProcurement Portal
+
 
 1. Tender Forms can be downloaded from e-Tendering Portal of Public Works Department, Government of Maharashtra i.e.http://www.mahatenders.gov.in after entering the details of payment toward Tender Fees as per the Tender Schedule / tender notice
 
@@ -154,17 +167,22 @@ Tender form, conditions of contract, specifications and contract drawings can be
 30. Bidder Manual Kit available on website www.mahatenders.gov.in
 
 [[clause section=guidelines title="General rules for online tenders"]]
-**ONLINE PAYMENT (Tender Fee & EMD)**
+===
+> ONLINE PAYMENT (Tender Fee & EMD)
 
-1. Bidders who are using SB MOPS other banks Internet Banking are requested to make online payment four days in advance. ( Details on website www.mahatenders.gov.in )
+---
 
-2. Online Payment Guide For SBI Corporate Internet Banking Account Holder.
+1. !!Bidders who are using SB MOPS other banks Internet Banking are requested to make online payment four days in advance. ( Details on website www.mahatenders.gov.in )!!
 
-3. For any assistance on the use of Electronic Tendering System, the Users may call the below numbers 24x7 Toll Free Telephonic Help Desk Number 1800-3070-2232. Mobile No.7878007972 - 73 / 7878107985 - 86 OR Email - www.mahatenders.gov.in
+2. !!Online Payment Guide For SBI Corporate Internet Banking Account Holder.!!
 
-4. **Earnest Money.**
+3. !!For any assistance on the use of Electronic Tendering System, the Users may call the below numbers 24x7 Toll Free Telephonic Help Desk Number 1800-3070-2232. Mobile No.7878007972 - 73 / 7878107985 - 86 OR Email - www.mahatenders.gov.in!!
 
-Earnest money in the form of cheque or cash will not be accepted. E M D should be paid through online payment mode only. The earnest money will be refunded in due course in case of tenderers whose tenders are not accepted. In case of successful tenderer the Earnest money will be refunded after recovering initial security deposit and completion of contract documents by the Tenderer. The amount of Earnest Money will be forfeited to Government in case the successful contractor does not pay the amount of initial security deposit within specified time limit. Earnest Money Exemption Certificate shall not be accepted in lieu of Earnest Money indicated elsewhere in the N.I.T.
+4. !!**Earnest Money.**!!
+
+!!Earnest money in the form of cheque or cash will not be accepted. E M D should be paid through online payment mode only. The earnest money will be refunded in due course in case of tenderers whose tenders are not accepted. In case of successful tenderer the Earnest money will be refunded after recovering initial security deposit and completion of contract documents by the Tenderer. The amount of Earnest Money will be forfeited to Government in case the successful contractor does not pay the amount of initial security deposit within specified time limit. Earnest Money Exemption Certificate shall not be accepted in lieu of Earnest Money indicated elsewhere in the N.I.T.!!
+
+---
 
 5. **SUBMISSION OF TENDER: -**
 
@@ -188,7 +206,7 @@ The successful tenderer shall have to pay half the security deposit in approved 
 
 8. **ADDITIONAL SECURITY DEPOSIT:-**
 
-Condition for payment of additional Performance security deposit, if offer quoted by the tenderer is lesser than 1% below the cost put to tender
+++Condition for payment of additional Performance security deposit, if offer quoted by the tenderer is lesser than 1% below the cost put to tender++
 
 (Ref. शासन निर्णय क्रमांक बीडीजी 2016/प्र.क्र.2/इमा 2 दिनांक 12/02/2016 व 17/03/2016)
 
@@ -267,9 +285,13 @@ If the tenderers are a firm or company, they should in their forwarding letter m
 The offer shall remain open for acceptance for minimum period of {validity_days} days from the Date of opening of Envelope No. 2 (Financial Bid) and thereafter until it is withdrawn by the contractor by notice in writing duly addressed to the authority opening the tender and sent by Registered Post Acknowledgment due
 
 [[clause section=envelope_1 title="Envelope No. 1: documents required"]]
-# 1.1 ENVELOPE No. 1: (Documents Required)
+**1.1 ENVELOPE No. 1:      (Documents Required)**
 
-The bidder must purchase the bidding documents via online mode by filling the cost of Tender. The first envelope clearly marked as envelope No.-1 shall contain a forwarding letter clearly indicating the following documents.
+**++The bidder must purchase the bidding documents via online mode by filling the cost of Tender.++**
+
+**ENVELOPE NO. 1     (DOCUMENTS)**
+
+**The first envelope clearly marked as envelope No.-1 shall contain a forwarding letter clearly indicating the following documents.**
 
 {requirements_table}
 
@@ -403,15 +425,12 @@ The offer shall remain open for acceptance for minimum period of {validity_days}
 
 > List of work tendered for and in hand as on the date of submission of tender
 
-Name of Tenderer :- ______________________________
+Name of Tenderer :-
 
-| **Sr. No.** | **Name of work** | **Place & Country** | **Work in hand: Tendered cost** | **Cost of remaining work** | **Anticipated date of completion** | **Work tendered for: Estimated cost** | **Date when decision is expected** | **Stipulated period of completion** | **Remark** |
-|  |  |  |  |  |  |  |  |  |  |
-|  |  |  |  |  |  |  |  |  |  |
-|  |  |  |  |  |  |  |  |  |  |
-|  |  |  |  |  |  |  |  |  |  |
-|  |  |  |  |  |  |  |  |  |  |
-|  |  |  |  |  |  |  |  |  |  |
+| Sr. No. | Name of work | Place & Country | Work in hand | < | Anticipated date of completion | Work tendered for | < | < | Remark |
+| ^ | ^ | ^ | Tendered cost | Cost of remaining work | ^ | Estimated cost | Date when decision is expected | Stipulated date of period of completion | ^ |
+| १ | २ | ३ | ४ | ५ | ६ | ७ | ८ | ९ | १० |
+|   |   |   |   |   |   |   |   |   |   |
 
 [[clause section=statements title="Form No. II: similar works carried out"]]
 ===
@@ -419,15 +438,11 @@ Name of Tenderer :- ______________________________
 
 > Details of works of equivalent type and magnitude carried out by contractor
 
-Name of Tenderer :- ______________________________
+Name of Tenderer :-
 
-| **Sr. No.** | **Name of work** | **Cost of work** | **Date of starting** | **Stipulated date of completion** | **Actual date of completion** | **Remark** |
-|  |  |  |  |  |  |  |
-|  |  |  |  |  |  |  |
-|  |  |  |  |  |  |  |
-|  |  |  |  |  |  |  |
-|  |  |  |  |  |  |  |
-|  |  |  |  |  |  |  |
+| Sr. No. | Name of work | Cost of work | Date of starting | Stipulated date of completion | Actual date of completion | Remark |
+| १ | २ | ३ | ४ | ५ | ६ | ७ |
+|   |   |   |   |   |   |   |
 
 [[clause section=statements title="Form No. III: technical personnel"]]
 ===
@@ -435,15 +450,11 @@ Name of Tenderer :- ______________________________
 
 > Details of technical personnel available with contractor
 
-Name of Tenderer :- ______________________________
+Name of Tenderer :-
 
-| **Sr. No.** | **Name and designation** | **Qualification** | **Whether working on field or in office** | **Experience of execution of equivalent works** | **Period for which the person is working with the tenderer** | **Remark** |
-|  |  |  |  |  |  |  |
-|  |  |  |  |  |  |  |
-|  |  |  |  |  |  |  |
-|  |  |  |  |  |  |  |
-|  |  |  |  |  |  |  |
-|  |  |  |  |  |  |  |
+| Sr. No. | Name and designation | Qualification | Whether working on field or in office | Experience of execution of equivalent works | Period for which the person is working with the tenderer | Remark |
+| १ | २ | ३ | ४ | ५ | ६ | ७ |
+|   |   |   |   |   |   |   |
 
 [[clause section=bank_guarantee title="Model form of bank guarantee bond" locked=yes]]
 # MODEL FORM OF BANK GUARANTEE BOND
@@ -489,7 +500,7 @@ IN WITNESS WHEREOF the common seal of ________________ has been hereunto affixed
 [[clause section=declaration title="Declaration of the contractors"]]
 # DECLARATION OF THE CONTRACTORS
 
-**Name of Work: {work_title}{call_text}**
+| **Name of Work:** | ^^**{work_title}{call_text}**^^ |
 
 I/We hereby declare that I/We have made myself/ourselves thoroughly conversant with the sub-soil conditions, the local conditions regarding all materials (such as stone, murum, sand etc) and labour of which I/we have based my/our rates for this work. The specifications, conditions, bore results and lead of materials on this work have been carefully studied and understood by me/us before submitting this tender. I/We undertake to use only the best materials approved by the Executive Engineer, South Mumbai Electrical Division, P.W.D., Mumbai or his duly authorized assistant, before starting the work and to abide by this decision.
 
@@ -497,19 +508,33 @@ I/We hereby further declare that my/our tender is unconditional in every manner 
 
 I/We hereby undertake to pay the labours on time engaged on the work as per Minimum Wages Act, 1948 applicable to the zone concerned.
 
+@44
+
 >> **Signature of Contractor(s)**
 
 [[clause section=b1_form title="Form B-1: heading"]]
->> PWD.287 e (Corrected upto April 2005)
+>> **PWD.287 e**
+
+>> **Corrected upto**
+
+>> **April 2005**
 
 # FORM B - 1
 
-> **PERCENTAGE RATE TENDER AND CONTRACT FOR WORKS**
+---
 
-| **DEPARTMENT** | PUBLIC WORKS DEPARTMENT |
-| **REGION** | CHIEF ENGINEER, (ELECTRICAL), P. W. D. MUMBAI. |
-| **CIRCLE** | MUMBAI (REGION) ELECTRICAL CIRCLE, P. W. D., MUMBAI |
-| **DIVISION** | SOUTH MUMBAI ELECTRICAL DIVISION, P. W. D., MUMBAI |
+> **PERCENTAGE RATE TENDER AND CONTRACT**
+
+> **FOR WORKS**
+
+---
+
+@16
+
+| **DEPARTMENT** | **:** | **~~PUBLIC WORKS DEPARTMENT~~** |
+| **REGION** | **:** | **~~CHIEF ENGINEER, (ELECTRICAL), P. W. D. MUMBAI.~~** |
+| **CIRCLE** | **:** | **~~MUMBAI (REGION) ELECTRICAL CIRCLE, P. W. D., MUMBAI~~** |
+| **DIVISION** | **:** | **~~SOUTH MUMBAI ELECTRICAL DIVISION, P. W. D., MUMBAI~~** |
 
 [[clause section=b1_form title="General rules and directions for the guidance of contractors"]]
 > **General Rules and Directions for the Guidance of Contractors**
@@ -580,50 +605,38 @@ Every registered Contractor should produce along with his tender certificate of 
 ===
 # TENDER FOR WORKS
 
-I/We hereby tender for the execution, for the Governor of Maharashtra (hereinbefore and hereinafter referred to as Government) of the work specified in the under written memorandum within the time specified in such memorandum at * ________________________________________ (percent below/above) the estimated rates entered in Schedule 'B' (memorandum showing items of work to be carried out) and in accordance in all respects with the specifications, designs, drawings and Instructions In writing referred to in Rule 1 hereof and in clause 12 of the annexed conditions of the contract and agree that when materials for the work are provided by the Government, such materials and the rate to be paid for them shall be as provided in Schedule 'A' hereto.
-
-* In figures as well as in words
-
-> **MEMORANDUM**
-
-| (a) General Description (if several sub-works are included they should be detailed in a separate list) | **{work_title}{call_text}** |
-| (b) Estimated Cost (put to tender) | **Rs. {estimated_cost}/-** |
-| (c) Earnest Money (the amount of earnest money to be deposited shall be in accordance with the provisions of paras 204 and 205 of the M.P.W. Manual) | **Rs. {emd}/-** |
-| (d) Security Deposit (this deposit shall be in accordance with paras 211 and 212 of the M.P.W. Manual): (i) In prescribed form as per proforma attached, from nationalized Bank or Scheduled Bank (not less than the amount of earnest money) | Rs. {sd_initial}/- |
-| (d) (ii) To be deducted from current bills | Rs. {sd_from_bills}/- |
-| Total 2% | **Rs. {security_deposit}/-** |
-| (e) Percentage, if any, to be deducted from bills so as to make up the total amount required as security deposit by the time half the work, as measured by the cost, is done (this percentage where no security deposit is taken, will vary from 5 percent to 10 percent according to the requirement of the case where security deposit is taken, see note 1 to clause 1 of conditions of contract) | 2% Percent |
-| (f) Time allowed for the work from the date of written order to commence (give Schedule where necessary showing dates by which the various items are to be completed) | **{time_limit}** |
+| * In figures as well as in words | I/We hereby tender for the execution, for the Governor of Maharashtra (hereinbefore and hereinafter referred to as Government) of the work specified in the under written memorandum within the time specified in such memorandum at * ________________________________________ (percent below/above) the estimated rates entered in Schedule 'B' (memorandum showing items of work to be carried out) and in accordance in all respects with the specifications, designs, drawings and Instructions In writing referred to in Rule 1 hereof and in clause 12 of the annexed conditions of the contract and agree that when materials for the work are provided by the Government, such materials and the rate to be paid for them shall be as provided in Schedule 'A' hereto. |
+| (a) If several sub-works are included they should be detailed in a separate list. | **++[a] General Description :++** // // **Name of work - {work_title}{call_text}** |
+|  | **[b]** Estimated Cost …   **Rs. {estimated_cost}/-** // **(Put to tender)** |
+| (c) The amount of earnest money to be deposited shall be in accordance with the provisions of paras 204 and 205 of the M.P.W. Manual. | **[c]** Earnest Money   …   …   **Rs. {emd}/-** |
+| (d) This deposit shall be in accordance with paras 211 and 212 of the M.P.W. Manual. | **[d]** Security Deposit |
+| ^ | **i)** In prescribed form as per proforma attached, from nationalized Bank or Scheduled Bank (not less than the amount of earnest money)   …   **Rs. {sd_initial}/-** |
+| ^ | **ii)** To be deducted from current bills   …   **Rs. {sd_from_bills}/-** |
+| ^ | **Total   2%   …   Rs. {security_deposit}/-** |
+| (e) This percentage where no security deposit is taken, will vary from 5 percent to 10 percent according to the requirement of the case where security deposit is taken see note 1 to clause 1 of conditions of contract. | (e) Percentage, if any, to be deducted from bills so as to make up the total amount required as security deposit by the time, half the work, as measured by the cost, is done.   **2% Percent** |
+| (f) Give Schedule where necessary showing dates by which the various items are to be completed. | (f) Time allowed for the work from the date of written order to commence.   **{time_limit}** |
 
 [[clause section=b1_form title="Tender for works: undertaking and acceptance"]]
-2. I/We agree that the offer shall remain open for acceptance for minimum period of {validity_days} days from the date fixed for opening the same and thereafter until it is withdrawn by me/us by notice in writing duly addressed to the authority opening the tenders and sent by registered post AD or otherwise delivered at the office of such authority, Term Deposit Receipt for a period of one year issued by any Nationalize/Scheduled Bank receipt No. __________ and date - -------------------------in respect to the sum of Rs. ----------------------- ----- in words ----------------------------------------------------------representing the earnest money is herewith forwarded.
+|  | 2. I/We agree that the offer shall remain open for acceptance for minimum period of {validity_days} days from the date fixed for opening the same and thereafter until it is withdrawn by me/us by notice in writing duly addressed to the authority opening the tenders and sent by registered post AD or otherwise delivered at the office of such authority, Term Deposit Receipt for a period of one year issued by any Nationalize/Scheduled Bank receipt No. __________ and date - -------------------------in respect to the sum of Rs. ----------------------- ----- in words ----------------------------------------------------------representing the earnest money is herewith forwarded. |
+|  | The amount of earnest money shall not bear interest & shall be liable to be forfeited to the Government should I/We fail to |
+|  | (i) abide by the stipulation to keep the offer open for the period mentioned above or (ii) sign & complete the contract documents as required by the Engineer & furnish the security deposit as specified in item (d) of the memorandum contained in paragraph (i) above within the time limit laid down in clause (1) of the annexed General towards the security deposit or refunded to me/us if so desired by me/us in writing, unless the same or any part thereof has been forfeited as aforesaid. |
+|  | 3. I/We have secured exemption from payment of earnest money after executing the necessary bond in favour of the Govt. a true copy of which is enclosed herewith, should any occasion for forfeiture of earnest money for this work arise due to failure on my/our part to (i) abide by the stipulations to keep the offer open for the period mentioned above or (ii) sign & complete the contract documents & furnish to security deposit as specified in item (d) of the Memorandum contained in paragraph (i) above within the time limit laid down in clause (1) of the annexed General Conditions of contract the amount payable by me/us may at the option of the Engineer, be recovered out of the amount deposited in lump sum for securing exemption in so far as the same may extend in terms of the said bond & in the event of the deficiency out of any other moneys which are due or payable to me/us by the Government under any other contract or transaction of any whatsoever or otherwise. |
+|  | 4. Should this tender be accepted I/We hereby agree to abide by & fulfill all the terms & provisions of the conditions of contract annexed hereto so far as applicable & in default there of to forfeit & pay to Govt. the sums of money mentioned in the said conditions. |
+| * Amount to be specified in words & figures // // * Strike out (a) if no cash security deposit is to be taken. | Receipt No. ___________ dated ___________ from the Govt. Treasury or Sub-Treasury at _______________ in respect of the sum of Rs. * __________________ (In words ______________________________) is herewith forwarded representing the earnest money (a) the full value of which is to be absolutely forfeited to Govt. should I/We not deposit the full amount of security deposit specified in the above memorandum, in accordance with clause I (A) of the said conditions, otherwise the said sum of Rs. ______________________________ shall be refunded. |
+| # Signature of Contractor before submission of tender | **Contractor : # ----------------------------------------------** |
+|  | **Address : ----------------------------------------------** // **----------------------------------------------** |
+|  | **Dated** : The ------------------- Day of ------------------- 20------ |
+| $ Signature of witness to Contractor's Signature. | **(Witness) : $ ----------------------------------------------** |
+|  | **Address : ----------------------------------------------** // **----------------------------------------------** |
+|  | **(Occupation) : ----------------------------------------------** |
 
-The amount of earnest money shall not bear interest & shall be liable to be forfeited to the Government should I/We fail to
-
-(i) abide by the stipulation to keep the offer open for the period mentioned above or (ii) sign & complete the contract documents as required by the Engineer & furnish the security deposit as specified in item (d) of the memorandum contained in paragraph (i) above within the time limit laid down in clause (1) of the annexed General towards the security deposit or refunded to me/us if so desired by me/us in writing, unless the same or any part thereof has been forfeited as aforesaid.
-
-3. I/We have secured exemption from payment of earnest money after executing the necessary bond in favour of the Govt. a true copy of which is enclosed herewith, should any occasion for forfeiture of earnest money for this work arise due to failure on my/our part to (i) abide by the stipulations to keep the offer open for the period mentioned above or (ii) sign & complete the contract documents & furnish to security deposit as specified in item (d) of the Memorandum contained in paragraph (i) above within the time limit laid down in clause (1) of the annexed General Conditions of contract the amount payable by me/us may at the option of the Engineer, be recovered out of the amount deposited in lump sum for securing exemption in so far as the same may extend in terms of the said bond & in the event of the deficiency out of any other moneys which are due or payable to me/us by the Government under any other contract or transaction of any whatsoever or otherwise.
-
-4. Should this tender be accepted I/We hereby agree to abide by & fulfill all the terms & provisions of the conditions of contract annexed hereto so far as applicable & in default there of to forfeit & pay to Govt. the sums of money mentioned in the said conditions.
-
-Receipt No. ___________ dated ___________ from the Govt. Treasury or Sub-Treasury at _______________ in respect of the sum of Rs. * __________________ (In words ______________________________) is herewith forwarded representing the earnest money (a) the full value of which is to be absolutely forfeited to Govt. should I/We not deposit the full amount of security deposit specified in the above memorandum, in accordance with clause I (A) of the said conditions, otherwise the said sum of Rs. ______________________________ shall be refunded.
-
-* Amount to be specified in words & figures. Strike out (a) if no cash security deposit is to be taken.
-
-| **Contractor** (signature of Contractor before submission of tender) | ______________________________ |
-| **Address** | ______________________________ |
-| **Dated** | The ________ Day of ________________ 20____ |
-| **Witness** (signature of witness to Contractor's signature) | ______________________________ |
-| **Address** | ______________________________ |
-| **Occupation** | ______________________________ |
+@10
 
 **The above tender is hereby accepted by me for and on behalf of the Governor of Maharashtra.**
 
-Dated ________ Day of ________________ 20____
+*Signature of the **Dated ---------- Day of -------------- 20**
 
->> **Executive Engineer (Electrical), Public Works Department, Mumbai 400001**
-
->> (Signature of the Officer by whom accepted)
+| Officer by whom accepted. | **~~Executive Engineer (Electrical), // Public Works Department, // Mumbai 400001~~** |
 
 [[clause section=conditions title="Clause 1 - Security deposit (PWD Resolutions No. CAT/1087/CR-94/Bldg. 2 dt 14-6-89 and dt 21-6-2004)" locked=yes]]
 # CONDITIONS OF CONTRACT
@@ -1177,8 +1190,9 @@ The bidder shall pay stamp Duty on agreement as per provision of Maharashtra Sta
 
 Schedule showing (approximately) the materials to be supplied from the Departmental stores for work contracted and ancillary works to be executed and the rates at which they are to be charged for :
 
-| **Particulars** | **Quantity** | **Rate in figures** | **Rate in words** | **Unit** | **Place of delivery** |
-| Nil | Nil | Nil | Nil | Nil | N.A |
+| **Particulars** | **Quantity** | **Rates at which the material will be charged to the contractor** | < | < | **Place of delivery** |
+|  |  | **Unit** | **In figure** | **In words** |  |
+| **Nil** | **Nil** | **Nil** | **Nil** | **Nil** | **N.A** |
 
 **NOTES:**
 
@@ -1240,14 +1254,14 @@ Declaration regarding Warranty Period of Items in Schedule B For all items of Sc
 [[clause section=materials title="Approved materials, testing, guarantee and safety"]]
 # List of Approved Materials & Terms & Conditions
 
-**MATERIAL TESTING**
+> **++MATERIAL TESTING++**
 
 The following material to be tested from the Government Approved Regional Testing Laboratory by the Agency, fees will be paid by department and submit the test report there by.
 
-List of material for testing
+> ++List of material for testing++
 
 | **Sr. No.** | **Name of the Article** | **B.I.S. No.** | **Remark** |
-| - | As per direction of Engineer In Charge | - | - |
+|  | **As per direction of Engineer In Charge** |  |  |
 
 If the report of the above material is found unsatisfactory, same will have to be replaced by the contract at his own cost even though already erected. The replaced material shall be sent for testing again and testing fee/charges will be entirely borne by the contractor.
 
@@ -1395,13 +1409,13 @@ ________________________ & _________________________________________________ & b
 
 > and
 
-> [Insert the name of the Sole Bidder/Lead Partner of Joint Venture]
+> ~~[Insert the name of the Sole Bidder/Lead Partner of Joint Venture]~~
 
-> having its Registered Office at ______________________________ (Insert full Address)
+> having its Registered Office at ______________________________ ~~(Insert full Address)~~
 
-> [Insert the name of the Partner(s) of Joint Venture, as applicable]
+> ~~[Insert the name of the Partner(s) of Joint Venture, as applicable]~~
 
-> having its Registered Office at ______________________________ (Insert full Address)
+> having its Registered Office at ______________________________ ~~(Insert full Address)~~
 
 > hereinafter referred to as **"The Bidder/Contractor"**
 
@@ -1537,7 +1551,8 @@ This Pact begins when both parties have legally signed it. It expires for the Co
 [[clause section=drawings title="Drawings and documentation"]]
 # DRAWINGS
 
-CONTRACT DRWINGS:-
+++CONTRACT DRWINGS:-++
+
 
 The contract drawings provided for tendering purpose with the tender documents shall be used as a reference only. Contractor should visualize the nature of type of work contemplated and to ensure that the rates and prices quoted by him in the bill of quantities take due consideration of the complexities of work involved during actual execution/construction as experienced Contractors in the field.
 
@@ -1545,7 +1560,8 @@ The contract drawings provided for tendering purpose with the tender documents s
 
 The tendered rates/prices for the work shall be deemed to include the cost of preparation, supply and delivery of all necessary drawings, prints, tracings and negatives which the Contractor is required to provide in accordance with the contract.
 
-DOCUMENTATION :-
+++DOCUMENTATION :-++
+
 
 The Contractor shall prepare as built drawings of the work and will supply original and three copies to the Engineer who will verify and certify these drawings. Final as constructed drawings shall then be prepared by the Contractor and supplied in triplicate along with a micro film or Soft copy in CD/DVD of the same to the Engineer for record and reference purposes at the Contractor’s cost.
 
@@ -1562,15 +1578,30 @@ I ______________________________ age ______ Address ____________________________
 2. I am liable for action under Indian Penal code if during contract period and defect liability period, any false information, false bill of purchases supporting proof of purchases, proof of testing submitted by my staff, subletting company or by myself, I will be liable for action under Penal code.
 3. I am liable for action under Indian Penal Code if any Paper are found false/fraudulent during contract period and even after the completion of contract (Finalization of Final Bill)
 
->> (Signature of Contractor)
+@50
 
->> (Seal of Company)
+| **(Seal of Company)** | **(Signature of Contractor)** |
 
 [[clause section=affidavits title="Affidavit on Rs. 500 stamp paper"]]
 ===
-> **(Format of Affidavit to be given on Rs 500/- Stamp Paper)**
+> **(Format of Affidavit to be given on Rs ५००/- Stamp Paper)**
 
-**Name of Work:- {work_title}{call_text}**
+# करारनामा प्रतिज्ञापत्र
+
+^^**Name of Work:- {work_title}{call_text}**^^
+
+**मी खाली सही करणार, मे. ..........................................................................................**
+
+**कंत्राटदाराचे नाव .............................................................. राहणार/कार्यालय ........................**
+
+**या करारनामा प्रतिज्ञापत्रावर शपथपूर्व असे लिहून देतो की, कार्यकारी अभियंता, दक्षिण मुंबई विद्युत विभाग, सार्वजनिक बांधकाम विभाग, मुंबई यांचेकडील निविदा सूचना क्र. ................ सन ............ मधील ई-निविदा क्रमांक ........................................**
+
+**Est. No. ....................................................................................................**
+
+**या महाराष्ट्र शासन, सार्वजनिक बांधकाम विभाग, शासन निर्णय क्र. संकीर्ण-२०२१/प्र.क्र.५४/इमारत-२, मंत्रालय मुंबई दिनांक ०७.१२.२०२३ मधील मुद्दा क्र. ९.४ बाबत माझ्याकडे कामाचे कार्यान्वयनाकरीता अनुभवी तांत्रिक मनुष्यबळ उपलब्ध आहे. ही अनिवार्य अर्हता (Mandatory Technical Qualification) आहे हे मला ज्ञात आहे. तसेच नियम ८ बाबत सदर निविदा सादर करताना माझ्याकडे उपलब्ध असलेल्या मनुष्यबळाचा तपशील परिशिष्ट-ब मध्ये नमूद केल्याप्रमाणे मी संगणकीय प्रणालीमध्ये अद्यावत केलेला आहे. त्यामुळे मी या करारनामा प्रतिज्ञापत्रावर शपथपूर्व असे लिहून देतो की, कामाच्या कार्यान्वयनाकरीता विभागाकडून आवश्यक अनुभवी तांत्रिकबळ उपलब्ध करण्याबाबत विभागाविरुद्ध कुठल्याही स्वरुपात दावे/नुकसान भरपाई मागणार नाही. याकरीता हा करारनामा प्रतिज्ञापत्र करून देत आहे.**
+
+| **ठिकाण: मुंबई** | **लिहून देणार** |
+| **दिनांक:** |  |
 
 [[clause section=undertakings title="Additional performance security deposit"]]
 > **ON LETTER HEAD**
@@ -1587,15 +1618,19 @@ Place - ____________________
 
 [[clause section=undertakings title="Undertaking: not blacklisted"]]
 ===
+@36
+
 # Undertaking On Letter Head
 
-**Name of Work: {work_title}{call_text}**
+| **Name of Work :** | ^^**{work_title}{call_text}**^^ |
 
 I/we hereby give the undertaking that we have never been black listed / banned / suspended by any Govt./Semi Government Department or any Institution/Organization.
 
->> Name of the Contractor
+@90
 
->> Signature of the Contractor
+>> **Name of the Contractor**
+
+>> **Signature of the Contractor**
 
 [[clause section=undertakings title="Site visit compliance report"]]
 ===
@@ -1603,11 +1638,11 @@ I/we hereby give the undertaking that we have never been black listed / banned /
 
 > (To be enclosed along with the bid document)
 
-1. Tender Number/ ID :- ______________________________
-2. Bidder Details (Name of Company): - ______________________________
-3. Bidder Representative- Name & Designation: - ______________________________ (Along with Company ID/ any such proof)
-4. Name & Designation of PWD Representative: - ______________________________
-5. Date of Site Visit : - ______________________________
+1. **Tender Number/ ID :-** ______________________________
+2. **Bidder Details (Name of Company): -** ______________________________
+3. **Bidder Representative- Name & Designation: -** ______________________________ (Along with Company ID/ any such proof)
+4. **Name & Designation of PWD Representative: -** ______________________________
+5. **Date of Site Visit : -** ______________________________
 
 In compliance with above-referred Tender Enquiry and Special Terms & Conditions, regarding site visit, it is mandatory for bidders to visit the Building Premises before the tender submission date and understand the requirements before quoting.
 
@@ -1636,11 +1671,13 @@ v. I have attached Geo Tagged Photographs of site visit along with this report.
 
 2. COMPLIANCE OF SAFETY CODE: Successful tenderer shall ensure compliance with statutory provision of Safety regulation & departmental requirements of safety codes in respect of labor employed on the work by the Tenderer. In the event of the contractor falls to observe the same, the Department will be at liberty to make the necessary arrangement at the cost of the contractor and recover this cost from him. The contractor shall be responsible for any compensation to the workmen payable under the Workmen Compensation Act 1923 duly amended as on date or any other statutory Regulations in force.In case of fatal or non-fatal accident occurred to the workers during erection and maintenance of system, the Department will not be liable to pay for any compensation and it is duty of Contractor to observe all Labour Acts and Rules.
 
-3. **CO-ORDINATION WITH OTHER AGENCIES:** Successful tenderer shall co-ordinate his work with other agencies engaged in, the construction of Building. And submit weekly progress report of the work carried out by him
+3. **++CO-ORDINATION WITH OTHER AGENCIES:++** Successful tenderer shall co-ordinate his work with other agencies engaged in, the construction of Building. And submit weekly progress report of the work carried out by him
 
-5. 4. COMPLETION OF TENDER SPECIFICATION: All fittings, unit, assemblies, accessories, hardware, foundation bolts, terminal lugs for electrical connection, cable glands and miscellaneous materials or accessories or items of work which are useful and necessary for efficient assembly and working of the equipment shall be deemed to be included in the tender within the over-all cost quoted. The equipment shall be completed in all details whether such details have been mentioned or not.Further I have certified that, I had gone through the detail Specification included in the tender and fully conversant with the Specification laid down for concerned items along with IS code, IE rules & NEC. TOOLS:The offer shall also include a set of tools required for operation and maintenance as are considered necessary by the tenderer. Details of tools offered shall be stated clearly in the Schedule of the tender.
+4. **++COMPLETION OF TENDER SPECIFICATION:++** All fittings, unit, assemblies, accessories, hardware, foundation bolts, terminal lugs for electrical connection, cable glands and miscellaneous materials or accessories or items of work which are useful and necessary for efficient assembly and working of the equipment shall be deemed to be included in the tender within the over-all cost quoted. The equipment shall be completed in all details whether such details have been mentioned or not.Further I have certified that, I had gone through the detail Specification included in the tender and fully conversant with the Specification laid down for concerned items along with IS code, IE rules & NEC.
 
-6. **WORKMANSHIP**
+5. TOOLS: The offer shall also include a set of tools required for operation and maintenance as are considered necessary by the tenderer. Details of tools offered shall be stated clearly in the Schedule of the tender.
+
+6. **++WORKMANSHIP++**
 
 The entire work of fabrication, manufacture assembly and installation of equipment shall conform of high grade workmanship. All the equipment supplied and erected must be able to withstand the Atmospheric condition of
 
@@ -1654,7 +1691,7 @@ Hot and humid climate closer to sea coast.
 
 The Contractor has to carryout holes by chipping/core cuts in the floor slab if necessary for laying pipeline as per the requirements
 
-7. **SITE VISIT BEFORE SUBMISSION OF TENDER. Contractor has to be visit the site, before submission of tender.**
+7. **++SITE VISIT BEFORE SUBMISSION OF TENDER.++ Contractor has to be visit the site, before submission of tender.**
 
 8. **CIVIL WORKS:**
 
@@ -1684,7 +1721,7 @@ If the report of the material sent for testing is found unsatisfactory, same wil
 
 The testing fee/charges and all other associated charges like transportation etc will be entirely borne by the contractor. However, the sampled quantity will be considered in the measurements for first time testing only.
 
-[[clause section=additional_conditions title="Factory tests of electrical appliances" labels=ei,lift,fire,hvac,cctv,solar]]
+[[clause section=additional_conditions title="Factory tests of electrical appliances" labels=ei,lift,fire,hvac,cctv,solar,lan_wan]]
 The necessary testing of the panels/machinery/Electrical Appliances like Fan, Fittings etc. shall be done at factory in presence of engineer-in-charge before delivery of the Materials and the factory test reports shall be submitted, the necessary charges and all other associated expenses like transportation etc will be entirely borne by the contractor.
 
 [[clause section=additional_conditions title="Payment schedule: general"]]

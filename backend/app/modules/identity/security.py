@@ -48,7 +48,12 @@ class InvalidTokenError(Exception):
     """The token is missing, expired, tampered with, or not ours."""
 
 
-def create_access_token(user_id: uuid.UUID, role: str, now: datetime | None = None) -> str:
+def create_access_token(
+    user_id: uuid.UUID,
+    role: str,
+    now: datetime | None = None,
+    sign_in_id: uuid.UUID | None = None,
+) -> str:
     settings = get_settings()
     issued = now or datetime.now(UTC)
     claims: dict[str, Any] = {
@@ -58,13 +63,15 @@ def create_access_token(user_id: uuid.UUID, role: str, now: datetime | None = No
         "exp": issued + timedelta(minutes=settings.access_token_minutes),  # expires
         "typ": "access",
     }
+    if sign_in_id:
+        claims["sid"] = str(sign_in_id)  # refused as soon as this sign-in is ended
     return jwt.encode(
         claims, settings.jwt_secret_key.get_secret_value(), algorithm=settings.jwt_algorithm
     )
 
 
-def decode_access_token(token: str) -> uuid.UUID:
-    """Returns the user id, or raises InvalidTokenError."""
+def decode_access_token(token: str) -> tuple[uuid.UUID, uuid.UUID | None]:
+    """Returns the user id and the sign-in it belongs to, or raises InvalidTokenError."""
     settings = get_settings()
     try:
         claims = jwt.decode(
@@ -76,6 +83,7 @@ def decode_access_token(token: str) -> uuid.UUID:
         )
         if claims.get("typ") != "access":
             raise InvalidTokenError("not an access token")
-        return uuid.UUID(claims["sub"])
+        sign_in = claims.get("sid")
+        return uuid.UUID(claims["sub"]), uuid.UUID(sign_in) if sign_in else None
     except (jwt.PyJWTError, ValueError) as exc:
         raise InvalidTokenError(str(exc)) from exc

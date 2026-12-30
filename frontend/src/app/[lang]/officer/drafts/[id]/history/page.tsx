@@ -112,6 +112,8 @@ const looks: Record<string, [kind: string, icon: DraftIconName]> = {
   "tender_draft.setup_changed": ["changed", "pencil"],
   "tender_draft.upload_checked": ["created", "search"],
   "tender_draft.generated": ["generated", "makePaper"],
+  "tender_draft.word_edited": ["changed", "pencil"],
+  "tender_draft.pdf_made": ["generated", "makePaper"],
   "tender_draft.approved": ["approved", "shield"],
   "tender_draft.downloaded": ["downloaded", "download"],
 };
@@ -188,6 +190,12 @@ function details(entry: HistoryEntry, fields: TemplateField[], template: string,
       });
     case "tender_draft.generated":
       return [[version, <span key="ok" className={after.checks_ok ? "text-[#1e7b45]" : "text-danger"}>{after.checks_ok ? h.checksOk : h.checksFailed}</span>]];
+    case "tender_draft.word_edited":
+      return [[fileName(String(after.document), d), version]];
+    case "tender_draft.pdf_made": {
+      const n = ((after.changes as unknown[] | undefined) ?? []).length;
+      return [[version, n ? fill(d.word.changesTitle, { n }) : d.word.noChanges]];
+    }
     case "tender_draft.approved":
       return [
         [h.version, String(after.version)],

@@ -187,7 +187,25 @@ export interface VersionCheck {
   level?: "block" | "warning"; // a failed "warning" doesn't stop the officer
 }
 
+/** One paragraph of a Word file that is not as it was generated. */
+export interface WordChange {
+  document: "dtp" | "notice";
+  before: string; // empty: added
+  after: string; // empty: removed
+  locked: boolean; // standard legal text
+  values: string[]; // facts of the tender that are no longer there, e.g. ["emd"]
+}
+/** The Word files of a version, which the officer may change until it is approved. */
+export interface WordFiles {
+  documents: ("dtp" | "notice")[];
+  editable: boolean;
+  edited: boolean;
+  saved_at: string | null;
+  pdf_ready: boolean; // the PDFs are of the Word files as they are now
+  changes: WordChange[];
+}
 export interface Version extends VersionSummary {
+  word?: WordFiles | null; // missing: made without the editing step
   values: Record<string, FieldValue["value"]>;
   inserted: Record<DocKey, Inserted[]>;
   checks: VersionCheck[];

@@ -110,6 +110,7 @@ class FieldsUpdate(BaseModel):
 
 class Approve(BaseModel):
     confirm: bool  # "I have reviewed the three documents and approve them"
+    accept_changes: bool = False  # "The changes made in the Word files are intended"
 
 
 class VersionSummary(BaseModel):
@@ -186,6 +187,35 @@ class DraftRead(BaseModel):
     dropped_fields: list[str] = Field(default_factory=list)  # after a change of setup
 
 
+class WordChange(BaseModel):
+    """One paragraph that is not as it was generated."""
+
+    document: str
+    before: str  # empty: added
+    after: str  # empty: removed
+    locked: bool  # standard legal text
+    values: list[str]  # facts of the tender that are no longer there, e.g. ["emd"]
+
+
+class WordRead(BaseModel):
+    """The Word files of a version, which may be changed until it is approved."""
+
+    documents: list[str]
+    editable: bool
+    edited: bool  # saved in the editor at least once
+    saved_at: datetime | None
+    pdf_ready: bool  # the PDFs are of the Word files as they are now
+    changes: list[WordChange]  # when the PDFs were made
+
+
+class EditorRead(BaseModel):
+    """Where to show the Word editor. The key is posted to `url`, never put in an address."""
+
+    url: str
+    access_token: str
+    access_token_ttl: int  # when it ends, in milliseconds since 1970, as the editor wants it
+
+
 class VersionRead(BaseModel):
     number: int
     created_at: datetime
@@ -199,6 +229,7 @@ class VersionRead(BaseModel):
     approved_at: datetime | None
     downloads: list[str]  # documents with a final file (after approval)
     files: dict[str, list[str]] = Field(default_factory=dict)  # their kinds: {"dtp": ["docx", ..]}
+    word: WordRead | None = None  # None: made without the editing step
 
 
 class UploadChecks(BaseModel):

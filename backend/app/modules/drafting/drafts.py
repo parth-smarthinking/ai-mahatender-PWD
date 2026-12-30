@@ -25,7 +25,9 @@ from app.infrastructure.storage.s3 import DRAFT_FILES, Storage
 from app.models import Document, DraftStatus, TenderDraft, TenderDraftVersion, User
 from app.modules.drafting.documents.assemble import Printed, clauses_for
 from app.modules.drafting.documents.checks import result
+from app.modules.drafting.documents.edited import read_edited
 from app.modules.drafting.documents.generate import CONTENT_TYPES, PREVIEW_WATERMARK, produce
+from app.modules.drafting.documents.pdf_export import to_pdf
 from app.modules.drafting.documents.rules import calculate
 from app.modules.drafting.documents.template import (
     CALCULATED,
@@ -37,6 +39,8 @@ from app.modules.drafting.documents.values import check_values, tidy
 from app.modules.drafting.intake import Intake
 from app.modules.drafting.tender_link import link_tender
 from app.services.audit import record_audit
+
+WORD_DOCS = ("dtp", "notice")  # what an officer may change in the Word editor
 
 
 def template_of(draft: TenderDraft) -> TenderTemplate | None:
@@ -269,14 +273,19 @@ async def make_version(
     draft: TenderDraft,
     template: TenderTemplate,
     actor: User,
+    word_first: bool = False,
 ) -> tuple[TenderDraftVersion, AfterCommit]:
     """Generate the three documents (watermarked previews) from the draft's current values,
     and put them in the draft's tender in the Tenders section (created the first time).
     The caller has checked the values. FillError / XlsFillError name a field to fix.
-    After committing, the caller does what AfterCommit lists (start jobs, delete old files)."""
+    After committing, the caller does what AfterCommit lists (start jobs, delete old files).
+
+    `word_first`: the DTP and the notice stop at their Word files, which the officer may change;
+    `make_pdfs` goes on from there."""
     values = plain_values(draft)
     clauses = await clauses_for(session, template.setup) if template.setup else None
-    made = await asyncio.to_thread(produce, template, values, PREVIEW_WATERMARK, clauses)
+    mark = None if word_first else PREVIEW_WATERMARK
+    made = await asyncio.to_thread(produce, template, values, mark, clauses)
     if template.setup and not await _made_before(session, draft):
         made.checks.append(
             result("all", "unused_combination", True,
@@ -298,6 +307,16 @@ async def make_version(
         printed_clauses=made.printed,
     )  # fmt: skip
     keys = {}
+    if word_first:
+        version.word_files, version.word_revision = {}, 1
+        version.word_saved_at = version.created_at
+        for doc in WORD_DOCS:
+            data = made.files[f"{doc}_docx"]
+            for name, kind in ((doc, "word"), (f"{doc}_made", "made")):
+                key = _key(draft, number, kind, f"{doc}_docx", template)
+                await _store(storage, key, data, CONTENT_TYPES["docx"])
+                version.word_files[name] = key
+        made.files = {"boq": made.files["boq"]}
     for doc, data in made.files.items():
         key = _key(draft, number, "preview", doc, template)
         await _store(storage, key, data, CONTENT_TYPES[template.documents[doc].format])
@@ -311,12 +330,105 @@ async def make_version(
                             "checks_ok": made.ok, "values": values},
     )  # fmt: skip
     after = AfterCommit()
-    if made.ok:  # documents that failed their checks may still carry old text: not a tender
+    # Documents that failed their checks may still carry old text: not a tender
+    if made.ok and not word_first:
         await session.flush()
         after.jobs = await link_tender(session, draft, version, template, made.files, keys,
                                        actor, final=False)  # fmt: skip
     after.delete = await _old_previews(session, draft, number)
     return version, after
+
+
+async def save_word(
+    session: AsyncSession, storage: Storage, draft: TenderDraft, version: TenderDraftVersion,
+    doc: str, data: bytes, actor: User,
+) -> str:  # fmt: skip
+    """The officer saved a Word file in the editor. Returns the file it replaces, to delete.
+    One entry in the history for each round of editing, not for every save."""
+    assert version.word_files is not None
+    if version.pdf_revision == version.word_revision or version.word_revision == 1:
+        record_audit(
+            session, action="tender_draft.word_edited", entity_type="tender_draft",
+            entity_id=draft.id, actor=actor, after={"version": version.number, "document": doc},
+        )  # fmt: skip
+    version.word_revision += 1
+    version.word_saved_at = datetime.now(UTC)
+    old = version.word_files[doc]
+    # A name of its own for every save: the old file stays until the row points to the new one
+    key = f"{DRAFT_FILES}{draft.id}/v{version.number}/word/{doc}_r{version.word_revision}.docx"
+    await _store(storage, key, data, CONTENT_TYPES["docx"])
+    version.word_files = {**version.word_files, doc: key}
+    return old
+
+
+async def make_pdfs(
+    session: AsyncSession, storage: Storage, draft: TenderDraft, version: TenderDraftVersion,
+    template: TenderTemplate, actor: User,
+) -> AfterCommit:  # fmt: skip
+    """The previews from the Word files as they are now, what the officer changed in them, and
+    the draft's tender in the Tenders section."""
+    assert version.word_files is not None
+    clauses = saved_clauses(version) or []
+    found: list[dict[str, Any]] = []
+    checks: list[dict[str, Any]] = []
+    files: dict[str, bytes] = {}
+    for doc in WORD_DOCS:
+        made = await asyncio.to_thread(storage.read, version.word_files[f"{doc}_made"])
+        now = await asyncio.to_thread(storage.read, version.word_files[doc])
+        done = await asyncio.to_thread(
+            read_edited, template, version.values, clauses, doc, made, now, PREVIEW_WATERMARK
+        )
+        files[doc] = done.pdf
+        found += done.changes
+        checks += done.checks
+    gone = {f"{name}_consistent" for change in found for name in change["values"]}
+    for check in version.checks:
+        if check["document"] in WORD_DOCS:
+            continue  # counted again above
+        if check["check"].endswith("_consistent"):
+            differs = check["check"] in gone
+            said = "The Word file was changed: it is no longer as in the form"
+            check = {**check, "level": "warning" if differs else "error",
+                     "detail": said if differs else None}  # fmt: skip
+        checks.append(check)
+    keys = dict(version.preview_files)
+    for doc, data in files.items():
+        keys[doc] = _key(draft, version.number, "preview", doc, template)
+        await _store(storage, keys[doc], data, CONTENT_TYPES["pdf"])
+    version.preview_files, version.pdf_revision = keys, version.word_revision
+    version.word_changes, version.checks = found, checks
+    record_audit(
+        session, action="tender_draft.pdf_made", entity_type="tender_draft", entity_id=draft.id,
+        actor=actor, after={"version": version.number, "changes": found},
+    )  # fmt: skip
+    after = AfterCommit()
+    if all(c["ok"] for c in checks):
+        await session.flush()
+        after.jobs = await link_tender(session, draft, version, template, files, keys, actor,
+                                       final=False)  # fmt: skip
+    return after
+
+
+async def _final_files(
+    storage: Storage, version: TenderDraftVersion, template: TenderTemplate
+) -> dict[str, bytes]:
+    """The files to approve: made again from the saved values, or from the edited Word files."""
+    if version.word_files is not None:
+        out = {}
+        for doc in WORD_DOCS:
+            word = await asyncio.to_thread(storage.read, version.word_files[doc])
+            out[doc], out[f"{doc}_docx"] = await asyncio.to_thread(to_pdf, word), word
+        out["boq"] = await asyncio.to_thread(storage.read, version.preview_files["boq"])
+        return out
+    made = await asyncio.to_thread(produce, template, version.values, None, saved_clauses(version))
+    if not made.ok:
+        failed = [c for c in made.checks if not c["ok"]]
+        raise ValueError(f"Final documents failed their checks: {failed}")
+    if made.printed != version.printed_clauses:  # the office's own details or page numbers
+        raise ValueError(
+            "The division's details changed since the preview: generate the documents again"
+        )
+    return made.files
 
 
 async def _made_before(session: AsyncSession, draft: TenderDraft) -> bool:
@@ -365,18 +477,11 @@ async def approve_version(
     template: TenderTemplate,
     actor: User,
 ) -> AfterCommit:
-    """Make the final (unwatermarked) files from the version's own saved values and lock it.
+    """Make the final (unwatermarked) files of the version and lock it.
     The draft's tender then uses the final files instead of the previews."""
-    made = await asyncio.to_thread(produce, template, version.values, None, saved_clauses(version))
-    if not made.ok:
-        failed = [c for c in made.checks if not c["ok"]]
-        raise ValueError(f"Final documents failed their checks: {failed}")
-    if made.printed != version.printed_clauses:  # the office's own details or page numbers
-        raise ValueError(
-            "The division's details changed since the preview: generate the documents again"
-        )
+    files = await _final_files(storage, version, template)
     keys = {}
-    for doc, data in made.files.items():
+    for doc, data in files.items():
         key = _key(draft, version.number, "final", doc, template)
         await _store(storage, key, data, CONTENT_TYPES[template.documents[doc].format])
         keys[doc] = key
@@ -388,10 +493,11 @@ async def approve_version(
     draft.status = DraftStatus.APPROVED
     record_audit(
         session, action="tender_draft.approved", entity_type="tender_draft", entity_id=draft.id,
-        actor=actor, after={"version": version.number, "values": version.values},
+        actor=actor, after={"version": version.number, "values": version.values,
+                            "word_changes": len(version.word_changes or [])},
     )  # fmt: skip
     await session.flush()
-    jobs = await link_tender(session, draft, version, template, made.files, keys, actor,
+    jobs = await link_tender(session, draft, version, template, files, keys, actor,
                              final=True)  # fmt: skip
     # The previews of this version are no longer used by the tender.
     used = set(

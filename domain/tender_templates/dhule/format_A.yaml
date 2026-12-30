@@ -23,7 +23,7 @@ fields:
     type: text
     max_length: 300
     example: '"A" Class The contractor should have experience of similar type of work'
-    help: 'Seen: "A" Class for 42.4 lakh and more; "B" Class & Above for 19.1 lakh and less. The limit is not written in the tenders.'
+    help: 'Seen: "A" Class for 42.4 lakh and more; "B" Class & Above for 19.1 lakh and less. The limit is not written in the tenders. For a lift alone: "Contractor having Valid Lift License and valid Electrical contractor license issued by I.E. & L Dept. Govt. of Maharashtra".'
   - name: time_limit
     label: Time limit for completion
     type: text

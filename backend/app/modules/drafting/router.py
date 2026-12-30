@@ -12,6 +12,10 @@ PATCH  /api/v1/tender-drafts/{id}/fields                       officer sets or c
 PATCH  /api/v1/tender-drafts/{id}/setup                        other office or kinds of work
 POST   /api/v1/tender-drafts/{id}/generate                     make DTP + notice + BOQ; the
                                                                draft's tender appears in Tenders
+                                                               (?word_first=true: Word files,
+                                                               to change before the PDF)
+POST   /api/v1/tender-drafts/{id}/versions/{n}/editor/{doc}    open one in the Word editor
+POST   /api/v1/tender-drafts/{id}/versions/{n}/pdf             make the PDFs of the Word files
 GET    /api/v1/tender-drafts/{id}/versions/{n}                 what was inserted where, checks
 GET    /api/v1/tender-drafts/{id}/versions/{n}/preview/{doc}   watermarked PDF (dtp, notice)
 POST   /api/v1/tender-drafts/{id}/versions/{n}/approve         officer approves this version
@@ -42,6 +46,7 @@ from app.modules.drafting.schemas import (
     Approve,
     DraftCreate,
     DraftRead,
+    EditorRead,
     FieldsUpdate,
     HistoryItem,
     ReadText,
@@ -52,7 +57,7 @@ from app.modules.drafting.schemas import (
     UploadChecks,
     VersionRead,
 )
-from app.modules.identity.dependencies import require_roles
+from app.modules.identity.dependencies import SignInId, require_roles
 from app.modules.jobs.service import JobQueue
 
 router = APIRouter(prefix="/tender-drafts", tags=["create tender with AI"])
@@ -152,9 +157,28 @@ async def update_setup(
 )
 async def generate_documents(
     draft_id: uuid.UUID, session: SessionDep, user: Officer, storage: StorageDep,
+    queue: QueueDep, word_first: bool = False,
+) -> VersionRead:  # fmt: skip
+    """`word_first`: stop at the Word files, which the officer may change before the PDF."""
+    return await service.generate_documents(draft_id, session, user, storage, queue, word_first)
+
+
+@router.post("/{draft_id}/versions/{number}/editor/{doc}", response_model=EditorRead)
+async def open_editor(
+    draft_id: uuid.UUID, number: int, doc: Literal["dtp", "notice"], session: SessionDep,
+    user: Officer, sign_in: SignInId, language: Literal["en", "mr"] = "en",
+) -> EditorRead:  # fmt: skip
+    """The Word editor for this document, with a key for it."""
+    return await service.open_editor(draft_id, number, doc, session, user, sign_in, language)
+
+
+@router.post("/{draft_id}/versions/{number}/pdf", response_model=VersionRead)
+async def make_pdf(
+    draft_id: uuid.UUID, number: int, session: SessionDep, user: Officer, storage: StorageDep,
     queue: QueueDep,
 ) -> VersionRead:  # fmt: skip
-    return await service.generate_documents(draft_id, session, user, storage, queue)
+    """Make the PDFs of the Word files as they are now, and list what the officer changed."""
+    return await service.make_version_pdfs(draft_id, number, session, user, storage, queue)
 
 
 @router.get("/{draft_id}/versions/{number}", response_model=VersionRead)

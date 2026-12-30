@@ -1,0 +1,13 @@
+key: lift
+title: Lift
+# Est. 1752/2026-27 (two lifts for 20 passengers, Rs. 50.3 lakh): 180 days. Clause 20: 12 months after
+# commissioning and 16 from completion; its table of periods (page 43) says 24. CONFIRM
+time_limit: {value: 180, unit: days}
+defect_liability: {value: 12, unit: months}  # the time limit is added to it (time_limit_added_to)
+after_commissioning: {value: 12, unit: months}
+words: [lift, elevator, hoistway]
+requirements:
+  - {code: C4, check: similar_works, title: "Bidder must have satisfactorily completed one similar type of work in Govt. of Maharashtra/Govt. of India/Semi Govt./PSU. Work completion certificate from competent authority should be attached. (Rank not below the Executive Engineer)", documents: [work_completion_certificate], params: {similar_work_definition: supply and installation of lifts, one_work_percent: 30, two_works_percent: 30, similar_work_lookback_years: 5}, limits: {one_work_percent: [20, 100]}}
+  # Instead of the class of the electrical contractor
+  - {code: X13, title: "Contractor should have valid Lift License for erection of more than 1500 Lifts & 750 Lifts for maintenance per year issued by Chief Electrical Inspector, I. E. & L Department, Government of Maharashtra.", documents: [Lift licence]}
+  - {code: X14, title: "Scanned copy of original valid solvency certificate to the extent of 20% cost to Amount put tender from Nationalized or Scheduled Bank situated in Maharashtra State (not issued before 12 months from the date of opening of tender) certifying the financial stability of the tenderer", documents: [Solvency certificate]}

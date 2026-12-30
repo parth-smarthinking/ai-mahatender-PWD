@@ -74,3 +74,17 @@ earnest money, which the app checks, were added to the list. Page 7, IV a) to c)
 - Page 41, item 23 asks for a "satisfactory fire drill" in every work.
 - The general conditions have no No. 22. Left as published.
 - Offices: only the sub-division at Nandurbar was seen.
+
+## Work types added on 30.12.2026 from the division's own tenders
+
+Fire fighting from Est. 1800, lift from Est. 1752, heat pump (air source water heater) from 13 tenders of notice
+29, such as Est. 2702.
+
+- **Payment condition** (95% and 5%) for lift and fire: the words of Est. 1752; in Est. 1800 the sentences are cut.
+  "issued to lift Inspector" is now "issued by Lift Inspector".
+- **Decide**: page 43 of these tenders has a new table of liability periods. It gives fire 12 months and lifts 24;
+  clause 20 of the same tenders gives 36 and 12, which are used. The table also has 36 months for CCTV (the app: 12),
+  and the CCTV tenders 4278 to 4281 have 70 from completion. The app's CCTV period is not changed.
+- In a tender with several works the longest period counts for all: clause 20 of Est. 1800 has one for each.
+- Est. 1752 adds 4 months to the period from completion although its time limit is 180 days; the app adds 6.
+- The MOU format of Est. 1800 (page 53) has no text in the PDF: **give it**, and it can be printed.
