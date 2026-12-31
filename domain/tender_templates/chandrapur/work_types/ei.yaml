@@ -1,9 +1,10 @@
 key: ei
 title: Electrical installation (EI)
-# Both tenders of this division are maintenance contracts: no new work was seen. The time limit is
-# CONFIRM: 365 days, the only one this division has published. Clause 20 gives 18 months from
-# completion or 12 from commissioning (2 of 2 tenders, both maintenance). CONFIRM for new works
-time_limit: {value: 365, unit: days}
+short: E.I.
+# No DTP of a new electrical installation was seen, only maintenance contracts and Est. 640 (air
+# conditioning with EI: clause 20, 18 months from completion or 12 from commissioning). Time limit: 180
+# days in 13 of the division's 18 electrical installations of 2026 (list of its tenders), 100 in 4
+time_limit: {value: 180, unit: days}
 defect_liability: {value: 18, unit: months}
 after_commissioning: {value: 12, unit: months}
 words: []

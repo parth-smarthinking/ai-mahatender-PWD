@@ -10,14 +10,14 @@
 */
 
 import { ApiError, apiRaw } from "@/lib/api";
-import { getToken } from "@/lib/auth";
+import { getFreshToken } from "@/lib/auth";
 import { isUuid } from "@/lib/tenders-api";
 
 const DOCS = ["dtp", "notice", "boq"];
 
 export async function GET(request: Request, ctx: RouteContext<"/api/drafts/[id]/versions/[n]/[kind]/[doc]">) {
   const { id, n, kind, doc } = await ctx.params;
-  const token = await getToken();
+  const token = await getFreshToken();
   if (!token) return new Response("Not signed in", { status: 401 });
   if (!isUuid(id) || !/^\d{1,4}$/.test(n) || !["preview", "download"].includes(kind) || !DOCS.includes(doc)) {
     return new Response("Not found", { status: 404 });

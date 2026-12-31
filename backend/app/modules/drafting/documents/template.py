@@ -101,15 +101,27 @@ class Setup:
         extra = {"manpower"} if any(w.manpower for w in self.work_types) else set()
         return {w.key for w in self.work_types} | extra
 
+    @property
+    def work_names(self) -> str:
+        """The works picked, as the DTP lists them: "AMC, E.I."."""
+        ordered = sorted(self.work_types, key=lambda w: w.sub_work)  # how it is done comes first
+        named = [w.short for w in ordered if w.short]  # one without a name is part of the others
+        return ", ".join(named or [w.title for w in ordered])
+
+    def is_asked(self, code: str) -> bool:
+        """False for a paper of the format that none of the works picked needs."""
+        return not self.sub_works or any(code not in w.not_asked for w in self.sub_works)
+
     def requirements(self) -> list[Requirement]:
         """The format's papers and those of every kind of work, each code once, with the
         stricter limit."""
         out: dict[str, Requirement] = {}
         for item in [
-            *self.format.requirements,
+            *(r for r in self.format.requirements if self.is_asked(r.code)),
             *(r for w in self.work_types for r in w.requirements),
         ]:
             known = out.get(item.code)
+            item = _named(item, self.work_names)
             out[item.code] = item if known is None else _stricter(known, item)
         # C1, C2 .. before X1, X2 ..: the bidder must submit them in the order they are listed
         return sorted(out.values(), key=lambda r: (r.code[0], int(r.code[1:] or 0), r.code))
@@ -117,6 +129,14 @@ class Setup:
 
 # A higher number asks more of a bidder, except for these.
 _LOWER_IS_STRICTER = ("M", "similar_work_lookback_years")
+
+
+def _named(item: Requirement, works: str) -> Requirement:
+    """With the works picked in the place of {works}, in its title and its texts."""
+    params = {k: v.replace("{works}", works) if isinstance(v, str) else v
+              for k, v in item.params.items()}  # fmt: skip
+    title = item.title.replace("{works}", works)
+    return item.model_copy(update={"title": title, "params": params})
 
 
 def _stricter(a: Requirement, b: Requirement) -> Requirement:
@@ -128,7 +148,9 @@ def _stricter(a: Requirement, b: Requirement) -> Requirement:
         elif all(isinstance(x, str) for x in pair) and pair[0] != pair[1]:
             params[name] = " or ".join(pair)  # e.g. what counts as similar work
     documents = list(dict.fromkeys([*a.documents, *b.documents]))
-    return a.model_copy(update={"params": params, "documents": documents})
+    update = {"check": a.check or b.check, "params": params, "documents": documents,
+              "limits": {**b.limits, **a.limits}}  # fmt: skip
+    return a.model_copy(update=update)
 
 
 @dataclass(frozen=True)

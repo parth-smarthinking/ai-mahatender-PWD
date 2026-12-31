@@ -399,6 +399,8 @@
   .dr-desk > * { width: 100%; max-width: 37.75rem; border-radius: 3px; background: #fdfcfa; box-shadow: 0 24px 40px -20px rgb(15 23 42 / 45%); }
   .dr-desk > iframe { aspect-ratio: 1 / 1.414; border: 0; } /* one A4 page */
   .dr-desk > p { padding: 2.375rem 2.625rem; font-size: 0.8125rem; line-height: 1.75; }
+  .dr-word { display: flex; flex-direction: column; gap: 0.625rem; }
+  .dr-word > iframe { width: 100%; height: max(32rem, calc(100svh - 8rem)); border: 1px solid #d3d0ca; border-radius: 0.75rem; background: #fdfcfa; }
   .dr-check { display: flex; align-items: flex-start; gap: 0.625rem; padding: 0.5625rem 0; border-bottom: 1px solid #edebe6; font-size: 0.8125rem; }
   .dr-check:last-child { border-bottom: 0; }
   .dr-check > :first-child { height: 1.375rem; }

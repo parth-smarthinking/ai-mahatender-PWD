@@ -1,0 +1,12 @@
+key: lan_wan
+title: LAN, networking and sound system
+short: LAN & Networking System
+# Est. 142048 (Rs. 8.8 lakh, with EI), 112114-3 (networking) and 112114-5 (sound and projector). Time limit
+# 100 days in 3 of 5 tenders of 2026. Liability 12 months in the table of periods (switch and socket 36);
+# clause 20 of 142048 is that of a solar plant. CONFIRM
+time_limit: {value: 100, unit: days}
+defect_liability: {value: 12, unit: months}
+after_commissioning: {value: 12, unit: months}
+words: [public address system]
+requirements:
+  - {code: C4, check: similar_works, title: "One similar type of work (SITC of {works} Work) satisfactorily completed in Govt. of Maharashtra / Govt. of India / Semi Govt. / PSU", documents: [work_completion_certificate], params: {similar_work_definition: "SITC of LAN & Networking System Work", one_work_percent: 30, two_works_percent: 30, similar_work_lookback_years: 5}, limits: {one_work_percent: [20, 100]}}

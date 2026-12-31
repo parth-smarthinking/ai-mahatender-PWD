@@ -159,6 +159,7 @@ export default async function DraftPage({ params, searchParams }: PageProps<"/[l
                 {!draft.ready_to_generate ? d.notReady : current ? fill(d.upToDate, { n: current.number }) : null}
               </span>
             </GenerateForm>
+            {version?.word?.edited && !version.approved_at && <p className="pk-hint">{fill(d.word.startsAgain, { n: version.number })}</p>}
             <InTenders draft={draft} d={d} href={`/${locale}/officer/tenders`} />
             <div className="dr-eyebrow">{d.versions}</div>
             {draft.versions.length === 0 ? (

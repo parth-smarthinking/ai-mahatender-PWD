@@ -60,6 +60,12 @@ STANDARD_CLOSING = [
 ]
 # Printed in bold wherever they stand, like every amount and date
 PERIODS = ("time_limit", "defect_liability", "defect_liability_after", "validity_days", "prebid")
+# Blanks written from a field together with the kinds of work (values.py)
+_WORKED_OUT = {
+    "registration": "class_of_contractor", "registration_column": "class_of_contractor",
+    "bidders": "class_of_contractor",
+    "periods": "defect_liability", "periods_after": "defect_liability_after",
+}  # fmt: skip
 CONTENT_TYPES = {
     "pdf": "application/pdf",
     "xls": "application/vnd.ms-excel",
@@ -202,6 +208,7 @@ def _used(section: str, clauses: list[Printed]) -> bool:
 def _field_of(blank: str, template: TenderTemplate) -> str | None:
     """The form's field a blank belongs to: {emd_words} is the EMD, {opening_date} the opening."""
     names = sorted((f.name for f in template.fields), key=len, reverse=True)
+    blank = _WORKED_OUT.get(blank, blank)
     return next(
         (n for n in names if blank == n or blank.startswith(f"{n.removesuffix('_at')}_")), None
     )

@@ -151,6 +151,8 @@ async def tender_problem(
         select(Tender.id).where(func.lower(Tender.reference_no) == reference.lower())
     ):
         return f"A tender with the reference {reference} is already in Tenders."
+    if latest.word_files is not None and latest.pdf_revision is None:
+        return "It is added to Tenders when the PDF is made."
     return None
 
 

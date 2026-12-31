@@ -7,8 +7,9 @@ import { isLocale, type Locale } from "@/i18n/config";
 
 import { ApiError, apiFetch } from "./api";
 import { getToken, requireUser, type Role, type SessionUser } from "./auth";
-import type { Draft, FieldValue, VersionCheck } from "./drafts-api";
+import type { Draft, FieldValue, Version, VersionCheck } from "./drafts-api";
 import type { ActionState } from "./evaluation-actions";
+import { isUuid } from "./tenders-api";
 import { listDepartments } from "./users";
 
 /*
@@ -203,9 +204,9 @@ export async function chooseDraftValue(_prev: DraftState, formData: FormData): P
 export async function generateDraft(_prev: DraftState, formData: FormData): Promise<DraftState> {
   const { token, locale } = await officer(formData);
   const id = text(formData, "draft_id");
-  let version: { number: number };
+  let version: Version;
   try {
-    version = await apiFetch<{ number: number }>(`/tender-drafts/${id}/generate`, { method: "POST", token, timeoutMs: MAKE_WAIT_MS });
+    version = await apiFetch<Version>(`/tender-drafts/${id}/generate?word_first=true`, { method: "POST", token, timeoutMs: MAKE_WAIT_MS });
   } catch (err) {
     // 422 has a structured detail: {message, errors, conflicts} or {field, message}
     if (err instanceof ApiError && err.status === 422) {
@@ -218,7 +219,42 @@ export async function generateDraft(_prev: DraftState, formData: FormData): Prom
     }
     return failed(err);
   }
-  redirect(`/${locale}/officer/drafts/${id}?v=${version.number}`);
+  // First the Word files, for the officer to change; without the Word editor, the finished documents
+  redirect(`/${locale}/officer/drafts/${id}${version.word ? "/edit" : ""}?v=${version.number}`);
+}
+
+export interface EditorKey {
+  url: string;
+  token: string;
+  ttl: number;
+}
+
+/** Where to show the Word editor for one document of a version, with a key for that document only. */
+export async function openEditor(draftId: string, version: number, doc: "dtp" | "notice", locale: Locale): Promise<DraftState & { key?: EditorKey }> {
+  await requireUser(OFFICERS, isLocale(locale) ? locale : "en");
+  if (!isUuid(draftId) || !Number.isInteger(version) || !["dtp", "notice"].includes(doc)) return { error: "invalid" };
+  try {
+    const found = await apiFetch<{ url: string; access_token: string; access_token_ttl: number }>(
+      `/tender-drafts/${draftId}/versions/${version}/editor/${doc}?language=${locale === "mr" ? "mr" : "en"}`,
+      { method: "POST", token: await getToken() },
+    );
+    return { ok: true, key: { url: found.url, token: found.access_token, ttl: found.access_token_ttl } };
+  } catch (err) {
+    return failed(err);
+  }
+}
+
+/** Make the PDFs of the Word files as they are now, then show them with what was changed. */
+export async function makePdf(_prev: DraftState, formData: FormData): Promise<DraftState> {
+  const { token, locale } = await officer(formData);
+  const id = text(formData, "draft_id");
+  const n = Number(formData.get("version"));
+  try {
+    await apiFetch(`/tender-drafts/${id}/versions/${n}/pdf`, { method: "POST", token, timeoutMs: MAKE_WAIT_MS });
+  } catch (err) {
+    return failed(err);
+  }
+  redirect(`/${locale}/officer/drafts/${id}?v=${n}&doc=${text(formData, "doc") === "notice" ? "notice" : "dtp"}`);
 }
 
 /** Approve a version (only the current one). After this the final files can be downloaded. */
@@ -228,7 +264,7 @@ export async function approveDraftVersion(_prev: DraftState, formData: FormData)
     await apiFetch(`/tender-drafts/${text(formData, "draft_id")}/versions/${Number(formData.get("version"))}/approve`, {
       method: "POST",
       token,
-      json: { confirm: true },
+      json: { confirm: true, accept_changes: formData.get("accept_changes") === "on" },
       timeoutMs: MAKE_WAIT_MS, // the final files are made without the draft mark
     });
   } catch (err) {

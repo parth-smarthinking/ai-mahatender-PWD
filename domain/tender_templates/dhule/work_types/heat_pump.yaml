@@ -1,0 +1,11 @@
+key: heat_pump
+title: Heat pump (air source water heater)
+# Est. 2690, 2692 to 2695 and 2698 to 2705 of 2026-27 (13 tenders, Rs. 13.8 to 53.0 lakh): 120 days in 12, 180
+# in the largest. Clause 20: 60 months after commissioning, 64 from completion
+time_limit: {value: 120, unit: days}
+defect_liability: {value: 60, unit: months}  # the time limit is added to it (time_limit_added_to)
+after_commissioning: {value: 60, unit: months}
+words: [heat pump, heatpump, air source water heater]
+requirements:
+  - {code: C2, check: pwd_registration, title: "Scanned copy of valid Registered Electrical Contractor in appropriate Class issued by Public Works Electrical Department, Government of Maharashtra.", documents: [pwd_registration_certificate]}
+  - {code: C4, check: similar_works, title: "Bidder must have satisfactorily completed one similar type of work in Govt. of Maharashtra/Govt. of India/Semi Govt./PSU. Work completion certificate from competent authority should be attached. (Rank not below the Executive Engineer)", documents: [work_completion_certificate], params: {similar_work_definition: heat pump (air source water heater), one_work_percent: 30, two_works_percent: 30, similar_work_lookback_years: 5}, limits: {one_work_percent: [20, 100]}}

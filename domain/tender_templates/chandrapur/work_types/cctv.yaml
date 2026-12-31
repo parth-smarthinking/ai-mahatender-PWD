@@ -1,0 +1,20 @@
+key: cctv
+title: CCTV
+short: CCTV System
+# Est. 640 (with air conditioning) and Est. 670/CND/2026-27 (with a sound system): 180 days; clause 20:
+# 18 months from completion or 12 after commissioning
+time_limit: {value: 180, unit: days}
+defect_liability: {value: 18, unit: months}
+after_commissioning: {value: 12, unit: months}
+eligibility: "Bidder should have MOU on stamp paper of Rs. 100/- valid till completion of Defect Liability Period & Signed by Both Parties with Original Equipment Manufacturer (OEM) / Authorized Dealer of OEM of Preferred make of CCTV system of Approved make."
+words: [CCTV, NVR, DVR, surveillance camera, dome camera, bullet camera]
+fields:
+  - {name: min_cameras, label: Minimum quantity a bidder must have done - CCTV cameras, type: text, pattern: '^[0-9]{1,4}$', example: "11", help: 30% of the cameras in Schedule B (36 cameras gave 11 and 64 gave 19).}
+steps:
+  - {key: cctv, title: CCTV details, fields: [min_cameras]}
+requirements:
+  # 75% of the work's value in one year: Rs. 29,88,354 for Est. 640 (19,64,945 in 180 days) and
+  # Rs. 23,33,115 for Est. 670 (15,34,103 in 180 days)
+  - {code: C3, check: maximum_turnover, title: "Maximum Annual Turnover (in all classes of Electrical Engineering & Electromechanical works) during last Five Financial Years, issued by C.A. with outward No. & date & UDIN No.", documents: [turnover_ca_certificate], params: {percent_of_estimated_cost: 75, percent_of: yearly_value, turnover_years: 5}}
+  - {code: X14, title: Balance sheet & Profit & Loss Account of last Five financial years in support of Turnover Certificate, documents: [Balance sheet and Profit & Loss Account]}
+  - {code: X16, title: "MOU on stamp paper of Rs. 100/- valid upto completion of Defect Liability Period with Original Equipment Manufacturer (OEM) of CCTV System of Preferred make / Authorized Dealer of OEM of Preferred make", documents: [MOU with the OEM or its authorized dealer]}

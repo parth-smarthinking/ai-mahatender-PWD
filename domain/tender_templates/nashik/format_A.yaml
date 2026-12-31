@@ -122,11 +122,15 @@ schedule_b:
 # Clause 20: 3 months and 12 months, 15 from completion (3 of 3 tenders).
 time_limit_added_to: defect_liability
 
+# Clause 20: "15 Months for EI & 39 Months for LED Fitting" (3 of 3); Est. 4024 also names its
+# transformer, D.G. set and CCTV system there, so each of them is named when it was picked.
+second_period: {field: led_liability, text: LED Fitting, with_works: true}
+
 # No usual text: the class depends on the cost and the limit is not known.
 eligibility: ""
 
 # "lift" as in "all leads and lifts" has nothing to do with a lift.
-allowed_phrases: [leads and lifts, lead and lift]
+allowed_phrases: [leads and lifts, lead and lift, CCTV Hikvision, "Transformer PVN, Rajesh"]
 
 boq:
   file: boq.xls

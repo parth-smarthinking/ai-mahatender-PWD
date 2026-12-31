@@ -1,0 +1,16 @@
+key: transformer
+title: Transformer and supply arrangement
+short: Transformer
+# Est. 4024/2025-26 sub-work B (Rs. 5.2 lakh of a tender of Rs. 1.02 crore with 5 sub-works in 10 months).
+# Clause 20: 36 months after commissioning; from completion the time limit is added (46).
+# Time limit: 3 months, as in all 10 tenders of 2026 whose limit the portal's list shows. CONFIRM
+time_limit: {value: 3, unit: months}
+defect_liability: {value: 36, unit: months}
+after_commissioning: {value: 36, unit: months}
+in_second_period: true
+words: [transformer]
+requirements:
+  - {code: C2, check: pwd_registration, title: "Scanned copy of valid Registered Electrical Contractor appropriate Class issued by Public Works Electrical Department, Government of Maharashtra.", documents: [pwd_registration_certificate]}
+  # Est. 4024 asks for 80, 50 or 40% (one, two or three works); the division's other tenders for 30%.
+  # Raise it for a large tender. CONFIRM
+  - {code: C4, check: similar_works, title: "Bidder must have satisfactorily completed one similar type of work in Govt. of Maharashtra/Govt. of India/Semi Govt./PSU. Work completion certificate from competent authority should be attached. (Rank not below the Executive Engineer)", documents: [work_completion_certificate], params: {similar_work_definition: supply and installation of transformer, one_work_percent: 30, two_works_percent: 30}, limits: {one_work_percent: [20, 100]}}

@@ -191,7 +191,8 @@ _MOMENT_FORMS = ("date", "time", "stamp", "slash", "dots", "hhmm")
 _YEAR_FORMS = ("long", "spaced", "dot")
 _OFFICE = ("division_title", "office_name", "office_signature", "office_site_area",
            "tender_fee_wording", "call_text", "notice_no_3", "time_limit_words",
-           "time_limit_months", "last_five_years")  # fmt: skip
+           "time_limit_months", "last_five_years", "works", "registration",
+           "registration_column", "bidders", "also_asked", "periods", "periods_after")  # fmt: skip
 
 
 NOT_APPLICABLE = "Not Applicable"
@@ -262,10 +263,56 @@ def setup_tokens(setup: Setup, values: dict[str, Any]) -> dict[str, str]:
         out["last_five_years"] = ", ".join(
             f"{y}-{(y + 1) % 100:02d}" for y in range(first, first + 5)
         )
+    out["works"] = setup.work_names
+    out |= _registration(setup, str(values.get("class_of_contractor") or ""))
+    out |= _periods(setup, values)
     call = str(values.get("call_no") or "1")
     suffix = {"2": "nd", "3": "rd"}.get(call, "th")
     out["call_text"] = "" if call == "1" else f" ({call}{suffix} Call)"
     return out
+
+
+def _periods(setup: Setup, values: dict[str, Any]) -> dict[str, str]:
+    """The liability periods as clause 20 names them: "12 Months for Lift, 36 Months for LED
+    Fitting", from completion and after commissioning."""
+    second = setup.format.second_period
+    main = [w for w in setup.work_types if not w.in_second_period]
+    names = [w.short for w in main if w.short]
+    apart = [w.short or w.title for w in setup.work_types if w.in_second_period]
+    what = ", ".join(names) if names else setup.work_names
+    out = {}
+    for token, end in (("periods", ""), ("periods_after", "_after")):
+        parts = [f"{values.get(f'defect_liability{end}') or ''} for {what}"]
+        if second and main:
+            whose = ", ".join([second.text, *(apart if second.with_works else [])])
+            parts.append(f"{values.get(second.field + end) or ''} for {whose}")
+        out[token] = ", ".join(parts)
+    return out
+
+
+def _registration(setup: Setup, contractor_class: str) -> dict[str, str]:
+    """Who may bid: the class of the contractor and what the works picked ask for besides."""
+    text = setup.format.registration
+    more = list(dict.fromkeys(w.eligibility for w in setup.work_types if w.eligibility))
+    also = {"also_asked": f"& {' & '.join(more)}" if more else ""}
+    if text is None:  # the officer writes it in full
+        return also | dict.fromkeys(("registration", "registration_column", "bidders"),
+                                    contractor_class)  # fmt: skip
+    with_class = setup.is_asked(text.code)
+
+    def listed(first: str) -> str:
+        parts = [first.format(class_of_contractor=contractor_class)] if with_class else []
+        parts += more
+        if len(parts) == 1:
+            return parts[0]
+        return " ".join(f"{n}) {part}" for n, part in enumerate(parts, start=1))
+
+    bidders = text.bidders.format(class_of_contractor=contractor_class)
+    return also | {
+        "registration": listed(text.full),
+        "registration_column": listed(text.full if more else text.column),
+        "bidders": text.several if more else bidders,
+    }
 
 
 def setup_blanks(fields: list[FieldDef]) -> set[str]:

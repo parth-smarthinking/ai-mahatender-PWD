@@ -5,13 +5,12 @@
 */
 
 import { ApiError, apiRaw } from "@/lib/api";
-import { getToken } from "@/lib/auth";
+import { getFreshToken } from "@/lib/auth";
 
 const MAX_BYTES = 10 * 1024 * 1024;
 
 export async function POST(request: Request) {
-  const token = await getToken();
-  if (!token) return Response.json({ detail: "Not signed in" }, { status: 401 });
+  if (!(await getFreshToken())) return Response.json({ detail: "Not signed in" }, { status: 401 });
 
   const form = await request.formData();
   const file = form.get("file");
@@ -20,6 +19,7 @@ export async function POST(request: Request) {
 
   const outgoing = new FormData();
   outgoing.append("file", file, file.name);
+  const token = await getFreshToken(); // asked again: a slow upload can outlast the token
   try {
     const res = await apiRaw("/tender-drafts/read-items", { method: "POST", body: outgoing, token });
     return new Response(res.body, { status: res.status, headers: { "Content-Type": "application/json" } });

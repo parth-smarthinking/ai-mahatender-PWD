@@ -5,14 +5,14 @@
 */
 
 import { ApiError, apiRaw } from "@/lib/api";
-import { getToken } from "@/lib/auth";
+import { getFreshToken } from "@/lib/auth";
 import { isUuid } from "@/lib/tenders-api";
 
 type Context = RouteContext<"/api/tenders/[id]/bids/[bidId]/shortfall/letter">;
 
 async function letter(request: Request, ctx: Context, init: RequestInit) {
   const { id, bidId } = await ctx.params;
-  const token = await getToken();
+  const token = await getFreshToken();
   if (!token) return Response.json({ detail: "Not signed in" }, { status: 401 });
   if (!isUuid(id) || !isUuid(bidId)) return Response.json({ detail: "Not found" }, { status: 404 });
   const format = new URL(request.url).searchParams.get("format") === "pdf" ? "pdf" : "docx";

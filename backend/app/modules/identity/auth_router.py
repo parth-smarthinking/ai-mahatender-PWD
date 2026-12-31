@@ -1,24 +1,26 @@
-"""Login and "who am I".
+"""Login, staying signed in, and "who am I".
 
-POST /api/v1/auth/login   email + password (form fields `username`, `password`) -> token;
-                          429 for a while after too many wrong passwords for one email
-GET  /api/v1/auth/me      the logged-in user
+POST /api/v1/auth/login    email + password (form fields `username`, `password`, `remember`)
+                           -> tokens; 429 for a while after too many wrong passwords for one email
+POST /api/v1/auth/refresh  refresh token -> new tokens; 401 when the sign-in is over
+POST /api/v1/auth/logout   ends the sign-in of this refresh token
+GET  /api/v1/auth/me       the logged-in user
 """
 
 from datetime import UTC, datetime, timedelta
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, Form, HTTPException, status
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.config import get_settings
 from app.core.db import SessionDep
 from app.models import AuditLog, Department, User
+from app.modules.identity import sessions
 from app.modules.identity.dependencies import CurrentUser
-from app.modules.identity.schemas import MeRead, Token
-from app.modules.identity.security import create_access_token, verify_password
+from app.modules.identity.schemas import MeRead, RefreshTokenIn, Token
+from app.modules.identity.security import verify_password
 from app.services.audit import record_audit
 
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -62,7 +64,9 @@ async def _wait_before_retry(session: AsyncSession, email: str) -> int:
 
 @router.post("/login", response_model=Token)
 async def login(
-    session: SessionDep, form: Annotated[OAuth2PasswordRequestForm, Depends()]
+    session: SessionDep,
+    form: Annotated[OAuth2PasswordRequestForm, Depends()],
+    remember: Annotated[bool, Form()] = False,
 ) -> Token:
     # OAuth2's standard form calls the field "username"; for us it is the email.
     email = form.username.replace("\x00", "").strip().lower()[:320]
@@ -94,10 +98,18 @@ async def login(
             headers={"WWW-Authenticate": "Bearer"},
         )
 
-    record_audit(session, action="auth.login", entity_type="user", entity_id=user.id, actor=user)
-    await session.commit()
-    minutes = get_settings().access_token_minutes
-    return Token(access_token=create_access_token(user.id, user.role), expires_in=minutes * 60)
+    return await sessions.start(session, user, remember)
+
+
+@router.post("/refresh", response_model=Token)
+async def refresh(body: RefreshTokenIn, session: SessionDep) -> Token:
+    return await sessions.refresh(session, body.refresh_token)
+
+
+@router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
+async def logout(body: RefreshTokenIn, session: SessionDep) -> None:
+    # No access token needed: it may have run out, and signing out must still work
+    await sessions.end(session, body.refresh_token)
 
 
 @router.get("/me", response_model=MeRead)

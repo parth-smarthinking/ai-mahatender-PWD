@@ -1,0 +1,20 @@
+key: hvac
+title: Air conditioning (HVAC)
+short: Air Conditioning system
+# Est. 640/CND/2026-27 (B-1 tender 53, Rs. 19.65 lakh, with CCTV): 180 days; clause 20: 18 months from
+# completion or 12 after commissioning
+time_limit: {value: 180, unit: days}
+defect_liability: {value: 18, unit: months}
+after_commissioning: {value: 12, unit: months}
+eligibility: "Bidder should have MOU on stamp paper of Rs. 100/- valid till completion of Defect Liability Period & Signed by Both Parties with Original Equipment Manufacturer (OEM) / Authorized Dealer of OEM of Preferred make of Air Conditioning system of Approved make."
+words: [HVAC, VRF, VRV, air conditioning, chiller]
+fields:
+  - {name: min_ac_units, label: Minimum quantity a bidder must have done - room air conditioning units, type: text, pattern: '^[0-9]{1,4}$', example: "4", help: About 30% of the units in Schedule B (11 units gave 4).}
+steps:
+  - {key: hvac, title: Air conditioning details, fields: [min_ac_units]}
+requirements:
+  # 75% of the work's value in one year: Rs. 29,88,354 for Est. 640 (19,64,945 in 180 days) and
+  # Rs. 23,33,115 for Est. 670 (15,34,103 in 180 days)
+  - {code: C3, check: maximum_turnover, title: "Maximum Annual Turnover (in all classes of Electrical Engineering & Electromechanical works) during last Five Financial Years, issued by C.A. with outward No. & date & UDIN No.", documents: [turnover_ca_certificate], params: {percent_of_estimated_cost: 75, percent_of: yearly_value, turnover_years: 5}}
+  - {code: X14, title: Balance sheet & Profit & Loss Account of last Five financial years in support of Turnover Certificate, documents: [Balance sheet and Profit & Loss Account]}
+  - {code: X15, title: "MOU on stamp paper of Rs. 100/- valid upto completion of Defect Liability Period with Original Equipment Manufacturer (OEM) of Air Conditioning system of Preferred make / Authorized Dealer of OEM of Preferred make", documents: [MOU with the OEM or its authorized dealer]}

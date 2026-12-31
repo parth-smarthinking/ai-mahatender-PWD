@@ -14,6 +14,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.config import get_settings
 from app.core.problems import BadGateway, Conflict, Invalid, NotFound, TooLarge, UnsupportedFile
 from app.infrastructure.ai.llm import LLMClient, LLMError
+from app.infrastructure.office.editor import is_configured
 from app.infrastructure.storage.s3 import Storage
 from app.models import (
     AuditLog,
@@ -24,6 +25,7 @@ from app.models import (
     User,
     UserRole,
 )
+from app.modules.drafting import editing
 from app.modules.drafting.documents.assemble import clauses_for
 from app.modules.drafting.documents.division import (
     WorkType,
@@ -32,9 +34,11 @@ from app.modules.drafting.documents.division import (
     list_work_types,
     load_division,
 )
+from app.modules.drafting.documents.edited import watermarked
 from app.modules.drafting.documents.generate import PREVIEW_WATERMARK, check_docx, produce
 from app.modules.drafting.documents.items import figure, parse_items, total
 from app.modules.drafting.documents.items_excel import ItemsFileError, read_items
+from app.modules.drafting.documents.pdf_export import to_pdf
 from app.modules.drafting.documents.pdf_fill import FillError
 from app.modules.drafting.documents.rules import calculate
 from app.modules.drafting.documents.template import (
@@ -46,10 +50,12 @@ from app.modules.drafting.documents.template import (
 from app.modules.drafting.documents.values import check_values
 from app.modules.drafting.documents.xls_fill import XlsFillError
 from app.modules.drafting.drafts import (
+    WORD_DOCS,
     AfterCommit,
     apply_intake,
     approve_version,
     change_setup,
+    make_pdfs,
     make_version,
     new_fields,
     plain_values,
@@ -66,6 +72,7 @@ from app.modules.drafting.schemas import (
     DraftCreate,
     DraftRead,
     DraftTender,
+    EditorRead,
     FieldsUpdate,
     FormatOption,
     HistoryItem,
@@ -84,6 +91,8 @@ from app.modules.drafting.schemas import (
     UploadChecks,
     VersionRead,
     VersionSummary,
+    WordChange,
+    WordRead,
     WorkTypeOption,
 )
 from app.modules.drafting.tender_link import tender_of, tender_problem
@@ -493,8 +502,11 @@ async def update_setup(
 
 
 async def generate_documents(
-    draft_id: uuid.UUID, session: AsyncSession, user: User, storage: Storage, queue: JobQueue
-) -> VersionRead:
+    draft_id: uuid.UUID, session: AsyncSession, user: User, storage: Storage, queue: JobQueue,
+    word_first: bool = False,
+) -> VersionRead:  # fmt: skip
+    """`word_first`: stop at the Word files, for the officer to change them, when this server
+    has the Word editor and the draft's documents are Word files."""
     draft = await _draft(session, user, draft_id)
     template = _template(draft)
     errors, _ = check_values(template, plain_values(draft))
@@ -505,7 +517,10 @@ async def generate_documents(
              "conflicts": conflicts},
         )  # fmt: skip
     try:
-        version, after = await make_version(session, storage, draft, template, user)
+        version, after = await make_version(
+            session, storage, draft, template, user,
+            word_first=word_first and template.setup is not None and is_configured(),
+        )  # fmt: skip
     except (FillError, XlsFillError) as exc:
         raise Invalid({"field": exc.field, "message": str(exc)}) from exc
     await session.commit()
@@ -533,7 +548,54 @@ def _version_view(
         approved_at=version.approved_at,
         downloads=sorted(d for d in version.final_files or {} if not d.endswith(_WORD)),
         files=_kinds(template, version),
+        word=_word(draft, version),
     )
+
+
+def _word(draft: TenderDraft, version: TenderDraftVersion) -> WordRead | None:
+    if version.word_files is None:
+        return None
+    return WordRead(
+        documents=list(WORD_DOCS),
+        editable=version.approved_at is None and version.draft_revision == draft.revision,
+        edited=version.word_revision > 1,
+        saved_at=version.word_saved_at,
+        pdf_ready=version.pdf_revision == version.word_revision,
+        changes=[WordChange(**c) for c in version.word_changes or []],
+    )
+
+
+async def open_editor(
+    draft_id: uuid.UUID, number: int, doc: str, session: AsyncSession, user: User,
+    sign_in_id: uuid.UUID | None, language: str,
+) -> EditorRead:  # fmt: skip
+    """The Word editor for the DTP or the notice of a version."""
+    draft = await _draft(session, user, draft_id)
+    version = await _version(session, draft, number)
+    return await asyncio.to_thread(
+        editing.open_editor, draft, version, doc, user, sign_in_id, language
+    )
+
+
+async def make_version_pdfs(
+    draft_id: uuid.UUID, number: int, session: AsyncSession, user: User, storage: Storage,
+    queue: JobQueue,
+) -> VersionRead:  # fmt: skip
+    """The PDFs of the Word files as they are now. The draft's tender appears in Tenders."""
+    draft = await _draft(session, user, draft_id)
+    version = await _version(session, draft, number)
+    await session.refresh(version, with_for_update=True)  # a save waits until this is done
+    if version.word_files is None:
+        raise Conflict("The PDFs of this version were already made")
+    if version.approved_at is not None:
+        raise Conflict("This version is already approved")
+    if version.draft_revision != draft.revision:
+        raise Conflict("The values in the form changed: generate the documents again first")
+    template = _template(draft)
+    after = await make_pdfs(session, storage, draft, version, template, user)
+    await session.commit()
+    await _after_commit(storage, queue, after)
+    return _version_view(template, draft, version)
 
 
 _WORD = "_docx"  # "dtp_docx" is the Word file of "dtp"
@@ -567,6 +629,10 @@ async def preview(
     key = version.preview_files[doc]
     if await asyncio.to_thread(storage.exists, key):
         return StoredFile(name, "pdf", storage.iter_chunks(key))
+    if version.word_files is not None:  # the preview of an older version is made again
+        word = await asyncio.to_thread(storage.read, version.word_files[doc])
+        pdf = await asyncio.to_thread(lambda: to_pdf(watermarked(word, PREVIEW_WATERMARK)))
+        return StoredFile(name, "pdf", iter([pdf]))
     # Only the newest preview is kept: an older one is made again from its saved values.
     try:
         made = await asyncio.to_thread(
@@ -591,12 +657,17 @@ async def approve(
     draft = await _draft(session, user, draft_id)
     template = _template(draft)
     version = await _version(session, draft, number)
+    await session.refresh(version, with_for_update=True)  # nobody saves the Word file meanwhile
     if version.draft_revision != draft.revision:
         raise Conflict(
             "These documents are older than the current values; generate them again first",
         )
     if version.approved_at is not None:
         raise Conflict("This version is already approved")
+    if version.word_files is not None and version.pdf_revision != version.word_revision:
+        raise Conflict("Make the PDF of the Word files as they are now first")
+    if version.word_changes and not body.accept_changes:
+        raise Conflict("Confirm the changes made in the Word files first")
     if not all(c["ok"] for c in version.checks):
         raise Conflict("This version failed its checks")
     try:

@@ -11,7 +11,7 @@
 */
 
 import { ApiError, apiRaw } from "@/lib/api";
-import { getToken } from "@/lib/auth";
+import { getFreshToken } from "@/lib/auth";
 import { isUuid } from "@/lib/tenders-api";
 
 type Ctx = RouteContext<"/api/tenders/[id]/price/[...path]">;
@@ -25,8 +25,7 @@ function allowed(method: string, path: string[]): boolean {
 
 async function forward(request: Request, ctx: Ctx): Promise<Response> {
   const { id, path } = await ctx.params;
-  const token = await getToken();
-  if (!token) return Response.json({ detail: "Not signed in" }, { status: 401 });
+  if (!(await getFreshToken())) return Response.json({ detail: "Not signed in" }, { status: 401 });
   if (!isUuid(id) || !allowed(request.method, path)) return Response.json({ detail: "Not found" }, { status: 404 });
 
   let body: BodyInit | undefined;
@@ -44,6 +43,7 @@ async function forward(request: Request, ctx: Ctx): Promise<Response> {
     }
   }
 
+  const token = await getFreshToken(); // asked again: a slow upload can outlast the token
   try {
     const res = await apiRaw(`/tenders/${id}/price/${path.join("/")}`, {
       token,

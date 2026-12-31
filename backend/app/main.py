@@ -24,6 +24,7 @@ from app.modules.clauses import router as clauses
 from app.modules.dashboard import router as dashboard
 from app.modules.documents import router as documents
 from app.modules.documents import tender_router as tender_documents
+from app.modules.drafting import office_router as office
 from app.modules.drafting import router as tender_drafts
 from app.modules.evaluation import router as evaluation
 from app.modules.identity import auth_router as auth
@@ -96,6 +97,7 @@ def create_app() -> FastAPI:
     api_v1.include_router(price.router)
     api_v1.include_router(bidder.router)
     api_v1.include_router(tender_drafts.router)
+    api_v1.include_router(office.router)
     api_v1.include_router(clauses.router)
     api_v1.include_router(dashboard.router)
     app.include_router(api_v1)

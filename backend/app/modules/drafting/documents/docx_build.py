@@ -9,7 +9,7 @@ papers bidders must submit, and the index.
 import copy
 import io
 import re
-from collections.abc import Sequence
+from collections.abc import Iterator, Sequence
 from dataclasses import dataclass, field, replace
 from decimal import Decimal
 from pathlib import Path
@@ -24,6 +24,7 @@ from docx.shared import Emu, Pt, RGBColor
 from docx.text.paragraph import Paragraph
 
 from app.criteria.doc_types import load_document_types
+from app.modules.drafting.documents import docx_parts as parts
 from app.modules.drafting.documents.assemble import Printed
 from app.modules.drafting.documents.items import (
     Item,
@@ -34,7 +35,7 @@ from app.modules.drafting.documents.items import (
     total,
     total_words,
 )
-from app.modules.drafting.documents.markup import Block, Run, parse
+from app.modules.drafting.documents.markup import PAGES, Block, Run, parse
 from app.modules.drafting.documents.pdf_export import Layout, mark
 from app.modules.drafting.documents.template import Setup
 from app.modules.drafting.documents.values import class_wanted
@@ -89,11 +90,16 @@ class _Writer:
     def __init__(self, style: Path, content: Content, marked: bool) -> None:
         self.doc = docx.Document(str(style))
         body = self.doc.element.body
+        # A style file may have more parts: the last one's header and footer are the usual ones
+        self.front_pages = body.findall(f".//{qn('w:pPr')}/{qn('w:sectPr')}")
         for old in list(body):  # the style file's own sample text
             if old.tag != qn("w:sectPr"):
                 body.remove(old)
         self.content, self.marked = content, marked
         self.new_page = False
+        self.last: Any = None  # the paragraph written last
+        self.key = self.waiting = ""  # the section; and the one whose start is not marked yet
+        self.bookmarks = 0
         page: Any = self.doc.sections[0]
         self.width = int(page.page_width - page.left_margin - page.right_margin)
 
@@ -102,6 +108,7 @@ class _Writer:
     def paragraph(self, runs: list[Run], align: Any = JUSTIFY, size: Any = None) -> Any:
         below_table = self._after_table()
         p = self.doc.add_paragraph()
+        self._written(p)
         p.alignment = align
         if self.new_page:
             p.paragraph_format.page_break_before = True
@@ -119,12 +126,19 @@ class _Writer:
 
     def write(self, paragraph: Any, runs: list[Run], size: Any) -> None:
         for run in runs:
-            made = paragraph.add_run(run.text)  # python-docx turns \n and \t into Word's own
-            made.bold = run.bold or run.value in self.content.important or None
-            if self.content.highlight and run.value in self.content.entered:
-                made.font.highlight_color = WD_COLOR_INDEX.YELLOW
-            if size is not None:
-                made.font.size = size
+            for made in add_run(paragraph, run):
+                made.bold = self.is_bold(run) or None
+                self.mark_entered(made, run)
+                if size is not None:
+                    made.font.size = size
+
+    def is_bold(self, run: Run) -> bool:
+        return run.bold or run.value in self.content.important
+
+    def mark_entered(self, made: Any, run: Run) -> None:
+        """In a draft, what comes from the form is yellow."""
+        if self.content.highlight and run.value in self.content.entered:
+            made.font.highlight_color = WD_COLOR_INDEX.YELLOW
 
     def _after_table(self) -> bool:
         last = self.doc.element.body[-1]  # the page settings always stand last
@@ -137,8 +151,38 @@ class _Writer:
         p.paragraph_format.space_after = p.paragraph_format.space_before = Pt(0)
         p.paragraph_format.line_spacing = Pt(6)
 
+    # Bookmarks at the start and end of each section, for the page numbers in the index: they are
+    # fields, so they follow when an officer changes the document.
+
+    def _written(self, paragraph: Any) -> None:
+        self.last = paragraph
+        if self.waiting:
+            self._bookmark(paragraph, start_of(self.waiting))
+            self.waiting = ""
+
+    def _bookmark(self, paragraph: Any, name: str) -> None:
+        self.bookmarks += 1
+        parts.bookmark(paragraph, name, self.bookmarks)
+
+    def _helper_line(self, size: Any = None) -> Any:
+        """An empty line before a table. The section starts in the table: Word editors move
+        such a line to the page before."""
+        waiting, self.waiting = self.waiting, ""
+        p = self.paragraph([], LEFT, size)
+        self.waiting = waiting
+        return p
+
+    def _next_section(self, key: str) -> None:
+        self._close_section()
+        self.key = self.waiting = key
+
+    def _close_section(self) -> None:
+        if self.key and self.last is not None:
+            self._bookmark(self.last, end_of(self.key))
+
     def section(self, key: str) -> None:
-        """Marks where a section starts, in the copy whose pages are counted."""
+        """Marks where a section starts; in the copy whose pages are counted also in its text."""
+        self._next_section(key)
         if self.marked:
             p = self.paragraph([], LEFT)
             run = p.add_run(mark(key))
@@ -147,7 +191,13 @@ class _Writer:
             p.paragraph_format.line_spacing = Pt(1)
             p.paragraph_format.keep_with_next = True
 
+    def clause(self, title: str, blocks: list[Block]) -> None:
+        for block in blocks:
+            self.block(copy.copy(block))
+
     def block(self, block: Block) -> None:
+        if block.kind in ("rule", "space"):
+            return  # only for a format with a look of its own
         if block.kind == "page":
             self.new_page = True
         elif block.kind == "drawn":
@@ -179,7 +229,7 @@ class _Writer:
         """widths: shares of the page's width; without them they follow the text's length."""
         columns = max(len(r) for r in rows)
         if self.new_page:  # a table can't start a page by itself
-            self.paragraph([], LEFT, Pt(2))
+            self._helper_line(Pt(2))
         elif self._after_table():
             self._spacer()
         made = self.doc.add_table(rows=0, cols=columns)
@@ -200,6 +250,7 @@ class _Writer:
                 cell, runs = row.cells[i], cells[i] if i < len(cells) else []
                 cell.width = sizes[i]
                 p = cell.paragraphs[0]
+                self._written(p)
                 p.alignment = CENTRE if number < header else (aligns[i] if aligns else LEFT)
                 p.paragraph_format.space_after = p.paragraph_format.space_before = Pt(1)
                 p.paragraph_format.keep_with_next = number == 0  # never the heading row alone
@@ -218,14 +269,21 @@ class _Writer:
         for number, section in enumerate(shown, start=1):
             first = str(layout.starts[section.key]) if layout else "000"
             last = str(ends[section.key]) if layout else "000"
-            lines.append([[Run(str(number))], [Run(section.title)], [Run(first)], [Run(last)]])
+            pages = [Run(first, page=section.key), Run(last, page=f"{END}{section.key}")]
+            lines.append([[Run(str(number))], [Run(section.title)], *([p] for p in pages)])
         self.table(lines, [10, 66, 12, 12], [CENTRE, LEFT, CENTRE, CENTRE], header=1)
 
     def requirements_table(self) -> None:
-        names = load_document_types()
         lines = [[[_run] for _run in map(_bold, ("Sr. No.", "Required of the bidder",
                                                  "Document to be submitted"))]]  # fmt: skip
-        for number, row in enumerate(self.content.requirements, start=1):
+        for number, (wanted, papers) in enumerate(self.asked_papers(), start=1):
+            lines.append([[Run(str(number))], wanted, [Run(papers or "-")]])
+        self.table(lines, [9, 56, 35], [CENTRE, LEFT, LEFT], header=1)
+
+    def asked_papers(self) -> Iterator[tuple[list[Run], str]]:
+        """What the bidders must show, and the papers for it."""
+        names = load_document_types()
+        for row in self.content.requirements:
             papers = [
                 names[d].name if d in names else str(d).replace("_", " ")
                 for d in row.get("documents") or []
@@ -235,8 +293,7 @@ class _Writer:
             if row.get("custom"):  # the officer's own requirement, explained by them
                 note = str((row.get("params") or {}).get("note") or "")
                 wanted = [Run(row["title"] + (f"\n{note}" if note else ""), False, REQUIREMENTS)]
-            lines.append([[Run(str(number))], wanted, [Run("\n".join(papers) or "-")]])
-        self.table(lines, [9, 56, 35], [CENTRE, LEFT, LEFT], header=1)
+            yield wanted, "\n".join(papers)
 
     def schedule_b(self) -> None:
         works, setup = self.content.works, self.content.setup
@@ -293,17 +350,24 @@ class _Writer:
     # --- the whole document -------------------------------------------------------------
 
     def watermark(self, text: str) -> None:
-        for section in self.doc.sections:
-            header = section.header
-            p = header.paragraphs[0] if header.paragraphs else header.add_paragraph()
-            p._p.append(parse_xml(_WATERMARK.format(ns=_NS, text=text)))
+        add_watermark(self.doc, text)
 
     def bytes(self) -> bytes:
+        self._close_section()
         if self._after_table():
             self._spacer()
         out = io.BytesIO()
         self.doc.save(out)
         return out.getvalue()
+
+
+def add_watermark(doc: Any, text: str) -> None:
+    for number, section in enumerate(doc.sections):
+        header = section.header
+        if number and header.is_linked_to_previous:
+            continue  # it shows the header of the section before
+        p = header.paragraphs[0] if header.paragraphs else header.add_paragraph()
+        p._p.append(parse_xml(_WATERMARK.format(ns=_NS, text=text)))
 
 
 _ALIGN = {"number": CENTRE, "quantity": RIGHT, "item": LEFT, "rate": RIGHT, "rate_words": LEFT,
@@ -346,6 +410,28 @@ def _is_heading(runs: list[Run]) -> bool:
 
 def _bold(text: str) -> Run:
     return Run(text, True)
+
+
+END = "end:"  # Run.page "end:notice": the page a section ends on
+
+
+def start_of(section: str) -> str:
+    return f"s_{section}"
+
+
+def end_of(section: str) -> str:
+    return f"e_{section}"
+
+
+def add_run(paragraph: Any, run: Run) -> list[Any]:
+    """The text as a run of Word, or a page number as a field."""
+    if not run.page:
+        return [paragraph.add_run(run.text)]  # python-docx turns \n and \t into Word's own
+    if run.page == PAGES:
+        return parts.field(paragraph, "NUMPAGES", run.text)
+    ends = run.page.startswith(END)
+    place = end_of(run.page.removeprefix(END)) if ends else start_of(run.page)
+    return parts.field(paragraph, f"PAGEREF {place}", run.text)
 
 
 LINE = 84  # characters of normal text on one line of the page
@@ -423,21 +509,40 @@ def _asked(row: dict[str, Any], tokens: dict[str, str]) -> str:
     return ""
 
 
+def _own(block: Block, here: set[str]) -> Block:
+    """A page of a section that is not in this document (the notice refers to the DTP's) stays a
+    plain number: a field would have nothing to point to."""
+
+    def own(run: Run) -> Run:
+        kept = run.page in here or (run.page == PAGES and len(here) > 1)
+        return run if kept or not run.page else replace(run, page="")
+
+    block.runs = [own(r) for r in block.runs]
+    for row in block.rows:
+        for cell in row:
+            cell[:] = [own(r) for r in cell]
+    return block
+
+
 def build(
     clauses: list[Printed], style: Path, content: Content,
     watermark: str | None = None, marked: bool = False,
 ) -> bytes:  # fmt: skip
     """BlankError if a clause needs a value that is not there."""
     writer = _Writer(style, content, marked)
+    if content.setup.format.look:
+        from app.modules.drafting.documents.docx_styled import StyledWriter  # it builds on this
+
+        writer = StyledWriter(style, content, marked)
     current = None
+    here = {clause.section for clause in clauses}
     for clause in clauses:
         if clause.section != current:
             section = content.setup.format.section(clause.section)
             writer.new_page = current is not None and section is not None and section.page_break
             writer.section(clause.section)
             current = clause.section
-        for block in parse(clause.text, content.tokens):
-            writer.block(copy.copy(block))
+        writer.clause(clause.title, [_own(b, here) for b in parse(clause.text, content.tokens)])
     if watermark:
         writer.watermark(watermark)
     return writer.bytes()

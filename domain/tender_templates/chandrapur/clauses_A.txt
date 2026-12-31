@@ -106,7 +106,7 @@ The EMD applicable amount shall be paid from bidder’s own bank account via Onl
 | Place time and date of opening technical bids | **Refer Online schedule on portal https://mahatenders.gov.in** |
 | Place, Time and date of opening financial bids | **Refer Online schedule on portal https://mahatenders.gov.in** |
 | **Performance Security Deposit** | If the Lowest Tenderer has quoted below the Scheduled cost by more than 1%, he should submit Performance Security Deposite in the form of Bank Guarantee/Demand Draft/F.D.R. in the office of The Executive Engineer, Public Works (Electrical) Division Chandrapur within 8 days from the opening of envolop No..2 as per Govt Circular No. CAT/2017/C.No.08/Bld.-2, Dt. 26/11/2018. |
-| **Registration class of Contractor** | **Electrical contractor registered in Class-‘{class_of_contractor}’ & above with Public Works Department, Government of Maharashtra.** |
+| **Registration class of Contractor** | **{registration}** |
 
 **TO BE FILLED IN BY THE CONTRACTOR**
 
@@ -129,11 +129,11 @@ Name and signature of Contractor / Power of Attorney holder with complete addres
 
 **NAME OF WORK : Estimate No. {estimate_no}: {name_of_work}**
 
-Online percentage rate tenders in 'B-1' Form are invited by the **Executive Engineer, Public Works (Electrical) Division, Bandhkam Sankul, Civil Lines, Chandrapur. Ph.No – 07172-256025** for the following work from **electrical contractor registered in Class-‘{class_of_contractor}’ & above with Public Works Department, Government of Maharashtra.** The name of work, estimated cost, earnest money, security deposit, time limit for completion etc. are as under.
+Online percentage rate tenders in 'B-1' Form are invited by the **Executive Engineer, Public Works (Electrical) Division, Bandhkam Sankul, Civil Lines, Chandrapur. Ph.No – 07172-256025** for the following work from **{bidders}** The name of work, estimated cost, earnest money, security deposit, time limit for completion etc. are as under.
 
 | **Sr. No** | **Name of work** | **Estimated amount put to tender** | **Earnest money** | **Security Deposit 2% (1% at the time of acceptance of tender & 1% from current bills)** | **Stipulate Period for completion** | **Class of Contractor.** |
 | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
-| 1 | Estimate No. {estimate_no}: {name_of_work}{call_text} | Rs. {estimated_cost}/- | Rs. {emd}/- | Rs. {security_deposit}/- // 1) At the time of acceptance Rs. {sd_initial}/- // 2) Rs. {sd_from_bills}/- From Running Bill | **{time_limit} ({time_limit_words})** | **Class-‘{class_of_contractor}’ & Above** |
+| 1 | Estimate No. {estimate_no}: {name_of_work}{call_text} | Rs. {estimated_cost}/- | Rs. {emd}/- | Rs. {security_deposit}/- // 1) At the time of acceptance Rs. {sd_initial}/- // 2) Rs. {sd_from_bills}/- From Running Bill | **{time_limit} ({time_limit_words})** | ^^**{registration_column}**^^ |
 
 Tender form, conditions of contract, specifications and contract drawings can be downloaded from the eTendering portal of Public Works Department, Government of Maharashtra i.e. https://mahatenders.gov.in after entering the details, payment of **Rs. {tender_fee}/- (Rupees {tender_fee_words_bare} only including GST @ 18%) should be paid from bidder’s own bank account via online using payment gateway. The fees of tender document will be non refundable.** Further information regarding the work can be obtained from the above office.
 
@@ -308,13 +308,24 @@ Mobile :+91-7878107985 and +91-7878107986 All queries will be answered in Englis
 
 6. **Contractor/Bidder will be liable for action under Indian Penal Code if any paper are found false / fraudulent during contract period and even after the completion of contract (finalisation of final bill) & Defect Liability period.**
 
-7. The Similar type work means: **Execution of such type of work i.e. Providing AMC, E.I., Works in Govt., Semi- Govt. & Govt. Undertaking Organization.**
+7. The Similar type work means: **Execution of such type of work i.e. Providing {works} Works in Govt., Semi- Govt. & Govt. Undertaking Organization.**
 
 8. The Financial Bids shall contain duly filled and signed tender document.
 
 9. The site visit should be carried out before submission of Tender
 
 10. J.V. will not be allowed in this tender.
+
+[[clause section=procedure title="Post qualification criteria: minimum quantities" labels=hvac,cctv]]
+**Post Qualification Criteria:-**
+
+The tenderer should have executed the following minimum quantities of work in any continuous 12 calendar Months period during last Five financial years certified by the officer not below the rank of Executive Engineer/Head of Department of the Concerned Engineering Department with outward No. & date.
+
+[[clause section=procedure title="Minimum quantity: air conditioning units" labels=hvac]]
+- **Air Conditioning system SITC of:- Room air conditioning unit - Minimum {min_ac_units} Nos.**
+
+[[clause section=procedure title="Minimum quantity: CCTV cameras" labels=cctv]]
+- **CCTV System SITC of:- High definition IP IR Bullet / Dome Camera - Minimum {min_cameras} Nos.**
 
 [[clause section=procedure title="Bid capacity"]]
 **Bid Capacity (As per G.R. No.CAT-2019/CR 120/Bldg.-2, Dt.17.09.2019 & CAT- 2022 /CR 50/Bldg.2, Dt.11.05.2022) (IF APPLICABLE)**
@@ -1672,6 +1683,32 @@ I .................................................... age .....................
 
 >> **(seal of company)**
 
+[[clause section=affidavit title="Manufacturer's authorisation form" labels=hvac,cctv]]
+===
+# MANUFACTURERS AUTHORIZATION FORM
+
+Date : Tender No.:
+
+To,
+
+WHEREAS
+
+We (**OEM Name**), who are official manufacturers of ___________ _____ _______ ______ ___________________, having factories at [Insert full address of Manufacturer’s factories], do hereby authorize (**Bidder Name**) to submit a bid the purpose of which is to provide the following Goods, manufactured by us **(Name of work: Estimate No. {estimate_no}: {name_of_work})** and to subsequently negotiate and sign the Contract.
+
+We hereby confirm you that we will extend all technical & service support for this project execution.
+
+We hereby extend our full guarantee and warranty in accordance with PWD Clause of the General Conditions of Contract, with respect to the Goods offered by the above firm.
+
+**Signed**
+
+**Name :** [Insert complete name(s) of authorized representative(s) of the Manufacturer]
+
+**Title** : [Insert title]
+
+Duly authorized to sign this Authorization
+
+Dated on ________ day of __________________ ________________ (insert date of Signing)
+
 [[clause section=performance_guarantee title="Form of performance guarantee" locked=yes]]
 # PERFORMANCE GUARANTEE
 
@@ -1757,6 +1794,426 @@ Being respectively ____________________________________________________ the Bank
 14) For the use of makes for electrical items, prior approval from Executive Engineer is must. The Sample from material installed at site shall be sent for testing to Govt. Laboratory by the Engineer-in-charge. In case of unsatisfactory test reports the all Faulty material shall be replaced by the contractor at No extra cost.The necessary charges for testing shall be borne by the contractor. The decision shall be taken by the Engineer-in-charge shall be final.
 
 15) Contractor should give the warrantee of LED Fittings for performance of Lamps for the specified period and failure during warranty period and shall repair or replace without additional cost upto the satisfaction of Site Engineer. In failure of this, the penalty will be levied Rs.100/- per lamp per month maximum upto 1/6th cost of Lamps. (where if applicable)
+
+[[clause section=additional_conditions title="Air conditioning: additional instructions to tenderer" labels=hvac]]
+===
+# ADDITIONAL INSTRUCTIONS TO TENDERER
+
+1. Contractor will be responsible for obtaining Electrical supply including Installation of Electric Meters from MSEDC Ltd. & obtaining NOC from Electrical Inspector of Govt. of Maharashtra.
+
+2. The wiring & other Electrical works shall conform to the Indian Electricity Rules, the material used for Electrical works shall comply with their standards laid down in this behalf by the bureau of Indian standard or approved materials approved by C.E. PWD(Electrical)Mumbai.
+
+3. The contractor shall obtain necessary approval to the drawings & the method of Construction as per the Indian Electricity Rules for all High Tension Electrical Installation works & Diesel Generator sets from the Electrical Inspector and shall pay Prescribed Inspection fees.
+
+4. The contractor shall also arrange to receive Electrical Service Connections & meters from the MSEDC Ltd by paying necessary charges as per the supplier’s conditions. The payment towards permanent service connection charges made by the contractor or is reimbursable on production of the necessary documentary evidence of payment to MSEDC Ltd.
+
+5. All electrical work shall be carried out under the direction of the Executive Engineer, Public Works (Electrical) Division, Chandrapur.
+
+6. All Civil Engineering Works such as, foundation of various motors, Compressors, Switchgears, Panels, and making the finishing of the poles & recess in the walls/ ceiling for ducting pipeline, Plumbing etc. necessary for completion of Electrical work shall be carried out by the contractor in an approved manner.
+
+7. Samples of Material during the execution of work will be collected & sent for testing. If the testing results of material found unsatisfactory in that case the agency will have to replace the material free of cost.
+
+[[clause section=additional_conditions title="Air conditioning: terms and conditions" labels=hvac]]
+===
+# Terms and Conditions for Air Conditioner
+
+1) No extra payment will be made for hanging of GSS duct to the ceiling.
+
+2) Noise level inside the auditorium & laboratories shall be as per relevant standard.
+
+3) The agency will have to carry out the repair of wall with white cement & curing of damaged wall during the execution of work, every care should be taken to match original colour of the wall. With water proofing.
+
+4) The agency shall give the Certificate of satisfactory performance of Air Cooling and shall give the desired temperature attained in the summer.
+
+5) The copper pipes connected to outdoor & indoor unit shall be properly thermally insulated with additional layer of Hessian cloth & white cement.
+
+6) The Proof of having Equipped Service Centre at NAGPUR shall be furnished
+
+[[clause section=additional_conditions title="Air conditioning: special condition of contract during the defect liability period" labels=hvac]]
+===
+# SPECIAL CONDITION OF CONTRACT DURING DEFECT LIABILITY PERIOD
+
+a. This contract covers day to day maintenance including preventive maintenance of Air Conditioning system.
+
+b. All Materials to be used shall have ISI mark or approved by Chief Engineer having quality control certificate.
+
+c. Chronological list of materials replaced shall be entered in the register kept in the Division Office and abstract of the main shall be submitted along with monthly bill.
+
+d. The contractor will have to appoint skilled wiremen as per the requirement to perform duty. These persons will not be the part of the establishment of the deptt. They will have to be paid as per the minimum wages act by the contractor. The identity cards will be issued to these persons by this deptt. As per the list of the authorized person submitted by the contractor to carry out the given job on behalf of this deptt. The wiremen issued by the Licensing Board Maharashtra State.
+
+e. The work done by the contractor’s person will be directly supervised by his Licensed supervisor and will be periodically checked and inspected by the Engineer-in-charge of this deptt.
+
+f. Complaint center for this area will be earmarked in consultation with the user deptt., to register the complaints to be attended by the contractor’s person. Two registers for the alternate months to records the complaints therein will be maintained the format of this register will be given by this deptt. The register for the particular month shall be submitted for verification.
+
+g. Each complaint must be attended within 24 hours from the receipt of the same unless there is valid reason brought to the notice of the Engineer-in-charge of the deptt. For every complaint attended late without valid reason brought to the notice of the deptt. A fine of Rs.500/- per complaint per day will be deducted from the bill.
+
+h. The staff employed by the contractor shall be fully equipped with the required tools, ladders, torches and utility equipments supplied by the contractor.
+
+i. If any of the qualified person of the contractor leaves the job the replacement by the suitable persons shall be made immediately under intimation to this deptt.
+
+j. The responsibility towards the payment of wages to the staff employed by the contractor as per minimum wages act will solely lie with the contractor as an employer. All safety precaution as per I.E. rules will be taken by the contractor to protect Govt. property from damages and worker from injury or death. This deptt. will in no case be responsible for any sort of compensation to be paid to the workers or any recovery levies by the user towards damages to the property.
+
+k. If shut down of power is necessary for carrying out any maintenance job advance intimation to this deptt. and the user shall be given by the contractor.
+
+l. Materials or equipment removed for repairing should be properly re erected in position, if any of such article is found missing or lost, the cost thereof will be recovered from the contractor’s bill at the current rates.
+
+m. The cost of the identity cards and the uniforms for contractor’s person will have to be borne by the contractor.
+
+n. All the liabilities regarding the existing laws about labours or contract act shall be borne by the Contractor.
+
+o. Locating the faults in cables on the underground and joining the cables with required materials if required.
+
+p. Replacement of unserviceable contacts of switchgears, lugs glands etc. (Switchgears related with off lines)
+
+q. The contractor shall insure his authorized person employed on the work under Group insurance Scheme, Copies of such policies shall be submitted to the deptt.
+
+r. Action under clauses 2 and 3 of the agreement in case of non observance of I.E. Rules 1956. Non compliance of the complaint or misconduct of contractor or his staff will be taken.
+
+s. The cutouts near the meters with fuses and aerial fuses shall be periodically checked by the contractor and capacity of the fuses shall be maintained as per load and in no case exceeded, to avoid overloading resulting in wearing out of the contacts of the cutouts and service lines. In case such fault occurs the replacement of cut outs or services lines will have to be done by the contractor at his cost. The Report of number of cut outs, services lines burnt due to overloading shall be submitted to Engineer-in-charges of this deptt. every fortnight.
+
+t. The agency should have the facility telephone in residence as well as in the office for urgent attending of complaint etc.
+
+u. Employer’s staff shall be in the list of register of Technical Staff.
+
+[[clause section=additional_conditions title="Air conditioning: maintenance during the warranty period" labels=hvac]]
+===
+# Annexure-1
+
+**Scope of comprehensive Maintenance During warranty period of {defect_liability} / {defect_liability_after}**
+
+1) Checking & servicing of complete AC unit shall be done in every month or as and when requested on troubles.
+
+2) Attending the breakdown within 24 hrs. when called upon by user department.
+
+3) Monthly servicing of AC unit includes oiling, cleaning filters, cleaning of plant room, cleaning of compressor, AHU, cubical panel exhaust blower, measurement of temp. and humidity etc. & record of it shall be maintained in section office.
+
+4) The job card of each unit shall be maintained in the section office with recording of temperature current, voltage along with details of repairs carried out.
+
+5) Uniforms and identity cards shall be provided to every mechanic who will attend the complaints & repair work.
+
+6) Mis-behavior of mechanic/staff shall be checked by the agency to avoid complaints.
+
+7) The necessary repairs such as replacement of spare parts, compressor blower, relays, switchgear, motors, grills, filters, cooling coils, various controls shall be carried out by the agency without any extra cost and record repairs carried out shall be recorded on job cards in section office.
+
+8) If the agency fails to attend the breakdown within 24 hrs. fine at the rate of Rs. 200/day shall be charged for delayed period.
+
+[[clause section=additional_conditions title="Air conditioning: inspection, tests, noise level and training" labels=hvac]]
+===
+# INSPECTION & TESTING :
+
+A) Supplier shall perform all testing & inspections necessary to ensure that the material & workmanship conform to the Supply, Tender & Designs, Drawing & to demonstrate that the equipment will comply with the requirement of these specifications & with the relevant B.I.S. Specifications.
+
+B) The bidder should give testing for the following :
+
+1) Capacity Test.
+
+2) C.F.M. Test
+
+3) Inside Design Condition Test for all three Seasons, i.e. Winter, Monsoon & Summer.
+
+**ACCEPTANCE TEST AT SITE & PERFORMANCE GUARANTEE :**
+
+1. The Bidder shall operate, test & adjust all equipments & balance the System after erection/Installation to determine the equipment capacity & system performance in accordance with ASHRAE Standards in the presence of Department’s Engineers. All necessary equipments & the instruments required for testing shall be provided by the Supplier.
+
+2. The equipment capacity and system performance shall be guaranteed as specified in specifications.
+
+3. If the stipulated requirement is not fulfilled and if the guarantee is not sustained on tests, the Supplier shall remove deficiency in every case by altering, replacing & installing the deficient parts free of charge to the department immediately.
+
+4. The agency will have to carry out comprehensive maintenance of complete system for 1 year from date of installation with servicing & testing of complete system at a regular interval of 3 months and record shall be maintained at Section Office.
+
+**NOISE LEVEL :**
+
+The noise level shall be preferably maintained less than 50 db throughout inside the air conditioned space. The bidders should specifically ensure that no vibrations are transmitted to the building structure when the units are in operation.
+
+**TRAINING :**
+
+The Agency shall train at least two persons from P.W.D./ User Department for operation of the System and minor repairs during trouble shooting.
+
+[[clause section=additional_conditions title="CCTV and sound system: general conditions and comprehensive maintenance" labels=cctv,lan_wan]]
+===
+# GENERAL CONDITIONS, SCOPE OF WORK, WORKING PROCEDURE, PRECAUTIONS FOR CONTRACT AND CONDITIONS DURING DEFECT LIABILITY PERIOD & FULLY COMPREHENSIVE MAINTENANCE CONTRACT PERIOD
+
+**(A) GENERAL CONDITIONS, SCOPE OF WORK, WORKING PROCEDURE & PRECAUTIONS FOR CONTRACT**
+
+1. The contractor has to maintain the system during the entire period of contract including defect liability period (DLP) as per the specifications of the installed design in safe manner by adopting all precautions and observing safety rules in force.
+
+2. Periodical visits within fortnight/monthly/bi-monthly shall have to be made with respect to work order schedule for regular servicing, inspection and repair if any required, and shall carry out the routine periodical preventive maintenance & test operations at regular intervals as decided with mutual consent of the agency & the user department/engineer in-charge.
+
+3. The Agency shall have to attend faults, breakdowns and emergency calls for 24 hours a day, on all days through his skilled staff as specified in the Special Conditions of Contract for the work.
+
+4. Skilled staff has to be deputed as per the contract conditions & whenever needed and in case of emergency period, the Engineer in Charge will intimate the period well in advance.
+
+5. The contractor shall have to declare and maintain Service Center “within the convenient distance” so as to reach at break down site immediately with phone service or other declared facility round the clock.
+
+6. Contractor has to submit the list of skilled staff mentioning their qualifications, ages experience and character with phone numbers
+
+7. Log Book has to be maintained by the Contractor at site in consultation with the Site Engineer.
+
+8. Challan / Inspection note with completion report shall have to be maintained in duplicate by the Contractor mentioning all work details and to be signed by contractors Representatives and the Site in-charge by handing over one copy to the site in charge
+
+9. The Contractor shall preferably obtain the signature of Engineer in charge after attending the break down calls and inspection/ servicing and all work should be carried out with knowledge to Engineer in Charge.
+
+10. Stand by arrangement for maintenance shall have to be done by the contractor, in case of any BANDH OR STRIKE OF MAZDOOR, BREAKDOWN so as to get on uninterrupted service.
+
+11. If any part or complete system is modified or altered with change in design/ concept the contract for that particular item/Full, will be terminated by Executive Engineer, Public Works (Electrical) Division, Chandrapur.
+
+12. In case, Fatal or Non-fatal accident occurred to the workers, during installation & maintenance of the system, the Department will not be liable to pay for any compensation and it is the duty of Contractor to observe all workers act and rules,
+
+13. Complaint register will be maintained by Engineer in charge at site office and same has to be noted- invariably by contractor or his authorized representative, to avoid any complications and inconvenience occurred mainly because of communication gap.
+
+14. In case of FCAMC/FCMC/Semi Comprehensive or Servicing contract:-
+
+a) Every tenderer shall have valid Electrical Contractor license etc.
+
+b) Contractor must be thoroughly conversant with the system, its parts and operation of system
+
+c) Contractor has to inspect the system before quoting the offer, as the system machinery is in working condition and has to maintain the system, during entire period of contract as per existing design in safe manner by adopting all precautions and observing safety rules in force.
+
+d) A Check List showing preventive maintenance of machinery is enclosed or will be issued at the time of agreement. The Contractor has to adhere to this skeleton.
+
+15. Skilled staff has to be deputed whenever needed and in case of emergency period. The period will be intimated well in advance by the Engineer in Charge.
+
+16. In respect of termination of contract, addition, alteration or modification in any of the conditions, rights are reserved with the department in interest of Government work, without assigning any reason.
+
+17. The Contractor shall have to provide uniform and badges/identity cards to his workers showing the names and designation of persons. Required persons shall have to be kept at the service center or at the concern site, for attending breakdown calls at any time.
+
+18. Semi Comprehensive contract covers the work of servicing, oiling, greasing replacement of minor parts such as nut bolts, fuses, cutout, indicator bulbs, wire connection, keys etc. with detection of fault and rectification too.
+
+19. Fully comprehensive contract covers work of replacement of unserviceable defective operational parts, moving parts, switchgears related in the system, control cables, and all materials/equipments etc. covered under Clause 20 of the contract conditions.
+
+20. In case of Semi Comprehensive / Service contract, work of execution other than the contract will be done, departmentally by adopting proper procedure,
+
+21. In case of Servicing Contract, servicing, oiling, gland packing, checking of nuts and bolts, fuses alignment etc. will be covered including oils, grease and minor material.
+
+22. Sundry works, if any crops up/ during maintenance of system, such as fabrication, machinery, plumbing, welding, insulation etc. shall have to be carried out immediately with no extra cost.
+
+23. Dismantled materials to be retained by the Contractor in case of Fully Comprehensive Contract.
+
+24. In case of Semi Comprehensive or Non-Comprehensive Service Contract, dismantled material shall have to be handed over to Engineer in charge with details list every month.
+
+25. Successful tenderer has to carryout fully comprehensive maintenance for the Defect Liability Period (DLP) after completion and commissioning of the work. which will also include all defect liabilities during the DLP period.
+
+26. The Contractor shall preferably obtain the signature of Engineer in-charge after attending breakdown calls and inspection / servicing and all works should be carried out with knowledge to the Engineer in-charge.
+
+27. All complaints shall have to be attended by Contractor's technicians within reasonable time and with fastest possible speed, but in any case, it shall not be extended beyond 24 hours. Failing to which penal charges of Rs. 1000/- (Rupees One Thousand) per day will be deducted from the bill.
+
+28. Schedule of Works installation:- The Agency shall submit along with the bid complete schedule of installation of Works in the form of Bar Chart with reference to the given total work completion period.
+
+[[clause section=additional_conditions title="Lift: standards, specifications and scope of works" labels=lift]]
+===
+# STANDARDS - SPECIFICATIONS
+
+**GENERAL:**
+
+**The work is the subject of this tender, shall include the following.**
+
+1) The tenderer shall visit the site before quoting the tender.
+
+2) All works shall be carried out in accordance with relevant Indian standards where applicable and provision of I.E. Act 2003 and CEA Regulation-2010 (as amended up to date). Further, statutory requirements as per Bombay Lift Act 1959, Bombay Lift Rules 1958 as amended together with bye laws of the concerned Municipal Corporation or Local Authority shall be strictly observed during execution and the installation. The completed work shall have to be approved from relevant statutory authorities. The lifts shall be inspected by Inspector of Lifts & required license to operate the lifts shall be obtained before putting the lift into beneficial use. (The contractor shall pay the necessary inspection fees)
+
+3) If any civil work required to suit car entrance at each floor.(i.e. chipping, filling and plastering etc.) shall be carried out by the contractor at his own cost.
+
+4) All scaffolding that may be necessary in the lift well.
+
+5) Necessary watch and ward arrangements of the material and equipment brought on the site till the complete installation is handed over to purchaser for beneficial use.
+
+6) Provision of temporary barricades in the openings at each landing during erection is necessary to prevent accidents.
+
+7) Inspection & testing of the material will be carried out at the factory before dispatch of the material to the site.
+
+8) The agency shall have to arrange the approval & inspection of Lift from Lift Inspector and accordingly N.O.C. shall be obtained.
+
+9) The lift car and landing gate should be of stainless steel body with mirror finish. The lift car gate and each floor landing gate should be provided with suitable size of vision window.
+
+> **ELEVATORS**
+
+**All lift equipment and installation shall conform to the following ISI Standards as amended up to date.**
+
+1) I.S. 4666-1980 : Specifications for Electrical passenger & Goods lift.
+
+2) I.S. 14665(Part-I-2000) : Outline dimensions of electric lift.
+
+3) I.S.14665 (Part-II-2000) : Code of practice for installation operation.
+
+4) Bombay Lift Act-1939 & Bombay Lift Rules 1958: It will be responsibility of the firm to comply to the Lift Act rules.
+
+**Scope of Works :**
+
+Lift shall have following car, car body and its accessories:
+
+Micro Processor based controller with VVVF drive.
+
+Car & car door to be provided with stainless steel.
+
+Indirect Fluorescent co-related by acrylic diffuser.
+
+Plain white ceiling with concealed pressure fan with decorative grills and concealed light. Pressure fan with anodized aluminum frame.
+
+Flooring with PVC tiles.
+
+One mirror of 600mmx 600mm. suitable size.
+
+Digital car position indicator inside the car above the car door.
+
+**Car operating panel shall consist of the following** :
+
+- Key operated switch marked to indicate attendant/automatic operation.
+
+Luminous push buttons for each floor.
+
+Emergency stop push buttons.
+
+Battery operated emergency alarm.
+
+Emergency light in the car.
+
+Up/Down direction indicator.
+
+Up/Down direction car Start Button.
+
+Non-stop Button.
+
+Overload warning indicator in the car.
+
+Intercom in the car as per the item No.6
+
+Door open and door closed buttons.
+
+Automatic rescue device.
+
+Car door shall be center opening telescopic/automatic, Horizontal sliding, power Operated, stainless steel doors. Landing door shall be stainless steel with center opening power operated horizontal sliding doors. The landing doors and car doors shall be mechanically coupled. A device to bring the car to the nearest landing in case of power failure shall also be included.
+
+Control and indicators on landing shall be as follows.
+
+Two Nos. Luminous push buttons for terminal landing
+
+Single luminous push buttons for terminal landing.
+
+Luminous Up/Down direction of motion indicators at all landings
+
+Digital hall position indicator at all landings.
+
+Every lift car shall stop at landing (other than car switch control) with car still fairly in level with landing sill.
+
+Battery operated alarm bell at G.F. landing shall be provided with stainless steel cover and emergency light with self charging unit in the lift car.
+
+All counter weight section shall be carried in a structural steel frame and secured by at least two tie rods passing through holes in all the sections. The factor of safety of counter weight section of wrought iron and steel shall not be less than five. All counter weight shall be of metal and shall travel between rigid guide rails. (Note: Manufacturer test certificate will have to be supplied.)
+
+Terminal buffers shall be installed as means of stopping the car and counter weight beyond the limits of travel as per lift rules and shall be spring or oil buffers. Buffers in the pit shall be mounted on steel channel or on suitable concrete blocks, steel ‘T’ section guide shall be provided for the car and counter weight.
+
+Every Lift shall be provided with one or more safety devices, attached to the lift car and placed beneath the car. The safety devices shall be capable of stopping and sustaining the lift car with full rated load in the car at governor tripping speed.
+
+Every lift having travel exceeding 5.5 meters shall be equipped with an over speed governor which operates to apply safety gears in the event of the speed of the lift car in descending direction exceeding a predetermined limit. The application of safety device shall not cause the lift platform to become out of level in excess of 3 cm/m measured in any direction. Not less than three independent suspension ropes shall be used for the car or counter weight of any lift with traction drive. Chain shall not be used for the suspension of the lift. The minimum diameter of the ropes of cars and counter weight of passenger and goods lift shall be 12mm.
+
+The factor of safety of suspension ropes shall not be less than 10 for lifts up to 2 meter/sec. Reverse phase and phase failure relay shall be provided to protect the machine against phase reversal and failure of any one phase. All electrical wiring shall be copper conductor wire flame resisting, moisture proof insulation and will run in heavy gauge metal conduit/ G.I. casing. The trailing cable between the car and lift well will be multi core type, designed for lift services and will have flame resisting proof covering. Cable should be with ISI mark. All exposed metal parts specially painted with good quality and anti-corrosive paint after erection and before commission of the lift.
+
+The supply and erection of lift shall conform to the latest lift rule and I.S. specification in all respects. All wiring and earthing etc. shall conform to I.S. rules and regulation. Instruction Manual shall include all necessary operation and maintenance and special instructions if any for carrying maintenance during lift operation.
+
+[[clause section=additional_conditions title="Lift: conditions of maintenance contract" labels=lift]]
+===
+# Condition of Maintenance Contract for Lifts
+
+**PRECAUTION FOR CONTRACT**
+
+1) The contractor has to maintain the system during the entire period of contract as per existing design in safe manner by adopting all precautions and observing safety rules in force.
+
+2) The contractor shall have to attend faults, breakdowns and emergency calls for 24 hours a day, on all days through his skilled staff.
+
+3) Skilled staff has to be deputed whenever needed and in case of emergency period, the Engineer will intimate the period well in advance.
+
+4) The contractor shall have to maintain and declare Service Center within Corporation Area so as to reach at break down site immediately with phone service or other facility round the clock.
+
+5) Contractor has to submit the list of skilled staff mentioning their qualifications, ages experience and character with phone numbers.
+
+6) Period of defect liability shall be **{defect_liability_after}** after commissioning as per Clause-20.
+
+**SCOPE OF WORK**:
+
+1) Stand by arrangement for maintenance shall have to be done by the contractor, in case of any BANDH OR STRIKE OF MAZDOOR, BREAKDOWN so as to get on uninterrupted service.
+
+2) If any part of the complete system is modified OR altered with change in design/ concept the Executive Engineer will terminate the contract for the particular item/full.
+
+3) In case of fatal or non-fatal accident occurred to the workers during erection and maintenance of system, the Department will not be liable to pay for any compensation and it is the duty of contractor to observe all Labor Acts and Rules.
+
+**WORKING PROCEDURE**:
+
+1) All complaint calls shall have to be attended by Contractor’s workers within reasonable time and with fastest possible speed, but in any case, it shall not be extended beyond 24 hours.
+
+2) Log Book has to be maintained by the Contractor at site in consultation with the Site Engineer.
+
+3) Inspection / Inspection note with completion report shall have to be maintained in duplicate by the Contractor mentioning all work details and to be signed by contractors Representatives and site in charge by handing over one copy to site in- charge.
+
+4) Periodical monthly maintenance shall be carried out with respect to work order schedule for regular servicing and inspection and repair if any required.
+
+5) The Contractor shall preferably obtain the signature of Engineer in charge after attending the break down calls and inspection/ servicing and all work should be carried out with knowledge to the in charge.
+
+6) Fully comprehensive contract covers work of replacement of unserviceable/ defective operational parts, moving parts switchgears related in the system, control cables and switchgears etc.
+
+7) The Contractor has to maintain cleanliness towards respective system, sufficient safety, ethics and politeness in behavior by him/ staff.
+
+**CONTRACT INCLUDES ANNUAL COMPREHENSIVE MAINTENANCE AFTER THE DEFECT LIABILITY PERIOD**
+
+1) Works of repair or replacement of unserviceable operational parts or moving parts such as motor, car, rope, governor, gear box, pulley, contact relays, switchgears etc.
+
+2) Replacement of consumable items such as bulbs, fuses, control cables, lugs, locks with keys etc. and also lubricants, service materials.
+
+3) Replacement of gearbox oil periodically with test result.
+
+4) Cleaning of the necessary parts periodically with help of required materials with respect to method of construction/servicing to be decided with Engineer-in-charge checking of system and alignment and overhauling.
+
+5) Complete installation machine room, lift pit etc. shall be maintained neat and in clean manner everyday.
+
+6) Painting shall be done once in a year for complete machinery including moving and not moving parts.
+
+7) Rewinding of motor and all its preventive maintenance.
+
+8) Monthly regular servicing and inspection shall be carried out.
+
+9) For Non-operation of lift Rs. 1000/- per day will be deducted from the Bill.
+
+10) S.D. may be released as per Clause 1 of the agreement for the Original work.
+
+[[clause section=additional_conditions title="Lift: service during the warranty period" labels=lift]]
+===
+# SERVICE DURING WARRANTY PERIOD
+
+The scope of maintenance & satisfactory commission service during warranty period shall be as follow.
+
+a) Checking & servicing the elevators once in a month and as and when requested.
+
+b) Attending the break down when called upon by the client during normal working hours.
+
+c) Repairing the elevators or part there of free of charge.
+
+d) Supplying free of charge spares & materials, which are needed for the unit as a result of wear & tear during warranty period.
+
+e) The complete panel & equipment should be maintained fully comprehensive basis & if any fault is noticed, should be rectified within 24 hours with no extra cost. Works of repair or replacement of unserviceable operational parts or moving parts, such as motors, gear boxes, pulleys, contact relays, ropes etc. Failing to which Rs. 1000/- per day will be deducted from the Bill/S.D.
+
+f) Replacement of gear box oil periodically.
+
+g) Cleaning of all necessary parts periodically with help of required material with respect to method of construction / servicing to be decided with Engineer-in-charge checking of system & alignment & overhauling.
+
+h) Complete installation, machine room etc. shall be maintained neat & in clear manner everyday.
+
+i) Lift will not be treated as completed unless and until statutory Govt. license from concerned authority is obtained and handed over to department.
+
+[[clause section=additional_conditions title="Lift: drawings and documentation" labels=lift]]
+===
+# DRAWINGS
+
+**Contract drawings :**
+
+The contract drawing provided for tendering purpose with the tender documents shall be used as a reference only. Contractor should visualize the nature of type of work contemplated and to ensure that the rates and prices quoted by him in the bill of quantities take due consideration of the complexities of work involved during actual execution/construction as experienced contractors in the field.
+
+The tendered rates /prices for the work shall be deemed to include the cost of preparation, supply and delivery of all necessary drawings, prints, tracings and negatives which the contractor is required to provide in accordance with the contract.
+
+**Documentation :**
+
+The contractor will prepare drawings of the works to be constructed, executed and will supply original and three copies to the engineer in charge for verification and certification of these drawings. The drawings shall then be prepared by the contractor and he should take approval from the relevant statutory authority and supply approved drawings in triplicate to the engineer in charge.
+
+Taking approval of drawing, taking permission from concerned authorities, submission of form A&B to lift Inspector and procuring permission for commissioning and use of lift will be liability of agency and it should be done at his cost.
+
+**DRAWINGS ARE TO BE SUPPLIED ONLY AFTER THE ACCEPTANCE OF THE TENDER BY THE SUCCESSFUL TENDERER.**
 
 [[clause section=integrity_pact title="Integrity Pact: parties" locked=yes]]
 > **(Govt. of Maharashtra P.W.Department Letter No. Sankirna-2016/Pra.Kra-183/Building-3 dated. 22.07.2019)**
@@ -2011,6 +2468,10 @@ Note:- Bidder shall upload work done certificate of Engineer-in-Charge in Suppor
 
 4) Samples of material during the execution of work will be collected and sent to test the testing results of material found unsatisfactory in that case the agency will have to replace the material free of cost.
 
+[[clause section=materials title="Makes: sound system" labels=lan_wan]]
+| **Sr. No.** | **Item/ Category of Electrical Material** | **Make/ Brand Name** |
+| 1 | SOUND SYSTEM | BOSCH, MARTIN, AUDIO TECHNICA |
+
 [[clause section=schedule_a title="Schedule 'A'"]]
 # SCHEDULE "A"
 
@@ -2064,6 +2525,438 @@ Proper account of day to day consumption of the materials as per Schedule 'A' be
 4. I/We have hereby tender for execution of work specified in schedule B at __________ % **ABOVE / BELOW/ AT PAR** of the estimate rates in schedule of rates on the work to be carried out as enclosed ( Duly signed by the Contractor )
 
 | **DEPUTY ENGINEER** // {office_name} | **EXECUTIVE ENGINEER** // Public Works (Electrical) Division, Chandrapur |
+
+[[clause section=specifications title="Lift: technical specification" labels=lift]]
+# TECHNICAL SPECIFICATIONS (SCHEDULE-“C”)
+
+**Name of work : Estimate No. {estimate_no}: {name_of_work}**
+
+> **TECHNICAL SPECIFICATION - LIFT**
+
+**General :**
+
+These specifications are intended to cover the work of design, manufacture, testing of equipments with delivery to site, and on site erection, testing and commissioning of Electric Passenger cum stretcher Lifts with 3VF drive. All the electrical and mechanical equipments to be provided should be designed and manufactured to withstand severe conditions. The manufacturers of the equipment should consider the following typical weather condition in this regard. Maximum ambient temperature 45°C. Maximum relative humidity 98%.
+
+**SCOPE OF WORK :**
+
+The work, which is the subject of this tender, shall include the following :
+
+a) Design manufacture, testing of lift machinery at factory and delivery to site of the lifts together with all necessary equipment complete according to the specifications.
+
+b) on site, erection, testing and commissioning of all the equipment is to be done including provision of expert supervision, services of skilled, semiskilled and unskilled labor as may be necessary.
+
+c) All minor buildings works e.g. making of openings shearing of wall and floors of RCC/Bricks Masonry and restoring them to original condition. Making of concrete pads to support lift machine, controller etc. is included. Bracket supporting guide rail shall be fixed with help of dash fasteners.
+
+d) Supply and erection of steel joists and all ancillary steel work in connection with installation of lift machine & other equipment in the machine room.
+
+e) Supply and erection of steel joists & ancillary steel works including support brackets, clamps etc. as may be necessary in connection with installation of car counter guides, throughout the lift well.
+
+f) all scaffolding that may be necessary in the lift well.
+
+g) Necessary stores, watch and ward arrangements of the material and equipment brought on the site , till the complete installation is handed over to purchaser for beneficial use.
+
+h) Provision of temporary barricades in the openings at each landing during erection necessary to prevent accidents.
+
+i) Structure Lift Dimensions : All lifts shall be designed and erected with respect to specification mentioned in the schedule B and as per actual dimensions available at site and as per ISI.
+
+> **DRAWINGS & DATA TO BE SUPPLIED**
+
+The tenderer shall furnish the following drawings along with the data according to the schedule. This schedule must be complete and filled in, while submitting the tender.
+
+i. the drawings show the plan of installations of the lift car and counter weight.
+
+ii. The drawings showing the plan of installations of lift machine, controller etc. in the machine room.
+
+iii. Any other drawing(s) technical literature / photos /cut views etc. as may be considered necessary by him to demonstrate that the equipment offered by him and layout proposed meet the requirements of these specifications.
+
+iv. The detailed wiring diagram of lift and motor control circuit.
+
+**Contract Drawing and Data :**
+
+After the acceptance of the tender, the contractor shall have to furnish all the above data separately for lift with detailed drawings / data concerning major items of equipment e.g. lift machine, governing equipment etc. & also drawing of electrical connections showing the control scheme, a copy of which shall be placed in conspicuous positions in the machine room.
+
+Instructions & service manuals in connections with erection of the equipment shall be handed over on completion of the work.
+
+**Applicable standards / Statutory Requirement :**
+
+All works shall be carried out in accordance with relevant Indian standards wherever applicable and provision of Electricity Act 2003, and I.E. Rules 2005 (as amended upto date). Further, statutory requirements as per Bombay Lift act 1939, Bombay lift Rules 1958 as amended together with by laws of the (local authority) shall be strictly observed during execution and the installation. The completed work shall have to be approved from relevant statutory authorities.
+
+A list of the Indian Standards that shall be applicable is given below:
+
+a) 14665 (part II) 2000 Code of Practice for installation, operation and maintenance of Electrical passenger and goods lift.
+
+b) 4666-1980 Electrical Passenger and goods lift.
+
+c) 14665 (part-I) – 2000 Out line dimension of Electric lifts
+
+d) 7759-1975 Lift door locking devices and contacts.
+
+e) 8216-1976 Guide for inspection of lift wire rope
+
+f) 9803-1981 Specification for buffer for electric passenger and goods lifts
+
+g) 2365-1977 Specification for steel wire suspension for lift , elevators and hoists
+
+h) 4281( Part I) Specification for flexible cables for lifts and other.
+
+i) 10913-1981 Specification for brakes for Electric Lifts
+
+j) 11515-1986 Specification for car & counter weight guide shoes for electric lifts.
+
+k) 11706-1986 General requirement of car frame for electric lifts
+
+> **DETAILED REQUIREMENTS**
+
+**1.1) Lift shaft & Machine Room:**
+
+The operating load of the equipment shall be independently supported on suitable R.S. Joists or beam to be supplied and installed by the successful tenderer as part of the work contract.
+
+**1.2) Lift Machine and Drive :**
+
+a) **Drive** : traction drive with adequate number of ropes/Belts shall be provided. The drive should be gearless.
+
+Anti Vibration pads shall be used below the base plate to prevent transmissions of vibrations. The lift machine installation shall be inclusive of necessary machine beams in the hoist way.
+
+b) **Motor** : lift motor shall be of proper speeds designed specially for lift service as per duty required. The motor of suitable H.P. & R.P.M. conforming to I.S. 8151 shall be provided with 3VF drive and microprocessor control. The motor shall have efficiency more than 90%.
+
+**1.3) Counter Weight:**
+
+The counter weight shall consist of cast iron weight firmly secured against movement by steel tie rods with lock nuts/ split pins at both ends. The cast iron weight shall be mounted in structural steel frame. The weight of the counter weight shall be equal to the weight of the car plus approximately one half (50%) of the contract load. The hoist ropes shall be secured to the full travel. Guards of wire mesh shall be fitted to ensure smooth movement over the guide for the full travel. Guards of wire mesh shall be provided in the lift pit up to suitable height above the pit floor to eliminate the possibility of injuries to the maintenance staff by counter weight.
+
+**1.4) Car & Doors:**
+
+The construction details of the car body shall be specified by the tenderer, car frame, supporting car platform shall be made of structural steel. The car shall be of robust construction with suitable steel frame PVC marble tiles of approval colour flooring. The car shall be conforming to lift rule in force & relevant clause of schedule B. If any deviation is recommended by the tenderer it must be mentioned. Minimum clear internal dimension of the car shall be as per specifications. The car frames shall be manufactured of liberal structural section and be capable of withstanding service stresses during operation. The car and door paneling should be of superior quality stainless steel with doors having parting or telescopic arrangement and full infra red curtain. The car shall be mounted on the supporting frame such that no vibration get transmitted from the ropes and guide rails to car frame. The car shall be silent in operation. Car safety gear shall be adequately secured to the car frame.
+
+**The car shall also be provided with the following :**
+
+Specification plate showing contract load, speed, capacity etc.
+
+Illuminated car position indicator and travel direction indicator arranged for horizontal mounting above the exit door.
+
+calling unit comprising of a common buzzer actuated during attendant operation/automatic operation.
+
+The car fan shall be of 400 mm. sweep cabin fan of ISI make.
+
+**1.5) Car control system and facilities :**
+
+The lift shall be push button operated. The lift control shall be arranged for simplex / duplex full collective operation (with or without attendant).
+
+When Under attendant Control, the landing buttons will be used to merely signal the attendant that the car is desired at a landing or by the floor buttons inside the car, provided all safeties are operative.
+
+While under attendant control, the landing buttons will be used to merely signal the attendant that the car is desired at a landing through a buzzer as well as by visual indication by illumination, preferably of appropriate floor button in the car control panel. Alternatively, the successful tenderer may provide an illuminated indication in the car to indicate the directions to which the car is being called together with a buzzer which will sound whenever the call button is pressed. All the car buttons shall be fully engraved to indicate the floor served.
+
+**1.6) CONTROLLER :**
+
+**1) GENERAL REQUIREMENTS :**
+
+Controller unit comprising of one master power isolator with fuses, additional switch fuse unit for light and fan supply, a main circuit breaker or contactor with adjustable overload release, a single phase and reverse current preventer, perfect connections with accessories, terminal blocks etc. enclosed in a vermin proof stainless steel box wall mounted with hinged doors. Both front and rear sides shall be supplied with proper ventilation.
+
+**2) CABLE WORK AND TRAVELING CABLES :**
+
+Power wiring between the controller and main board controller to auxiliaries and controller to various landing shall be done conforming to, lift Rules. All cable work shall conform to CEAR-2010. Following general principles shall be followed in wiring. Control cables, power cables, signal cabling etc. shall not be run in the same conduit.
+
+In case of control cables metallic enclosure be separated as far as feasible for separate functions and laid separately in a separate conduit such as for signaling, locking lamp indication, safety etc. The wires shall be used of ISI make 1100 V grade & ZFRLS quality PVC insulated copper conductor.
+
+**3) BRAKE:**
+
+Electromagnetic brake or other approved type brake shall be provided. Operation of the brake shoe shall be smooth and free from violent jerks. Brake release equipments and suitable handle wherever required for hand winding the machine to raise or lower the car with rated load in the car shall be supplied.
+
+**HOIST- WAY ENTRANCES:**
+
+For each hoist way opening served it shall furnish and install a complete passenger elevator hoist way entrance of stainless steel metal construction and shall include flush doors of steel metal construction extruded aluminum sill with anti slip grooving in the surface and hanger supports, exposed surfaces of doors shall be finished in a solid enamel baked colour as selected.
+
+**Car Frame Safety and Governor :**
+
+The car frame shall consist of a suitable structural shapes properly braced and securely fastened together. The car safety shall be of the sliding type. The governor shall be designed to apply the safety and cut off the power supply to motor and brake in case of excessive downward car speed.
+
+**Buffers:**
+
+Minimum four spring buffers (two each) each of required size & strength shall be provided for car and counterweight erected on the heavy channels grouted suitably for stopping the car & counterweight at extreme limit.
+
+**ROPES:**
+
+The hoist ropes shall be of specialized quality steel or high grade traction steel of suitable size and construction and number of ropes shall ensure the proper operation of the elevator and give satisfactory wearing qualities. The factor of safety shall be not less than 10. The ropes shall have no joints. The hoist rope shall be of Usha Martin make only. Equalizer shall be used to keep even tension in all ropes.
+
+**1.8) Operation:**
+
+The operation shall be with and without attendant for each car.
+
+The operation panel in each car shall include a series of mechanical buttons corresponding to the floor served and various additional switches buttons and light jewels as required for emergency stop switch, alarm buttons. A complete operating panel shall be included in each car at one side of the entrance to indicate stops registered by the buttons in the car. The floor button in operating panel shall illuminate and remain illuminated until the stop is cancelled. At each landing served by these elevators there shall be one mechanical button fixture including UP & DOWN buttons at the intermediate landing and single button at each terminal landing.
+
+A key switch shall be included in the main operating panel in each car for switching the elevator to without Attendant operations or when desired with attendant operation. For with Attendant operation for the use of an attendant, hall call indication shall be included in the main operating panel of each car.
+
+**Hall Buttons with Position indicator :**
+
+It should consist digital type position indicator, direction arrows of large size and push buttons for UP and DOWN Direction.
+
+**Car Position Indicator:**
+
+These shall be fitted in the car, with digital floor display system and illuminated direction arrows.
+
+**Guide and Guide Shoes :**
+
+Guide for both car and Counter weight shall be of T section and machined surface. They shall be erected in plumb and fastened accurately to the hoist way framing by heavy steel brackets. No steel will be supplied by the department. The weight and strength should be conforming to the statutory requirement. Nylon guide shoes should be such that it shall automatically adjust itself during motions of the car. If alternative types- of guide shoes and lubrication arrangement are proposed full particulars shall be furnished.
+
+**Ultimate Terminal Limit Switch :**
+
+These shall be provided according to the statutory requirement. They shall stop the car automatically at terminal floor within top and bottom clearances. They should act independently of the normal terminal switches but with the buffer operative.
+
+**CAR APRON PLATE :**
+
+These shall be fitted to the platform such that no dangerous gap exists at any time when the landing door is opening. Threshold sill plates shall also be fitted to the landing wherever required. Landing facial plate shall also be supplied & fitted at all landing.
+
+**EARTHING OF METAL WORK :**
+
+The metal frame work of the motors, controllers and all electrical equipments of the car and all other metal frame work shall be effectively earthed according to the provision of I.E. Rule 2005.
+
+**INSPECTION AND TESTING :**
+
+The lift shall be got inspected by the Tenderer and all statutory fees shall be paid by him. All compliance mentioned by various statutory authorities such as Lift inspector, Fire Officer etc. shall be done by the Lift Contractor within the stipulated completion period.
+
+**TESTS AT WORKS :**
+
+The tests on the following items shall be carried out to prove the compliance with the specifications and copies of the test reports/manufacturers certificates shall be furnished to the Engineer before being dispatched from the manufacturer work/factory. **THE LIFT MACHINE :**
+
+The lift machine comprising of the AC lift motor 3VF drive, the gear box, the brake and the driving pulley shall be fully assembled, properly aligned and run for one hour continuously to observe the ideal running performance with designed number of starts per hour. During this test, the temperature of the motor winding, the gear, the lubricant etc. shall be recorded at regular intervals of one hour. Also the vibrations and any misalignment shall be carefully noted.
+
+If during the test, any rectification/correction is required to be made, the same shall be made promptly and the test then will be continued as a fresh test for the continuous hour. All test report in three copies shall be sent to site – Engineer for his reference.
+
+**AUTOMATIC RESCUE DEVICES :**
+
+An automatic rescue device operated from batteries with required capacity shall be installed. In case of supply failure the car will arrive at the nearest landing with doors open, so that the passengers will not get trapped in the car.
+
+**Tests on site :**
+
+After all the works are properly completed the following tests shall be carried out in the presence of Site Engineer or his representative on lift installation at the time of statutory inspection.
+
+**a) Service Cycle Test :-**
+
+In order to represent the actual service cycle in practice as nearly as possible, the lifts shall run with contract load for about one hour continuously. During this test the lift shall run in UP direction from ground floor and shall be made to stop at every floor in succession till the highest landing is reached. The stop on each landing during UP travel shall be adjusted to that in actual service. The lift shall then be taken to ground floor straight without any stop.
+
+This shall represent one cycle. The lift shall be run continuously in repeat cycle in this manner for the duration of one hour as stated above.
+
+During the test, an energy meter shall be connected across the supply in order to obtain the total energy consumption of the installation. The contractor should quote the energy consumption for the hour with such condition.
+
+At the end of continuous run, the winding temperature of lift motor shall be measured and recorded. This to be comparative with the data furnished in the tender.
+
+**b) Floor Leveling Test :**
+
+At the end of the service cycle test the lift shall be run with contract load in UP direction and made to stop at each landing. The actual distance of the stop at each landing shall be recorded.
+
+The lift shall then be taken DOWN, stopping at each landing in run and again the measurement at each floor shall be recorded. The cycle shall be repeated successfully for the purpose of comparing the accuracy.
+
+At the end of above, the lift shall be run again in 8 successive cycles but with car empty and similar reading at each floor during UP & DOWN travel shall be recorded. The average of these reading shall be comparable with figures stated in the tender. **Safety Gear Test**
+
+i) The lift car shall be run at the contract speed with contract load in the downward direction and the safety gear shall be put into operation. The car should stop within the range of stopping distance permissible according to the provision of Bombay lift Rules.
+
+ii) It shall be noted that on application of the safety gear whether the car platform becomes out of level more than 6mm per 300mm measured in any direction.
+
+iii) It shall be noted whether there is any decrease in the tension of any rope on application of the safety gear.
+
+iv) It should be permissible to release the safety gear by reversing the direction of the lift machine i.e. moving the car slightly upward.
+
+v) It shall be observed and noted whether any vibrations of the lift car frame exists on application of safety gear.
+
+**D) Governor Tripping Test**
+
+The relevant governor tripping test is for the rated speed of above 1.00 mtr. per sec. The maximum governor tripping speed shall be 115% of the rated speed + 0.25 mtrs/sec. and also the minimum governor tripping speed shall be 115% of the rated speed.
+
+**E) Brake test :**
+
+The necessary test for lift shall be taken with an electrically released, mechanically applied brake capable of stopping the UP and Down traveling lift with any load up to rated load.
+
+A detailed report of the test shall be prepared and submitted in quadruplicate (4 copies) to the site Engineer for his approval
+
+**f) Test for Maximum Speed :**
+
+The test for maximum rated speed and results be compared with quoted. Lift tenderer should give the specialty of his equipment in following proforma and give the calculation of motor HP he has prepared for the 180 Duty cycle. The test for maximum rated speed & RTT be done & results be compared with quoted.
+
+**Other safety items:**
+
+Alarm bell emergency stop, emergency door lock released operation key rod and other safety requirement statutorily and / or required by the I.S.I code for lifts shall be deemed to be included in the offer.
+
+**Acceptance tests :**
+
+**Dead load test :**
+
+The car shall be loaded with weights to such a value that the total load (including car) is equal to car load plus twice the contract load. On removing the weights one hour afterwards vertical distance between the pre marked lines in the car and the landing gate shall not exceed 3mm.
+
+**Leveling test.**
+
+Accuracy of the floor leveling shall be tested at full load condition. Leveling in either direction shall be specified and guaranteed in tender. Car should be run to each floor duly loaded in turn and while traveling in up directions the actual distance of car floor above or below landing floor, be measured. These measurement shall also be repeated when the car is empty. There should not be any appreciable variation in these measurements for leveling at the floors. The tolerance shall be – 6mm
+
+**Safeties Test :**
+
+All safeties will be tested with full contract load in the car at speed. The governor tripping speed shall also be determined if it is feasible under site conditions. If the governor is tested at the factory the testing/setting certificates of the governor shall be supplied.
+
+**Contract speed test :**
+
+This test shall be conducted with contract load in the car to verify that the contract speed is maintainable. It shall be computed/ measured on the basis of full travel from ground floor to top most floor.
+
+**Megger Tests:**
+
+The lift tenderer should give the specialty of his equipment in following proforma & give the calculation of motor HP, prepared for the 180 duty cycles.
+
+[[clause section=specifications title="CCTV and sound system: data cabling" labels=cctv,lan_wan]]
+# TECHNICAL SPECIFICATIONS (SCHEDULE-“C”)
+
+**Name of work : Estimate No. {estimate_no}: {name_of_work}**
+
+> **1.12 Computer Cabling (COC)**
+
+A) UTP Networking Cable
+
+**General:**
+
+All material shall conform to relevant standard as per ISO/IEC11801, CENELEC EN50173 & TIA/EIA 568-C.2; cUL listed & ETL verified.
+
+Material and Work not qualifying to any provision mentioned above shall be to the satisfaction of Engineer in Charge.
+
+**Scope:**
+
+Specification No (WG-COC/NC)
+
+To lay the cables for Computers on surface of wall or ceiling concealed in slab, wall, under flooring etc, through existing metallic conduits, rigid PVC conduits, PVC trunking, with all necessary hardware, material, etc. as specified. The cable shall be used only for connections between Information Outlet & Patch/ Multimax Panel. (Exception: For making MDIX patch cord)
+
+**Material:**
+
+**1.12 (1-a) UTP cable CAT6:**
+
+CAT 6 UTP components should have independent lab verification like ETL, ERTL, ROHS certificates. The cabling should be certified to have application support warranty for next 25 years.
+
+Table 1.12/1
+
+| Sr. No. | Type | Class | Tested frequency |
+| 1 | Cat 6 | E | 250MHz |
+| 2 | Cat 6A | EA | 500MHz |
+
+Category 6 Unshielded Twisted Pair 4 pair 100Ω cable shall be compliant with ANSI/TIA/EIA-568-C.2 Additional Transmission Performance Specifications for 4-pair 100Ω Category 6 Cabling.
+
+Category 6 UTP cables shall extend between the work area location and its associated telecommunications closet and consist of 4 pair, 23 AWG, UTP.
+
+The 4 pair Unshielded Twisted Pair cable shall be UL® Listed
+
+Construction: 4 twisted pairs separated by internal PE Separator, 4 channel, full separator. Half shall not be accepted.
+
+Conductor Solid bare Copper and jacket shall be PVC
+
+Conductor Diameter 0.56±0.005mm (23 AWG) and Insulation :High Density Polyethylene Outer Diameter 6.1 mm nominal
+
+Temperature Range -20° to +70°C
+
+CAT6 UTP Cable
+
+1. Weight=13.6 Kgs (1000 ft)
+
+2. Outside Diameter=6.1mm nominal
+
+3. Insulation Type=High density Polyethylene
+
+4. Jacket Material=PVC
+
+5. Maximum Pulling Force=11.5Kg
+
+6. Nom. Velocity of Propagation=0.69
+
+7. Max conductor Resistance=9.38 Ohms/100m
+
+8. Mutual Capacitance @ 1 kHz = 5.6 nF/100m
+
+9. Operating Temperature= -20 to 70° C
+
+10. The 4 pair UTP cable shall be UL listed and ETL verified
+
+**1.12 (1-b) UTP cable Cat 6 LSZH:**
+
+CAT 6 UTP components should have independent lab verification like ETL, ERTL, ROHS certificates. The cabling should be certified to have application support warranty for next 25 years.
+
+Table 1.12/1
+
+| Sr. No. | Type | Class | Tested frequency |
+| 1 | Cat 6 | E | 250MHz |
+| 2 | Cat 6A | EA | 500MHz |
+
+Category 6 Unshielded Twisted Pair 4 pair 100Ω cable shall be compliant with ANSI/TIA/EIA-568-C.2 Additional Transmission Performance Specifications for 4-pair 100Ω Category 6 Cabling.
+
+Category 6 UTP cables shall extend between the work area location and its associated telecommunications closet and consist of 4 pair, 23 AWG, UTP.
+
+The 4 pair Unshielded Twisted Pair cable shall be UL® Listed
+
+Construction: 4 twisted pairs separated by internal PE Separator, 4 channel, full separator. Half shall not be accepted.
+
+Conductor Solid bare Copper and jacket shall be LSZH
+
+Conductor Diameter 0.56±0.005mm (23 AWG) and Insulation :High Density Polyethylene Outer Diameter 6.1 mm nominal
+
+Temperature Range -20° to +70°C
+
+CAT6 UTP Cable
+
+1. Weight=13.6 Kgs (1000 ft)
+
+2. Outside Diameter=6.1mm nominal
+
+3. Insulation Type=High density Polyethylene
+
+4. Jacket Material=LSZH
+
+5. Maximum Pulling Force=11.5Kg
+
+6. Nom. Velocity of Propagation=0.69
+
+7. Max conductor Resistance=9.38 Ohms/100m
+
+8. Mutual Capacitance @ 1 kHz = 5.6 nF/100m
+
+9. Operating Temperature= -20 to 70° C
+
+10. The 4 pair UTP cable shall be UL listed and ETL verified
+
+**1.12.3/.4) UTP Patch cord**
+
+**Scope:**
+
+Specification No (WG-COC/PC)
+
+Structured cabling, to make connections from switch to patch panel or information outlet to computer
+
+**Material:**
+
+**CAT 6 UTP Patch Cord:**
+
+The work area equipment cords shall, at a minimum comply with proposed ANSI/TIA/EIA-568-C.2 Commercial Building Cabling Standards Transmission Performance Specifications for 4 pair 100Ω Category 6 Cabling and equipped with modular 8-position modular plugs on both ends, wired straight through with standards compliant wiring.
+
+The cord shall be branded. The cords shall be used in structured cabling in accordance with following table 1.12/2.
+
+Table 1.12/2
+
+| Sr. No. | Length | Use in |
+| 1 | 1m | from switch to patch panel |
+| 2 | 3m | from computer to information outlet |
+
+1. All Patch cord should be covered by ETL verification program for compliance with TIA 568.C.2
+
+All Patch cords shall be backward compatible with Category 5 and Category 5E systems. All Patch cords shall support network line speeds in excess of 1 gigabit per second. All Patch cords shall have 50 micro inches of gold plating over nickel contacts.
+
+**Physical Specifications:**
+
+Max O.D. 5.6mm (.22”)
+
+Contact Blade: Phosphor Bronze
+
+Contact Plating: Gold 50 micro-inch (1.27 microns)
+
+Insertion Life: 750 minimum
+
+Plug Material: PVC UL-94V-O
+
+Operating Temperature: -10°C to 80°C
+
+**Method of construction:**
+
+The patch cord shall be erected for making connections from switch to patch panel or from computer to information outlet.
+
+Mode of measurement: Executed quantity shall be counted on number basis
 
 [[clause section=bar_chart title="Bar chart"]]
 **Name of work : Estimate No. {estimate_no}: {name_of_work}**

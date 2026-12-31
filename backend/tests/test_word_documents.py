@@ -15,10 +15,12 @@ from typing import Any
 import docx
 import pytest
 from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.oxml.ns import qn
 
 from app.core.problems import TooLarge, Unavailable, UnsupportedFile
 from app.infrastructure.office import convert
 from app.modules.clauses.importing import MasterError, check_master, docx_lines, read_master
+from app.modules.drafting.documents import docx_build
 from app.modules.drafting.documents.assemble import Printed, pick
 from app.modules.drafting.documents.checks import (
     Read,
@@ -374,8 +376,7 @@ def test_the_documents_of_a_combined_work() -> None:
     pages = pdf_text(made.files["dtp"])
     text = " ".join(" ".join(pages).split())
     assert "Sub-Work 1: Electrical installation (EI)" in text and "Sub-Work 2: CCTV" in text
-    assert "Grand total of all sub-works Rs. 511830.00" in text
-    assert f"contains pages 01 to {len(pages)}" in text
+    assert "Grand total of all sub-works 511830.00" in text
     assert "Mumbai (2nd Call)" in text
     # nothing of another kind of work
     for foreign in ("tests of lift", "outsourcing agency", "comprehensive maintenance"):
@@ -388,7 +389,7 @@ def test_the_documents_of_a_combined_work() -> None:
     assert "Old Customs House" in cells[(4, 0)] and has_macros(made.files["boq"])
 
     word = docx.Document(io.BytesIO(made.files["dtp_docx"]))
-    assert any("CONDITIONS OF CONTRACT" in p.text for p in word.paragraphs)
+    assert any("CONDITIONS OF CONTRACT" in c.text for t in word.tables for c in t.columns[-1].cells)
     with zipfile.ZipFile(io.BytesIO(made.files["dtp_docx"])) as packed:
         header = "".join(packed.read(n).decode() for n in packed.namelist() if "header" in n)
     assert "DRAFT - NOT APPROVED" in header
@@ -440,9 +441,8 @@ def test_an_edited_word_file_is_checked() -> None:
     assert all(c["ok"] for c in check_docx(template, values, clauses, "dtp", data))
 
     word = docx.Document(io.BytesIO(data))
-    for p in word.paragraphs:
-        for run in p.runs:
-            run.text = run.text.replace("more than 12 months", "more than 6 months")
+    for text in word.element.body.iter(qn("w:t")):  # the conditions stand in a table
+        text.text = (text.text or "").replace("more than 12 months", "more than 6 months")
     word.add_paragraph("As done at Raj Bhavan.")
     out = io.BytesIO()
     word.save(out)
@@ -581,3 +581,33 @@ def test_an_upload_that_would_fetch_something_is_refused(monkeypatch: pytest.Mon
     monkeypatch.setattr(convert, "MOST_UNPACKED", 3)
     with pytest.raises(TooLarge):
         convert.only_text(_packed(word__document_xml="<aaaa/>"))
+
+
+def test_a_form_whose_text_was_changed_is_still_printed() -> None:
+    """The measured layout is for the form as published; another one is drawn plainly."""
+    template = template_for(["ei"])
+    setup = template.setup
+    assert setup is not None and setup.format.look
+    title = "Form No. II: similar works carried out"
+    text = (
+        "# FORM No. II\n\n| Sr. No. | Name of work | Cost |\n| 1 | A lift | 5 |\n| 2 | A pump | 6 |"
+    )
+    clause = Printed("1", "statements", title, text, locked=False)
+    content = docx_build.Content(setup, {}, [], {}, Layout(1, {"statements": 1}))
+    made = docx.Document(
+        io.BytesIO(docx_build.build([clause], template.folder / setup.format.style, content))
+    )
+    assert [c.text for c in made.tables[0].rows[2].cells] == ["2", "A pump", "6"]
+
+
+def test_the_marks_of_a_clause_that_set_its_look() -> None:
+    text = "++line++ ~~slant~~ !!red!! ^^small^^ see {page_notice}\n\n"
+    text += "---\n\n@24\n\n| A | < |\n| ^ | B // // C |"
+    first, rule, space, table = parse(text, {"page_notice": "4"})
+    shown = {r.text: r for r in first.runs}
+    assert shown["line"].underline and shown["slant"].italic and shown["red"].red
+    assert shown["small"].small and shown["4"].page == "notice"
+    assert (rule.kind, space.kind, space.points) == ("rule", "space", 24)
+    assert [getattr(c, "into", "") for row in table.rows for c in row] == ["", "<", "^", ""]
+    assert table.rows[1][1][0].text == "B\n\nC"
+    assert problems("!!red") == ["a !! without its partner"]

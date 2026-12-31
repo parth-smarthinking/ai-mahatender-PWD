@@ -1388,6 +1388,16 @@ Successful tenderer shall ensure compliance with statutory provision of Safety r
 
 34. **The scope of work includes Supply, installation, testing and commissioning & providing free fully comprehensive maintenance including all equipment’s, spares of system & consumable for the period of {defect_liability_after} after commissioning the system. Contractor should attend & resolve the maintenance complaint within 24 hours from getting the complaint. Non operating of system for more than 24 hours, Rs. 500/- per day will be deducted from bill / deposit.**
 
+[[clause section=additional_conditions title="Payment condition: lift" labels=lift]]
+**Payment Condition for Lift Work**
+
+The bidder shall note that, 95 % percent of Bill amount for Lift will be released & Remaining 5 % will be released after Submission of Lift Certificate issued by Lift Inspector, I.E. & L. Department, Govt. Of Maharashtra.
+
+[[clause section=additional_conditions title="Payment condition: fire fighting" labels=fire]]
+**Payment Condition for Fire Fighting Work**
+
+The bidder shall note that, 95 % percent of Bill amount for Fire Fighting will be released & Remaining 5 % will be released after Submission of Fire Fighting NOC from concerned authority.
+
 [[clause section=declaration title="Declaration of contractor"]]
 # DECLARATION OF CONTRACTOR
 

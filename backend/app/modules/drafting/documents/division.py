@@ -21,6 +21,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_valida
 
 from app.core.config import get_settings
 from app.criteria.checks import CHECKS, validate_params
+from app.modules.drafting.documents.look import Looks
 
 _KEY = r"[A-Za-z0-9_-]{1,60}"  # it names a file and may come from a request
 
@@ -88,6 +89,9 @@ class Section(_File):
     title: str
     page_break: bool = True  # starts on a new page
     in_index: bool = True
+    # In the index, sections with the same number stand together under it: 1 (i), 1 (ii)
+    number: str = ""
+    index_title: str = ""  # when the index words it differently
 
 
 class Column(_File):
@@ -133,6 +137,25 @@ class Boq(_File):
     cells: list[dict[str, Any]]
 
 
+class Registration(_File):
+    """Who may bid, where the form has only the class of the electrical contractor and a kind of
+    work asks for more (its eligibility), or for a licence of its own instead of the class."""
+
+    code: str  # the requirement that asks for the class
+    full: str  # with {class_of_contractor}
+    column: str  # the same in the notice's narrow column
+    bidders: str  # the same in the notice's sentence
+    several: str  # that sentence when more than the class is asked for
+
+
+class SecondPeriod(_File):
+    """Parts that have a liability period of their own in every tender, in a box of the form."""
+
+    field: str  # from completion; "<field>_after" is the one after commissioning
+    text: str  # "LED Fitting, switch & Socket, CCTV"
+    with_works: bool = False  # the works picked that have it are named after the text
+
+
 class DtpFormat(_File):
     key: str
     title: str
@@ -144,12 +167,15 @@ class DtpFormat(_File):
     sections: list[Section]
     boq: Boq
     schedule_b: ScheduleB = Field(default_factory=ScheduleB)
+    look: Looks = Field(default_factory=Looks)  # fonts, spacing and tables, as published
     # Clause 20 gives one period from completion and one from commissioning. In some divisions
     # one of them is the usual period with the time limit added: 120 days and 60 months, 64.
     time_limit_added_to: Literal["defect_liability", "defect_liability_after"] | None = None
     requirements: list["Requirement"] = Field(default_factory=list)  # whatever the work is
     # The usual text of class_of_contractor, with {licences} from the kinds of work
     eligibility: str = ""
+    registration: Registration | None = None
+    second_period: SecondPeriod | None = None
     # Standard wording that has a work type's word in another sense ("all leads and lifts")
     allowed_phrases: list[str] = Field(default_factory=list)
 
@@ -210,6 +236,7 @@ class Periods(_File):
 class WorkType(_File):
     key: str
     title: str
+    short: str = ""  # as the DTP names it in a list: "Providing CCTV System, Lift Works"
     time_limit: Period
     defect_liability: Period  # from the completion of the work
     after_commissioning: Period  # clause 20 gives both; whichever ends first counts
@@ -217,12 +244,16 @@ class WorkType(_File):
     # False: it says how the others are done (a maintenance contract) and has no items itself
     sub_work: bool = True
     sets_periods: bool = False  # its periods count, not the longest of all works picked
+    # Beside another work it is one of the parts with a period of their own (second_period)
+    in_second_period: bool = False
     eligibility: str = ""  # the licence or registration it needs, as in the notice's last column
     words: list[str] = Field(default_factory=list)  # not allowed in a tender without this work
     fields: list[dict[str, Any]] = Field(default_factory=list)
     steps: list[dict[str, Any]] = Field(default_factory=list)
     item_presets: list[dict[str, Any]] = Field(default_factory=list)
     requirements: list[Requirement] = Field(default_factory=list)
+    # Papers of the format it does not ask for: left out when no other work picked needs them
+    not_asked: list[str] = Field(default_factory=list)
     by_format: dict[str, Periods] = Field(default_factory=dict)
 
     def in_format(self, fmt: str) -> "WorkType":

@@ -70,3 +70,14 @@ The Marathi (clauses 44, 58, 59 and the affidavit) was typed from the pages: its
 - Tender fee above Rs. 50 lakh: Rs. 1,180, as in Dhule; no such work was seen in Nashik. **Confirm**
 - Limit between contractor class A and B: not written anywhere; the officer types the class.
 - The three tenders print other dates in the notice than in the DTP and on the portal.
+
+## Work types added on 30.12.2026 from the division's own tender
+
+Transformer, D.G. set and CCTV from Est. 4024/2025-26 (Rs. 1.02 crore, sub-works B, C and E). It has no text for
+one of these works apart from clause 20, which gives them 36 months like the LED fittings.
+
+- Clause 20 and additional condition 3 name the works that were picked.
+- **Decide**: Est. 4024 asks for similar work of 80, 50 or 40%; the other tenders for 30%, which is used.
+- **Not taken over**: the fixed deposit of 3% for 60 months (page 44), joint ventures (pages 53 to 56), the minimum
+  quantities (page 11), the maker's certificate for facade lighting (page 10).
+- Time limit 3 months, as in every tender of 2026 whose limit the portal shows; Est. 4024 has 10 months.

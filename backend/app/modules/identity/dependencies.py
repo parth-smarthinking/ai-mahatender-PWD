@@ -10,6 +10,7 @@
 403 Forbidden    = we know who you are, but your role may not do this.
 """
 
+import uuid
 from collections.abc import Awaitable, Callable
 from typing import Annotated
 
@@ -19,6 +20,7 @@ from fastapi.security import OAuth2PasswordBearer
 from app.core.config import get_settings
 from app.core.db import SessionDep
 from app.models import User, UserRole
+from app.modules.identity import sessions
 from app.modules.identity.security import InvalidTokenError, decode_access_token
 
 # Reads "Authorization: Bearer <token>" and wires the Authorize button in /docs to our login.
@@ -35,7 +37,7 @@ async def get_current_user(
     session: SessionDep, token: Annotated[str, Depends(oauth2_scheme)]
 ) -> User:
     try:
-        user_id = decode_access_token(token)
+        user_id, sign_in_id = decode_access_token(token)
     except InvalidTokenError:
         raise _UNAUTHORIZED from None
     # Always reload from the database: a user deactivated a minute ago must lose access
@@ -43,10 +45,23 @@ async def get_current_user(
     user = await session.get(User, user_id)
     if user is None or not user.is_active:
         raise _UNAUTHORIZED
+    if sign_in_id and await sessions.is_revoked(session, sign_in_id):  # signed out
+        raise _UNAUTHORIZED
     return user
 
 
 CurrentUser = Annotated[User, Depends(get_current_user)]
+
+
+def sign_in_of(token: Annotated[str, Depends(oauth2_scheme)]) -> uuid.UUID | None:
+    """The sign-in this request belongs to, for a key that must end together with it."""
+    try:
+        return decode_access_token(token)[1]
+    except InvalidTokenError:
+        raise _UNAUTHORIZED from None
+
+
+SignInId = Annotated[uuid.UUID | None, Depends(sign_in_of)]
 
 
 def require_roles(*roles: UserRole) -> Callable[[User], Awaitable[User]]:

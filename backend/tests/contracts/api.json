@@ -38,6 +38,36 @@
     ]
    }
   },
+  "/api/v1/auth/logout": {
+   "post": {
+    "operationId": "logout_api_v1_auth_logout_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RefreshTokenIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "204": {},
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "tags": [
+     "auth"
+    ]
+   }
+  },
   "/api/v1/auth/me": {
    "get": {
     "operationId": "me_api_v1_auth_me_get",
@@ -57,6 +87,44 @@
       "OAuth2PasswordBearer": []
      }
     ],
+    "tags": [
+     "auth"
+    ]
+   }
+  },
+  "/api/v1/auth/refresh": {
+   "post": {
+    "operationId": "refresh_api_v1_auth_refresh_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RefreshTokenIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Token"
+        }
+       }
+      }
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
     "tags": [
      "auth"
     ]
@@ -2270,6 +2338,15 @@
        "format": "uuid",
        "type": "string"
       }
+     },
+     {
+      "in": "query",
+      "name": "word_first",
+      "required": false,
+      "schema": {
+       "default": false,
+       "type": "boolean"
+      }
      }
     ],
     "responses": {
@@ -2625,6 +2702,135 @@
       "content": {
        "application/json": {
         "schema": {}
+       }
+      }
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "tags": [
+     "create tender with AI"
+    ]
+   }
+  },
+  "/api/v1/tender-drafts/{draft_id}/versions/{number}/editor/{doc}": {
+   "post": {
+    "operationId": "open_editor_api_v1_tender_drafts__draft_id__versions__number__editor__doc__post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "draft_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "number",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "in": "path",
+      "name": "doc",
+      "required": true,
+      "schema": {
+       "enum": [
+        "dtp",
+        "notice"
+       ],
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "language",
+      "required": false,
+      "schema": {
+       "default": "en",
+       "enum": [
+        "en",
+        "mr"
+       ],
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/EditorRead"
+        }
+       }
+      }
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "OAuth2PasswordBearer": []
+     }
+    ],
+    "tags": [
+     "create tender with AI"
+    ]
+   }
+  },
+  "/api/v1/tender-drafts/{draft_id}/versions/{number}/pdf": {
+   "post": {
+    "operationId": "make_pdf_api_v1_tender_drafts__draft_id__versions__number__pdf_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "draft_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "number",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/VersionRead"
+        }
        }
       }
      },
@@ -6600,6 +6806,10 @@
   },
   "Approve": {
    "properties": {
+    "accept_changes": {
+     "default": false,
+     "type": "boolean"
+    },
     "confirm": {
      "type": "boolean"
     }
@@ -7296,6 +7506,10 @@
     "password": {
      "format": "password",
      "type": "string"
+    },
+    "remember": {
+     "default": false,
+     "type": "boolean"
     },
     "scope": {
      "default": "",
@@ -9016,6 +9230,25 @@
    ],
    "type": "object"
   },
+  "EditorRead": {
+   "properties": {
+    "access_token": {
+     "type": "string"
+    },
+    "access_token_ttl": {
+     "type": "integer"
+    },
+    "url": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "url",
+    "access_token",
+    "access_token_ttl"
+   ],
+   "type": "object"
+  },
   "EmailStatus": {
    "enum": [
     "queued",
@@ -10704,6 +10937,19 @@
    "required": [
     "status",
     "components"
+   ],
+   "type": "object"
+  },
+  "RefreshTokenIn": {
+   "properties": {
+    "refresh_token": {
+     "maxLength": 1000,
+     "minLength": 1,
+     "type": "string"
+    }
+   },
+   "required": [
+    "refresh_token"
    ],
    "type": "object"
   },
@@ -12778,6 +13024,15 @@
     "expires_in": {
      "type": "integer"
     },
+    "refresh_expires_in": {
+     "type": "integer"
+    },
+    "refresh_token": {
+     "type": "string"
+    },
+    "remember": {
+     "type": "boolean"
+    },
     "token_type": {
      "default": "bearer",
      "type": "string"
@@ -12785,7 +13040,10 @@
    },
    "required": [
     "access_token",
-    "expires_in"
+    "expires_in",
+    "refresh_token",
+    "refresh_expires_in",
+    "remember"
    ],
    "type": "object"
   },
@@ -13092,6 +13350,16 @@
     "values": {
      "additionalProperties": true,
      "type": "object"
+    },
+    "word": {
+     "anyOf": [
+      {
+       "$ref": "#/components/schemas/WordRead"
+      },
+      {
+       "type": "null"
+      }
+     ]
     }
    },
    "required": [
@@ -13145,6 +13413,81 @@
     "checks_ok",
     "approved_at",
     "current"
+   ],
+   "type": "object"
+  },
+  "WordChange": {
+   "properties": {
+    "after": {
+     "type": "string"
+    },
+    "before": {
+     "type": "string"
+    },
+    "document": {
+     "type": "string"
+    },
+    "locked": {
+     "type": "boolean"
+    },
+    "values": {
+     "items": {
+      "type": "string"
+     },
+     "type": "array"
+    }
+   },
+   "required": [
+    "document",
+    "before",
+    "after",
+    "locked",
+    "values"
+   ],
+   "type": "object"
+  },
+  "WordRead": {
+   "properties": {
+    "changes": {
+     "items": {
+      "$ref": "#/components/schemas/WordChange"
+     },
+     "type": "array"
+    },
+    "documents": {
+     "items": {
+      "type": "string"
+     },
+     "type": "array"
+    },
+    "editable": {
+     "type": "boolean"
+    },
+    "edited": {
+     "type": "boolean"
+    },
+    "pdf_ready": {
+     "type": "boolean"
+    },
+    "saved_at": {
+     "anyOf": [
+      {
+       "format": "date-time",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    }
+   },
+   "required": [
+    "documents",
+    "editable",
+    "edited",
+    "saved_at",
+    "pdf_ready",
+    "changes"
    ],
    "type": "object"
   },

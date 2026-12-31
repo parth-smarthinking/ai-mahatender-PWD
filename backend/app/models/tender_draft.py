@@ -74,6 +74,14 @@ class TenderDraftVersion(UUIDPrimaryKeyMixin, Base):
     checks: Mapped[list[dict[str, Any]]] = mapped_column(JSONB)
     # "stamp": values written on an old tender's PDF; "word": built from clauses
     engine: Mapped[str] = mapped_column(String(20), default="stamp", server_default="stamp")
+    # The Word files an officer may change before the PDF is made: {"dtp": storage key, "notice":
+    # ..., "dtp_made": as it was generated, "notice_made": ...}. None: made without that step
+    word_files: Mapped[dict[str, str] | None] = mapped_column(JSONB)
+    word_revision: Mapped[int] = mapped_column(Integer, default=0, server_default="0")  # +1 a save
+    word_saved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    pdf_revision: Mapped[int | None] = mapped_column(Integer)  # the word_revision of its PDFs
+    # What the officer changed: [{document, before, after, locked, values}]; set with the PDFs
+    word_changes: Mapped[list[dict[str, Any]] | None] = mapped_column(JSONB)
     # Every clause as it was printed: the approved text can't change when a clause is edited
     printed_clauses: Mapped[list[dict[str, Any]] | None] = mapped_column(JSONB)
     created_by_id: Mapped[uuid.UUID | None] = mapped_column(

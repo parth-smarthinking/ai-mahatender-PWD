@@ -91,3 +91,10 @@ class Token(BaseModel):
     access_token: str
     token_type: str = "bearer"
     expires_in: int  # seconds
+    refresh_token: str  # works once; every renewal gives a new one
+    refresh_expires_in: int  # seconds until the sign-in ends, whatever is renewed
+    remember: bool  # "Keep me signed in": the browser may keep it after it is closed
+
+
+class RefreshTokenIn(BaseModel):
+    refresh_token: str = Field(min_length=1, max_length=1000)

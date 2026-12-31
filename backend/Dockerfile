@@ -10,11 +10,13 @@ WORKDIR /app
 # Tesseract finds English and Marathi words on scanned pages (app/modules/documents/highlights.py).
 # The Marathi font is for the PDFs the app makes (app/infrastructure/pdf/fonts.py).
 # LibreOffice Writer turns the Word documents of a new tender into PDF
-# (app/infrastructure/office/convert.py); Liberation has the widths of Times New Roman and Arial.
+# (app/infrastructure/office/convert.py); Liberation has the widths of Times New Roman and Arial,
+# P052 (urw-base35) those of Palatino Linotype, Carlito those of Calibri. The Word editor needs
+# the same fonts: office/Dockerfile.
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
         tesseract-ocr tesseract-ocr-mar fonts-lohit-deva \
-        libreoffice-writer-nogui fonts-liberation \
+        libreoffice-writer-nogui fonts-liberation fonts-urw-base35 fonts-crosextra-carlito \
     && rm -rf /var/lib/apt/lists/*
 
 # RapidOCR reads what Tesseract can't (app/infrastructure/ocr/page_reader.py). Its English model comes with

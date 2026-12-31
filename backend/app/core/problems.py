@@ -20,6 +20,10 @@ class BadRequest(Problem):
     """The request can't be served for this account."""
 
 
+class Unauthorized(Problem):
+    """We don't know who is asking: they must sign in (again)."""
+
+
 class Forbidden(Problem):
     """This user may see it but not do this."""
 

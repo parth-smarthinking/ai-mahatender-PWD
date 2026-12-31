@@ -6,8 +6,8 @@ import "server-only";
   (Browser -> Next.js server -> FastAPI. This is called a "backend for frontend".)
 */
 
-// No NEXT_PUBLIC_ prefix, so this value never reaches the browser.
-const API_BASE_URL = process.env.API_BASE_URL ?? "http://localhost:8000";
+import { API_BASE_URL } from "./session-tokens";
+
 const API_V1 = `${API_BASE_URL}/api/v1`;
 
 /** A failed backend call. status 0 = the backend could not be reached at all. */

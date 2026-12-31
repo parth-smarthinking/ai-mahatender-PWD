@@ -51,8 +51,8 @@ fields:
     label: LED fittings, switches and sockets, CCTV - defect liability after commissioning
     type: text
     pattern: '^[0-9]{1,3} (Days?|Months?|Years?)$'
-    default: 40 Months
-    help: The period from completion plus the time limit (36 months and 120 days). It is not worked out for you, so change it when you change the time limit.
+    default: 39 Months
+    help: The period from completion plus the time limit (36 months and 100 days). It is not worked out for you, so change it when you change the time limit.
   - {name: items, label: Items of work (Schedule B), type: items, help: One list for each kind of work. Amounts and totals are worked out for you. A credit has a rate below 0.}
   - {name: estimated_cost, label: Estimated cost put to tender (Rs.), type: amount, help: The total of Schedule B rounded to the rupee.}
   - {name: emd, label: Earnest money deposit (Rs.), type: amount}
@@ -108,7 +108,34 @@ sections:
 eligibility: ""
 
 # Standard text of every tender (the table of liability periods, the list of makes) names these.
-allowed_phrases: [leads and lifts, CURRENT TRANSFORMERS, TRANSFORMER VOLTAMP, KWP Solar PV plant]
+allowed_phrases:
+  - leads and lifts
+  - CURRENT TRANSFORMERS
+  - TRANSFORMER VOLTAMP
+  - KWP Solar PV plant
+  # the table of liability periods
+  - 3) HVAC / VRF / VRV AC Work
+  - 4) CCTV System
+  - 3) DG Set
+  - 1) Fire Fighting
+  - 2) Fire Alarm System
+  - SITC of Passengers Lift
+  - LED Fitting, switch & Socket, CCTV
+  # the list of makes
+  - DG SET WITH AMF PANEL
+  - HYDRANT VALVES
+  - SPRINKLERS TYCO
+  - SPRINKLER ALARM VALVE
+  - NVR & NVR SOFTWARE
+  - CCTV CAMERA SONY
+  - KARTAR / NVR
+  # a lift's own conditions
+  - fire alarm system of the building
+  - "circuit elements, transformer, rectifier"
+
+# Clause 20 and the additional conditions name these with a period of their own, in every work but a
+# solar street light alone (led_liability above).
+second_period: {field: led_liability, text: "LED Fitting, switch & Socket, CCTV"}
 
 boq:
   file: boq.xls

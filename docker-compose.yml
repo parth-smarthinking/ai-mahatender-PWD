@@ -34,6 +34,28 @@ services:
       timeout: 3s
       retries: 10
 
+  # The Word editor in the app (Collabora Online). Officers' browsers and the API both reach it;
+  # it reads and saves documents through the API. Give the addresses in .env:
+  #   OFFICE_CALLBACK_URL  the API as this container reaches it
+  #   APP_URL              the website, which shows the editor in a frame
+  office:
+    build: ./office
+    image: mahatender-office
+    ports:
+      - "${OFFICE_BIND:-127.0.0.1}:9980:9980"
+    cap_add: [MKNOD]
+    environment:
+      aliasgroup1: ${OFFICE_CALLBACK_URL:-http://host.docker.internal:8000}
+    command:
+      - --o:ssl.enable=false  # plain http on this computer; behind HTTPS set ssl.termination=true
+      - --o:ssl.termination=false
+      - --o:net.content_security_policy=frame-ancestors ${APP_URL:-http://localhost:3000}
+      - --o:welcome.onboarding.enable=false
+      - --o:allow_update_popup=false
+      - --o:fetch_update_check=0
+      - --o:ai.enabled=false
+      - --o:ai.allow_user_settings=false  # nobody may connect an outside AI service to a tender
+
   # S3-compatible object storage (SeaweedFS, Apache-2.0). Any S3 server can replace it.
   storage:
     image: chrislusf/seaweedfs:4.55

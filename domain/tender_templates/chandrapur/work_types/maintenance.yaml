@@ -1,5 +1,6 @@
 key: maintenance
 title: Maintenance contract (AMC)
+short: AMC
 # Picked together with what is maintained: electrical installations in both tenders seen.
 # 365 days, clause 20 with 18 and 12 months: 2 of 2 tenders
 time_limit: {value: 365, unit: days}

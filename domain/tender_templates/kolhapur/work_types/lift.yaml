@@ -1,0 +1,14 @@
+key: lift
+title: Lift
+short: Passenger Lift
+# Est. 141059-5 (6 passengers, Rs. 12.8 lakh) and 112114-2 (8 passengers, Rs. 29.0 lakh, which asks for a
+# licence of 500 erections and 1,500 maintenances a year): 12 months in both and in the table of periods.
+# Time limit 100 days in 4 of 4 lift tenders of 2026
+time_limit: {value: 100, unit: days}
+defect_liability: {value: 12, unit: months}
+after_commissioning: {value: 12, unit: months}
+eligibility: "the Bidder should have a valid Lift Contractor License for Lift Erection & Maintenance issued by the I.E. & L. Department, Government of Maharashtra"
+words: [lift, elevator, hoistway]
+requirements:
+  - {code: C4, check: similar_works, title: "One similar type of work (SITC of {works} Work) satisfactorily completed in Govt. of Maharashtra / Govt. of India / Semi Govt. / PSU", documents: [work_completion_certificate], params: {similar_work_definition: "SITC of Passenger Lift Work", one_work_percent: 30, two_works_percent: 30, similar_work_lookback_years: 5}, limits: {one_work_percent: [20, 100]}}
+  - {code: X16, title: "Scanned copy of a valid Lift Contractor License for Lift Erection & Maintenance issued by the I.E. & L. Department, Government of Maharashtra", documents: [Lift contractor licence]}

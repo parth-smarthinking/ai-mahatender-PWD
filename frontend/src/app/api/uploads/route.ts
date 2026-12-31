@@ -12,12 +12,11 @@
 */
 
 import { ApiError, apiRaw } from "@/lib/api";
-import { getToken } from "@/lib/auth";
+import { getFreshToken } from "@/lib/auth";
 import { isUuid } from "@/lib/tenders-api";
 
 export async function POST(request: Request) {
-  const token = await getToken();
-  if (!token) return Response.json({ detail: "Not signed in" }, { status: 401 });
+  if (!(await getFreshToken())) return Response.json({ detail: "Not signed in" }, { status: 401 });
 
   const form = await request.formData();
   const file = form.get("file");
@@ -44,6 +43,7 @@ export async function POST(request: Request) {
     : bidId
       ? `/tenders/${tenderId}/bids/${bidId}/${shortfall ? "shortfall/documents" : "documents"}`
       : `/tenders/${tenderId}/documents`;
+  const token = await getFreshToken(); // asked again: a slow upload can outlast the token
   try {
     const res = await apiRaw(path, { method: "POST", body: outgoing, token });
     // Pass FastAPI's answer (success, or its error message) straight back to the browser

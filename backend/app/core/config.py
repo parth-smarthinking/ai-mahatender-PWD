@@ -78,7 +78,11 @@ class Settings(BaseSettings):
     # Auth (step 3). The JWT secret signs login tokens: anyone who has it can forge one.
     jwt_secret_key: SecretStr = SecretStr("change-me-local-jwt-secret")
     jwt_algorithm: str = "HS256"
-    access_token_minutes: int = 30
+    # The access token is short; the refresh token renews it unnoticed until the sign-in ends,
+    # counted from the login.
+    access_token_minutes: int = 15
+    refresh_token_hours: int = 12
+    refresh_token_remember_days: int = 7  # with "Keep me signed in on this office computer"
     # Password given to the seeded admin user on first `make seed` (local/dev convenience).
     seed_admin_password: SecretStr | None = None
 
@@ -146,6 +150,11 @@ class Settings(BaseSettings):
     # Word -> PDF. Empty: `soffice` from the PATH, or LibreOffice's usual place on Windows.
     soffice_path: str = ""
     pdf_convert_timeout: float = 120  # seconds for one document
+
+    # The Word editor in the app (Collabora). Empty: documents are made without the editing step.
+    office_url: str = ""  # as this server reaches it, e.g. http://office:9980
+    office_public_url: str = ""  # as the officers' browsers reach it; empty: the same
+    office_callback_url: str = ""  # as the editor reaches this API, e.g. http://api:8000
 
     @model_validator(mode="after")
     def _local_mailpit(self) -> "Settings":

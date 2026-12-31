@@ -46,3 +46,15 @@ tables: same content, drawn as tables. The list of papers in envelope No. 1 is m
 - There are no technical specifications for any kind of work; the section is ready but empty.
 - Many scanning mistakes are left as published ("hew contractor", "rotes", "ore"): see to them
   while proofreading.
+
+## Layout rebuilt from the published PDFs (30 December 2026)
+
+The look (fonts, sizes, spacing, tables, headers) was measured in the DTP of Est. 4316 and compared
+with five others of the division: all the same. The published PDFs are A4 pages printed at 94%.
+
+- **Left out**: the yellow marker on some "/-", which is a leftover, and the line "Certified that this
+  Draft Tender Paper contains pages ...", which this division does not print.
+- **Added from the picture of page 93, PLEASE PROOFREAD**: the Marathi text of the affidavit on Rs. 500
+  stamp paper. It was missing before. Words that ran together in the published text were separated.
+- **Put right**: "Additional conditions" 4 and 5 were joined in one paragraph.
+- As in the published DTPs, page numbers are printed on the first three pages only.

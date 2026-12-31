@@ -23,6 +23,10 @@ from tests.test_word_documents import item, needs_office
 
 MASTER = Path(__file__).parents[2] / "domain/tender_templates/chandrapur/clauses_A.txt"
 HELD = "05.01.2027 at 11.00 Hours, Office of the Executive Engineer, Chandrapur"
+REGISTRATION = (
+    "Electrical contractor registered in Class-‘B’ & above with Public Works "  # noqa: RUF001
+    "Department, Government of Maharashtra."
+)
 FACTS = {
     "notice_no": "44", "financial_year": "2026-27", "estimate_no": "501/CND/2026-27",
     "name_of_work": "Providing EI in office building, Chandrapur.", "class_of_contractor": "B",
@@ -107,7 +111,7 @@ def test_a_draft_is_yellow_and_the_final_document_is_not() -> None:
     preview, final = made("DRAFT", prebid=HELD), made(None, prebid=HELD)
     assert preview.ok and final.ok, [c for c in [*preview.checks, *final.checks] if not c["ok"]]
     yellow = {r.text for r in runs(preview.files["dtp_docx"]) if r.font.highlight_color}
-    assert {"Rs. 10,67,500/-", HELD, "B", "Class B & above", "501/CND/2026-27"} <= yellow
+    assert {"Rs. 10,67,500/-", HELD, REGISTRATION, "Class B & above", "501/CND/2026-27"} <= yellow
     assert all(r.font.highlight_color in (None, WD_COLOR_INDEX.YELLOW)
                for r in runs(preview.files["dtp_docx"]))  # fmt: skip
     for name in ("dtp_docx", "notice_docx"):

@@ -27,7 +27,7 @@ fields:
       - {value: B, label: Class B & above}
       - {value: B-1, label: Class B-1 & above}
       - {value: C, label: Class C & above}
-    help: 'Printed as "registered in Class B-1 & above". The two tenders seen ask for C (Rs. 8.25 lakh) and B-1 (Rs. 10.68 lakh).'
+    help: 'Printed as "registered in Class B-1 & above", and not at all for a lift alone. The tenders seen ask for C (Rs. 8.25 lakh), B-1 (Rs. 10.68 lakh) and B (Rs. 15.34 and 19.65 lakh).'
   - name: time_limit
     label: Time limit for completion
     type: text
@@ -96,8 +96,24 @@ sections:
   - {key: specifications, title: Technical Specification (Schedule- “C”)}
   - {key: bar_chart, title: Bar Chart}
 
-# Envelope No. 1 and note 7 name maintenance (AMC) together with E.I. works in every tender.
-allowed_phrases: ["other work of AMC, E.I., Works", "Providing AMC, E.I., Works"]
+# The form has the class only. Some works also ask for an agreement (MOU) with the maker, a lift for
+# a licence of its own instead (the eligibility of the kind of work): Est. 640, 670 and 537.
+registration:
+  code: C2
+  full: "Electrical contractor registered in Class-‘{class_of_contractor}’ & above with Public Works Department, Government of Maharashtra."
+  column: "Class-‘{class_of_contractor}’ & Above"
+  bidders: "electrical contractor registered in Class-‘{class_of_contractor}’ & above with Public Works Department, Government of Maharashtra."
+  several: "The bidder as detailed in the column- “Class of Contractor” below."
+
+# Words of a kind of work in text that every tender has, or that belongs to another kind of work
+allowed_phrases:
+  - leads and lifts
+  - lead and lift
+  - CCTV Prama Hikvision
+  - Scope of comprehensive Maintenance
+  - comprehensive maintenance of complete system
+  - fully comprehensive maintenance
+  - annual comprehensive maintenance after
 
 schedule_b:
   columns:
@@ -133,9 +149,9 @@ requirements:
   - {code: C1, check: licence_valid, title: "Valid electrical contractor licence issued by Industries, Energy & Labour Department, Government of Maharashtra", documents: [electrical_contractor_licence]}
   - {code: C6, check: gst_registration, title: Valid GST registration certificate issued by competent authority (GST Act 2017), documents: [gst_registration_certificate]}
   - {code: X5, title: "List of Tools, plant and Machinery available with Tenderer which will be exclusively for this work and list of Machinery proposed to be utilized on this work, but not immediately available and the manner in which it is proposed to procure", documents: [Statement-III]}
-  - {code: X6, title: "Details of other work of AMC, E.I., Works tendered for and in hand as on the date of submission of the tender. The Certificate from the Heads of the Office/ Deptt. (Not below the rank of Executive Engineer) under whom the works are in progress should be enclosed", documents: [Statement-I with supporting certificates]}
+  - {code: X6, title: "Details of other work of {works} Works tendered for and in hand as on the date of submission of the tender. The Certificate from the Heads of the Office/ Deptt. (Not below the rank of Executive Engineer) under whom the works are in progress should be enclosed", documents: [Statement-I with supporting certificates]}
   # 80, 50 and 40 %: 2 of 2 tenders
-  - {code: C4, check: similar_works, title: "Experience Certificate in his own name, from the Heads of the Office/ Deptt. (Not below the rank of Executive Engineer/ Head of Department of the Concerned Engineering Department) under whom the works are completed, with outward No. & date. Works of similar nature and magnitude", documents: [work_completion_certificate, Statement-II with supporting certificates], params: {similar_work_definition: "Execution of such type of work i.e. Providing AMC, E.I., Works in Govt., Semi- Govt. & Govt. Undertaking Organization", one_work_percent: 80, two_works_percent: 50, three_works_percent: 40, similar_work_lookback_years: 5}, limits: {one_work_percent: [20, 100], two_works_percent: [20, 100], three_works_percent: [20, 100]}}
+  - {code: C4, check: similar_works, title: "Experience Certificate in his own name, from the Heads of the Office/ Deptt. (Not below the rank of Executive Engineer/ Head of Department of the Concerned Engineering Department) under whom the works are completed, with outward No. & date. Works of similar nature and magnitude", documents: [work_completion_certificate, Statement-II with supporting certificates], params: {similar_work_definition: "Execution of such type of work i.e. Providing {works} Works in Govt., Semi- Govt. & Govt. Undertaking Organization", one_work_percent: 80, two_works_percent: 50, three_works_percent: 40, similar_work_lookback_years: 5}, limits: {one_work_percent: [20, 100], two_works_percent: [20, 100], three_works_percent: [20, 100]}}
   - {code: X7, title: "Technical person on the roll of tenderer who will be exclusively spared for this work by the tenderer (If Electrical Contractor License from I.E.&L Deptt., Govt of Maharashtra is issued then, recently renewed copy of Muster Roll issued by the Licensing Board should be attached in support)", documents: [Statement-IV]}
   # No amount is asked for (2 of 2 tenders), so there is nothing to calculate
   - {code: C3, title: "Maximum Annual Turnover (in all classes of Electrical Engineering & Electromechanical works) during last Five Financial Years, issued by C.A. with outward No. & date & UDIN No.", documents: [turnover_ca_certificate]}

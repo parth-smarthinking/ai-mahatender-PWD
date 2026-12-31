@@ -4,6 +4,70 @@ Every change made to the project, newest first: what changed, in which file, and
 
 ---
 
+## 2026-12-30: 17 more kinds of work, each from its division's own tenders
+
+- **Added**: Chandrapur air conditioning, CCTV, sound system and lift; Kolhapur air conditioning, CCTV, D.G. set,
+  fire, lift and LAN; Nashik transformer, D.G. set and CCTV; Dhule fire, lift and heat pump (new); South Mumbai LAN.
+  Nothing is taken from another division: a kind of work without a tender of that division is not offered.
+- **What each has**: its usual periods, the papers it asks for and, where the tender has them, its own clauses
+  (`labels=` in `clauses_A.txt`). What was corrected, left out or must be decided is in each `corrections_A.md`.
+- **The DTP names the works that were picked** (`{works}`, `{periods}`, `{registration}`, `{also_asked}`). Chandrapur's
+  said "AMC, E.I., Works" in every tender.
+- **Usual time limits** from the list of the divisions' tenders of 2026: Chandrapur EI 180 days, Kolhapur EI and
+  transformer 100, Amravati EI 100, CCTV and D.G. set 180. Drafts keep the values they have.
+- **New in a work type's file**: `short`, `not_asked`, `in_second_period`; in a format's: `registration`,
+  `second_period`. When two works ask for the same paper, the check of either one stays.
+- **To switch on**: import the clauses of Chandrapur, Kolhapur, Nashik, Dhule and South Mumbai A again
+  (`python scripts/import_clauses.py chandrapur A ../domain/tender_templates/chandrapur/clauses_A.txt`), then
+  restart the API and the worker. No migration.
+- **Tests**: `tests/test_added_work_types.py`.
+
+## 2026-12-30: The Word file is edited in the app before the PDF is made
+
+**Generate** now stops at the Word files of the DTP and the notice. The officer changes them in a Word
+editor inside the app (Collabora Online, on our own server), then presses **Make the PDF**. What they
+changed is listed before the approval; they confirm the list, and it is in the draft's history.
+
+- **To switch on**: `alembic upgrade head` (`3b7d9e2f5a18`); build and start the editor with
+  `docker compose --env-file .env up -d --build office`; the `OFFICE_*` and `APP_URL` settings of
+  `.env.example`; build the backend image again (fonts). Without `OFFICE_URL` the PDF is made at once, as before.
+- **Rules**: an edit of legal text, an amount or a date is a warning, not a block. "Generate again" starts
+  from the template: edits stay in their own version. An approved version can't be edited.
+- **Safety**: the editor gets a key for one document only. It ends with the officer's sign-in. Printing and
+  export are off in the editor; an outside AI service can't be connected.
+- **The free edition (CODE)** shows a "what's new" window once in each browser, and its maker advises the
+  paid edition for real use.
+- **Index**: page numbers are fields now, in all divisions: they follow when pages move.
+- **South Mumbai format A looks like the published DTPs**: `look` in `format_A.yaml` (fonts, sizes, table
+  columns), `documents/look.py` and `docx_styled.py`. Import its clauses again:
+  `python scripts/import_clauses.py south_mumbai A ../domain/tender_templates/south_mumbai/clauses_A.txt`.
+  The other divisions keep their plain look until theirs is measured.
+- **New marks in clauses**: `++underlined++`, `~~italic~~`, `!!red!!`, `^^small^^`, `---` a line, `@24` empty
+  space, and table cells `<` and `^` that join the cell before or above.
+- **Tests**: `tests/test_word_editing.py`.
+
+---
+
+## 2026-12-29: Officers stay signed in while they work
+
+Everyone was signed out exactly 30 minutes after login, also in the middle of a form, and did not
+come back to their page. Now the sign-in renews itself unnoticed.
+
+- **How long**: the access token 15 minutes; the sign-in 12 hours from login, or 7 days with "Keep me
+  signed in" (without it, it also ends with the browser). No limit on idle time.
+- **New table** `refresh_tokens`: run `alembic upgrade head` (`8d5a2c7e1f46`) **before** starting the new
+  backend, or nobody can sign in. An existing `.env` with `ACCESS_TOKEN_MINUTES=30` keeps 30 minutes.
+- **Backend** (`app/modules/identity/sessions.py`): `POST /auth/refresh` and `POST /auth/logout`. A refresh
+  token is stored only as a hash and works once. If a used one comes back after more than 60 seconds,
+  that whole sign-in ends (`auth.refresh_token_reused` in the audit log); within them, tabs and parallel
+  requests each get their own. Signing out, deactivating a user and another password end it too.
+- **Website** (`src/lib/session-tokens.ts`): `src/proxy.ts` renews before pages and form buttons,
+  `getFreshToken()` in the routes under `src/app/api`, and `KeepSignedIn` while the officer types. When the
+  sign-in is really over, the login page leads back to the page the officer was on.
+- **Tests**: `tests/test_refresh_tokens.py`.
+
+---
+
 ## 2026-12-29: Five more divisions make their tenders from clauses
 
 Dhule, Nashik, Kolhapur, Chandrapur and Amravati have their own folder in `domain/tender_templates/`,

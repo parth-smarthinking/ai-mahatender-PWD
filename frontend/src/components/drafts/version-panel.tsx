@@ -12,6 +12,7 @@ import { CheckList } from "./check-list";
 import { CheckUpload } from "./check-upload";
 import { when } from "./draft-meta";
 import { DraftIcon } from "./icons";
+import { WordChanges } from "./word-changes";
 
 /** "Rs. 32,40,000/-", "19", "05.01.2027": read digit by digit, so in the mono face. */
 const isFigure = (text: string) => /^(Rs\.?\s*)?[\d.,/:\- ]+$/.test(text);
@@ -61,7 +62,7 @@ export function VersionPanel({
               </a>
             ))}
           </div>
-          {word && <CheckUpload locale={locale} draftId={draftId} labels={d.checkUpload} checkLabels={d} errors={dict.actionErrors} />}
+          {word && !version.word && <CheckUpload locale={locale} draftId={draftId} labels={d.checkUpload} checkLabels={d} errors={dict.actionErrors} />}
         </Decision>
       )}
       <div className="flex min-w-0 flex-col gap-4">
@@ -78,6 +79,14 @@ export function VersionPanel({
             </Link>
           ))}
         </nav>
+        {version.word?.editable && (
+          <div className="flex flex-wrap items-center justify-between gap-3 text-[0.8125rem]">
+            <span>{version.word.pdf_ready ? d.word.ready : version.previews.length > 0 ? d.word.outdated : d.word.waiting}</span>
+            <Link href={`${base}/edit?v=${n}&doc=${doc === "notice" ? "notice" : "dtp"}`} className={version.word.pdf_ready ? "pk-btn2" : "pk-btn"}>
+              <DraftIcon name="pencil" /> {d.word.open}
+            </Link>
+          </div>
+        )}
         {version.previews.includes(doc) ? (
           <>
             <div className="flex flex-wrap items-center justify-between gap-2 text-[0.78125rem] text-muted-foreground">
@@ -99,7 +108,7 @@ export function VersionPanel({
           </>
         ) : (
           <div className="dr-desk">
-            <p>{d.boqNote}</p>
+            <p>{doc === "boq" || !version.word ? d.boqNote : d.word.noPdf}</p>
           </div>
         )}
       </div>
@@ -132,6 +141,8 @@ export function VersionPanel({
           </div>
         </section>
 
+        {version.word && version.word.pdf_ready && version.word.changes.length > 0 && <WordChanges changes={version.word.changes} d={d} />}
+
         <section aria-labelledby="checks">
           <h2 id="checks" className="text-[0.9375rem] font-bold tracking-normal">
             {d.checksTitle}
@@ -139,14 +150,15 @@ export function VersionPanel({
           <CheckList checks={version.checks} labels={word ? d : { ...d, checkHints: {} }} />
         </section>
 
-        {version.approved_at ? null : version.current ? (
+        {version.approved_at ? null : version.word && version.current && !version.word.pdf_ready ? null : version.current ? (
           <Decision title={d.approveTitle} text={d.approveHint}>
             <ApproveForm
               key={n}
               locale={locale}
               draftId={draftId}
               version={n}
-              labels={{ approveCheck: d.approveCheck, approve: fill(d.approve, { n }) }}
+              labels={{ approveCheck: d.approveCheck, approve: fill(d.approve, { n }), acceptChanges: d.word.accept }}
+              changed={!!version.word?.changes.length}
               errors={dict.actionErrors}
             />
           </Decision>

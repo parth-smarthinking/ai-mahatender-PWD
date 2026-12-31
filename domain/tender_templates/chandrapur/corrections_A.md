@@ -83,14 +83,13 @@ The index line "Plan" is left out too: no plan was published.
 
 ## To confirm
 
-- Time limit of a new electrical work: 365 days is only the maintenance contracts' period.
+- Time limit of a new electrical work: 180 days, from the list of the division's tenders of 2026 (13 of 18).
 - Clause 20, 18 months from completion or 12 from commissioning, for new works.
 - Tender fee above Rs. 50 lakh: Rs. 1000 + GST is assumed.
 - The class of contractor is typed by the officer. Seen: C at Rs. 8.25 lakh, B-1 at Rs. 10.68 lakh.
 - Clause 38 names the schedule of rates of "2022-23" for tenders of 2026-27. Left as published.
 - The list of approved materials is dated 06.04.2026.
 - Page 12, note 10 says that J.V. is not allowed; 1.8 (iii) explains the earnest money of a J.V.
-- Notes 7 and 1.4.8 name AMC and E.I. works; they are printed for new works too.
 - The performance guarantee has a warranty of 1 year; clause 20 has 18 and 12 months.
 - The Marathi text of page 13 (bid capacity) and the Government Resolution numbers of pages 7 and 10
   were read from the picture of the page: compare them with the original.
@@ -103,3 +102,42 @@ Wording that is odd but not clearly damaged, for the proofreader: "on behalf of 
 Insurance Policy" (57), "shall be ascertained by adequate" (43), "shall be passes the valid the I.S.
 License" (90), "Preailing", "Acutual", "Maintainance" in the names of works. The numbering (I), i), ii),
 (III) on page 17 and 1, 2), d) on page 78 is the published one.
+
+## Work types added on 30.12.2026 from the division's own tenders
+
+Air conditioning and CCTV from Est. 640/CND/2026-27, sound system and CCTV from Est. 670/CND, lift from
+Est. 537/WAR. **Nobody at the division has proofread these pages yet.** Page numbers are those tenders'.
+
+**Changed for every tender.** Note 7 of Envelope No. 1, the similar work and 1.4.10 now name the works that
+were picked; before, every tender said "AMC, E.I., Works". The registration of the contractor also names the
+maker's agreement (MOU) of air conditioning and CCTV, or a lift maker's licence instead of the class.
+
+**Corrected, where the meaning was at stake**
+
+| Tender, page | Published | Now |
+|---|---|---|
+| 640, 83 | under the direction of the Executive Engineer, PWD, Nagpur | Public Works (Electrical) Division, Chandrapur. **Confirm** |
+| 640, 86 | "in no cae the avoid overloading resulting wearing out of the contracts" | "in no case exceeded, to avoid overloading resulting in wearing out of the contacts". **Confirm** |
+| 670, 68 | contract terminated by the Executive Engineer, Amravati | Chandrapur |
+| 670, 69 | Rs. 1000 per day per lift, in a CCTV tender | Rs. 1000 per day |
+| 670, 68 | valid fire fighting licence / lift licence | left out: not these works |
+| 537, 81 | bye laws of the Wardha Municipal Corporation; Inspector of Lifts, Mumbai | the concerned Corporation or Local Authority; Inspector of Lifts |
+| 537, 83, 84 | factor of safety "shall be less than five", "less than 10" | shall **not** be less than. **Confirm** |
+| 537, 83 | "doors shall be mechanically to the nearest landing in case of power failure" | the sentence is cut: completed. **Confirm** |
+| 537, 85 | defect liability "ONE year" | the tender's own period after commissioning |
+| 537, 116 | maximum governor tripping speed "15% of the rated speed + 0.25" | 115%. **Confirm** |
+| 640, 87 | warranty period of 18/12 months | the tender's own two periods |
+
+Typing mistakes in the same pages are corrected without a list (maintaince, compklaint, Hesain, systgem ...).
+
+**To decide**
+
+- Est. 640 asks the similar work apart for air conditioning (with EI) and for CCTV. The app has one
+  percentage of the whole cost.
+- The turnover is 75% of the work's value in one year, which gives both published amounts exactly.
+- "Equipped Service Centre at NAGPUR" (640, 84) is left as published.
+- A sound system has no MOU; Est. 670 asks one for CCTV only.
+- Clause 20 of Est. 670 also names lifts, fire and LED fittings, which it does not have: left out.
+
+**Left out**: 640 pages 108, 109 (telephone wiring) and 113 to 123 (fibre cords, switches, racks: data sheets of
+named products), 670 pages 86 to 103 (general wiring), and the amounts of 640 page 11 by kind of work.

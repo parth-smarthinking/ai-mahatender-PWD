@@ -1,0 +1,15 @@
+key: cctv
+title: CCTV
+short: CCTV System
+# Est. 142077 (Rs. 10.0 lakh, alone), 112114-3 (Rs. 13.8 lakh, with networking) and 141059-4. Time limit
+# 100 days in 6 of the division's 9 CCTV tenders of 2026. Liability 36 months in Est. 141059, 131206 and
+# 132408 and in the table of periods; 112114 has 60; clause 20 of 142077 is that of a solar plant. CONFIRM
+time_limit: {value: 100, unit: days}
+defect_liability: {value: 36, unit: months}
+after_commissioning: {value: 36, unit: months}
+in_second_period: true  # "LED Fitting, switch & Socket, CCTV" when it is a part of other works
+words: [CCTV, NVR, DVR, surveillance camera, dome camera, bullet camera]
+requirements:
+  - {code: C4, check: similar_works, title: "One similar type of work (SITC of {works} Work) satisfactorily completed in Govt. of Maharashtra / Govt. of India / Semi Govt. / PSU", documents: [work_completion_certificate], params: {similar_work_definition: "SITC of CCTV System Work", one_work_percent: 30, two_works_percent: 30, similar_work_lookback_years: 5}, limits: {one_work_percent: [20, 100]}}
+  # Asked in Est. 112114 and 141059, not in 142077 (Rs. 10 lakh): untick it for a small work. CONFIRM
+  - {code: X13, title: "OEM or valid authorized dealer having distributorship for CCTV surveillance System of proposed make / brands OR Valid Manufacturer's Authorization Form (MAF) of CCTV surveillance System of proposed make / brands (Compliant to BIS/STQC norms)", documents: ["Dealership certificate, or MAF in the prescribed form"]}

@@ -1,0 +1,13 @@
+key: fire
+title: Fire fighting
+# Est. 1800/2026-27 sub-work D (Rs. 5.1 lakh of a tender of Rs. 72.3 lakh with 4 sub-works in 180 days).
+# Clause 20: 36 months after commissioning for fire fighting, 12 for the other works; its table of periods
+# (page 43) says 12. In a tender with other works the longest period counts for all. CONFIRM
+time_limit: {value: 180, unit: days}
+defect_liability: {value: 36, unit: months}  # the time limit is added to it (time_limit_added_to)
+after_commissioning: {value: 36, unit: months}
+words: [fire fighting, fire alarm, hydrant, sprinkler, wet riser]
+requirements:
+  - {code: C2, check: pwd_registration, title: "Scanned copy of valid Registered Electrical Contractor in appropriate Class issued by Public Works Electrical Department, Government of Maharashtra.", documents: [pwd_registration_certificate]}
+  - {code: C4, check: similar_works, title: "Bidder must have satisfactorily completed one similar type of work in Govt. of Maharashtra/Govt. of India/Semi Govt./PSU. Work completion certificate from competent authority should be attached. (Rank not below the Executive Engineer)", documents: [work_completion_certificate], params: {similar_work_definition: fire fighting system, one_work_percent: 30, two_works_percent: 30, similar_work_lookback_years: 5}, limits: {one_work_percent: [20, 100]}}
+  - {code: X12, title: "Bidder / Prime Contractor / MOU Partner should have valid license issued by Director of Maharashtra fire services Mumbai in appropriate class and category in r/o Fire Fighting System installation such as Hydrants, Sprinklers, Pumping / Detection & Fire Suppression system / Passive protection etc.", documents: [Fire services licence]}

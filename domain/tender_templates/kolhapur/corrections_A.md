@@ -281,3 +281,25 @@ spelling of makes and items there (SIMENS, KIROSKAR, STANDRD, INULATED, BUTTERFL
 | 67 | tender. AH the | tender. All the |
 | 67 | by the contractor win be | by the contractor will be |
 | 67 | consumption of me materials | consumption of the materials |
+
+## Work types added on 30.12.2026 from the division's own tenders
+
+Est. 112114 (sub-works 1 to 7), 142077 (CCTV), 141059 (lift, CCTV), 141044 and 141045 (air conditioning), 142048
+(LAN). **Nobody at the division has proofread these pages yet.**
+
+- **Clause 20 and additional conditions 3 and 6** name the works that were picked. CCTV has 36 months beside
+  other works, in the words "LED Fitting, switch & Socket, CCTV".
+- **Periods that differ between tenders. Decide:** CCTV 36 months (141059, table of periods) or 60 (112114); air
+  conditioning 12 (141044, table) or 36 (112114); fire alarm 12 (table) or 36 (112114). The first is used.
+  Clause 20 of 142077 and 142048 speaks of a solar plant: not used.
+- **Lift**: the special conditions of 112114, pages 68 to 87. Pages 88 to 100 are left out: a maintenance
+  contract from abroad ("Federal, Provincial and local codes"). The camera in the car (7.8) is printed only
+  when CCTV was picked too. The checklist "Annex A" is not in the tender: the sentence is left out. Row (2) of the
+  list of standards runs together in the published page.
+- **Payment, 90% and 10%**: for a lift the last part follows the Lift Inspector's permission. Published for
+  both: the fire officer's. **Confirm**
+- **Maker's authorisation (MAF)** for CCTV and air conditioning: in 112114 and 141059, not in the tenders of
+  Rs. 10 to 22 lakh. It can be unticked.
+- **Not taken over from 112114** (Rs. 1.81 crore): similar work of 80, 50 or 40%, a yearly turnover of 75%, the
+  minimum quantities, and joint ventures with their forms.
+- **Time limit** 100 days for most works, from the list of the division's tenders of 2026.

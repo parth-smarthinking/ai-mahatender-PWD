@@ -21,6 +21,7 @@ from app.models.evaluation import CriterionResult
 from app.models.organization import Company, Department, User
 from app.models.page_words import PageWords
 from app.models.precheck import Precheck
+from app.models.refresh_token import RefreshToken
 from app.models.saved_reading import SavedReading
 from app.models.shortfall import BidShortfall
 from app.models.signature import BidSignature
@@ -50,6 +51,7 @@ __all__ = [
     "JobStatus",
     "PageWords",
     "Precheck",
+    "RefreshToken",
     "ResultStatus",
     "SavedReading",
     "SignatureStatus",
