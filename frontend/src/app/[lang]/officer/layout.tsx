@@ -23,7 +23,6 @@ async function navGroups({ admin = false } = {}): Promise<NavGroup[]> {
     { title: groups.support, items: [{ href: `${base}/help`, label: dict.nav.help, icon: "help" }] },
     ...(admin ? [{ title: groups.admin, items: [
       { href: `${base}/users`, label: dict.nav.users, icon: "users" as const },
-      { href: `${base}/clauses`, label: dict.nav.clauses, icon: "clauses" as const },
     ] }] : []),
   ];
 }

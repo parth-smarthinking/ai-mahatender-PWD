@@ -10,7 +10,7 @@ import { TemplatePicker } from "@/components/drafts/template-picker";
 import { WorkChips } from "@/components/drafts/work-chips";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import { getCurrentUser } from "@/lib/auth";
-import { getDraftAi, getSetupOptions, listDrafts, listDraftTemplates, type SetupOptions } from "@/lib/drafts-api";
+import { getSetupOptions, listDrafts, listDraftTemplates, type SetupOptions } from "@/lib/drafts-api";
 
 import "@/components/drafts/drafts.css";
 
@@ -51,13 +51,12 @@ export default async function DraftsPage() {
 }
 
 async function Start({ office, admin, upload }: { office: string; admin: boolean; upload: string }) {
-  const [dict, locale, templates, drafts, setups, aiOn] = await Promise.all([
+  const [dict, locale, templates, drafts, setups] = await Promise.all([
     getDictionary(),
     getLocale(),
     listDraftTemplates(),
     listDrafts(),
     getSetupOptions(),
-    getDraftAi(),
   ]);
   const d = dict.drafts;
   const names: Record<string, string> = d.templateNames; // a template not named there keeps its own title
@@ -101,14 +100,11 @@ async function Start({ office, admin, upload }: { office: string; admin: boolean
               locale={locale}
               options={admin || own.length === 0 ? divisions : own}
               admin={admin}
-              aiOn={aiOn === true}
               uploadHref={upload}
               labels={{
                 ...d.setup,
-                reading: d.reading,
                 upload: d.uploadInstead,
                 noOffice: d.noOffice,
-                describe: { ...d.describe, title: d.setup.describe, textLabel: d.textLabel, reading: d.reading, aiOff: d.aiOff, mic: d.mic },
               }}
               errors={dict.actionErrors}
             />

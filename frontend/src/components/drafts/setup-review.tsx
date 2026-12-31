@@ -5,7 +5,6 @@ import type { Draft, RequirementRow } from "@/lib/drafts-api";
 import { formatPaise, itemsTotal } from "@/lib/draft-items";
 import { fill } from "@/lib/format";
 
-import { ClauseGroups } from "./clause-groups";
 import type { SubWorkItems } from "./items-by-subwork";
 import { moneyRows } from "./money-rows";
 import { moneyText, wordsOf, type SetupNames } from "./setup-names";
@@ -101,18 +100,5 @@ export function RequirementsReview({ rows, dict }: { rows: RequirementRow[]; dic
         </li>
       ))}
     </ol>
-  );
-}
-
-export function ClausesReview({ draft, names, d }: { draft: Draft; names: SetupNames; d: Dictionary["drafts"] }) {
-  const clauses = draft.clauses_preview ?? [];
-  return (
-    <section aria-labelledby="review-clauses">
-      <h3 id="review-clauses" className="dr-group">
-        {d.clauses.printed} ({clauses.length})
-      </h3>
-      <p className="pk-hint mb-3">{clauses.length ? d.clauses.printedHint : d.clauses.none}</p>
-      <ClauseGroups clauses={clauses} works={Object.fromEntries(names.works.map((w) => [w.key, w.title]))} sections={d.clauses.sections} allWorks={d.clauses.allWorks} />
-    </section>
   );
 }

@@ -7,21 +7,19 @@ import type { Locale } from "@/i18n/config";
 import { createDraft, type DraftState } from "@/lib/draft-actions";
 import type { SetupOptions } from "@/lib/drafts-api";
 
-import { DescribeWork, type DescribeLabels } from "./describe-work";
 import { FormError } from "./form-error";
 import { DraftIcon } from "./icons";
 import { SetupFields, useSetup, type SetupLabels } from "./setup-fields";
 import { submitWithoutReset } from "./submit";
 
 /**
- * Start a draft: the division, the office, one or more kinds of work and, when the AI is on, a
- * description it reads into the form. The officer's own division is picked in advance.
+ * Start a draft: the division, the office and one or more kinds of work. The officer's own
+ * division is picked in advance.
  */
 export function SetupForm({
   locale,
   options,
   admin,
-  aiOn,
   uploadHref,
   labels,
   errors,
@@ -29,9 +27,8 @@ export function SetupForm({
   locale: Locale;
   options: SetupOptions[]; // all divisions for an administrator, else the officer's own
   admin: boolean;
-  aiOn: boolean;
   uploadHref: string;
-  labels: SetupLabels & { start: string; starting: string; reading: string; upload: string; noOffice: string; describe: DescribeLabels };
+  labels: SetupLabels & { start: string; starting: string; upload: string; noOffice: string };
   errors: Record<NonNullable<DraftState["error"]>, string>;
 }) {
   const [state, action, pending] = useActionState(createDraft, {});
@@ -42,7 +39,6 @@ export function SetupForm({
     <form onSubmit={submitWithoutReset(action)} className="flex flex-col gap-4 px-[1.375rem] pt-4 pb-[1.375rem]">
       <input type="hidden" name="locale" value={locale} />
       <SetupFields setup={setup} fixedDivision={!admin && options.length < 2} labels={labels} />
-      {aiOn && <DescribeWork off={!!state.aiOff} pending={pending} labels={labels.describe} />}
 
       <FormError state={state} errors={errors} />
       {(state.noOffice || options.length === 0) && (

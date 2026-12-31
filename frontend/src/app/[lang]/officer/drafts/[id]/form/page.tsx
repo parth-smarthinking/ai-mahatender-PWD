@@ -11,7 +11,7 @@ import { MoneyStep } from "@/components/drafts/money-step";
 import { ProgressPanel } from "@/components/drafts/progress-panel";
 import { SetupBar } from "@/components/drafts/setup-bar";
 import { subWorkNames, type SetupNames } from "@/components/drafts/setup-names";
-import { ClausesReview, MoneyReview, RequirementsReview, SetupReview, SubWorksReview } from "@/components/drafts/setup-review";
+import { MoneyReview, RequirementsReview, SetupReview, SubWorksReview } from "@/components/drafts/setup-review";
 import { SourceBadge } from "@/components/drafts/source-badge";
 import { StepForm } from "@/components/drafts/step-form";
 import { Stepper, type StepItem } from "@/components/drafts/stepper";
@@ -208,7 +208,6 @@ function Review({
           </dl>}
         </section>
       ))}
-      {names && <ClausesReview draft={draft} names={names} d={d} />}
 
       <div className="mt-4 flex flex-col gap-3.5">
         {problems.length > 0 && (
